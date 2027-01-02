@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Avalonia.Controls;
+using DnSpy.App.Services;
 using Avalonia.Layout;
 using Avalonia.Interactivity;
 using DnSpy.App.ViewModels;
@@ -256,8 +257,8 @@ public partial class CreateAssemblyDialog : Window
         if (entries.Count == 0)
             return;
         var list = new ListBox { ItemsSource = entries.Select(e => e.Item2).ToList(), Height = 220, Margin = new Avalonia.Thickness(8) };
-        var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
-        var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
+        var ok = new Button { Content = Localization.T("OK"), MinWidth = 84, IsDefault = true };
+        var cancel = new Button { Content = Localization.T("Cancel"), MinWidth = 84, IsCancel = true };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Avalonia.Thickness(8) };
         buttons.Children.Add(cancel);
         buttons.Children.Add(ok);
@@ -266,7 +267,7 @@ public partial class CreateAssemblyDialog : Window
         stack.Children.Add(buttons);
         var win = new Window
         {
-            Title = "Pick Enum Value",
+            Title = Localization.T("Pick Enum Value"),
             Width = 340,
             SizeToContent = SizeToContent.Height,
             CanResize = false,
@@ -351,8 +352,8 @@ public partial class CreateAssemblyDialog : Window
         IsNetModule = netModule;
         KindName = netModule ? "NetModule" : "Assembly";
         FileExtension = netModule ? ".netmodule" : ".dll";
-        Title = $"Create {KindName}";
-        HeadingText.Text = $"Create {KindName}";
+        Title = string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Create {0}"), KindName);
+        HeadingText.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Create {0}"), KindName);
         NameBox.Text = netModule ? "NewModule" : "NewAssembly";
         AssemblyOptionsPanel.IsVisible = !netModule;
         SetPathProgrammatically(BuildDefaultPath(NameBox.Text));
@@ -486,7 +487,7 @@ public partial class CreateAssemblyDialog : Window
             }
             if (assembly is null)
             {
-                ShowError(_vm.StatusMessage.Length > 0 ? _vm.StatusMessage : $"Failed to create {KindName}.");
+                ShowError(_vm.StatusMessage.Length > 0 ? _vm.StatusMessage : string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Failed to create {0}."), KindName));
                 return false;
             }
             Result = assembly;
@@ -568,8 +569,8 @@ public partial class CreateAssemblyDialog : Window
         if (valid)
         {
             InfoText.Text = File.Exists(fullPath)
-                ? $"{fullPath} already exists; saving will overwrite it."
-                : $"Virtual path: {fullPath} — the module stays in memory until you save it.";
+                ? string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} already exists; saving will overwrite it."), fullPath)
+                : string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Virtual path: {0} — the module stays in memory until you save it."), fullPath);
         }
     }
 
@@ -587,21 +588,21 @@ public partial class CreateAssemblyDialog : Window
             error = ex.Message;
         }
         if (error is null && !Guid.TryParse((MvidText ?? "").Trim(), out _))
-            error = "Mvid must be a valid GUID.";
+            error = Localization.T("Mvid must be a valid GUID.");
         if (error is null && !IsNetModule && !Version.TryParse((VersionText ?? "").Trim(), out _))
-            error = "Assembly version must be a valid version (for example 1.0.0.0).";
+            error = Localization.T("Assembly version must be a valid version (for example 1.0.0.0).");
         if (error is null && !IsNetModule)
         {
             var pub = (PublicKeyText ?? "").Replace(" ", "").Replace("-", "");
             if (pub.Length % 2 != 0 || pub.Any(c => !Uri.IsHexDigit(c)))
-                error = "Public key must be a valid hexadecimal string with an even number of digits.";
+                error = Localization.T("Public key must be a valid hexadecimal string with an even number of digits.");
         }
         var pathText = (PathBox.Text ?? "").Trim();
         if (error is null)
         {
             if (pathText.Length == 0)
             {
-                error = "Output path is required.";
+                error = Localization.T("Output path is required.");
             }
             else
             {
@@ -611,12 +612,12 @@ public partial class CreateAssemblyDialog : Window
                 }
                 catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
                 {
-                    error = $"Invalid output path: {ex.Message}";
+                    error = string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Invalid output path: {0}"), ex.Message);
                 }
                 if (error is null && Directory.Exists(fullPath))
-                    error = "Output path points to an existing directory.";
+                    error = Localization.T("Output path points to an existing directory.");
                 if (error is null && _vm?.Workspace.FindByPath(fullPath) is not null)
-                    error = $"A module is already loaded from '{fullPath}'.";
+                    error = string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("A module is already loaded from '{0}'."), fullPath);
             }
         }
         if (error is not null)
@@ -661,7 +662,7 @@ public partial class CreateAssemblyDialog : Window
         if (name.Length == 0)
             name = IsNetModule ? "NewModule" : "NewAssembly";
         var suggested = name + FileExtension;
-        var picked = await _vm.Dialogs.PickSaveFileAsync($"Create {KindName}", suggested, FileExtension);
+        var picked = await _vm.Dialogs.PickSaveFileAsync(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Create {0}"), KindName), suggested, FileExtension);
         if (!string.IsNullOrWhiteSpace(picked))
             PathText = picked;
     }

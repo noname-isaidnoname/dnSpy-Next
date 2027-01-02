@@ -20,8 +20,8 @@
         <Border Grid.Row="2" Padding="16,10" Background="{DynamicResource PanelBackgroundBrush}"
                 BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                <Button x:Name="NoButton" Classes="secondary" Content="No" IsCancel="True" Click="No_Click" MinWidth="84" />
-                <Button x:Name="YesButton" Classes="accent" Content="Yes" IsDefault="True" Click="Yes_Click" MinWidth="84" />
+                <Button x:Name="NoButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_3426}" IsCancel="True" Click="No_Click" MinWidth="84" />
+                <Button x:Name="YesButton" Classes="accent" Content="{DynamicResource Loc_Recreated_3427}" IsDefault="True" Click="Yes_Click" MinWidth="84" />
             </StackPanel>
         </Border>
     </Grid>

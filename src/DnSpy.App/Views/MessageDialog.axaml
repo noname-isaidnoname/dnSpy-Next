@@ -20,8 +20,8 @@
         <Border Grid.Row="2" Padding="16,10" Background="{DynamicResource PanelBackgroundBrush}"
                 BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                <Button x:Name="CancelButton" Classes="secondary" Content="Cancel" IsVisible="False" Click="Cancel_Click" MinWidth="84" />
-                <Button x:Name="OkButton" Classes="accent" Content="OK" IsCancel="True" IsDefault="True" Click="Ok_Click" MinWidth="84" />
+                <Button x:Name="CancelButton" Classes="secondary" Content="{DynamicResource Loc_DecompileCancelButton}" IsVisible="False" Click="Cancel_Click" MinWidth="84" />
+                <Button x:Name="OkButton" Classes="accent" Content="{DynamicResource Loc_Recreated_0849}" IsCancel="True" IsDefault="True" Click="Ok_Click" MinWidth="84" />
             </StackPanel>
         </Border>
     </Grid>

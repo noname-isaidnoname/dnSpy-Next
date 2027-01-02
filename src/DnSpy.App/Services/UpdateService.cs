@@ -41,7 +41,7 @@ public sealed class UpdateService
         {
             using var response = await Http.GetAsync(ReleasesApiUrl, cancellationToken).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
-                return new UpdateCheckResult(false, null, false, $"GitHub returned {(int)response.StatusCode} {response.ReasonPhrase}.");
+                return new UpdateCheckResult(false, null, false, string.Format(Localization.T("GitHub returned {0} {1}."), (int)response.StatusCode, response.ReasonPhrase));
             var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
             using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
@@ -52,13 +52,13 @@ public sealed class UpdateService
             string body = GetString(root, "body");
             var version = NormalizeVersion(tag);
             if (string.IsNullOrWhiteSpace(version))
-                return new UpdateCheckResult(false, null, false, "The latest release did not include a version tag.");
+                return new UpdateCheckResult(false, null, false, Localization.T("The latest release did not include a version tag."));
             var info = new UpdateInfo(version, tag, string.IsNullOrWhiteSpace(name) ? tag : name, url, published, body);
             return new UpdateCheckResult(true, info, IsNewer(version, CurrentVersion), null);
         }
         catch (OperationCanceledException)
         {
-            return new UpdateCheckResult(false, null, false, "The update check timed out.");
+            return new UpdateCheckResult(false, null, false, Localization.T("The update check timed out."));
         }
         catch (Exception ex)
         {

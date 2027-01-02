@@ -1042,4 +1042,301 @@ public sealed class MetadataDialogParityTests
 		Assert.DoesNotContain(assembly.Modules[0].GetTypes(), t => t.FullName == "UiExtra.Renamed");
 	}
 
+	[AvaloniaFact]
+	public async Task P1_SignatureCreatorAndEditorDialogs_AcceptFullGrammarAndRender()
+	{
+		using var s = new Session();
+		var assembly = await s.LoadSampleAsync();
+		var board = assembly.Module.GetTypes().First(t => t.Name == "TaskBoard");
+		var classify = board.Methods.First(m => m.Name == "Classify");
+
+		var typeDlg = new TypeSigCreatorDialog(assembly, "int[0:2, -1:3]", ownerType: board, ownerMethod: classify, title: "Edit Type");
+		try
+		{
+			typeDlg.Show(s.Window);
+			ForceRender(typeDlg);
+			Assert.NotNull(typeDlg.ViewModel.TypeSig);
+			Assert.IsType<ArraySig>(typeDlg.ViewModel.TypeSig);
+			typeDlg.ViewModel.Clear();
+			Assert.False(typeDlg.ViewModel.CanAddNonLeafTypeSig);
+			typeDlg.ViewModel.LeafTypeText = "System.String";
+			Assert.True(typeDlg.ViewModel.AddTypeDefOrRef());
+			typeDlg.ViewModel.ArrayRankText = "2";
+			typeDlg.ViewModel.ArraySizesText = "2, 3";
+			typeDlg.ViewModel.ArrayLowerBoundsText = "0, -1";
+			typeDlg.ViewModel.AddArray();
+			Assert.Equal("string[0:2,-1:3]", TypeNameFormatter.FormatEditable(typeDlg.ViewModel.TypeSig!));
+			typeDlg.ViewModel.TypeText = "fnptr[StdCall, Generic=2, HasThis, ExplicitThis, Sentinel=1](void, int, string, long)";
+			Assert.True(typeDlg.ViewModel.TryCommitText(), typeDlg.ViewModel.ErrorMessage);
+			Assert.IsType<FnPtrSig>(typeDlg.ViewModel.TypeSig);
+			typeDlg.ViewModel.TypeText = "delegate* unmanaged[Cdecl]<int, void>";
+			Assert.True(typeDlg.ViewModel.TryCommitText(), typeDlg.ViewModel.ErrorMessage);
+			CapturePng(typeDlg, "p1-typesig-creator-dialog");
+			Assert.True(typeDlg.TryAccept());
+			Assert.Equal("delegate* unmanaged[Cdecl]<int, void>", typeDlg.Result);
+		}
+		finally
+		{
+			if (typeDlg.IsVisible) typeDlg.Close();
+			Dispatcher.UIThread.RunJobs();
+		}
+
+		var methodDlg = new MethodSigCreatorDialog(assembly, title: "Create Function Pointer");
+		try
+		{
+			methodDlg.Show(s.Window);
+			ForceRender(methodDlg);
+			var mvm = methodDlg.ViewModel;
+			mvm.CallingConventionIndex = mvm.CallingConventionItems.ToList().IndexOf("StdCall");
+			mvm.IsGeneric = true;
+			mvm.GenericParameterCountText = "2";
+			mvm.HasThis = true;
+			mvm.ExplicitThis = true;
+			mvm.ReturnTypeText = "int";
+			mvm.AddParameter();
+			mvm.Parameters[0].Type = "string";
+			mvm.AddSentinelParameter();
+			mvm.SentinelParameters[0].Type = "long";
+			CapturePng(methodDlg, "p1-methodsig-creator-dialog");
+			Assert.True(methodDlg.TryAccept(), mvm.ErrorMessage);
+			Assert.NotNull(methodDlg.Result);
+			Assert.Equal(CallingConvention.StdCall | CallingConvention.Generic | CallingConvention.HasThis | CallingConvention.ExplicitThis, methodDlg.Result!.CallingConvention);
+			Assert.Equal(2u, methodDlg.Result.GenParamCount);
+			Assert.Single(methodDlg.Result.Params);
+			Assert.Single(methodDlg.Result.ParamsAfterSentinel!);
+		}
+		finally
+		{
+			if (methodDlg.IsVisible) methodDlg.Close();
+			Dispatcher.UIThread.RunJobs();
+		}
+
+		var memberDlg = new MemberRefEditorDialog(assembly, new MemberRefEditOptions { ParentType = "System.Object", Name = "NewField", IsField = true, FieldType = "int[]" });
+		try
+		{
+			memberDlg.Show(s.Window);
+			ForceRender(memberDlg);
+			Assert.True(memberDlg.TryAccept(), memberDlg.ViewModel.ErrorMessage);
+			Assert.NotNull(memberDlg.Result);
+			Assert.True(memberDlg.Result!.IsField);
+			Assert.Equal("int[]", memberDlg.Result.FieldType);
+		}
+		finally
+		{
+			if (memberDlg.IsVisible) memberDlg.Close();
+			Dispatcher.UIThread.RunJobs();
+		}
+
+		var specDlg = new MethodSpecEditorDialog(assembly, new MethodSpecEditOptions { MethodToken = (uint)classify.MDToken.Raw });
+		try
+		{
+			specDlg.Show(s.Window);
+			ForceRender(specDlg);
+			specDlg.ViewModel.AddGenericArgument();
+			specDlg.ViewModel.GenericArguments[0].Type = "string";
+			Assert.True(specDlg.TryAccept());
+			Assert.NotNull(specDlg.Result);
+			Assert.Equal(new[] { "string" }, specDlg.Result!.GenericArguments);
+		}
+		finally
+		{
+			if (specDlg.IsVisible) specDlg.Close();
+			Dispatcher.UIThread.RunJobs();
+		}
+
+		var typeSpecDlg = new TypeSpecEditorDialog(assembly, new TypeSpecEditOptions { Signature = "int[0:2]" });
+		try
+		{
+			typeSpecDlg.Show(s.Window);
+			ForceRender(typeSpecDlg);
+			Assert.True(typeSpecDlg.TryAccept(), typeSpecDlg.ViewModel.ErrorMessage);
+			Assert.Equal("int[0:2]", typeSpecDlg.Result!.Signature);
+		}
+		finally
+		{
+			if (typeSpecDlg.IsVisible) typeSpecDlg.Close();
+			Dispatcher.UIThread.RunJobs();
+		}
+	}
+
+	[AvaloniaFact]
+	public async Task P1_MethodDialog_GenericFlags_ParameterAndGenericMoves_InlineAttributes_Apply()
+	{
+		using var s = new Session();
+		var assembly = await s.LoadSampleAsync();
+		s.SelectType("DnSpy.SampleLibrary.TaskBoard");
+		var dialog = s.OpenDialog(() => s.Vm.CreateMethodCommand.Execute(null));
+		var vm = dialog.ViewModel;
+		vm.Name = "P1Generics";
+		vm.MethodStatic = true;
+		vm.ReturnTypeText = "void";
+		vm.MethodGenericFlag = true;
+		vm.MethodGenericParameterCountText = "2";
+		vm.AddGenericParam();
+		vm.AddGenericParam();
+		vm.GenericParameters[0].Name = "TFirst";
+		vm.GenericParameters[1].Name = "TSecond";
+		vm.MoveGenericParamUp(vm.GenericParameters[1]);
+		Assert.Equal("TSecond", vm.GenericParameters[0].Name);
+		vm.MoveGenericParamDown(vm.GenericParameters[0]);
+		Assert.Equal("TFirst", vm.GenericParameters[0].Name);
+
+		vm.AddParameter();
+		vm.AddParameter();
+		vm.Parameters[0].Name = "first";
+		vm.Parameters[0].Type = "string";
+		vm.Parameters[1].Name = "second";
+		vm.Parameters[1].Type = "int";
+		vm.MoveParameterUp(vm.Parameters[1]);
+		Assert.Equal("second", vm.Parameters[0].Name);
+		vm.MoveParameterDown(vm.Parameters[0]);
+		Assert.Equal("first", vm.Parameters[0].Name);
+
+		var p0 = vm.Parameters[0];
+		var obsolete = new CustomAttributeRowViewModel { ConstructorType = "System.ObsoleteAttribute" };
+		vm.ApplyCustomAttributeConstructor(obsolete, "System.ObsoleteAttribute", new[] { "System.String" });
+		Assert.Single(obsolete.ConstructorArguments);
+		Assert.Equal("System.String", obsolete.ConstructorArguments[0].Type);
+		obsolete.ConstructorArguments[0].Value = "param-note";
+		obsolete.AddNamedArgument();
+		obsolete.NamedArguments[0].Name = "DiagnosticId";
+		obsolete.NamedArguments[0].Type = "System.String";
+		obsolete.NamedArguments[0].Value = "DN1";
+		p0.CustomAttributes.Add(obsolete);
+		var raw = new CustomAttributeRowViewModel { ConstructorType = "System.Runtime.CompilerServices.CompilerGeneratedAttribute", IsRawData = true, RawDataHex = "01000000" };
+		p0.CustomAttributes.Add(raw);
+
+		var g0 = vm.GenericParameters[0];
+		var gpAttr = new CustomAttributeRowViewModel { ConstructorType = "System.ObsoleteAttribute" };
+		vm.ApplyCustomAttributeConstructor(gpAttr, "System.ObsoleteAttribute", new[] { "System.String" });
+		gpAttr.ConstructorArguments[0].Value = "generic-note";
+		g0.CustomAttributes.Add(gpAttr);
+
+		vm.MethodGenericParameterCountText = "bad";
+		vm.RevalidateNow();
+		Assert.True(vm.HasError);
+		Assert.Contains("generic parameter count", vm.ErrorMessage!, StringComparison.OrdinalIgnoreCase);
+		vm.MethodGenericParameterCountText = "2";
+		vm.RevalidateNow();
+		Assert.False(vm.HasError, vm.ErrorMessage);
+		CapturePng(dialog, "p1-metadata-method-generics-inline-attributes");
+		Assert.True(await dialog.SaveAsync(), vm.ErrorMessage);
+		await WaitForDialogClose(s, dialog);
+
+		var method = assembly.Module.GetTypes().First(t => t.Name == "TaskBoard").Methods.First(m => m.Name == "P1Generics");
+		Assert.NotNull(method.MethodSig);
+		Assert.True((method.MethodSig!.CallingConvention & CallingConvention.Generic) != 0);
+		Assert.Equal(2u, method.MethodSig.GenParamCount);
+		Assert.Equal(new[] { "first", "second" }, method.ParamDefs.Where(p => p.Sequence > 0).OrderBy(p => p.Sequence).Select(p => p.Name?.String).ToArray());
+		var s0 = method.ParamDefs.First(p => p.Name == "first");
+		Assert.Equal(2, s0.CustomAttributes.Count);
+		var savedObsolete = s0.CustomAttributes.First(ca => ca.TypeFullName == "System.ObsoleteAttribute");
+		Assert.NotNull(savedObsolete.Constructor);
+		Assert.Equal("param-note", savedObsolete.ConstructorArguments[0].Value?.ToString());
+		Assert.Contains(savedObsolete.NamedArguments, na => na.Name == "DiagnosticId" && na.Argument.Value?.ToString() == "DN1");
+		var savedRaw = s0.CustomAttributes.First(ca => ca.TypeFullName != "System.ObsoleteAttribute");
+		Assert.Equal("System.Runtime.CompilerServices.CompilerGeneratedAttribute", savedRaw.TypeFullName);
+		Assert.Empty(savedRaw.ConstructorArguments);
+		Assert.Contains(method.GenericParameters, gp => gp.Name == "TFirst" && gp.CustomAttributes.Any(ca => ca.TypeFullName == "System.ObsoleteAttribute"));
+	}
+
+	[AvaloniaFact]
+	public async Task P1_ResourceAssemblyPicker_NetModuleOptions_AndWorkspaceOverrides()
+	{
+		using var s = new Session();
+		var assembly = await s.LoadSampleAsync();
+
+		// Assembly-linked resource populates fields from a loaded workspace assembly.
+		s.SelectType("DnSpy.SampleLibrary.TaskBoard");
+		var resDialog = s.OpenDialog(() => s.Vm.CreateAssemblyLinkedResourceCommand.Execute(null));
+		Assert.True(resDialog.ViewModel.IsResourceAssemblyLinked);
+		resDialog.ViewModel.ResourceName = "linkedByPicker";
+		resDialog.ViewModel.SelectResourceAssembly(assembly);
+		Assert.Equal("DnSpy.SampleLibrary", resDialog.ViewModel.ResourceAssemblyName);
+		Assert.Equal(assembly.Assembly!.Version!.ToString(), resDialog.ViewModel.ResourceAssemblyVersionText);
+		Assert.Equal("", resDialog.ViewModel.ResourceAssemblyCulture);
+		Assert.False(resDialog.ViewModel.HasError, resDialog.ViewModel.ErrorMessage);
+		Assert.True(await resDialog.SaveAsync(), resDialog.ViewModel.ErrorMessage);
+		await WaitForDialogClose(s, resDialog);
+		var linkedNode = assembly.EnumerateAllNodes().FirstOrDefault(n => n.Kind == AssemblyNodeKind.Resource && n.Name == "linkedByPicker");
+		Assert.NotNull(linkedNode);
+		var linked = Assert.IsAssignableFrom<AssemblyLinkedResource>(linkedNode!.MetadataObject);
+		Assert.Equal("DnSpy.SampleLibrary", linked.Assembly!.Name);
+
+		// Add New NetModule options dialog: validation and custom CLR version.
+		s.Vm.AddNewNetModuleToAssemblyCommand.Execute(null);
+		s.WaitJobs();
+		var netDlg = s.Window.ActiveNetModuleOptionsDialog;
+		Assert.NotNull(netDlg);
+		try
+		{
+			netDlg!.NameText = "";
+			Assert.False(netDlg.CanCreate);
+			Assert.Contains("empty", netDlg.ValidationError!, StringComparison.OrdinalIgnoreCase);
+			netDlg.NameText = "P1Extra.netmodule";
+			netDlg.MvidText = "not-a-guid";
+			Assert.False(netDlg.CanCreate);
+			var mvid = Guid.NewGuid();
+			netDlg.MvidText = mvid.ToString();
+			netDlg.ClrVersionIndex = 2;
+			Assert.Equal(ClrVersion.CLR20, netDlg.ClrVersion);
+			Assert.True(netDlg.CanCreate, netDlg.ValidationError);
+			CapturePng(netDlg, "p1-netmodule-options-dialog");
+			Assert.True(await netDlg.CreateAsync(), netDlg.ValidationError);
+			Assert.True(netDlg.Created);
+			Assert.Equal(2, assembly.Modules.Count);
+			var added = assembly.Modules[1];
+			Assert.Equal("P1Extra.netmodule", added.Name?.String);
+			Assert.Equal(mvid, added.Mvid);
+			Assert.Equal("v2.0.50727", added.RuntimeVersion);
+		}
+		finally
+		{
+			if (netDlg.IsVisible) netDlg.Close();
+			Dispatcher.UIThread.RunJobs();
+		}
+		// Duplicate netmodule name is rejected by the options dialog.
+		var dupDlg = new NetModuleOptionsDialog(s.Vm, assembly);
+		try
+		{
+			dupDlg.NameText = "P1Extra.netmodule";
+			dupDlg.MvidText = Guid.NewGuid().ToString();
+			Assert.False(dupDlg.CanCreate);
+			Assert.Contains("already exists", dupDlg.ValidationError!, StringComparison.OrdinalIgnoreCase);
+		}
+		finally
+		{
+			if (dupDlg.IsVisible) dupDlg.Close();
+			Dispatcher.UIThread.RunJobs();
+		}
+
+		// Imported external override target from another loaded workspace assembly.
+		var other = s.Vm.Workspace.CreateAssembly("P1External", Path.Combine(s.TempDir, "P1External.dll"));
+		var extType = new MetadataEditor().CreateType(other, new TypeDefOptions { Namespace = "External", Name = "Api", BaseType = "System.Object" });
+		Assert.True(extType.Success, extType.Error);
+		Assert.True(new MetadataEditor().CreateMethod(other, extType.Token!.Value, new MethodDefOptions
+		{
+			Name = "ExternalTarget",
+			Attributes = MethodAttributes.Public | MethodAttributes.Virtual | MethodAttributes.HideBySig,
+			ReturnType = "void",
+		}).Success);
+		var boardNode = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+		s.SelectNode(boardNode);
+		var methodNode = boardNode.GetChildren().First(n => n.Kind == AssemblyNodeKind.Method && n.Name == "Classify");
+		s.SelectNode(methodNode);
+		var editDialog = s.OpenDialog(() => s.Vm.EditMethodMetadataCommand.Execute(null));
+		editDialog.ViewModel.AddMethodOverride();
+		var externalChoice = editDialog.ViewModel.DeclarationChoices.FirstOrDefault(c => c.IsExternal && c.MemberName == "ExternalTarget");
+		Assert.NotNull(externalChoice);
+		Assert.Equal("P1External", externalChoice!.ParentAssemblyName);
+		Assert.Equal("External.Api", externalChoice.ParentType);
+		editDialog.ViewModel.MethodOverrides[0].Declaration = externalChoice;
+		editDialog.ViewModel.RevalidateNow();
+		Assert.False(editDialog.ViewModel.HasError, editDialog.ViewModel.ErrorMessage);
+		Assert.True(await editDialog.SaveAsync(), editDialog.ViewModel.ErrorMessage);
+		await WaitForDialogClose(s, editDialog);
+		var updated = assembly.Module.GetTypes().First(t => t.Name == "TaskBoard").Methods.First(m => m.Name == "Classify");
+		Assert.Contains(updated.Overrides, ov => ov.MethodDeclaration.Name == "ExternalTarget" && ov.MethodDeclaration.DeclaringType?.FullName == "External.Api");
+	}
+
 }

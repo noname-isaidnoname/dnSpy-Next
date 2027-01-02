@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>PresentationFramework</AssemblyName>
+    <RootNamespace>System.Windows</RootNamespace>
+  </PropertyGroup>
+</Project>

@@ -77,8 +77,9 @@ public partial class StringReferencesDialog : Window
 		_assembly = assembly ?? throw new ArgumentNullException(nameof(assembly));
 		_panel = new StringSearcherPanelViewModel(_vm);
 		_panel.SetScope(assembly);
-		Title = $"Find String References in Module — {assembly.Name}";
-		HeaderText.Text = $"Find String References in Module — {assembly.Name}";
+		var title = string.Format(Localization.T("Find String References in Module — {0}"), assembly.Name);
+		Title = title;
+		HeaderText.Text = title;
 		Opened += async (_, _) =>
 		{
 			QueryBox.Focus();
@@ -128,7 +129,7 @@ public partial class StringReferencesDialog : Window
 	{
 		MenuItem Item(string header, Action action, KeyGesture? gesture = null)
 		{
-			var item = new MenuItem { Header = header };
+			var item = new MenuItem { Header = Localization.T(header) };
 			if (gesture is not null)
 				item.InputGesture = gesture;
 			item.Click += (_, _) => action();
@@ -204,7 +205,7 @@ public partial class StringReferencesDialog : Window
 		var info = SelectedResult.Info;
 		var ok = await _panel.OpenReferenceAsync(info, newTab);
 		if (!ok)
-			_vm.StatusMessage = "The containing member for this string reference was not found.";
+			_vm.StatusMessage = Localization.T("The containing member for this string reference was not found.");
 		return ok;
 	}
 

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Interactivity;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
 using dnlib.DotNet;
@@ -99,7 +100,7 @@ public partial class MetadataEditorDialog : Window
 			var result = await _main.ApplyMetadataDialogAsync(_assembly, ViewModel);
 			if (!result.Success)
 			{
-				ViewModel.SetError(result.Error ?? "Metadata edit failed.");
+				ViewModel.SetError(result.Error ?? Localization.T("Metadata edit failed."));
 				return false;
 			}
 			Close(true);
@@ -128,6 +129,167 @@ public partial class MetadataEditorDialog : Window
 	{
 		if (ViewModel is not null && sender is Control { DataContext: ParameterRowViewModel row })
 			ViewModel.RemoveParameter(row);
+	}
+
+	private void MoveParameterUp_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is not null && sender is Control { DataContext: ParameterRowViewModel row })
+		{
+			ViewModel.MoveParameterUp(row);
+			ViewModel.RevalidateNow();
+		}
+	}
+
+	private void MoveParameterDown_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is not null && sender is Control { DataContext: ParameterRowViewModel row })
+		{
+			ViewModel.MoveParameterDown(row);
+			ViewModel.RevalidateNow();
+		}
+	}
+
+	private async void BrowseParameterType_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is null || _assembly is null || sender is not Control { DataContext: ParameterRowViewModel row })
+			return;
+		var owner = ViewModel.GetSignatureOwnerContext();
+		var result = await SignatureEditorDialogs.PickTypeSigAsync(this, _assembly, row.Type, owner.OwnerType, owner.OwnerMethod,
+			ViewModel.ActiveModule, allowVoid: false, title: Localization.T("Pick Parameter Type"));
+		if (!string.IsNullOrWhiteSpace(result))
+		{
+			row.Type = result!;
+			ViewModel.RevalidateNow();
+		}
+	}
+
+	private async void PickParameterAttributeConstructor_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is null || sender is not Control { DataContext: CustomAttributeRowViewModel row })
+			return;
+		var choice = await PickConstructorAsync(row);
+		if (choice is not null)
+		{
+			await ApplyConstructorChoiceAsync(row, choice);
+			ViewModel.RevalidateNow();
+		}
+	}
+
+	private async void PickGenericParamAttributeConstructor_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is null || sender is not Control { DataContext: CustomAttributeRowViewModel row })
+			return;
+		var choice = await PickConstructorAsync(row);
+		if (choice is not null)
+		{
+			await ApplyConstructorChoiceAsync(row, choice);
+			ViewModel.RevalidateNow();
+		}
+	}
+
+	private async void PickArgumentType_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is null || _assembly is null || sender is not Control { DataContext: CustomAttributeArgumentRowViewModel arg })
+			return;
+		var result = await SignatureEditorDialogs.PickTypeSigAsync(this, _assembly, arg.Type, module: ViewModel.ActiveModule, allowVoid: false, title: Localization.T("Pick Argument Type"));
+		if (!string.IsNullOrWhiteSpace(result))
+		{
+			arg.Type = result!;
+			(arg.Owner as CustomAttributeRowViewModel)?.RefreshDisplayText();
+			ViewModel.RevalidateNow();
+		}
+	}
+
+	private async void PickNamedArgumentType_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is null || _assembly is null || sender is not Control { DataContext: CustomAttributeNamedArgumentRowViewModel arg })
+			return;
+		var result = await SignatureEditorDialogs.PickTypeSigAsync(this, _assembly, arg.Type, module: ViewModel.ActiveModule, allowVoid: false, title: Localization.T("Pick Named Argument Type"));
+		if (!string.IsNullOrWhiteSpace(result))
+		{
+			arg.Type = result!;
+			(arg.Owner as CustomAttributeRowViewModel)?.RefreshDisplayText();
+			ViewModel.RevalidateNow();
+		}
+	}
+
+	private async void PickNamedArgumentEnum_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is null || sender is not Control { DataContext: CustomAttributeNamedArgumentRowViewModel arg })
+			return;
+		await PickEnumValueCoreAsync(arg.Type, name => { arg.Value = name; (arg.Owner as CustomAttributeRowViewModel)?.RefreshDisplayText(); });
+	}
+
+	private void AddParameterAttributeNamedArgument_Click(object? sender, RoutedEventArgs e)
+	{
+		if (sender is Control { DataContext: CustomAttributeRowViewModel ca })
+		{
+			ca.AddNamedArgument();
+			ca.RefreshDisplayText();
+			ViewModel?.RevalidateNow();
+		}
+	}
+
+	private void RemoveParameterAttributeNamedArgument_Click(object? sender, RoutedEventArgs e)
+	{
+		if (sender is Control { DataContext: CustomAttributeNamedArgumentRowViewModel arg } && arg.Owner is CustomAttributeRowViewModel ca)
+		{
+			ca.RemoveNamedArgument(arg);
+			ca.RefreshDisplayText();
+			ViewModel?.RevalidateNow();
+		}
+	}
+
+	private void AddGenericParamAttributeNamedArgument_Click(object? sender, RoutedEventArgs e)
+	{
+		if (sender is Control { DataContext: CustomAttributeRowViewModel ca })
+		{
+			ca.AddNamedArgument();
+			ca.RefreshDisplayText();
+			ViewModel?.RevalidateNow();
+		}
+	}
+
+	private void RemoveGenericParamAttributeNamedArgument_Click(object? sender, RoutedEventArgs e)
+	{
+		if (sender is Control { DataContext: CustomAttributeNamedArgumentRowViewModel arg } && arg.Owner is CustomAttributeRowViewModel ca)
+		{
+			ca.RemoveNamedArgument(arg);
+			ca.RefreshDisplayText();
+			ViewModel?.RevalidateNow();
+		}
+	}
+
+	private void MoveGenericParamUp_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is not null && sender is Control { DataContext: GenericParamRowViewModel row })
+		{
+			ViewModel.MoveGenericParamUp(row);
+			ViewModel.RevalidateNow();
+		}
+	}
+
+	private void MoveGenericParamDown_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is not null && sender is Control { DataContext: GenericParamRowViewModel row })
+		{
+			ViewModel.MoveGenericParamDown(row);
+			ViewModel.RevalidateNow();
+		}
+	}
+
+	private async void BrowseGenericParamKind_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is null || _assembly is null || sender is not Control { DataContext: GenericParamRowViewModel row })
+			return;
+		var owner = ViewModel.GetSignatureOwnerContext();
+		var result = await SignatureEditorDialogs.PickTypeDefOrRefAsync(this, _assembly, row.KindText, owner.OwnerType, owner.OwnerMethod,
+			ViewModel.ActiveModule, Localization.T("Pick Generic Parameter Kind"));
+		if (!string.IsNullOrWhiteSpace(result))
+		{
+			row.KindText = result!;
+			ViewModel.RevalidateNow();
+		}
 	}
 
 	private void AddParameterAttribute_Click(object? sender, RoutedEventArgs e)
@@ -202,15 +364,22 @@ public partial class MetadataEditorDialog : Window
 
 	private async void PickEnumValue_Click(object? sender, RoutedEventArgs e)
 	{
-		if (ViewModel is null || _assembly is null || sender is not Control { DataContext: CustomAttributeArgumentRowViewModel arg })
+		if (ViewModel is null || sender is not Control { DataContext: CustomAttributeArgumentRowViewModel arg })
 			return;
-		var typeName = (arg.Type ?? "").Trim();
+		await PickEnumValueCoreAsync(arg.Type, name => { arg.Value = name; (arg.Owner as CustomAttributeRowViewModel)?.RefreshDisplayText(); });
+	}
+
+	private async Task PickEnumValueCoreAsync(string? currentType, Action<string> setValue)
+	{
+		if (ViewModel is null || _assembly is null)
+			return;
+		var typeName = (currentType ?? "").Trim();
 		if (typeName.Length == 0)
 			return;
 		var td = FindEnumType(typeName);
 		if (td is null || !td.IsEnum)
 		{
-			ViewModel.SetError($"Type '{typeName}' is not an enum.");
+			ViewModel.SetError(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Type '{0}' is not an enum."), typeName));
 			return;
 		}
 		var entries = new List<(string Name, string Display)>();
@@ -218,7 +387,7 @@ public partial class MetadataEditorDialog : Window
 			entries.Add((f.Name?.String ?? "", $"{f.Name} = {ConstantValueParser.FormatConstant(f.Constant?.Value)}"));
 		if (entries.Count == 0)
 		{
-			ViewModel.SetError($"Enum '{typeName}' has no members.");
+			ViewModel.SetError(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Enum '{0}' has no members."), typeName));
 			return;
 		}
 		var list = new ListBox
@@ -227,8 +396,8 @@ public partial class MetadataEditorDialog : Window
 			Height = 220,
 			Margin = new Thickness(8),
 		};
-		var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
-		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
+		var ok = new Button { Content = Localization.T("OK"), MinWidth = 84, IsDefault = true };
+		var cancel = new Button { Content = Localization.T("Cancel"), MinWidth = 84, IsCancel = true };
 		var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(8) };
 		buttons.Children.Add(cancel);
 		buttons.Children.Add(ok);
@@ -237,7 +406,7 @@ public partial class MetadataEditorDialog : Window
 		stack.Children.Add(buttons);
 		var win = new Window
 		{
-			Title = "Pick Enum Value",
+			Title = Localization.T("Pick Enum Value"),
 			Width = 340,
 			SizeToContent = SizeToContent.Height,
 			CanResize = false,
@@ -253,7 +422,7 @@ public partial class MetadataEditorDialog : Window
 		var idx = list.SelectedIndex;
 		if (idx >= 0 && idx < entries.Count)
 		{
-			arg.Value = entries[idx].Name;
+			setValue(entries[idx].Name);
 			ViewModel.RevalidateNow();
 		}
 	}
@@ -425,11 +594,16 @@ public partial class MetadataEditorDialog : Window
 
 	private async void BrowseInterfaceType_Click(object? sender, RoutedEventArgs e)
 	{
-		if (ViewModel is null || sender is not Control { DataContext: InterfaceRowViewModel row })
+		if (ViewModel is null || _assembly is null || sender is not Control { DataContext: InterfaceRowViewModel row })
 			return;
-		var result = await PickTypeAsync(row.TypeName);
+		var owner = ViewModel.GetSignatureOwnerContext();
+		var result = await SignatureEditorDialogs.PickTypeDefOrRefAsync(this, _assembly, row.TypeName, owner.OwnerType, owner.OwnerMethod,
+			ViewModel.ActiveModule, Localization.T("Pick Interface Type"));
 		if (!string.IsNullOrWhiteSpace(result))
-			row.TypeName = result;
+		{
+			row.TypeName = result!;
+			ViewModel.RevalidateNow();
+		}
 	}
 
 	private void AddInterfaceAttribute_Click(object? sender, RoutedEventArgs e)
@@ -456,6 +630,88 @@ public partial class MetadataEditorDialog : Window
 		}
 		return null;
 	}
+
+	private async void PickResourceAssembly_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is null)
+			return;
+		var items = new List<ResourceAssemblyChoice>();
+		if (_main is not null)
+		{
+			foreach (var asm in _main.Workspace.Assemblies)
+			{
+				if (asm.Assembly is null)
+					continue;
+				items.Add(new ResourceAssemblyChoice(asm, null, asm.FullAssemblyName));
+			}
+		}
+		try
+		{
+			foreach (var asmRef in (ViewModel.ActiveModule ?? _assembly?.Module)?.GetAssemblyRefs() ?? Enumerable.Empty<AssemblyRef>())
+			{
+				if (string.IsNullOrWhiteSpace(asmRef.Name?.String))
+					continue;
+				if (items.Any(i => i.Assembly is { Assembly: { } a } && string.Equals(a.Name?.String, asmRef.Name?.String, StringComparison.OrdinalIgnoreCase)))
+					continue;
+				items.Add(new ResourceAssemblyChoice(null, asmRef, asmRef.FullName));
+			}
+		}
+		catch
+		{
+		}
+		if (items.Count == 0)
+		{
+			ViewModel.SetError(Localization.T("No loaded assemblies or assembly references are available to pick from."));
+			return;
+		}
+		var list = new ListBox
+		{
+			ItemsSource = items.Select(i => i.Display).ToList(),
+			Height = 240,
+			Margin = new Thickness(8),
+		};
+		var ok = new Button { Content = Localization.T("OK"), MinWidth = 84, IsDefault = true };
+		var cancel = new Button { Content = Localization.T("Cancel"), MinWidth = 84, IsCancel = true };
+		var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(8) };
+		buttons.Children.Add(cancel);
+		buttons.Children.Add(ok);
+		var stack = new StackPanel();
+		stack.Children.Add(list);
+		stack.Children.Add(buttons);
+		var win = new Window
+		{
+			Title = Localization.T("Pick Assembly"),
+			Width = 520,
+			SizeToContent = SizeToContent.Height,
+			CanResize = false,
+			WindowStartupLocation = WindowStartupLocation.CenterOwner,
+			Content = stack,
+		};
+		ok.Click += (_, _) => win.Close(true);
+		cancel.Click += (_, _) => win.Close(false);
+		list.DoubleTapped += (_, _) => win.Close(true);
+		var accepted = await win.ShowDialog<bool?>(this);
+		if (accepted != true || list.SelectedIndex < 0 || list.SelectedIndex >= items.Count)
+			return;
+		var chosen = items[list.SelectedIndex];
+		if (chosen.Assembly is not null)
+		{
+			ViewModel.SelectResourceAssembly(chosen.Assembly);
+		}
+		else if (chosen.Reference is { } asmRef)
+		{
+			ViewModel.ResourceAssemblyName = asmRef.Name?.String ?? "";
+			ViewModel.ResourceAssemblyVersionText = asmRef.Version?.ToString() ?? "0.0.0.0";
+			ViewModel.ResourceAssemblyCulture = asmRef.Culture?.String ?? "";
+			var token = asmRef.PublicKeyOrToken is PublicKeyToken pkt ? pkt.Data
+				: asmRef.PublicKeyOrToken is PublicKey pk ? pk.Token.Data
+				: Array.Empty<byte>();
+			ViewModel.ResourceAssemblyTokenHex = token is { Length: > 0 } ? MetadataOptionParsing.FormatHex(token) : "";
+		}
+		ViewModel.RevalidateNow();
+	}
+
+	private sealed record ResourceAssemblyChoice(LoadedAssembly? Assembly, AssemblyRef? Reference, string Display);
 
 	// ---------------------------------------------------------------------
 	// Custom attributes
@@ -613,7 +869,7 @@ public partial class MetadataEditorDialog : Window
 	{
 		if (_main is null || ViewModel is null)
 			return;
-		var files = await _main.Dialogs.PickFilesAsync("Open Public Key File");
+		var files = await _main.Dialogs.PickFilesAsync(Localization.T("Open Public Key File"));
 		if (files is null || files.Length == 0)
 			return;
 		try
@@ -624,7 +880,7 @@ public partial class MetadataEditorDialog : Window
 		}
 		catch (Exception ex)
 		{
-			await _main.Dialogs.ShowMessageAsync("Open Public Key File", ex.Message, isError: true);
+			await _main.Dialogs.ShowMessageAsync(Localization.T("Open Public Key File"), ex.Message, isError: true);
 		}
 	}
 
@@ -650,7 +906,27 @@ public partial class MetadataEditorDialog : Window
 
 	private async Task ApplyPickedTypeAsync(string tag, string current)
 	{
-		var result = await PickTypeAsync(current);
+		if (_assembly is null || ViewModel is null)
+			return;
+		var owner = ViewModel.GetSignatureOwnerContext();
+		string? result;
+		if (tag == "Base" || tag == "Event")
+		{
+			result = await SignatureEditorDialogs.PickTypeDefOrRefAsync(this, _assembly, current, owner.OwnerType, owner.OwnerMethod,
+				ViewModel.ActiveModule, tag == "Base" ? Localization.T("Pick Base Type") : Localization.T("Pick Event Handler Type"));
+		}
+		else
+		{
+			var title = tag switch
+			{
+				"Return" => Localization.T("Pick Return Type"),
+				"Field" => Localization.T("Pick Field Type"),
+				"Property" => Localization.T("Pick Property Type"),
+				_ => Localization.T("Pick Type"),
+			};
+			result = await SignatureEditorDialogs.PickTypeSigAsync(this, _assembly, current, owner.OwnerType, owner.OwnerMethod,
+				ViewModel.ActiveModule, allowVoid: tag == "Return", title: title);
+		}
 		if (string.IsNullOrWhiteSpace(result) || ViewModel is null)
 			return;
 		switch (tag)
@@ -661,16 +937,6 @@ public partial class MetadataEditorDialog : Window
 		case "Property": ViewModel.PropertyTypeText = result; break;
 		case "Event": ViewModel.EventTypeText = result; break;
 		}
-	}
-
-	private async Task<string?> PickTypeAsync(string? current)
-	{
-		if (_assembly is null)
-			return null;
-		var dialog = new TypePickerDialog(_assembly.Module, current);
-		if (dialog.ViewModel is null)
-			return null;
-		var result = await dialog.ShowDialog<string?>(this);
-		return result;
+		ViewModel.RevalidateNow();
 	}
 }

@@ -8,6 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using Avalonia.Input.Platform;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
@@ -55,14 +56,78 @@ public sealed class ReplEditorView : UserControl
 	public static readonly StyledProperty<bool> ConvertTabsToSpacesProperty =
 		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(ConvertTabsToSpaces), false);
 
+	public static readonly StyledProperty<bool> UseVirtualSpaceProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(UseVirtualSpace), false);
+	public static readonly StyledProperty<bool> HorizontalScrollBarProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(HorizontalScrollBar), true);
+	public static readonly StyledProperty<bool> VerticalScrollBarProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(VerticalScrollBar), true);
+	public static readonly StyledProperty<bool> DisplayUrlsAsHyperlinksProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(DisplayUrlsAsHyperlinks), true);
+	public static readonly StyledProperty<bool> LineSeparatorsProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(LineSeparators), true);
+	public static readonly StyledProperty<bool> ShowBlockStructureProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(ShowBlockStructure), true);
+	public static readonly StyledProperty<int> BlockStructureLineKindProperty =
+		AvaloniaProperty.Register<ReplEditorView, int>(nameof(BlockStructureLineKind), 3, coerce: (_, v) => Math.Clamp(v, 0, 4));
+	public static readonly StyledProperty<bool> SelectionMarginProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(SelectionMargin), true);
+	public static readonly StyledProperty<bool> GlyphMarginProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(GlyphMargin), true);
+	public static readonly StyledProperty<bool> ShowZoomControlProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(ShowZoomControl), true);
+	public static readonly StyledProperty<bool> WordWrapVisualGlyphsProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(WordWrapVisualGlyphs), true);
+	public static readonly StyledProperty<bool> HighlightReferencesProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(HighlightReferences), true);
+	public static readonly StyledProperty<bool> HighlightRelatedKeywordsProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(HighlightRelatedKeywords), true);
+	public static readonly StyledProperty<bool> BraceMatchingProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(BraceMatching), true);
+	public static readonly StyledProperty<bool> CompressEmptyOrWhitespaceLinesProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(CompressEmptyOrWhitespaceLines), false);
+	public static readonly StyledProperty<bool> CompressNonLetterLinesProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(CompressNonLetterLines), false);
+	public static readonly StyledProperty<bool> MinimumLineSpacingProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(MinimumLineSpacing), false);
+	public static readonly StyledProperty<bool> CutOrCopyBlankLineIfNoSelectionProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(CutOrCopyBlankLineIfNoSelection), true);
+	public static readonly StyledProperty<bool> ForceClearTypeIfNeededProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(ForceClearTypeIfNeeded), false);
+
+	private static readonly string[][] RelatedKeywordGroups =
+	[
+		["return", "yield"],
+		["async", "await"],
+		["try", "catch", "finally"],
+		["if", "else"],
+		["switch", "case", "default"],
+		["do", "while"],
+		["foreach", "for", "while"],
+		["public", "private", "protected", "internal"],
+		["class", "struct", "interface", "record", "enum"],
+		["get", "set", "init", "add", "remove"],
+		["using", "namespace"],
+		["break", "continue"],
+	];
+
+
 	private readonly TextEditor _editor;
 	private readonly ReplColorizer _colorizer;
+	private readonly ReplExtraColorizer _extraColorizer;
+	private string? _caretWord;
+	private string? _relatedKeyword;
+	private HashSet<int>? _braceHighlightLines;
+	private Dictionary<int, List<int>>? _braceHighlightColumns;
+	private readonly ReplBackgroundRenderer _backgroundRenderer;
+	private readonly ReplLineSeparatorRenderer _lineSeparatorRenderer;
 	private HighlightedDocument _highlighted;
 	private IBrush[] _tokenBrushes = Array.Empty<IBrush>();
 	private IBrush _plainBrush = new ImmutableSolidColorBrush(Colors.White);
 	private bool _initialized;
 	private bool _syncingFromProperty;
 	private bool _syncingFromEditor;
+	private EventHandler? _backgroundImageChangedHandler;
 	private DispatcherTimer? _semanticTimer;
 	private IReadOnlyList<HighlightedSpan>[]? _semanticSpans;
 	private int _semanticGeneration;
@@ -81,6 +146,7 @@ public sealed class ReplEditorView : UserControl
 
 		_highlighted = HighlightedDocument.Create(string.Empty, CodeLanguage.CSharp);
 		_colorizer = new ReplColorizer(this);
+		_extraColorizer = new ReplExtraColorizer(this);
 		_editor = new TextEditor
 		{
 			FontFamily = ParseFontFamily(EditorFontFamily),
@@ -104,10 +170,104 @@ public sealed class ReplEditorView : UserControl
 			},
 		};
 		_editor.TextArea.TextView.LineTransformers.Add(_colorizer);
+		_editor.TextArea.TextView.LineTransformers.Add(_extraColorizer);
+		_editor.TextArea.Caret.PositionChanged += (_, _) => { RefreshReplHighlights(); _editor.TextArea?.TextView?.Redraw(); };
+		_backgroundRenderer = new ReplBackgroundRenderer();
+		_lineSeparatorRenderer = new ReplLineSeparatorRenderer(this);
+		_editor.TextArea.TextView.BackgroundRenderers.Add(_backgroundRenderer);
+		_editor.TextArea.TextView.BackgroundRenderers.Add(_lineSeparatorRenderer);
 		_editor.Document.TextChanged += OnDocumentTextChanged;
 		Content = _editor;
+		AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
 		ApplyTheme();
+		ApplyMargins();
+		ApplyTextRenderingMode();
 		_initialized = true;
+	}
+
+	private void ApplyTextRenderingMode()
+	{
+		var mode = ForceClearTypeIfNeeded ? TextRenderingMode.SubpixelAntialias : TextRenderingMode.Unspecified;
+		TextOptions.SetTextRenderingMode(this, mode);
+		if (_editor is not null)
+			TextOptions.SetTextRenderingMode(_editor, mode);
+	}
+
+	private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
+	{
+		if (!_initialized)
+			return;
+		bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+		bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+		bool alt = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
+		if (ctrl && !shift && !alt && e.Key is Key.C or Key.X && _editor.SelectionLength == 0)
+		{
+			if (e.Key == Key.C)
+				Copy();
+			else
+				Cut();
+			e.Handled = true;
+		}
+	}
+
+	private void RefreshReplHighlights()
+	{
+		_caretWord = null;
+		_relatedKeyword = null;
+		_braceHighlightLines = null;
+		_braceHighlightColumns = null;
+		var doc = _editor.Document;
+		if (doc is null || doc.TextLength == 0)
+			return;
+		int offset = Math.Clamp(_editor.CaretOffset, 0, doc.TextLength);
+		var location = doc.GetLocation(offset);
+		var dl = doc.GetLineByNumber(Math.Clamp(location.Line, 1, doc.LineCount));
+		string text = doc.GetText(dl.Offset, dl.Length);
+		int index = Math.Clamp(location.Column - 1, 0, text.Length);
+		int wordStart = index;
+		while (wordStart > 0 && (char.IsLetterOrDigit(text[wordStart - 1]) || text[wordStart - 1] == '_'))
+			wordStart--;
+		int wordEnd = wordStart;
+		while (wordEnd < text.Length && (char.IsLetterOrDigit(text[wordEnd]) || text[wordEnd] == '_'))
+			wordEnd++;
+		if (wordEnd > wordStart)
+		{
+			var word = text[wordStart..wordEnd];
+			if (HighlightReferences)
+				_caretWord = word;
+			if (HighlightRelatedKeywords)
+			{
+				foreach (var group in RelatedKeywordGroups)
+				{
+					if (group.Contains(word)) { _relatedKeyword = word; break; }
+				}
+			}
+		}
+		if (BraceMatching)
+		{
+			var lines = new List<string>(doc.LineCount);
+			for (int n = 1; n <= doc.LineCount; n++)
+			{
+				var l = doc.GetLineByNumber(n);
+				lines.Add(doc.GetText(l.Offset, l.Length));
+			}
+			var matcher = BraceMatcher.Build(lines, CodeLanguage.CSharp);
+			int zcol = Math.Clamp(location.Column - 1, 0, Math.Max(0, text.Length - 1));
+			if (matcher.TryGetPairAt(location.Line, zcol, out var pair) ||
+				(zcol > 0 && matcher.TryGetPairAt(location.Line, zcol - 1, out pair)))
+			{
+				_braceHighlightLines = new HashSet<int> { pair.Open.Line + 1, pair.Close.Line + 1 };
+				_braceHighlightColumns = new Dictionary<int, List<int>>();
+				void Add(int ln, int col)
+				{
+					if (!_braceHighlightColumns.TryGetValue(ln, out var cols))
+						_braceHighlightColumns[ln] = cols = new List<int>();
+					cols.Add(col);
+				}
+				Add(pair.Open.Line + 1, pair.Open.Column);
+				Add(pair.Close.Line + 1, pair.Close.Column);
+			}
+		}
 	}
 
 	/// <summary>The underlying AvaloniaEdit context menu (parent views can supply REPL commands).</summary>
@@ -180,17 +340,135 @@ public sealed class ReplEditorView : UserControl
 		set => _editor.IsReadOnly = value;
 	}
 
+	public bool UseVirtualSpace { get => GetValue(UseVirtualSpaceProperty); set => SetValue(UseVirtualSpaceProperty, value); }
+	public bool HorizontalScrollBar { get => GetValue(HorizontalScrollBarProperty); set => SetValue(HorizontalScrollBarProperty, value); }
+	public bool VerticalScrollBar { get => GetValue(VerticalScrollBarProperty); set => SetValue(VerticalScrollBarProperty, value); }
+	public bool DisplayUrlsAsHyperlinks { get => GetValue(DisplayUrlsAsHyperlinksProperty); set => SetValue(DisplayUrlsAsHyperlinksProperty, value); }
+	public bool LineSeparators { get => GetValue(LineSeparatorsProperty); set => SetValue(LineSeparatorsProperty, value); }
+	public bool ShowBlockStructure { get => GetValue(ShowBlockStructureProperty); set => SetValue(ShowBlockStructureProperty, value); }
+	public int BlockStructureLineKind { get => GetValue(BlockStructureLineKindProperty); set => SetValue(BlockStructureLineKindProperty, value); }
+	public bool SelectionMargin { get => GetValue(SelectionMarginProperty); set => SetValue(SelectionMarginProperty, value); }
+	public bool GlyphMargin { get => GetValue(GlyphMarginProperty); set => SetValue(GlyphMarginProperty, value); }
+	public bool ShowZoomControl { get => GetValue(ShowZoomControlProperty); set => SetValue(ShowZoomControlProperty, value); }
+	public bool WordWrapVisualGlyphs { get => GetValue(WordWrapVisualGlyphsProperty); set => SetValue(WordWrapVisualGlyphsProperty, value); }
+	public bool HighlightReferences { get => GetValue(HighlightReferencesProperty); set => SetValue(HighlightReferencesProperty, value); }
+	public bool HighlightRelatedKeywords { get => GetValue(HighlightRelatedKeywordsProperty); set => SetValue(HighlightRelatedKeywordsProperty, value); }
+	public bool BraceMatching { get => GetValue(BraceMatchingProperty); set => SetValue(BraceMatchingProperty, value); }
+	public bool CompressEmptyOrWhitespaceLines { get => GetValue(CompressEmptyOrWhitespaceLinesProperty); set => SetValue(CompressEmptyOrWhitespaceLinesProperty, value); }
+	public bool CompressNonLetterLines { get => GetValue(CompressNonLetterLinesProperty); set => SetValue(CompressNonLetterLinesProperty, value); }
+	public bool MinimumLineSpacing { get => GetValue(MinimumLineSpacingProperty); set => SetValue(MinimumLineSpacingProperty, value); }
+	public bool CutOrCopyBlankLineIfNoSelection { get => GetValue(CutOrCopyBlankLineIfNoSelectionProperty); set => SetValue(CutOrCopyBlankLineIfNoSelectionProperty, value); }
+	public bool ForceClearTypeIfNeeded { get => GetValue(ForceClearTypeIfNeededProperty); set => SetValue(ForceClearTypeIfNeededProperty, value); }
+
+	/// <summary>Applies the full persisted REPL editor options snapshot.</summary>
+	public void ApplyOptions(bool useVirtualSpace, bool horizontalScrollBar, bool verticalScrollBar, bool displayUrlsAsHyperlinks,
+		bool lineSeparators, bool showBlockStructure, int blockStructureLineKind, bool selectionMargin, bool glyphMargin,
+		bool wordWrapVisualGlyphs, bool highlightReferences, bool highlightRelatedKeywords, bool braceMatching,
+		bool compressEmptyOrWhitespaceLines, bool compressNonLetterLines, bool minimumLineSpacing)
+	{
+		UseVirtualSpace = useVirtualSpace;
+		HorizontalScrollBar = horizontalScrollBar;
+		VerticalScrollBar = verticalScrollBar;
+		DisplayUrlsAsHyperlinks = displayUrlsAsHyperlinks;
+		LineSeparators = lineSeparators;
+		ShowBlockStructure = showBlockStructure;
+		BlockStructureLineKind = Math.Clamp(blockStructureLineKind, 0, 4);
+		SelectionMargin = selectionMargin;
+		GlyphMargin = glyphMargin;
+		WordWrapVisualGlyphs = wordWrapVisualGlyphs;
+		HighlightReferences = highlightReferences;
+		HighlightRelatedKeywords = highlightRelatedKeywords;
+		BraceMatching = braceMatching;
+		CompressEmptyOrWhitespaceLines = compressEmptyOrWhitespaceLines;
+		CompressNonLetterLines = compressNonLetterLines;
+		MinimumLineSpacing = minimumLineSpacing;
+		if (_editor.Options is { } options)
+		{
+			options.EnableVirtualSpace = useVirtualSpace;
+			options.EnableHyperlinks = displayUrlsAsHyperlinks;
+		}
+		_editor.HorizontalScrollBarVisibility = horizontalScrollBar ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+		_editor.VerticalScrollBarVisibility = verticalScrollBar ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+		ApplyTextRenderingMode();
+		_editor.TextArea?.TextView?.Redraw();
+	}
+
 	public event EventHandler? TextModified;
 
 	public void FocusEditor() => _editor.TextArea.Focus();
 
 	public void SelectAll() => _editor.SelectAll();
 
+	public void SelectCurrentWord()
+	{
+		var doc = _editor.Document;
+		if (doc is null)
+			return;
+		string text = doc.Text;
+		int pos = Math.Clamp(_editor.CaretOffset, 0, text.Length);
+		static bool IsWordChar(char c) => char.IsLetterOrDigit(c) || c == '_';
+		if (pos < text.Length && !IsWordChar(text[pos]) && pos > 0 && IsWordChar(text[pos - 1]))
+			pos--;
+		if (pos >= text.Length || !IsWordChar(text[pos]))
+			return;
+		int start = pos;
+		while (start > 0 && IsWordChar(text[start - 1])) start--;
+		int end = pos;
+		while (end < text.Length && IsWordChar(text[end])) end++;
+		_editor.Select(start, end - start);
+		_editor.CaretOffset = end;
+	}
+
 	public string GetSelectionText() => _editor.SelectedText ?? "";
 
-	public void Copy() => _editor.Copy();
+	public void Copy()
+	{
+		if (_editor.SelectionLength == 0)
+		{
+			if (!TryCopyCurrentLine(cut: false))
+				return;
+			return;
+		}
+		_editor.Copy();
+	}
 
-	public void Cut() => _editor.Cut();
+	public void Cut()
+	{
+		if (_editor.SelectionLength == 0)
+		{
+			TryCopyCurrentLine(cut: true);
+			return;
+		}
+		_editor.Cut();
+	}
+
+	private bool TryCopyCurrentLine(bool cut)
+	{
+		var doc = _editor.Document;
+		if (doc is null || doc.TextLength == 0)
+			return false;
+		int offset = Math.Clamp(_editor.CaretOffset, 0, doc.TextLength);
+		var line = doc.GetLineByOffset(offset);
+		string text = doc.GetText(line.Offset, line.TotalLength);
+		if (!CutOrCopyBlankLineIfNoSelection && string.IsNullOrWhiteSpace(text))
+			return false;
+		try
+		{
+			var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+			if (clipboard is not null)
+				_ = clipboard.SetTextAsync(text);
+		}
+		catch
+		{
+			// Clipboard access can be unavailable in headless hosts; editing still applies for cut.
+		}
+		if (cut && !IsReadOnly)
+		{
+			doc.Remove(line.Offset, line.TotalLength);
+			_editor.CaretOffset = Math.Min(line.Offset, doc.TextLength);
+		}
+		return true;
+	}
 
 	public void Paste() => _editor.Paste();
 
@@ -269,6 +547,52 @@ public sealed class ReplEditorView : UserControl
 			if (_editor.Options is { } options)
 				options.ConvertTabsToSpaces = change.GetNewValue<bool>();
 		}
+		else if (change.Property == UseVirtualSpaceProperty)
+		{
+			if (_editor.Options is { } options)
+				options.EnableVirtualSpace = change.GetNewValue<bool>();
+			_editor.TextArea?.TextView?.Redraw();
+		}
+		else if (change.Property == DisplayUrlsAsHyperlinksProperty)
+		{
+			if (_editor.Options is { } options)
+				options.EnableHyperlinks = change.GetNewValue<bool>();
+		}
+		else if (change.Property == ForceClearTypeIfNeededProperty)
+		{
+			ApplyTextRenderingMode();
+		}
+		else if (change.Property == HorizontalScrollBarProperty)
+		{
+			_editor.HorizontalScrollBarVisibility = change.GetNewValue<bool>() ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+		}
+		else if (change.Property == VerticalScrollBarProperty)
+		{
+			_editor.VerticalScrollBarVisibility = change.GetNewValue<bool>() ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+		}
+		else if (change.Property == SelectionMarginProperty || change.Property == GlyphMarginProperty || change.Property == MinimumLineSpacingProperty)
+		{
+			ApplyMargins();
+		}
+		else if (change.Property == LineSeparatorsProperty || change.Property == ShowBlockStructureProperty ||
+			change.Property == BlockStructureLineKindProperty || change.Property == WordWrapVisualGlyphsProperty ||
+			change.Property == HighlightReferencesProperty || change.Property == HighlightRelatedKeywordsProperty ||
+			change.Property == BraceMatchingProperty || change.Property == CompressEmptyOrWhitespaceLinesProperty ||
+			change.Property == CompressNonLetterLinesProperty || change.Property == MinimumLineSpacingProperty)
+		{
+			RefreshReplHighlights();
+			_editor.TextArea?.TextView?.Redraw();
+		}
+	}
+
+	private void ApplyMargins()
+	{
+		if (_editor is null)
+			return;
+		double left = (SelectionMargin ? 4 : 0) + (GlyphMargin ? 4 : 0);
+		double top = MinimumLineSpacing ? 2 : 4;
+		_editor.Padding = new Thickness(6 + left, top, 6, top);
+		_editor.TextArea?.TextView?.Redraw();
 	}
 
 	private static FontFamily ParseFontFamily(string? value)
@@ -522,13 +846,208 @@ public sealed class ReplEditorView : UserControl
 		base.OnAttachedToVisualTree(e);
 		ThemeManager.Changed -= OnThemeManagerChanged;
 		ThemeManager.Changed += OnThemeManagerChanged;
+		_backgroundImageChangedHandler ??= (_, _) =>
+		{
+			if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
+				_editor.TextArea?.TextView?.Redraw();
+			else
+				Avalonia.Threading.Dispatcher.UIThread.Post(() => _editor.TextArea?.TextView?.Redraw());
+		};
+		BackgroundImageService.Changed -= _backgroundImageChangedHandler;
+		BackgroundImageService.Changed += _backgroundImageChangedHandler;
 		ApplyTheme();
 	}
 
 	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
 	{
 		ThemeManager.Changed -= OnThemeManagerChanged;
+		if (_backgroundImageChangedHandler is not null)
+			BackgroundImageService.Changed -= _backgroundImageChangedHandler;
 		base.OnDetachedFromVisualTree(e);
+	}
+
+	private sealed class ReplExtraColorizer : DocumentColorizingTransformer
+	{
+		private readonly ReplEditorView _owner;
+
+		public ReplExtraColorizer(ReplEditorView owner) => _owner = owner;
+
+		protected override void ColorizeLine(DocumentLine line)
+		{
+			var doc = _owner._editor.Document;
+			if (doc is null)
+				return;
+			string text = doc.GetText(line.Offset, line.Length);
+			if (line.Length <= 0)
+				return;
+			bool compress = false;
+			if (text.Length <= 150)
+			{
+				bool blank = string.IsNullOrWhiteSpace(text);
+				bool nonLetter = !text.Any(char.IsLetterOrDigit);
+				compress = (_owner.CompressEmptyOrWhitespaceLines && blank) ||
+					(_owner.CompressNonLetterLines && nonLetter);
+			}
+			if (compress)
+			{
+				double size = Math.Max(4, _owner.FontSize * 0.72);
+				ChangeLinePart(line.Offset, line.Offset + line.Length, element => element.TextRunProperties.SetFontRenderingEmSize(size));
+			}
+			var p = ThemeManager.Current;
+			var referenceBrush = new ImmutableSolidColorBrush(p.SelectionBackground, 0.45);
+			var relatedBrush = new ImmutableSolidColorBrush(p.CurrentLineBackground, 0.65);
+			var braceBrush = new ImmutableSolidColorBrush(p.Accent, 0.55);
+			if (_owner._braceHighlightLines is not null && _owner._braceHighlightLines.Contains(line.LineNumber) &&
+				_owner._braceHighlightColumns is not null &&
+				_owner._braceHighlightColumns.TryGetValue(line.LineNumber, out var braceCols))
+			{
+				foreach (int col in braceCols)
+				{
+					if (col >= 0 && col < line.Length)
+						ChangeLinePart(line.Offset + col, line.Offset + col + 1, element => element.TextRunProperties.SetBackgroundBrush(braceBrush));
+				}
+			}
+			void HighlightWord(string word, IBrush brush)
+			{
+				if (word.Length < 2)
+					return;
+				int start = 0;
+				while (start <= text.Length - word.Length)
+				{
+					int idx = text.IndexOf(word, start, StringComparison.Ordinal);
+					if (idx < 0)
+						break;
+					bool leftOk = idx == 0 || !(char.IsLetterOrDigit(text[idx - 1]) || text[idx - 1] == '_');
+					bool rightOk = idx + word.Length >= text.Length || !(char.IsLetterOrDigit(text[idx + word.Length]) || text[idx + word.Length] == '_');
+					if (leftOk && rightOk)
+					{
+						int s = line.Offset + idx;
+						int len = word.Length;
+						ChangeLinePart(s, s + len, element => element.TextRunProperties.SetBackgroundBrush(brush));
+					}
+					start = idx + Math.Max(1, word.Length);
+				}
+			}
+			if (!string.IsNullOrEmpty(_owner._caretWord))
+				HighlightWord(_owner._caretWord!, referenceBrush);
+			if (!string.IsNullOrEmpty(_owner._relatedKeyword))
+			{
+				foreach (var group in RelatedKeywordGroups)
+				{
+					if (!group.Contains(_owner._relatedKeyword!))
+						continue;
+					foreach (var keyword in group)
+						HighlightWord(keyword, relatedBrush);
+					break;
+				}
+			}
+		}
+	}
+
+	private sealed class ReplBackgroundRenderer : IBackgroundRenderer
+	{
+		public KnownLayer Layer => KnownLayer.Background;
+
+		public void Draw(TextView textView, DrawingContext drawingContext)
+		{
+			double w = textView.Bounds.Width;
+			double h = textView.Bounds.Height;
+			if (w <= 0 || h <= 0)
+				return;
+			try { BackgroundImageService.Draw(drawingContext, new Rect(0, 0, w, h), BackgroundImageTarget.Repl); }
+			catch { }
+		}
+	}
+
+	private sealed class ReplLineSeparatorRenderer : IBackgroundRenderer
+	{
+		private readonly ReplEditorView _view;
+		private string? _cachedText;
+		private HashSet<int> _separatorLines = new();
+
+		public ReplLineSeparatorRenderer(ReplEditorView view) => _view = view;
+
+		public KnownLayer Layer => KnownLayer.Background;
+
+		public void Draw(TextView textView, DrawingContext drawingContext)
+		{
+			if (textView.VisualLinesValid == false)
+				return;
+			var palette = ThemeManager.Current;
+			var pen = new ImmutablePen(new ImmutableSolidColorBrush(palette.BorderLight, 0.55), 1);
+			double width = textView.Bounds.Width;
+			if (!(width > 0))
+				return;
+			if (_view.WordWrap && _view.WordWrapVisualGlyphs)
+			{
+				var glyphBrush = new ImmutableSolidColorBrush(palette.TextMuted, 0.8);
+				var lines = textView.VisualLines;
+				for (int i = 0; i + 1 < lines.Count; i++)
+				{
+					if (lines[i].FirstDocumentLine.LineNumber != lines[i + 1].FirstDocumentLine.LineNumber)
+						continue;
+					var vl = lines[i];
+					double y = vl.VisualTop - textView.ScrollOffset.Y + vl.Height - 2;
+					double x = width - 8;
+					drawingContext.DrawLine(new ImmutablePen(glyphBrush, 1.5), new Point(x, y - 5), new Point(x, y));
+					drawingContext.DrawLine(new ImmutablePen(glyphBrush, 1.5), new Point(x, y), new Point(x - 4, y - 4));
+					drawingContext.DrawLine(new ImmutablePen(glyphBrush, 1.5), new Point(x, y), new Point(x + 4, y - 4));
+				}
+			}
+			if (_view.LineSeparators)
+			{
+				string documentText = textView.Document?.Text ?? string.Empty;
+				if (!string.Equals(_cachedText, documentText, StringComparison.Ordinal))
+				{
+					_cachedText = documentText;
+					_separatorLines = CodeLineSeparators.Compute(documentText);
+				}
+				if (_separatorLines.Count > 0)
+				{
+					foreach (var line in textView.VisualLines)
+					{
+						int sourceIndex = (line.LastDocumentLine?.LineNumber ?? 0) - 1;
+						if (!_separatorLines.Contains(sourceIndex))
+							continue;
+						double y = line.VisualTop - textView.ScrollOffset.Y + line.Height - 0.5;
+						drawingContext.DrawLine(pen, new Point(0, y), new Point(width, y));
+					}
+				}
+			}
+			if (_view.ShowBlockStructure && textView.Document is { } doc)
+			{
+				int kind = Math.Clamp(_view.BlockStructureLineKind, 0, 4);
+				var guideBrush = new ImmutableSolidColorBrush(palette.BorderLight, 0.55);
+				IPen guidePen = kind == 0
+					? new ImmutablePen(guideBrush, 1)
+					: new Pen(guideBrush, 1, new DashStyle(new double[] { kind, kind }, 0));
+				int indentSize = Math.Max(1, _view.IndentationSize > 0 ? _view.IndentationSize : _view.TabSize);
+				foreach (var line in textView.VisualLines)
+				{
+					var dl = line.FirstDocumentLine;
+					if (dl is null || dl.LineNumber > doc.LineCount)
+						continue;
+					string text = doc.GetText(dl.Offset, dl.Length);
+					int columns = 0;
+					foreach (char c in text)
+					{
+						if (c == ' ') columns++;
+						else if (c == '\t') columns += indentSize - (columns % indentSize);
+						else break;
+					}
+					if (columns <= 0)
+						continue;
+					double top = line.VisualTop - textView.ScrollOffset.Y;
+					double bottom = top + line.Height;
+					for (int col = indentSize; col <= columns; col += indentSize)
+					{
+						var pos = textView.GetVisualPosition(new TextViewPosition(dl.LineNumber, Math.Min(dl.Length + 1, col + 1)), VisualYPosition.LineMiddle);
+						if (!double.IsNaN(pos.X))
+							drawingContext.DrawLine(guidePen, new Point(pos.X, top), new Point(pos.X, bottom));
+					}
+				}
+			}
+		}
 	}
 
 	private sealed class ReplColorizer : DocumentColorizingTransformer

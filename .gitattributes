@@ -1,0 +1,2 @@
+# Mono.Debugger.Soft sources are ported with CRLF line endings; treat CR as part of the line terminator.
+src/Extensions/DnSpy.Extension.Debugger/MonoDebug/*.cs whitespace=cr-at-eol

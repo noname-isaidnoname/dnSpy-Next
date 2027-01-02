@@ -124,6 +124,22 @@ public sealed class DecompilerPreferences
     public bool HexadecimalNumbers { get; set; }
     /// <summary>Insert optional parentheses for readability in decompiled C# expressions (default true).</summary>
     public bool InsertParenthesesForReadability { get; set; } = true;
+    /// <summary>String used for one indentation level in decompiled C# and Visual Basic output (default tab).</summary>
+    public string IndentationString { get; set; } = "\t";
+    /// <summary>Emit object/collection initializers (default true).</summary>
+    public bool ObjectOrCollectionInitializers { get; set; } = true;
+    /// <summary>Introduce increment/decrement operators where possible (default true).</summary>
+    public bool IntroduceIncrementAndDecrement { get; set; } = true;
+    /// <summary>Use assignment expressions in the decompiled C# output where possible (default true).</summary>
+    public bool MakeAssignmentExpressions { get; set; } = true;
+    /// <summary>Always create an exception variable for typed catch clauses other than object (default false).</summary>
+    public bool AlwaysGenerateExceptionVariableForCatchBlocksUnlessTypeIsObject { get; set; }
+    /// <summary>Remove generated delegate constructor classes where possible (default true).</summary>
+    public bool RemoveNewDelegateClass { get; set; } = true;
+    /// <summary>Maximum number of array elements printed inline (default 10000).</summary>
+    public int MaxArrayElements { get; set; } = 10000;
+    /// <summary>Maximum string literal length before truncation (default 10000).</summary>
+    public int MaxStringLength { get; set; } = 10000;
 
     private int[] _decompilationOrder = [4, 3, 2, 1, 0];
 
@@ -166,6 +182,8 @@ public sealed class DecompilerPreferences
     public bool ILHexadecimalNumbers { get; set; }
     /// <summary>Show decompiler-generated IL comments (token/RVA/XML docs/opcode comments).</summary>
     public bool ILShowILComments { get; set; } = true;
+    /// <summary>Maximum IL string literal length (baseline ILSettings.MaxStringLength, default 10000).</summary>
+    public int ILMaxStringLength { get; set; } = 10000;
 }
 
 /// <summary>Produces C# or IL for any entity in a <see cref="LoadedAssembly"/>.</summary>
@@ -175,8 +193,8 @@ public sealed class DecompilerService
     public DecompilerPreferences Preferences { get; } = new();
 
     /// <summary>
-    /// Optional provider of additional assembly paths (usually the workspace's loaded assemblies)
-    /// used as Roslyn metadata references when converting C# to Visual Basic.
+    /// Optional provider of additional assembly paths (usually the workspace's loaded assemblies).
+    /// Kept for host compatibility; native Visual Basic output no longer uses Roslyn references.
     /// </summary>
     public Func<IEnumerable<string>>? ReferenceAssemblyProvider { get; set; }
 
@@ -335,10 +353,9 @@ public sealed class DecompilerService
             else if (language == DecompilerLanguage.VisualBasic)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var tree = RunCSharpDecompileTree(assembly, owningModule, decompiler => decompiler.DecompileWholeModuleAsSingleFile());
+                var tree = RunCSharpDecompileTree(assembly, owningModule, decompiler => decompiler.DecompileWholeModuleAsSingleFile(), visualBasic: true);
                 cancellationToken.ThrowIfCancellationRequested();
-                var native = PrintVisualBasicTree(assembly, owningModule, tree, includeTokenComments: Preferences.ShowTokenAndRvaComments,
-                    wrapFallbackMembers: false, cancellationToken);
+                var native = PrintVisualBasicTree(owningModule, tree, includeTokenComments: Preferences.ShowTokenAndRvaComments, cancellationToken);
                 text = NormalizeOutputText(native);
             }
             else
@@ -440,11 +457,14 @@ public sealed class DecompilerService
             ExpandUsingDeclarations = p.ExpandUsingDeclarations,
             AlwaysUseBraces = p.AlwaysUseBraces,
             SortCustomAttributes = p.SortCustomAttributes,
+            ObjectOrCollectionInitializers = p.ObjectOrCollectionInitializers,
+            IntroduceIncrementAndDecrement = p.IntroduceIncrementAndDecrement,
+            MakeAssignmentExpressions = p.MakeAssignmentExpressions,
         };
         // Baseline layout defaults: tab indentation rendered at width 4, one blank line
         // between members/types and after usings, and no trailing whitespace on lines.
         var formatting = settings.CSharpFormattingOptions;
-        formatting.IndentationString = "\t";
+        formatting.IndentationString = string.IsNullOrEmpty(p.IndentationString) ? "\t" : p.IndentationString;
         formatting.RemoveEndOfLineWhiteSpace = true;
         formatting.MinimumBlankLinesAfterUsings = 1;
         formatting.MinimumBlankLinesBetweenMembers = 1;
@@ -479,19 +499,50 @@ public sealed class DecompilerService
     }
 
     /// <summary>Applies dnSpy layout post-transforms to a C# decompiler instance.</summary>
-    public static void ConfigureDecompiler(CSharpDecompiler decompiler, DecompilerPreferences p)
+    public static void ConfigureDecompiler(CSharpDecompiler decompiler, DecompilerPreferences p) =>
+        ConfigureDecompiler(decompiler, p, visualBasic: false);
+
+    /// <summary>Applies dnSpy layout post-transforms to a C# decompiler instance.</summary>
+    public static void ConfigureDecompiler(CSharpDecompiler decompiler, DecompilerPreferences p, bool visualBasic)
     {
         ArgumentNullException.ThrowIfNull(decompiler);
         ArgumentNullException.ThrowIfNull(p);
-        decompiler.AstTransforms.Add(new DecompilerLayoutTransform(p));
+        decompiler.AstTransforms.Add(new DecompilerLayoutTransform(p, visualBasic));
     }
 
     public static string DescribeSettings() => $"{Version} · C# {LanguageVersion.Latest}";
 
-    private CSharpDecompiler CreateCSharpDecompiler(LoadedAssembly assembly, ModuleDef module, DecompilerSettings settings)
+    /// <summary>Copies every public writable preference property from <paramref name="source"/> to <paramref name="destination"/>.</summary>
+    public static void CopyPreferences(DecompilerPreferences source, DecompilerPreferences destination)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(destination);
+        foreach (var property in typeof(DecompilerPreferences).GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (!property.CanRead || !property.CanWrite)
+                continue;
+            if (property.PropertyType == typeof(IReadOnlyList<int>))
+            {
+                destination.SetDecompilationOrder(source.DecompilationOrder);
+                continue;
+            }
+            property.SetValue(destination, property.GetValue(source));
+        }
+    }
+
+    /// <summary>Decompiles only the assembly/module attributes of a module in Visual Basic.</summary>
+    public string DecompileAssemblyAttributesVisualBasic(LoadedAssembly assembly, ModuleDef module, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var tree = RunCSharpDecompileTree(assembly, module, decompiler => decompiler.DecompileModuleAndAssemblyAttributes(), visualBasic: true);
+        cancellationToken.ThrowIfCancellationRequested();
+        return NormalizeOutputText(PrintVisualBasicTree(module, tree, Preferences.ShowTokenAndRvaComments, cancellationToken));
+    }
+
+    private CSharpDecompiler CreateCSharpDecompiler(LoadedAssembly assembly, ModuleDef module, DecompilerSettings settings, bool visualBasic = false)
     {
         var decompiler = new CSharpDecompiler(assembly.GetModulePath(module), CreateAssemblyResolver(assembly, module), settings);
-        ConfigureDecompiler(decompiler, Preferences);
+        ConfigureDecompiler(decompiler, Preferences, visualBasic);
         return decompiler;
     }
 
@@ -509,7 +560,8 @@ public sealed class DecompilerService
         LoadedAssembly assembly,
         ModuleDef module,
         Func<CSharpDecompiler, ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree> decompile,
-        DecompilerSettings? settingsOverride = null)
+        DecompilerSettings? settingsOverride = null,
+        bool visualBasic = false)
     {
         // When the in-memory dnlib module has edits, decompile a serialized snapshot of it so
         // renames are reflected immediately, without forcing the user to save first.
@@ -519,13 +571,13 @@ public sealed class DecompilerService
         ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree tree;
         if (bytes is null)
         {
-            tree = decompile(CreateCSharpDecompiler(assembly, module, settings));
+            tree = decompile(CreateCSharpDecompiler(assembly, module, settings, visualBasic));
         }
         else
         {
             using var peFile = new PEFile(modulePath, new MemoryStream(bytes), PEStreamOptions.PrefetchEntireImage);
             var editedDecompiler = new CSharpDecompiler(peFile, CreateAssemblyResolver(assembly, module), settings);
-            ConfigureDecompiler(editedDecompiler, Preferences);
+            ConfigureDecompiler(editedDecompiler, Preferences, visualBasic);
             tree = decompile(editedDecompiler);
         }
         DecompilerAstPostProcessor.Apply(tree, Preferences, settings);
@@ -722,75 +774,35 @@ public sealed class DecompilerService
     private DecompiledTokenText DecompileVisualBasicToken(LoadedAssembly assembly, ModuleDef module, int token, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var table = MDToken.ToTable(token);
-        var isMemberToken = table is Table.Method or Table.Field or Table.Property or Table.Event;
-        try
+        var handle = MetadataTokens.EntityHandle(token);
+        var tree = RunCSharpDecompileTree(assembly, module, decompiler => decompiler.Decompile(handle), visualBasic: true);
+        cancellationToken.ThrowIfCancellationRequested();
+        var text = NormalizeOutputText(PrintVisualBasicTree(module, tree, Preferences.ShowTokenAndRvaComments, cancellationToken));
+        IReadOnlyDictionary<int, int>? tokenLines = null;
+        if (Preferences.ShowTokenAndRvaComments)
         {
-            var handle = MetadataTokens.EntityHandle(token);
-            var tree = RunCSharpDecompileTree(assembly, module, decompiler => decompiler.Decompile(handle));
-            cancellationToken.ThrowIfCancellationRequested();
-            var text = NormalizeOutputText(PrintVisualBasicTree(assembly, module, tree, Preferences.ShowTokenAndRvaComments,
-                wrapFallbackMembers: isMemberToken, cancellationToken));
-            IReadOnlyDictionary<int, int>? tokenLines = null;
-            if (Preferences.ShowTokenAndRvaComments)
-            {
-                var parsed = VisualBasicDecompiler.ParseTokenLines(text);
-                if (parsed.Count > 0)
-                    tokenLines = AddAccessorTokenLines(module, parsed);
-            }
-            return new DecompiledTokenText(text, tokenLines);
+            var parsed = VisualBasicDecompiler.ParseTokenLines(text);
+            if (parsed.Count > 0)
+                tokenLines = AddAccessorTokenLines(module, parsed);
         }
-        catch (VisualBasicPrinterUnsupportedException ex)
-        {
-            // Member-level fallback is handled inside the printer; reaching here means a root
-            // construct could not be printed natively. Do not replace the whole document with a
-            // text-converter result.
-            var error = ex.Message;
-            return new DecompiledTokenText($"' VB decompilation failed: {error}", null, error);
-        }
+        return new DecompiledTokenText(text, tokenLines);
     }
 
     private string PrintVisualBasicTree(
-        LoadedAssembly assembly,
         ModuleDef module,
         ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree tree,
         bool includeTokenComments,
-        bool wrapFallbackMembers,
         CancellationToken cancellationToken)
     {
-        var references = ReferenceAssemblyProvider?.Invoke();
         var result = VisualBasicAstPrinter.Print(
             tree,
             module,
             includeTokenComments,
-            member =>
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var csharp = member.ToString();
-                var conversion = VisualBasicDecompiler.Convert(
-                    assembly,
-                    csharp,
-                    references,
-                    cancellationToken,
-                    wrapTopLevelMember: true,
-                    module: module);
-                return conversion.Success ? conversion.Text : null;
-            },
-            cancellationToken);
+            fallbackMember: null,
+            cancellationToken,
+            indentString: string.IsNullOrEmpty(Preferences.IndentationString) ? "\t" : Preferences.IndentationString,
+            hexadecimalNumbers: Preferences.HexadecimalNumbers);
         return result.Text;
-    }
-
-    private static string BuildVisualBasicConversionFailure(string csharpText, string error)
-    {
-        var sb = new StringBuilder();
-        var cleanError = error.Replace('\r', ' ').Replace('\n', ' ').Trim();
-        sb.Append("' Conversion failed: ").Append(cleanError);
-        foreach (var line in NormalizeLineEndings(csharpText).Split('\n'))
-        {
-            sb.Append('\n');
-            sb.Append(line.Length == 0 ? "'" : "' " + line);
-        }
-        return NormalizeOutputText(sb.ToString());
     }
 
     /// <summary>
@@ -839,6 +851,11 @@ public sealed class DecompilerService
         return result;
     }
 
+    private PlainTextOutput CreatePlainTextOutput() => new()
+    {
+        IndentationString = string.IsNullOrEmpty(Preferences.IndentationString) ? "\t" : Preferences.IndentationString,
+    };
+
     private ReflectionDisassembler CreateDisassembler(LoadedAssembly assembly, ModuleDef module, PlainTextOutput output, CancellationToken cancellationToken, ICSharpCode.Decompiler.DebugInfo.IDebugInfoProvider? debugInfo = null)
     {
         var p = Preferences;
@@ -866,10 +883,7 @@ public sealed class DecompilerService
             return null;
         try
         {
-            var pdbPath = Path.ChangeExtension(modulePath, ".pdb");
-            if (!File.Exists(pdbPath))
-                return null;
-            return PortablePdbDebugInfoProvider.TryCreate(pdbPath);
+            return PortablePdbDebugInfoProvider.TryCreate(modulePath);
         }
         catch
         {
@@ -883,7 +897,61 @@ public sealed class DecompilerService
             text = ApplyILHexNumbers(text);
         if (preferences.ILShowILComments && preferences.ILShowOpCodeComments)
             text = AppendILOpCodeComments(text);
+        if (preferences.ILMaxStringLength > 0)
+            text = LimitILStringLiterals(text, preferences.ILMaxStringLength);
         return text;
+    }
+
+    private static string LimitILStringLiterals(string text, int maxLength)
+    {
+        const string marker = "[...string is too long...]";
+        var sb = new System.Text.StringBuilder(text.Length);
+        var i = 0;
+        while (i < text.Length)
+        {
+            // Only ldstr operands are limited; comments and identifiers stay untouched.
+            var ldstr = text.IndexOf("ldstr \"", i, StringComparison.Ordinal);
+            if (ldstr < 0)
+            {
+                sb.Append(text, i, text.Length - i);
+                break;
+            }
+            sb.Append(text, i, ldstr - i);
+            sb.Append("ldstr \"");
+            var start = ldstr + "ldstr \"".Length;
+            var j = start;
+            var escaped = false;
+            while (j < text.Length)
+            {
+                var c = text[j];
+                if (escaped)
+                {
+                    escaped = false;
+                    j++;
+                    continue;
+                }
+                if (c == '\\')
+                {
+                    escaped = true;
+                    j++;
+                    continue;
+                }
+                if (c == '"' || c == '\n' || c == '\r')
+                    break;
+                j++;
+            }
+            var content = text[start..j];
+            if (content.Length > maxLength)
+                content = content[..maxLength] + marker;
+            sb.Append(content);
+            if (j < text.Length && text[j] == '"')
+            {
+                sb.Append('"');
+                j++;
+            }
+            i = j;
+        }
+        return sb.ToString();
     }
 
     private static Func<IMemberDef, IEnumerable<string>>? CreateILXmlDocLookup(PEFile peFile)
@@ -1184,7 +1252,7 @@ public sealed class DecompilerService
     {
         cancellationToken.ThrowIfCancellationRequested();
         using var peFile = CreatePEImage(assembly, module);
-        var output = new PlainTextOutput();
+        var output = CreatePlainTextOutput();
         using var debugInfo = TryCreateDebugInfoProvider(assembly, module, Preferences.ILShowLineNumbersAndFilenames || Preferences.ILShowSequencePoints);
         var disassembler = CreateDisassembler(assembly, module, output, cancellationToken, debugInfo);
         var table = MDToken.ToTable(token);
@@ -1231,7 +1299,7 @@ public sealed class DecompilerService
     {
         using var peFile = CreatePEImage(assembly, module);
         var sb = new StringBuilder();
-        var output = new PlainTextOutput();
+        var output = CreatePlainTextOutput();
         using var debugInfo = TryCreateDebugInfoProvider(assembly, module, Preferences.ILShowLineNumbersAndFilenames || Preferences.ILShowSequencePoints);
         var disassembler = CreateDisassembler(assembly, module, output, cancellationToken, debugInfo);
         disassembler.WriteAssemblyHeader(peFile);
@@ -1279,36 +1347,23 @@ public sealed class DecompilerService
 /// </summary>
 internal sealed class PortablePdbDebugInfoProvider : ICSharpCode.Decompiler.DebugInfo.IDebugInfoProvider, IDisposable
 {
-    private readonly MetadataReaderProvider _provider;
+    private readonly PortablePdbFile _pdb;
     private readonly MetadataReader _reader;
-    private readonly MemoryStream _stream;
+    private readonly string _assemblyPath;
 
-    private PortablePdbDebugInfoProvider(MemoryStream stream, MetadataReaderProvider provider)
+    private PortablePdbDebugInfoProvider(PortablePdbFile pdb, string assemblyPath)
     {
-        _stream = stream;
-        _provider = provider;
-        _reader = provider.GetMetadataReader();
+        _pdb = pdb;
+        _reader = pdb.Reader;
+        _assemblyPath = assemblyPath;
     }
 
-    public static PortablePdbDebugInfoProvider? TryCreate(string pdbPath)
+    public static PortablePdbDebugInfoProvider? TryCreate(string assemblyPath)
     {
-        var bytes = File.ReadAllBytes(pdbPath);
-        if (bytes.Length < 4)
+        if (string.IsNullOrWhiteSpace(assemblyPath))
             return null;
-        var stream = new MemoryStream(bytes, writable: false);
-        try
-        {
-            var provider = MetadataReaderProvider.FromPortablePdbStream(stream, MetadataStreamOptions.LeaveOpen);
-            var providerInstance = new PortablePdbDebugInfoProvider(stream, provider);
-            // Force metadata parsing now so malformed/Windows PDBs fail gracefully.
-            _ = providerInstance._reader.DebugMetadataHeader;
-            return providerInstance;
-        }
-        catch
-        {
-            stream.Dispose();
-            return null;
-        }
+        var pdb = PortablePdbFile.TryOpen(assemblyPath);
+        return pdb is null ? null : new PortablePdbDebugInfoProvider(pdb, assemblyPath);
     }
 
     public string Description => "Portable PDB";
@@ -1330,7 +1385,7 @@ internal sealed class PortablePdbDebugInfoProvider : ICSharpCode.Decompiler.Debu
                     if (!sp.Document.IsNil)
                     {
                         var doc = _reader.GetDocument(sp.Document);
-                        document = _reader.GetString(doc.Name);
+                        document = _pdb.ResolveDocument(_reader.GetString(doc.Name), _assemblyPath);
                     }
                 }
                 catch
@@ -1363,6 +1418,26 @@ internal sealed class PortablePdbDebugInfoProvider : ICSharpCode.Decompiler.Debu
     public bool TryGetName(MethodDefinitionHandle method, int index, out string name)
     {
         name = "";
+        try
+        {
+            foreach (var scopeHandle in _reader.GetLocalScopes(method))
+            {
+                var scope = _reader.GetLocalScope(scopeHandle);
+                foreach (var variableHandle in scope.GetLocalVariables())
+                {
+                    var variable = _reader.GetLocalVariable(variableHandle);
+                    if (variable.Index != index || variable.Name.IsNil)
+                        continue;
+                    name = _reader.GetString(variable.Name);
+                    if (!string.IsNullOrEmpty(name))
+                        return true;
+                }
+            }
+        }
+        catch
+        {
+        }
+        name = "";
         return false;
     }
 
@@ -1374,7 +1449,6 @@ internal sealed class PortablePdbDebugInfoProvider : ICSharpCode.Decompiler.Debu
 
     public void Dispose()
     {
-        _provider.Dispose();
-        _stream.Dispose();
+        _pdb.Dispose();
     }
 }

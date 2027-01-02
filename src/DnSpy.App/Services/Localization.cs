@@ -64,7 +64,7 @@ public static class Localization
     {
         if (app is null)
             return;
-        var culture = CultureService.CurrentCode ?? "";
+        var culture = CultureService.ResolvedCatalogCode ?? "en";
         if (!force && ReferenceEquals(app, _appliedApp) && string.Equals(culture, _appliedCulture, StringComparison.OrdinalIgnoreCase))
             return;
         _appliedApp = app;

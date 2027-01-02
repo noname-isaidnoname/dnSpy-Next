@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -30,6 +31,17 @@ public sealed class EditorViewerParityTests
 		Dispatcher.UIThread.RunJobs();
 		AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
 		Dispatcher.UIThread.RunJobs();
+	}
+
+	private static byte[] CapturePng(Window window, string name)
+	{
+		ForceRender(window);
+		var frame = window.CaptureRenderedFrame();
+		Assert.NotNull(frame);
+		Directory.CreateDirectory(ArtifactDirectory);
+		var path = Path.Combine(ArtifactDirectory, name + ".png");
+		frame!.Save(path, PngBitmapEncoderOptions.Default);
+		return File.ReadAllBytes(path);
 	}
 
 	private static Window ShowControl(Control content, double width = 760, double height = 460)
@@ -771,6 +783,193 @@ public sealed class EditorViewerParityTests
 		Assert.Equal("WorkItem", second.FindQuery);
 		Assert.Equal("TaskItem", second.ReplaceText);
 		doc.CloseFind();
+	}
+
+	[AvaloniaFact]
+	public void EditableCodeView_ContextMenuGestures_BlankLineCopyCutAndClearType()
+	{
+		ThemeManager.Apply(ThemeKind.Dark);
+		var view = new EditableCodeView { Width = 700, Height = 400, Language = CodeLanguage.CSharp, Text = "alpha\n\nbeta" };
+		var window = ShowControl(view);
+		try
+		{
+			var editor = FindEditor(view);
+			var menu = editor.ContextMenu;
+			Assert.NotNull(menu);
+			var items = menu!.Items.OfType<MenuItem>().ToList();
+			MenuItem Item(string header) => items.First(i => string.Equals(i.Header as string, header, StringComparison.Ordinal));
+			Assert.NotNull(Item("Cut").InputGesture);
+			Assert.NotNull(Item("Copy").InputGesture);
+			Assert.NotNull(Item("Paste").InputGesture);
+			Assert.NotNull(Item("Select All").InputGesture);
+			Assert.NotNull(Item("Find…").InputGesture);
+			Assert.NotNull(Item("Compile").InputGesture);
+			var cutGesture = Assert.IsType<KeyGesture>(Item("Cut").InputGesture);
+			Assert.Equal(Key.X, cutGesture.Key);
+			Assert.True(cutGesture.KeyModifiers.HasFlag(KeyModifiers.Control));
+
+			view.ForceClearTypeIfNeeded = true;
+			Assert.Equal(TextRenderingMode.SubpixelAntialias, TextOptions.GetTextRenderingMode(view));
+			Assert.Equal(TextRenderingMode.SubpixelAntialias, TextOptions.GetTextRenderingMode(editor));
+			view.ForceClearTypeIfNeeded = false;
+			Assert.Equal(TextRenderingMode.Unspecified, TextOptions.GetTextRenderingMode(view));
+
+			view.CutOrCopyBlankLineIfNoSelection = false;
+			editor.Select(0, 0);
+			editor.CaretOffset = "alpha\n".Length;
+			view.Cut();
+			Assert.Equal("alpha\n\nbeta", view.Text);
+			view.RaiseEvent(MakeKey(Key.X, KeyModifiers.Control));
+			Assert.Equal("alpha\n\nbeta", view.Text);
+
+			view.CutOrCopyBlankLineIfNoSelection = true;
+			editor.Select(0, 0);
+			editor.CaretOffset = "alpha\n".Length;
+			view.Cut();
+			Assert.Equal("alpha\nbeta", view.Text);
+		}
+		finally
+		{
+			Close(window);
+		}
+	}
+
+	[AvaloniaFact]
+	public void ReplEditorView_OptionsDriveCopyCutClearTypeAndWrapGlyphs()
+	{
+		ThemeManager.Apply(ThemeKind.Dark);
+		var view = new ReplEditorView { Width = 600, Height = 300, Text = "alpha\n\nbeta" };
+		var window = ShowControl(view);
+		try
+		{
+			var editor = view.InnerEditor;
+			view.ApplyOptions(useVirtualSpace: true, horizontalScrollBar: false, verticalScrollBar: false,
+				displayUrlsAsHyperlinks: false, lineSeparators: false, showBlockStructure: false,
+				blockStructureLineKind: 2, selectionMargin: false, glyphMargin: false,
+				wordWrapVisualGlyphs: true, highlightReferences: false, highlightRelatedKeywords: false,
+				braceMatching: false, compressEmptyOrWhitespaceLines: true, compressNonLetterLines: true,
+				minimumLineSpacing: true);
+			Assert.False(view.HorizontalScrollBar);
+			Assert.False(view.VerticalScrollBar);
+			Assert.False(view.ShowBlockStructure);
+			Assert.Equal(2, view.BlockStructureLineKind);
+			Assert.True(view.WordWrapVisualGlyphs);
+			Assert.True(editor.Options.EnableVirtualSpace);
+			Assert.False(editor.Options.EnableHyperlinks);
+
+			view.ForceClearTypeIfNeeded = true;
+			Assert.Equal(TextRenderingMode.SubpixelAntialias, TextOptions.GetTextRenderingMode(view));
+			Assert.Equal(TextRenderingMode.SubpixelAntialias, TextOptions.GetTextRenderingMode(editor));
+			view.ForceClearTypeIfNeeded = false;
+			Assert.Equal(TextRenderingMode.Unspecified, TextOptions.GetTextRenderingMode(view));
+
+			view.Text = "alpha\n\nbeta";
+			editor.Select(0, 0);
+			editor.CaretOffset = "alpha\n".Length;
+			view.CutOrCopyBlankLineIfNoSelection = false;
+			view.Cut();
+			Assert.Equal("alpha\n\nbeta", view.Text);
+			view.CutOrCopyBlankLineIfNoSelection = true;
+			editor.Select(0, 0);
+			editor.CaretOffset = "alpha\n".Length;
+			view.Cut();
+			Assert.Equal("alpha\nbeta", view.Text);
+		}
+		finally
+		{
+			Close(window);
+		}
+	}
+
+	[AvaloniaFact]
+	public async Task OutputPanel_AdvancedOptionsDriveEntryRenderingAndCopy()
+	{
+		using var session = new Session();
+		var vm = session.Vm;
+		vm.ShowBottomDock(BottomDockTab.Output);
+		vm.Output.Add("alpha beta", OutputLevel.Info);
+		vm.Output.Add("alpha gamma", OutputLevel.Info);
+		vm.Output.Add("yield return", OutputLevel.Info);
+		vm.Output.Add("call(x)", OutputLevel.Info);
+		vm.Output.Add("see https://example.com/docs", OutputLevel.Info);
+		vm.Output.Add("\tindented", OutputLevel.Info);
+		vm.Output.Add("", OutputLevel.Info);
+		ForceRender(session.Window);
+		var outputView = session.Window.GetVisualDescendants().OfType<OutputPanelView>().First();
+
+		vm.Output.HighlightReferences = true;
+		vm.Output.HighlightRelatedKeywords = true;
+		vm.Output.BraceMatching = true;
+		vm.Output.DisplayUrlsAsHyperlinks = true;
+		vm.Output.ShowBlockStructure = true;
+		vm.Output.BlockStructureLineKind = 2;
+		vm.Output.IndentationSize = 2;
+		vm.Output.CompressEmptyOrWhitespaceLines = true;
+		vm.Output.WordWrap = true;
+		vm.Output.WordWrapVisualGlyphs = true;
+		vm.Output.CurrentEntry = vm.Output.FilteredEntries.First(e => e.Message == "alpha beta");
+		ForceRender(session.Window);
+		var controls = outputView.GetVisualDescendants().OfType<OutputMessageText>().ToList();
+		Assert.True(controls.Count >= 7, "Output entries were not rendered with OutputMessageText.");
+		var gamma = controls.First(c => c.Text == "alpha gamma");
+		Assert.Equal("alpha", gamma.ReferenceWord);
+		Assert.True(gamma.HighlightRangeCount > 0);
+		var url = controls.First(c => c.Text == "see https://example.com/docs");
+		Assert.Equal(1, url.DetectedUrlCount);
+		Assert.True(url.HighlightRangeCount > 0);
+		var brace = controls.First(c => c.Text == "call(x)");
+		Assert.True(brace.HighlightRangeCount > 0);
+		var indented = controls.First(c => c.Text?.EndsWith("indented", StringComparison.Ordinal) == true);
+		Assert.True(indented.ShowBlockStructure);
+		Assert.Equal(2, indented.BlockStructureLineKind);
+		Assert.Equal(2, indented.IndentationSize);
+		Assert.True(indented.WordWrapVisualGlyphs);
+		var blank = controls.Last(c => string.IsNullOrEmpty(c.Text));
+		Assert.True(blank.Compressed);
+
+		// Related keyword highlighting anchors on the current entry and affects sibling entries.
+		vm.Output.CurrentEntry = vm.Output.FilteredEntries.First(e => e.Message == "yield return");
+		vm.Output.HighlightReferences = false;
+		vm.Output.HighlightRelatedKeywords = true;
+		ForceRender(session.Window);
+		controls = outputView.GetVisualDescendants().OfType<OutputMessageText>().ToList();
+		var related = controls.First(c => c.Text == "yield return");
+		Assert.Equal("yield", related.RelatedKeyword);
+		Assert.True(related.HighlightRangeCount > 0);
+
+		// Turning the options off removes highlights and hyperlink detection.
+		vm.Output.HighlightRelatedKeywords = false;
+		vm.Output.BraceMatching = false;
+		vm.Output.DisplayUrlsAsHyperlinks = false;
+		ForceRender(session.Window);
+		controls = outputView.GetVisualDescendants().OfType<OutputMessageText>().ToList();
+		var urlOff = controls.First(c => c.Text == "see https://example.com/docs");
+		Assert.Equal(0, urlOff.DetectedUrlCount);
+		Assert.Equal(0, urlOff.HighlightRangeCount);
+		Assert.Equal(0, controls.First(c => c.Text == "call(x)").HighlightRangeCount);
+
+		// Force ClearType is applied to the panel/list controls.
+		vm.Output.ForceClearTypeIfNeeded = true;
+		ForceRender(session.Window);
+		Assert.Equal(TextRenderingMode.SubpixelAntialias, TextOptions.GetTextRenderingMode(outputView));
+		Assert.Equal(TextRenderingMode.SubpixelAntialias, TextOptions.GetTextRenderingMode(outputView.EntriesList));
+		vm.Output.ForceClearTypeIfNeeded = false;
+		ForceRender(session.Window);
+		Assert.Equal(TextRenderingMode.Unspecified, TextOptions.GetTextRenderingMode(outputView));
+
+		// Copy with no selection copies the current line, unless it is blank and the option is off.
+		var blankEntry = vm.Output.FilteredEntries.Last(e => e.Message.Length == 0);
+		vm.Output.CurrentEntry = blankEntry;
+		vm.Output.CutOrCopyBlankLineIfNoSelection = false;
+		vm.StatusMessage = "copy-sentinel";
+		outputView.EntriesList.Focus();
+		ForceRender(session.Window);
+		session.Window.KeyPress(Key.C, RawInputModifiers.Control, PhysicalKey.C, null);
+		ForceRender(session.Window);
+		Assert.Equal("copy-sentinel", vm.StatusMessage);
+
+		byte[] frame = CapturePng(session.Window, "output-advanced-options");
+		Assert.True(frame.Length > 5000);
 	}
 
 }

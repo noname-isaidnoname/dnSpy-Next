@@ -2,7 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.VisualTree;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 
 namespace DnSpy.App.Views;
@@ -25,13 +27,14 @@ public partial class OutputPanelView : UserControl
 	{
 		InitializeComponent();
 		AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+		AddHandler(PointerWheelChangedEvent, OnOutputPointerWheel, RoutingStrategies.Tunnel);
 		DataContextChanged += OnDataContextChanged;
 		AttachedToVisualTree += (_, _) => AttachScrollViewer();
 		LayoutUpdated += (_, _) => UpdateVirtualSpacePadding();
 
 		MenuItem Item(string header, Action action, KeyGesture? gesture = null)
 		{
-			var item = new MenuItem { Header = header };
+			var item = new MenuItem { Header = Localization.T(header) };
 			if (gesture is not null)
 				item.InputGesture = gesture;
 			item.Click += (_, _) => action();
@@ -66,7 +69,8 @@ public partial class OutputPanelView : UserControl
 		{
 			if (_vm is not null)
 				_vm.Output.WordWrap = !_vm.Output.WordWrap;
-		}, new KeyGesture(Key.W, KeyModifiers.Control));
+		});
+		ChordGesture.TryAttach(_wordWrapItem, "Ctrl+E, Ctrl+W");
 		_wordWrapItem.ToggleType = MenuItemToggleType.CheckBox;
 		menu.Items.Add(_wordWrapItem);
 		_highlightLineItem = Item("Highlight Current Line", () =>
@@ -122,18 +126,51 @@ public partial class OutputPanelView : UserControl
 	private void OnDataContextChanged(object? sender, EventArgs e)
 	{
 		if (_subscribedOutput is not null)
+		{
 			_subscribedOutput.PropertyChanged -= Output_PropertyChanged;
+			_subscribedOutput.OptionsChanged -= Output_OptionsChanged;
+		}
 		_vm = DataContext as MainWindowViewModel;
 		_subscribedOutput = _vm?.Output;
 		if (_subscribedOutput is not null)
+		{
 			_subscribedOutput.PropertyChanged += Output_PropertyChanged;
+			_subscribedOutput.OptionsChanged += Output_OptionsChanged;
+		}
 		AttachScrollViewer();
+		ApplyOutputOptionVisuals();
 	}
 
 	private void Output_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 	{
 		if (e.PropertyName == nameof(OutputPanelViewModel.ShowVirtualSpace))
 			UpdateVirtualSpacePadding();
+		if (e.PropertyName is nameof(OutputPanelViewModel.ForceClearTypeIfNeeded) or nameof(OutputPanelViewModel.CurrentEntry) or
+			nameof(OutputPanelViewModel.WordWrap) or nameof(OutputPanelViewModel.WordWrapVisualGlyphs))
+			ApplyOutputOptionVisuals();
+	}
+
+	private void Output_OptionsChanged(object? sender, EventArgs e) => ApplyOutputOptionVisuals();
+
+	private void ApplyOutputOptionVisuals()
+	{
+		var mode = _vm?.Output.ForceClearTypeIfNeeded == true
+			? TextRenderingMode.SubpixelAntialias
+			: TextRenderingMode.Unspecified;
+		TextOptions.SetTextRenderingMode(this, mode);
+		if (OutputList is not null)
+			TextOptions.SetTextRenderingMode(OutputList, mode);
+	}
+
+	private void OnOutputPointerWheel(object? sender, PointerWheelEventArgs e)
+	{
+		if (_vm is null || (e.KeyModifiers & KeyModifiers.Control) == 0 || !_vm.Output.MouseWheelZoom)
+			return;
+		double next = e.Delta.Y > 0
+			? DnSpy.App.Controls.CodeView.GetNextZoomInLevel(_vm.Output.Zoom)
+			: DnSpy.App.Controls.CodeView.GetNextZoomOutLevel(_vm.Output.Zoom);
+		_vm.Output.Zoom = next;
+		e.Handled = true;
 	}
 
 	private void AttachScrollViewer()
@@ -188,9 +225,19 @@ public partial class OutputPanelView : UserControl
 			return;
 		var selected = SelectedEntries();
 		if (selected.Count > 0)
+		{
 			await _vm.CopyOutputAsync(selected);
-		else
+			return;
+		}
+		var current = _vm.Output.CurrentEntry ?? FilteredEntries().FirstOrDefault();
+		if (current is null)
+		{
 			await _vm.CopyOutputAsync(null);
+			return;
+		}
+		if (!_vm.Output.CutOrCopyBlankLineIfNoSelection && string.IsNullOrWhiteSpace(current.DisplayMessage))
+			return;
+		await _vm.CopyOutputAsync(new[] { current });
 	}
 
 	private async void OnPreviewKeyDown(object? sender, KeyEventArgs e)

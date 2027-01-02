@@ -357,6 +357,10 @@ public sealed class CreateAssemblyAppTests
 		Assert.True(assembly!.IsDirty);
 		Assert.True(vm.SaveAllCommand.CanExecute(null));
 		vm.SaveAllCommand.Execute(null);
+		await WaitUntilAsync(() => session.Window.ActiveSaveModuleDialog is not null, "SaveAll did not open the Save Module dialog.");
+		var saveModuleDialog = session.Window.ActiveSaveModuleDialog!;
+		Assert.Equal(path, saveModuleDialog.ViewModel!.FileName);
+		Assert.True(await saveModuleDialog.SaveAsync());
 		await WaitUntilAsync(() => File.Exists(path) && !assembly.IsDirty, "SaveAll did not write the created assembly.");
 		Assert.False(assembly.HasInMemoryEdits);
 		Assert.False(vm.HasModifiedDocumentsOrAssemblies);

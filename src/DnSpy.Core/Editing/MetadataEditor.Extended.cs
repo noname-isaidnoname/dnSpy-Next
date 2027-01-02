@@ -178,8 +178,8 @@ public sealed partial class MetadataEditor
 	}
 
 	/// <summary>Merges a source module into a clone of the loaded assembly, validates and swaps it.</summary>
-	public MetadataEditResult MergeWithAssembly(LoadedAssembly assembly, byte[] sourceModuleBytes) =>
-		new ModuleMerger().Merge(assembly, sourceModuleBytes);
+	public MetadataEditResult MergeWithAssembly(LoadedAssembly assembly, byte[] sourceModuleBytes, byte[]? sourcePdbBytes = null) =>
+		new ModuleMerger().Merge(assembly, sourceModuleBytes, sourcePdbBytes);
 
 	/// <summary>Snapshot of all modules of a (possibly multi-module) assembly for undo/redo.</summary>
 	public sealed record AssemblySnapshot(
@@ -202,7 +202,27 @@ public sealed partial class MetadataEditor
 	{
 		ArgumentNullException.ThrowIfNull(assembly);
 		ArgumentNullException.ThrowIfNull(snapshot);
-		assembly.ReplaceModules(snapshot.ModuleBytes, snapshot.ModulePaths);
+		var modulePaths = snapshot.ModulePaths;
+		if (modulePaths.Count == snapshot.ModuleBytes.Count)
+		{
+			// Save As adopts the new assembly path; keep restored module paths relative to it.
+			var currentDir = Path.GetDirectoryName(assembly.Path) ?? ".";
+			var remapped = new string[modulePaths.Count];
+			for (var i = 0; i < modulePaths.Count; i++)
+			{
+				if (i == 0)
+				{
+					remapped[i] = assembly.Path;
+					continue;
+				}
+				var fileName = Path.GetFileName(modulePaths[i]);
+				if (string.IsNullOrWhiteSpace(fileName))
+					fileName = (assembly.Assembly?.Name?.String ?? "module") + ".netmodule";
+				remapped[i] = Path.Combine(currentDir, fileName);
+			}
+			modulePaths = remapped;
+		}
+		assembly.ReplaceModules(snapshot.ModuleBytes, modulePaths);
 		if (!snapshot.HadInMemoryEdits)
 			assembly.ClearInMemoryEdits();
 		assembly.IsDirty = snapshot.WasDirty;

@@ -21,6 +21,8 @@ public sealed class SettingsCategoryNode : ObservableObject
     public string Title { get; init; } = "";
     public string? PageKey { get; init; }
     public string IconHint { get; init; } = "";
+    /// <summary>Classic settings ordering among siblings; built-in nodes default to 0.</summary>
+    public double Order { get; set; }
     public Avalonia.Media.Imaging.Bitmap? Icon => string.IsNullOrEmpty(IconHint) ? null : Services.IconProvider.Get(IconHint);
     public ObservableCollection<SettingsCategoryNode> Children { get; } = new();
     public bool IsGroup => PageKey is null;

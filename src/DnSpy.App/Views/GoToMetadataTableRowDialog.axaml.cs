@@ -1,3 +1,4 @@
+using DnSpy.App.Services;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -77,7 +78,7 @@ public partial class GoToMetadataTableRowDialog : Window
 			error = MetadataTokenResolver.ValidateTableRow(_assembly, InputText, out parsed);
 			if (error is null) {
 				if (!MetadataTokenResolver.TryResolve(_assembly, parsed.Token, _otherAssemblies, out var info, out error))
-					error ??= $"Token {MetadataTokenParser.FormatToken(parsed.Token)} was not found.";
+					error ??= string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Token {0} was not found."), MetadataTokenParser.FormatToken(parsed.Token));
 				else {
 					ParsedRow = parsed;
 					ResultToken = parsed.Token;
@@ -95,8 +96,8 @@ public partial class GoToMetadataTableRowDialog : Window
 		ResultToken = parsed.Token;
 		SetError(null);
 		if (ResultInfo is { } resolved) {
-			string suffix = resolved.IsDefinition ? "" : " (no definition loaded; shows metadata row)";
-			SetInfo($"{parsed.TableName} row {parsed.Rid} → {resolved.Description}{suffix}");
+			string suffix = resolved.IsDefinition ? "" : Localization.T(" (no definition loaded; shows metadata row)");
+			SetInfo(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} row {1} → {2}{3}"), parsed.TableName, parsed.Rid, resolved.Description, suffix));
 		}
 		else {
 			SetInfo($"{parsed.TableRowText} = {parsed.TokenText}");

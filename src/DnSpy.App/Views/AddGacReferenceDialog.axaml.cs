@@ -3,6 +3,7 @@ using System.Reflection;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using DnSpy.App.Services;
 
 namespace DnSpy.App.Views;
 
@@ -136,49 +137,15 @@ public partial class AddGacReferenceDialog : Window
 
 	private static List<GacAssemblyEntry> LoadRuntimeAssemblies()
 	{
-		var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-		if (AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") is string tpa && tpa.Length > 0)
-		{
-			foreach (var path in tpa.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
-				paths.Add(path);
-		}
-		try
-		{
-			foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+		return GacCatalog.GetAssemblies()
+			.Select(e => new GacAssemblyEntry
 			{
-				var location = assembly.Location;
-				if (!string.IsNullOrEmpty(location))
-					paths.Add(location);
-			}
-		}
-		catch
-		{
-			// Best effort: runtime assembly list is still available from TPA.
-		}
-		var entries = new List<GacAssemblyEntry>();
-		foreach (var path in paths)
-		{
-			if (!File.Exists(path))
-				continue;
-			var name = Path.GetFileNameWithoutExtension(path);
-			var version = "";
-			try
-			{
-				var assemblyName = AssemblyName.GetAssemblyName(path);
-				if (!string.IsNullOrWhiteSpace(assemblyName.Name))
-					name = assemblyName.Name!;
-				if (assemblyName.Version is not null)
-					version = assemblyName.Version.ToString();
-			}
-			catch
-			{
-				// Keep filename-based name if the file is not a managed assembly.
-			}
-			entries.Add(new GacAssemblyEntry { Name = name, Version = version, Path = path });
-		}
-		return entries
-			.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase)
-			.ThenBy(e => e.Path, StringComparer.OrdinalIgnoreCase)
+				Name = e.Name,
+				Version = e.Version,
+				Path = e.Path,
+				Company = e.Company,
+				FileVersion = e.FileVersion,
+			})
 			.ToList();
 	}
 

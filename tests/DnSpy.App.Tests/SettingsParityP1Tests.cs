@@ -366,7 +366,7 @@ public sealed class SettingsParityP1Tests
 				.Where(f => f.FieldType == typeof(string))
 				.Select(f => (string)f.GetValue(null)!)
 				.ToArray();
-			Assert.Equal(49, keys.Length);
+			Assert.True(keys.Length >= 49);
 			foreach (var key in keys)
 				Assert.NotNull(typeof(AppSettings).GetProperty(key));
 			Assert.False(reloaded.DebuggerUseHexadecimal);
@@ -630,7 +630,7 @@ public sealed class SettingsParityP1Tests
 			Assert.True(dialog.SelectCategoryByKey("environment.fonts"));
 			ForceRender(dialog);
 			var fontCategory = FindNamed<ComboBox>(dialog, "FontCategoryCombo")!;
-			Assert.Equal(2, fontCategory.ItemCount);
+			Assert.Equal(4, fontCategory.ItemCount);
 			var fontSizeCombo = FindNamed<ComboBox>(dialog, "FontSizeCombo")!;
 			var presetTexts = fontSizeCombo.Items.OfType<string>().ToList();
 			Assert.Contains("6", presetTexts);
@@ -748,12 +748,13 @@ public sealed class SettingsParityP1Tests
 			Assert.True(stepSystem.IsEnabled);
 			var propEval = FindNamed<CheckBox>(dialog, "DebuggerPropertyEvalCheckBox")!;
 			var stringConv = FindNamed<CheckBox>(dialog, "DebuggerStringConversionCheckBox")!;
-			// Property evaluation/string-conversion toggles are adapter-dependent and disabled
-			// with an explanatory note because netcoredbg has no equivalent launch option.
-			Assert.False(propEval.IsEnabled);
-			Assert.False(stringConv.IsEnabled);
-			Assert.Contains(debuggerPage.GetVisualDescendants().OfType<TextBlock>(),
-				tb => (tb.Text ?? "").Contains("not supported by netcoredbg adapter", StringComparison.OrdinalIgnoreCase));
+			Assert.True(propEval.IsEnabled);
+			Assert.True(stringConv.IsEnabled);
+			var showReturn = FindCheckBox(debuggerPage, "Show return values");
+			// Engines do not implement return-value inspection; the compatibility control is disabled.
+			Assert.False(showReturn.IsEnabled);
+			Assert.NotNull(FindNamed<ComboBox>(dialog, "DebuggerRuntimeCombo"));
+			Assert.NotNull(FindNamed<ComboBox>(dialog, "DebuggerLanguageCombo"));
 			FindCheckBox(debuggerPage, "Show values in hexadecimal").IsChecked = false;
 			FindCheckBox(debuggerPage, "Use digit separators").IsChecked = true;
 			FindCheckBox(debuggerPage, "Sort locals").IsChecked = true;

@@ -153,7 +153,7 @@ if [[ "$PUBLISH" == "1" ]]; then
 	fi
 
 	echo "==> Publishing desktop app and CLI to artifacts/dnspy/bin ($RUNTIME)"
-	PUBLISH_ARGS=(-c "$CONFIGURATION" -r "$RUNTIME" -o "$BIN" -v:minimal --nologo)
+	PUBLISH_ARGS=(-c "$CONFIGURATION" -r "$RUNTIME" -o "$BIN" -v:minimal --nologo -p:IncludeExampleExtensions=false)
 	if [[ "$SELF_CONTAINED" == "1" ]]; then
 		PUBLISH_ARGS+=(--self-contained true)
 	else
@@ -184,6 +184,14 @@ if [[ "$PUBLISH" == "1" ]]; then
 		fi
 	fi
 	cp README.md LICENSE "$BIN/" 2>/dev/null || true
+
+	# Example extensions are development/test fixtures; never ship them in published artifacts.
+	rm -rf "$BIN"/DnSpy.Extension.Examples*
+	EXAMPLE_OUTPUT="$(find "$OUT" \( -name 'DnSpy.Extension.Examples*' -o -type d -name 'Examples' \) -print -quit)"
+	if [[ -n "$EXAMPLE_OUTPUT" ]]; then
+		echo "error: example extension output found in published artifacts: $EXAMPLE_OUTPUT" >&2
+		exit 1
+	fi
 
 	PATCHER_DLL="$ROOT/Build/AppHostPatcher/bin/$CONFIGURATION/net11.0/AppHostPatcher.dll"
 	if [[ ! -f "$PATCHER_DLL" ]]; then

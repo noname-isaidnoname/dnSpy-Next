@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 
 namespace DnSpy.App.Views;
@@ -16,6 +17,7 @@ public partial class AttachToProcessDialog : Window
 	public AttachToProcessDialog(AttachToProcessDialogViewModel viewModel)
 	{
 		ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
+		Localization.EnsureResources();
 		InitializeComponent();
 		DataContext = ViewModel;
 		ViewModel.SearchHelpRequested += OnSearchHelpRequested;
@@ -36,12 +38,17 @@ public partial class AttachToProcessDialog : Window
 	public bool Accepted { get; private set; }
 	public int ResultProcessId { get; private set; }
 	public IReadOnlyList<int> ResultProcessIds { get; private set; } = Array.Empty<int>();
+	public IReadOnlyList<DnSpy.Extensions.DebuggerAttachRequest> ResultAttachRequests { get; private set; } = Array.Empty<DnSpy.Extensions.DebuggerAttachRequest>();
+	public IReadOnlyList<DnSpy.Extensions.DebuggerProcessDetails> ResultProcessDetails { get; private set; } = Array.Empty<DnSpy.Extensions.DebuggerProcessDetails>();
 
 	/// <summary>Accepts the current selection (including multi-select) and closes the dialog.</summary>
 	public bool TryAccept()
 	{
 		if (!ViewModel.TryAcceptMany(out var processIds) || processIds.Count == 0)
 			return false;
+		ViewModel.TryAcceptAttachRequests(out var requests);
+		ResultAttachRequests = requests;
+		ResultProcessDetails = ViewModel.SelectedProcessDetails;
 		ResultProcessIds = processIds;
 		ResultProcessId = processIds[0];
 		Accepted = true;
@@ -59,7 +66,7 @@ public partial class AttachToProcessDialog : Window
 	{
 		try
 		{
-			var dialog = new MessageDialog("Search Help", ViewModel.GetSearchHelpText());
+			var dialog = new MessageDialog(Localization.T("Search Help"), ViewModel.GetSearchHelpText());
 			await dialog.ShowDialog(this);
 		}
 		catch
@@ -83,7 +90,7 @@ public partial class AttachToProcessDialog : Window
 		}
 		try
 		{
-			var dialog = new MessageDialog("Making an Image Easier to Debug",
+			var dialog = new MessageDialog(Localization.T("Making an Image Easier to Debug"),
 				ViewModel.InfoLinkToolTip + "\n\n" + ViewModel.InfoLinkUrl);
 			await dialog.ShowDialog(this);
 		}

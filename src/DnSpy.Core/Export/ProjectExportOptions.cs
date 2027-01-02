@@ -96,7 +96,10 @@ public sealed class ProjectExportOptions
     /// <summary>Generate SDK-style projects when true; classic/legacy csproj format when false.</summary>
     public bool UseSdkStyleProjectFormat { get; set; }
 
-    /// <summary>Extract embedded resources into files. When false resources are skipped.</summary>
+    /// <summary>
+    /// Extract and unpack embedded resources (containers to .resx/BAML to .xaml). When false,
+    /// embedded resources are still written as raw files and included as EmbeddedResource items.
+    /// </summary>
     public bool UnpackResources { get; set; } = true;
 
     /// <summary>Convert .resources containers into .resx files (requires <see cref="UnpackResources"/>).</summary>
@@ -111,6 +114,12 @@ public sealed class ProjectExportOptions
     /// <summary>Base MSBuild project GUID. Multiple modules derive consecutive GUIDs from it.</summary>
     public Guid? ProjectGuid { get; set; }
 
+    /// <summary>
+    /// User GAC directories. References resolving inside these directories are treated as GAC
+    /// references and do not get a HintPath, matching the baseline exporter.
+    /// </summary>
+    public IReadOnlyList<string> UserGacPaths { get; set; } = Array.Empty<string>();
+
     /// <summary>Do not add references to the standard library (core library).</summary>
     public bool DontReferenceStdLib { get; set; }
 
@@ -119,6 +128,17 @@ public sealed class ProjectExportOptions
 
     /// <summary>Use debug symbol information while decompiling (best effort).</summary>
     public bool IncludeDebugInfo { get; set; } = true;
+
+    /// <summary>
+    /// Optional decompiler preferences applied to generated sources (for example from CLI
+    /// --option/--spaces or the desktop decompiler settings). Null uses the exporter defaults.
+    /// </summary>
+    public DecompilerPreferences? Preferences { get; set; }
+
+    /// <summary>
+    /// Number of worker threads for project decompilation; zero or negative uses the processor count.
+    /// </summary>
+    public int NumberOfThreads { get; set; }
 
     /// <summary>Open the generated solution/project after a clean export.</summary>
     public bool OpenProject { get; set; }

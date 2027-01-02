@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 
 namespace DnSpy.App.Views;
@@ -20,6 +21,7 @@ public partial class ExceptionSettingsDialog : Window
 	public ExceptionSettingsDialog(ExceptionSettingsViewModel viewModel)
 	{
 		ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
+		Localization.EnsureResources();
 		InitializeComponent();
 		DataContext = ViewModel;
 		ViewModel.EditConditionsRequested += OnEditConditionsRequested;
@@ -47,7 +49,7 @@ public partial class ExceptionSettingsDialog : Window
 	{
 		try
 		{
-			var dialog = new MessageDialog("Search Help", ViewModel.SearchHelpText);
+			var dialog = new MessageDialog(Localization.T("Search Help"), ViewModel.SearchHelpText);
 			await dialog.ShowDialog(this);
 		}
 		catch

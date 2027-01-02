@@ -9,6 +9,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\DnSpy.Core\DnSpy.Core.csproj" />
@@ -23,5 +24,14 @@
     <ProjectReference Include="..\..\src\Extensions\DnSpy.Extension.StringSearcher\DnSpy.Extension.StringSearcher.csproj" />
     <ProjectReference Include="..\..\samples\DnSpy.SampleLibrary\DnSpy.SampleLibrary.csproj" />
     <ProjectReference Include="..\..\samples\DnSpy.SampleConsole\DnSpy.SampleConsole.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\System.ComponentModel.Composition\System.ComponentModel.Composition.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\dnSpy.Contracts.DnSpy\dnSpy.Contracts.DnSpy.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\dnSpy.Contracts.Logic\dnSpy.Contracts.Logic.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\Microsoft.VisualStudio.CoreUtility\Microsoft.VisualStudio.CoreUtility.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\Microsoft.VisualStudio.Text.Data\Microsoft.VisualStudio.Text.Data.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\Microsoft.VisualStudio.Text.Logic\Microsoft.VisualStudio.Text.Logic.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\Microsoft.VisualStudio.Text.UI\Microsoft.VisualStudio.Text.UI.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\Microsoft.VisualStudio.Text.UI.Wpf\Microsoft.VisualStudio.Text.UI.Wpf.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\System.Windows.Forms\System.Windows.Forms.csproj" />
   </ItemGroup>
 </Project>

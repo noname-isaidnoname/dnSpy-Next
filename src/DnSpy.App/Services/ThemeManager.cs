@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using DnSpy.Core.Text;
 
 namespace DnSpy.App.Services;
@@ -12,6 +13,7 @@ public enum ThemeKind
     Dark,
     Light,
     Blue,
+    HighContrast,
 }
 
 /// <summary>All colors used by dnSpy Next for one visual theme.</summary>
@@ -156,18 +158,27 @@ public static class ThemeManager
         [ThemeKind.Dark] = CreateDark(),
         [ThemeKind.Light] = CreateLight(),
         [ThemeKind.Blue] = CreateBlue(),
+        [ThemeKind.HighContrast] = CreateHighContrast(),
     };
 
     public static ThemeKind CurrentKind { get; private set; } = ThemeKind.Dark;
     public static ThemePalette Current { get; private set; } = Palettes[ThemeKind.Dark];
     public static string CurrentThemeId => Current.ThemeId.Length > 0 ? Current.ThemeId : CurrentKind.ToString();
+    /// <summary>
+    /// The theme id to persist as the user's explicit selection. While OS high contrast forces the
+    /// High Contrast palette, the saved non-high-contrast preference is preserved instead of
+    /// overwriting it with the forced theme.
+    /// </summary>
+    public static string ConfiguredThemeId => IsHighContrast && Current.IsHighContrast
+        ? (ResolveTheme(_preferredThemeId)?.ThemeId ?? nameof(ThemeKind.Dark))
+        : CurrentThemeId;
     public static IReadOnlyList<ThemePalette> All => Palettes.Values.ToArray();
     public static List<ThemePalette> AvailableThemes { get; } = Palettes.Values.OrderBy(t => t.Order).ToList();
     public static bool ShowAllThemes { get; set; }
     public static bool IsHighContrast { get; private set; }
 
     public static IReadOnlyList<ThemePalette> VisibleThemes =>
-        AvailableThemes.Where(t => !t.IsHighContrast || ShowAllThemes || IsHighContrast).OrderBy(t => t.Order).ToList();
+        AllSelectableThemes.Where(t => !t.IsHighContrast || ShowAllThemes || IsHighContrast || ReferenceEquals(t, Current) || t.Kind == ThemeKind.HighContrast && Current.IsHighContrast).ToList();
 
     /// <summary>Built-ins in stable Dark/Light/Blue order followed by discovered custom themes.</summary>
     public static IReadOnlyList<ThemePalette> SelectableThemes
@@ -181,7 +192,7 @@ public static class ThemeManager
                                    (!string.IsNullOrEmpty(theme.ThemeGuid) && string.Equals(t.ThemeGuid, theme.ThemeGuid, StringComparison.OrdinalIgnoreCase))))
                     list.Add(theme);
             }
-            return list.Where(t => !t.IsHighContrast || ShowAllThemes || IsHighContrast).ToList();
+            return list.Where(t => !t.IsHighContrast || ShowAllThemes || IsHighContrast || ReferenceEquals(t, Current) || t.Kind == ThemeKind.HighContrast && Current.IsHighContrast).ToList();
         }
     }
 
@@ -201,17 +212,23 @@ public static class ThemeManager
         }
     }
 
+    public static bool MatchesTheme(ThemePalette? palette, string? nameOrGuid)
+    {
+        if (palette is null || string.IsNullOrWhiteSpace(nameOrGuid))
+            return false;
+        var key = nameOrGuid.Trim();
+        return string.Equals(palette.ThemeId, key, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(palette.ThemeGuid, key, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(palette.Name, key, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(palette.DisplayName, key, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(palette.MenuName.Replace("_", ""), key, StringComparison.OrdinalIgnoreCase);
+    }
+
     public static ThemePalette? FindTheme(string? nameOrGuid)
     {
         if (string.IsNullOrWhiteSpace(nameOrGuid))
             return null;
-        var key = nameOrGuid.Trim();
-        return AllSelectableThemes.FirstOrDefault(t =>
-            string.Equals(t.ThemeId, key, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(t.ThemeGuid, key, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(t.Name, key, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(t.DisplayName, key, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(t.MenuName.Replace("_", ""), key, StringComparison.OrdinalIgnoreCase));
+        return AllSelectableThemes.FirstOrDefault(t => MatchesTheme(t, nameOrGuid));
     }
 
     public static event EventHandler? Changed;
@@ -235,6 +252,7 @@ public static class ThemeManager
             [ThemeKind.Dark] = ("64EFBB2C-0ACA-467C-8389-9FA350376F3F", "_Dark", "dark"),
             [ThemeKind.Light] = ("B3D71E74-C353-4206-9AD1-05847BE95CBE", "_Light", "light"),
             [ThemeKind.Blue] = ("61AA341E-281D-4154-985F-C81E9269034B", "_Blue", "blue"),
+            [ThemeKind.HighContrast] = ("D0EA082A-BF0D-439F-B396-547C29D97E37", "_High Contrast", "hc"),
         };
         foreach (var builtin in Palettes.Values)
         {
@@ -248,28 +266,15 @@ public static class ThemeManager
                 {
                     ThemeKind.Blue => 100,
                     ThemeKind.Dark => 200,
+                    ThemeKind.HighContrast => 400,
                     _ => 300,
                 };
             }
             loaded.Add(builtin);
         }
         var seenGuids = new HashSet<string>(loaded.Select(t => t.ThemeGuid), StringComparer.OrdinalIgnoreCase);
-        ThemePalette? hc = null;
-        try
-        {
-            using var stream = AssetLoader.Open(new Uri("avares://dnSpy/Assets/Themes/hc.dntheme"));
-            hc = TryParseTheme(XDocument.Load(stream), "avares://dnSpy/Assets/Themes/hc.dntheme", seenGuids);
-        }
-        catch
-        {
-            // embedded high contrast theme is best effort
-        }
-        if (hc is not null)
-        {
-            hc.Name = "hc";
-            hc.ThemeId = hc.ThemeGuid;
-            loaded.Add(hc);
-        }
+        // The embedded baseline hc.dntheme is represented by the built-in HighContrast palette
+        // (same GUID); skip a duplicate entry when a profile also ships an hc.dntheme file.
         var directories = new List<string>();
         try
         {
@@ -280,10 +285,10 @@ public static class ThemeManager
                 directories.Add(Path.Combine(profileDirectory, "Themes"));
                 directories.Add(profileDirectory);
             }
-            var homeConfig = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "dnSpyNext", "Themes");
-            directories.Add(homeConfig);
+            var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            directories.Add(Path.Combine(appData, "dnSpyNext", "Themes"));
+            // Classic dnSpy theme directories (old app's bin/Themes is covered by AppContext.BaseDirectory/Themes).
+            directories.Add(Path.Combine(appData, "dnSpy", "Themes"));
         }
         catch
         {
@@ -432,8 +437,10 @@ public static class ThemeManager
         if (root is null || !string.Equals(root.Name.LocalName, "theme", StringComparison.OrdinalIgnoreCase))
             return null;
         var guid = root.Attribute("guid")?.Value ?? "";
+        if (string.IsNullOrWhiteSpace(guid) || !Guid.TryParse(guid, out _))
+            return null;
         var name = root.Attribute("name")?.Value ?? "";
-        var menuName = root.Attribute("menu-name")?.Value ?? name;
+        var menuName = root.Attribute("menu-name")?.Value ?? "";
         if (string.IsNullOrWhiteSpace(menuName))
             return null;
         bool isDark = bool.TryParse(root.Attribute("is-dark")?.Value, out var d) && d;
@@ -441,42 +448,51 @@ public static class ThemeManager
         bool isHc = bool.TryParse(root.Attribute("is-high-contrast")?.Value, out var hc) && hc;
         double order = double.TryParse(root.Attribute("order")?.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var ord) ? ord : 500;
         var basePalette = isLight && !isDark ? CreateLight() : CreateDark();
-        Color ColorOf(string key, Color fallback)
+        var colors = new LegacyThemeColorTable(root);
+
+        Color? AnyFg(params string[] keys)
         {
-            var el = root.Element("colors")?.Elements("color")
-                .FirstOrDefault(c => string.Equals(c.Attribute("name")?.Value, key, StringComparison.OrdinalIgnoreCase));
-            var text = el?.Attribute("fg")?.Value ?? el?.Attribute("bg")?.Value;
-            if (string.IsNullOrWhiteSpace(text))
-                return fallback;
-            return TryParseColor(text, fallback);
+            foreach (var key in keys)
+                if (colors.TryGetExplicitForeground(key, out var color))
+                    return color;
+            return null;
         }
-        var bg = ColorOf("defaulttext", basePalette.WindowBackground);
-        var fg = ColorOf("defaulttext", basePalette.TextPrimary);
-        // defaulttext has both fg and bg; read explicitly.
-        var defaultEl = root.Element("colors")?.Elements("color")
-            .FirstOrDefault(c => string.Equals(c.Attribute("name")?.Value, "defaulttext", StringComparison.OrdinalIgnoreCase));
-        var defaultFg = defaultEl?.Attribute("fg")?.Value;
-        var defaultBg = defaultEl?.Attribute("bg")?.Value;
-        if (!string.IsNullOrWhiteSpace(defaultFg))
-            fg = TryParseColor(defaultFg, basePalette.TextPrimary);
-        if (!string.IsNullOrWhiteSpace(defaultBg))
-            bg = TryParseColor(defaultBg, basePalette.WindowBackground);
-        Color Pick(string key, Color fallback) => ColorOf(key, fallback);
-        Color Mixed(Color c, double amount)
+        Color? AnyBg(params string[] keys)
         {
-            byte Mix(byte v, byte t) => (byte)Math.Clamp((int)Math.Round(v + (t - v) * amount), 0, 255);
-            return Color.FromArgb(c.A, Mix(c.R, fg.R), Mix(c.G, fg.G), Mix(c.B, fg.B));
+            foreach (var key in keys)
+                if (colors.TryGetExplicitBackground(key, out var color))
+                    return color;
+            return null;
         }
-        var panel = bg;
-        var panelAlt = Mixed(bg, 0.08);
-        var inputBg = Mixed(bg, 0.12);
-        var border = Pick("treeviewborder", Mixed(bg, 0.28));
-        var accent = Pick("hyperlinknormal", basePalette.Accent);
-        var selBg = Pick("selectedtext", basePalette.SelectedBackground);
-        var displayName = menuName.Replace("_", "");
+        Color Mix(Color from, Color toward, double amount)
+        {
+            byte MixByte(byte v, byte t) => (byte)Math.Clamp((int)Math.Round(v + (t - v) * amount), 0, 255);
+            return Color.FromArgb(from.A, MixByte(from.R, toward.R), MixByte(from.G, toward.G), MixByte(from.B, toward.B));
+        }
+
+        var defaultFg = colors.GetTextForeground("defaulttext");
+        if (!colors.TryGetDefaultTextBackground(out var defaultBg))
+            defaultBg = basePalette.WindowBackground;
+        Color Syn(string key) => colors.GetTextForeground(key);
+
+        var windowBg = AnyBg("environmentbackgroundbrush", "environmentbackground") ?? defaultBg;
+        var panel = AnyBg("environmenttoolwindow", "treeview", "listboxbackground") ?? windowBg;
+        var panelAlt = AnyBg("toolbarhorizontalbackground", "toolbariconbackground", "environmentfiletabbackground", "tabitemstaticbackground")
+            ?? Mix(windowBg, defaultFg, 0.08);
+        var toolbarBg = AnyBg("toolbarhorizontalbackground", "toolbariconbackground") ?? panelAlt;
+        var menuBg = AnyBg("toolbarsubmenubackground", "contextmenubackground", "toolbaropenheaderbackground") ?? panelAlt;
+        var border = AnyBg("treeviewborder", "environmenttoolwindowborder", "commoncontrolstextboxborder") ?? Mix(windowBg, defaultFg, 0.28);
+        var borderLight = AnyBg("listboxborder", "contextmenuborderbrush", "menuitemseparatorfilltop") ?? Mix(border, defaultFg, 0.15);
+        var accent = AnyBg("hyperlinknormal") ?? AnyFg("hyperlinknormal")
+            ?? AnyBg("commoncontrolsbuttonborderdefault", "environmentmainwindowbuttondown") ?? basePalette.Accent;
+        var accentHover = AnyBg("hyperlinkmouseover") ?? Mix(accent, defaultFg, 0.2);
+        var textPrimary = AnyFg("environmentforeground") ?? defaultFg;
+        var selBg = AnyBg("selectedtext", "treeviewitemselected", "listboxitemselectedactivebackground") ?? basePalette.SelectedBackground;
+        var currentLine = AnyFg("currentline", "currentlinenofocus") ?? basePalette.CurrentLineBackground;
+        var displayName = LegacyThemeDisplayName(menuName);
         return new ThemePalette
         {
-            Kind = isLight ? ThemeKind.Light : ThemeKind.Dark,
+            Kind = isHc ? ThemeKind.HighContrast : isLight && !isDark ? ThemeKind.Light : ThemeKind.Dark,
             DisplayName = displayName,
             IsDark = isDark || !isLight,
             ThemeId = guid,
@@ -487,121 +503,103 @@ public static class ThemeManager
             IsCustom = true,
             SourcePath = sourcePath,
             Order = order,
-            WindowBackground = bg,
+            WindowBackground = windowBg,
             PanelBackground = panel,
             PanelAltBackground = panelAlt,
-            ToolbarBackground = panelAlt,
-            MenuBackground = panelAlt,
+            ToolbarBackground = toolbarBg,
+            MenuBackground = menuBg,
             Border = border,
-            BorderLight = Mixed(border, 0.15),
+            BorderLight = borderLight,
             Accent = accent,
-            AccentHover = Mixed(accent, 0.2),
-            TextPrimary = fg,
-            TextSecondary = Mixed(fg, 0.28),
-            TextMuted = Mixed(fg, 0.5),
-            HoverBackground = Mixed(bg, 0.16),
+            AccentHover = accentHover,
+            TextPrimary = textPrimary,
+            TextSecondary = Mix(textPrimary, windowBg, 0.28),
+            TextMuted = Mix(textPrimary, windowBg, 0.5),
+            HoverBackground = AnyBg("treeviewitemmouseover", "listboxitemmouseoverbackground", "toolbarbuttonhover", "commoncontrolsbuttonhover")
+                ?? Mix(windowBg, defaultFg, 0.16),
             SelectedBackground = selBg,
-            SelectedInactiveBackground = Mixed(bg, 0.24),
-            InputBackground = inputBg,
-            InputBorder = border,
-            CodeBackground = bg,
-            GutterBackground = panel,
-            GutterForeground = Pick("linenumber", basePalette.GutterForeground),
-            CurrentLineBackground = Pick("currentline", basePalette.CurrentLineBackground),
+            SelectedInactiveBackground = AnyBg("inactiveselectedtext") ?? Mix(windowBg, defaultFg, 0.24),
+            InputBackground = AnyBg("commoncontrolstextbox") ?? Mix(windowBg, defaultFg, 0.12),
+            InputBorder = AnyBg("commoncontrolstextboxborder") ?? border,
+            CodeBackground = defaultBg,
+            GutterBackground = defaultBg,
+            GutterForeground = AnyFg("linenumber") ?? basePalette.GutterForeground,
+            CurrentLineBackground = currentLine,
             SelectionBackground = selBg,
-            SearchMatchBackground = basePalette.SearchMatchBackground,
+            SearchMatchBackground = AnyBg("findmatchhighlightmarker") ?? basePalette.SearchMatchBackground,
             ActiveSearchMatchBackground = basePalette.ActiveSearchMatchBackground,
-            TabBarBackground = panelAlt,
-            TabActiveBackground = bg,
-            TabInactiveForeground = Mixed(fg, 0.45),
-            DockHeaderBackground = panelAlt,
-            ScrollbarThumb = Mixed(bg, 0.3),
-            ScrollbarThumbHover = Mixed(bg, 0.5),
+            TabBarBackground = AnyBg("tabitemstaticbackground", "environmentfiletabbackground", "toolbarhorizontalbackground") ?? panelAlt,
+            TabActiveBackground = AnyBg("tabitemselectedbackground") ?? defaultBg,
+            TabInactiveForeground = AnyFg("environmentfiletabinactivetext") ?? AnyBg("environmentfiletabinactivetext")
+                ?? AnyBg("tabitemforeground") ?? Mix(textPrimary, windowBg, 0.45),
+            DockHeaderBackground = AnyBg("environmenttoolwindow") ?? panelAlt,
+            ScrollbarThumb = AnyBg("environmentscrollbarthumbbackground") ?? Mix(windowBg, defaultFg, 0.3),
+            ScrollbarThumbHover = AnyBg("environmentscrollbarthumbmouseoverbackground") ?? Mix(windowBg, defaultFg, 0.5),
             StatusBarBackground = accent,
-            StatusBarForeground = fg,
-            CardBackground = panel,
-            BadgeBackground = panelAlt,
+            StatusBarForeground = AnyFg("statusbardebugging") ?? basePalette.StatusBarForeground,
+            CardBackground = AnyBg("listboxbackground") ?? panel,
+            BadgeBackground = AnyBg("commoncontrolsbutton") ?? panelAlt,
             Warning = basePalette.Warning,
-            Error = basePalette.Error,
+            Error = AnyFg("error") ?? basePalette.Error,
             Success = basePalette.Success,
-            SyntaxPlain = Pick("defaulttext", fg),
-            SyntaxKeyword = Pick("keyword", basePalette.SyntaxKeyword),
-            SyntaxTypeName = Pick("type", basePalette.SyntaxTypeName),
-            SyntaxMethodName = Pick("instancemethod", basePalette.SyntaxMethodName),
-            SyntaxString = Pick("string", basePalette.SyntaxString),
-            SyntaxComment = Pick("comment", basePalette.SyntaxComment),
-            SyntaxNumber = Pick("number", basePalette.SyntaxNumber),
-            SyntaxPreprocessor = Pick("preprocessorkeyword", basePalette.SyntaxPreprocessor),
-            SyntaxOperator = Pick("operator", basePalette.SyntaxOperator),
-            SyntaxPunctuation = Pick("punctuation", basePalette.SyntaxPunctuation),
-            SyntaxLabel = Pick("label", basePalette.SyntaxLabel),
-            SyntaxOpcode = Pick("opcode", basePalette.SyntaxOpcode),
-            SyntaxDirective = Pick("ildirective", basePalette.SyntaxDirective),
-            SyntaxMetadataToken = Pick("number", basePalette.SyntaxMetadataToken),
-            SyntaxNamespace = Pick("namespace", basePalette.SyntaxNamespace),
-            SyntaxLocal = Pick("local", basePalette.SyntaxLocal),
-            SyntaxParameter = Pick("parameter", basePalette.SyntaxParameter),
-            SyntaxAssembly = Pick("assembly", basePalette.SyntaxAssembly),
-            SyntaxAssemblyExe = Pick("assemblyexe", basePalette.SyntaxAssemblyExe),
-            SyntaxModule = Pick("assemblymodule", Pick("module", basePalette.SyntaxModule)),
-            SyntaxInterface = Pick("interface", basePalette.SyntaxInterface),
-            SyntaxEnum = Pick("enum", basePalette.SyntaxEnum),
-            SyntaxValueType = Pick("valuetype", basePalette.SyntaxValueType),
-            SyntaxDelegate = Pick("delegate", basePalette.SyntaxDelegate),
-            SyntaxStaticType = Pick("statictype", basePalette.SyntaxStaticType),
-            SyntaxSealedType = Pick("sealedtype", basePalette.SyntaxSealedType),
-            SyntaxStaticMethod = Pick("staticmethod", basePalette.SyntaxStaticMethod),
-            SyntaxExtensionMethod = Pick("extensionmethod", basePalette.SyntaxExtensionMethod),
-            SyntaxInstanceField = Pick("instancefield", basePalette.SyntaxInstanceField),
-            SyntaxStaticField = Pick("staticfield", basePalette.SyntaxStaticField),
-            SyntaxLiteralField = Pick("literalfield", basePalette.SyntaxLiteralField),
-            SyntaxEnumField = Pick("enumfield", basePalette.SyntaxEnumField),
-            SyntaxInstanceEvent = Pick("instanceevent", basePalette.SyntaxInstanceEvent),
-            SyntaxStaticEvent = Pick("staticevent", basePalette.SyntaxStaticEvent),
-            SyntaxInstanceProperty = Pick("instanceproperty", basePalette.SyntaxInstanceProperty),
-            SyntaxStaticProperty = Pick("staticproperty", basePalette.SyntaxStaticProperty),
+            SyntaxPlain = Syn("text"),
+            SyntaxKeyword = Syn("keyword"),
+            SyntaxTypeName = Syn("type"),
+            SyntaxMethodName = Syn("instancemethod"),
+            SyntaxString = Syn("string"),
+            SyntaxComment = Syn("comment"),
+            SyntaxNumber = Syn("number"),
+            SyntaxPreprocessor = Syn("preprocessorkeyword"),
+            SyntaxOperator = Syn("operator"),
+            SyntaxPunctuation = Syn("punctuation"),
+            SyntaxLabel = Syn("label"),
+            SyntaxOpcode = Syn("opcode"),
+            SyntaxDirective = Syn("ildirective"),
+            SyntaxMetadataToken = Syn("number"),
+            SyntaxNamespace = Syn("namespace"),
+            SyntaxLocal = Syn("local"),
+            SyntaxParameter = Syn("parameter"),
+            SyntaxAssembly = Syn("assembly"),
+            SyntaxAssemblyExe = Syn("assemblyexe"),
+            SyntaxModule = Syn("assemblymodule"),
+            SyntaxInterface = Syn("interface"),
+            SyntaxEnum = Syn("enum"),
+            SyntaxValueType = Syn("valuetype"),
+            SyntaxDelegate = Syn("delegate"),
+            SyntaxStaticType = Syn("statictype"),
+            SyntaxSealedType = Syn("sealedtype"),
+            SyntaxStaticMethod = Syn("staticmethod"),
+            SyntaxExtensionMethod = Syn("extensionmethod"),
+            SyntaxInstanceField = Syn("instancefield"),
+            SyntaxStaticField = Syn("staticfield"),
+            SyntaxLiteralField = Syn("literalfield"),
+            SyntaxEnumField = Syn("enumfield"),
+            SyntaxInstanceEvent = Syn("instanceevent"),
+            SyntaxStaticEvent = Syn("staticevent"),
+            SyntaxInstanceProperty = Syn("instanceproperty"),
+            SyntaxStaticProperty = Syn("staticproperty"),
         };
     }
 
-    private static Color TryParseColor(string text, Color fallback)
-    {
-        var s = text.Trim();
-        if (s.StartsWith("SystemColors.", StringComparison.OrdinalIgnoreCase))
-            return fallback;
-        if (Color.TryParse(s, out var parsed))
-            return parsed;
-        switch (s.ToLowerInvariant())
-        {
-            case "black": return Colors.Black;
-            case "white": return Colors.White;
-            case "red": return Colors.Red;
-            case "green": return Colors.Green;
-            case "blue": return Colors.Blue;
-            case "gray":
-            case "grey": return Colors.Gray;
-            default: return fallback;
-        }
-    }
+    private static string LegacyThemeDisplayName(string menuName) =>
+        menuName.Replace("__", "\u0001").Replace("_", "").Replace("\u0001", "_");
 
-    /// <summary>Applies a theme by built-in kind, theme name, GUID or theme id.</summary>
-    public static bool Apply(string? nameOrGuid)
+    private static IPlatformSettings? _subscribedPlatformSettings;
+    private static bool? _systemHighContrastOverride;
+    private static string _preferredThemeId = nameof(ThemeKind.Dark);
+
+    public static bool HasPlatformSettingsSubscription => _subscribedPlatformSettings is not null;
+    public static bool? SystemHighContrastOverride => _systemHighContrastOverride;
+
+    private static ThemePalette? ResolveTheme(string? nameOrGuid)
     {
         if (string.IsNullOrWhiteSpace(nameOrGuid))
-            return false;
+            return null;
         var key = nameOrGuid.Trim();
-        var match = AvailableThemes.FirstOrDefault(t =>
-            string.Equals(t.ThemeId, key, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(t.ThemeGuid, key, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(t.Name, key, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(t.DisplayName, key, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(t.MenuName.Replace("_", ""), key, StringComparison.OrdinalIgnoreCase));
-        if (match is null)
-            return false;
-        ApplyPalette(match);
-        return true;
+        return AllSelectableThemes.FirstOrDefault(t => MatchesTheme(t, key));
     }
 
-    public static void Apply(ThemeKind kind)
+    private static ThemePalette ResolveKindTheme(ThemeKind kind)
     {
         var palette = Palettes[kind];
         if (AvailableThemes.Count > 0)
@@ -611,6 +609,38 @@ public static class ThemeManager
             if (match is not null)
                 palette = match;
         }
+        return palette;
+    }
+
+    private static ThemePalette GetSystemHighContrastTheme()
+    {
+        var fallback = Palettes[ThemeKind.HighContrast];
+        return AvailableThemes.FirstOrDefault(t => t.IsHighContrast &&
+            !string.IsNullOrEmpty(fallback.ThemeGuid) &&
+            string.Equals(t.ThemeGuid, fallback.ThemeGuid, StringComparison.OrdinalIgnoreCase)) ?? fallback;
+    }
+
+    /// <summary>Applies a theme by built-in kind, theme name, GUID or theme id.</summary>
+    public static bool Apply(string? nameOrGuid)
+    {
+        var match = ResolveTheme(nameOrGuid);
+        if (match is null)
+            return false;
+        if (!match.IsHighContrast)
+            _preferredThemeId = match.ThemeId;
+        if (IsHighContrast && !match.IsHighContrast)
+            match = GetSystemHighContrastTheme();
+        ApplyPalette(match);
+        return true;
+    }
+
+    public static void Apply(ThemeKind kind)
+    {
+        var palette = ResolveKindTheme(kind);
+        if (!palette.IsHighContrast)
+            _preferredThemeId = palette.ThemeId;
+        if (IsHighContrast && !palette.IsHighContrast)
+            palette = GetSystemHighContrastTheme();
         ApplyPalette(palette);
     }
 
@@ -625,42 +655,128 @@ public static class ThemeManager
         Changed?.Invoke(null, EventArgs.Empty);
     }
 
+    private static void EnsurePlatformSettingsSubscription()
+    {
+        IPlatformSettings? settings = null;
+        try { settings = Application.Current?.PlatformSettings; } catch { }
+        if (ReferenceEquals(settings, _subscribedPlatformSettings))
+            return;
+        if (_subscribedPlatformSettings is not null)
+        {
+            try { _subscribedPlatformSettings.ColorValuesChanged -= OnPlatformColorValuesChanged; } catch { }
+        }
+        _subscribedPlatformSettings = settings;
+        if (settings is not null)
+        {
+            try { settings.ColorValuesChanged += OnPlatformColorValuesChanged; } catch { }
+        }
+    }
+
+    private static void OnPlatformColorValuesChanged(object? sender, PlatformColorValues values)
+    {
+        void Apply()
+        {
+            UpdateHighContrastState(values.ContrastPreference == ColorContrastPreference.High, applyTheme: true);
+        }
+        try
+        {
+            if (Dispatcher.UIThread.CheckAccess())
+                Apply();
+            else
+                Dispatcher.UIThread.Post(Apply);
+        }
+        catch
+        {
+            // Platform settings events can arrive during shutdown when no dispatcher exists.
+        }
+    }
+
+    private static bool QuerySystemHighContrast()
+    {
+        if (_systemHighContrastOverride is { } forced)
+            return forced;
+        try
+        {
+            var settings = Application.Current?.PlatformSettings;
+            if (settings is null)
+                return false;
+            var values = settings.GetColorValues();
+            return values.ContrastPreference == ColorContrastPreference.High;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Overrides the platform high-contrast flag and applies the same switching rules as a
+    /// runtime OS change. Pass <c>null</c> to resume reading Avalonia's PlatformSettings.
+    /// </summary>
+    public static void SetSystemHighContrast(bool? highContrast)
+    {
+        _systemHighContrastOverride = highContrast;
+        if (highContrast is { } active)
+            UpdateHighContrastState(active, applyTheme: true);
+    }
+
+    private static void UpdateHighContrastState(bool hc, bool applyTheme)
+    {
+        bool changed = hc != IsHighContrast;
+        if (changed)
+        {
+            IsHighContrast = hc;
+            HighContrastChanged?.Invoke(null, EventArgs.Empty);
+        }
+        if (!applyTheme)
+            return;
+        if (hc)
+        {
+            ApplyPalette(GetSystemHighContrastTheme());
+        }
+        else if (changed && Current.IsHighContrast)
+        {
+            var restore = ResolveTheme(_preferredThemeId);
+            if (restore is null || restore.IsHighContrast)
+                restore = Palettes[ThemeKind.Dark];
+            ApplyPalette(restore);
+        }
+    }
+
     /// <summary>Queries Avalonia for the system high-contrast preference and switches theme when needed.</summary>
     public static bool RefreshHighContrastDecision(string? showAllThemes)
     {
         if (bool.TryParse(showAllThemes, out var showAll))
             ShowAllThemes = showAll;
-        bool hc = false;
-        try
-        {
-            var settings = Application.Current?.PlatformSettings;
-            if (settings is not null)
-            {
-                var values = settings.GetColorValues();
-                hc = Convert.ToInt32(values.ContrastPreference) != 0 &&
-                     !string.Equals(values.ContrastPreference.ToString(), "NoPreference", StringComparison.OrdinalIgnoreCase);
-            }
-        }
-        catch
-        {
-            hc = false;
-        }
-        if (hc != IsHighContrast)
-        {
-            IsHighContrast = hc;
-            HighContrastChanged?.Invoke(null, EventArgs.Empty);
-            if (hc)
-            {
-                var hcTheme = AvailableThemes.FirstOrDefault(t => t.IsHighContrast);
-                if (hcTheme is not null)
-                    ApplyPalette(hcTheme);
-            }
-            else if (Current.IsHighContrast)
-            {
-                ApplyPalette(Palettes[ThemeKind.Dark]);
-            }
-        }
+        EnsurePlatformSettingsSubscription();
+        var hc = QuerySystemHighContrast();
+        UpdateHighContrastState(hc, applyTheme: true);
         return hc;
+    }
+
+    /// <summary>
+    /// Applies the persisted theme while honoring OS high contrast. OS high contrast takes
+    /// precedence over an explicit non-high-contrast saved theme; the saved theme is remembered
+    /// so turning OS high contrast off restores it.
+    /// </summary>
+    public static bool ApplyConfiguredTheme(string? savedTheme, bool showAllThemes)
+    {
+        ShowAllThemes = showAllThemes;
+        EnsurePlatformSettingsSubscription();
+        var hc = QuerySystemHighContrast();
+        UpdateHighContrastState(hc, applyTheme: false);
+        var resolved = ResolveTheme(savedTheme);
+        if (resolved is not null && !resolved.IsHighContrast)
+            _preferredThemeId = resolved.ThemeId;
+        if (hc)
+        {
+            ApplyPalette(GetSystemHighContrastTheme());
+            return true;
+        }
+        if (resolved is null)
+            return false;
+        ApplyPalette(resolved);
+        return true;
     }
 
     public static void ApplyToApplication(ThemePalette p)
@@ -724,6 +840,8 @@ public static class ThemeManager
         SetBrush("BorderBrushX", new SolidColorBrush(p.Border));
         SetBrush("DividerBrush", new SolidColorBrush(p.BorderLight));
 
+        try { res["UiFontFamily"] = new FontFamily(UiFontFamily); } catch { res["UiFontFamily"] = FontFamily.Default; }
+        res["UiFontSize"] = UiFontSize;
         app.RequestedThemeVariant = p.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
     }
 
@@ -969,4 +1087,121 @@ public static class ThemeManager
         SyntaxInstanceProperty = Color.Parse("#996633"),
         SyntaxStaticProperty = Color.Parse("#7A5229"),
     };
+
+    private static ThemePalette CreateHighContrast() => new()
+    {
+        Kind = ThemeKind.HighContrast,
+        DisplayName = "High Contrast",
+        IsDark = true,
+        IsHighContrast = true,
+        WindowBackground = Color.Parse("#000000"),
+        PanelBackground = Color.Parse("#000000"),
+        PanelAltBackground = Color.Parse("#000000"),
+        ToolbarBackground = Color.Parse("#000000"),
+        MenuBackground = Color.Parse("#000000"),
+        Border = Color.Parse("#FFFFFF"),
+        BorderLight = Color.Parse("#FFFFFF"),
+        Accent = Color.Parse("#FFFF00"),
+        AccentHover = Color.Parse("#FFFFFF"),
+        TextPrimary = Color.Parse("#FFFFFF"),
+        TextSecondary = Color.Parse("#FFFFFF"),
+        TextMuted = Color.Parse("#D0D0D0"),
+        HoverBackground = Color.Parse("#1A1A1A"),
+        SelectedBackground = Color.Parse("#0050A0"),
+        SelectedInactiveBackground = Color.Parse("#303030"),
+        InputBackground = Color.Parse("#000000"),
+        InputBorder = Color.Parse("#FFFFFF"),
+        CodeBackground = Color.Parse("#000000"),
+        GutterBackground = Color.Parse("#000000"),
+        GutterForeground = Color.Parse("#FFFF00"),
+        CurrentLineBackground = Color.Parse("#303000"),
+        SelectionBackground = Color.Parse("#0050A0"),
+        SearchMatchBackground = Color.Parse("#806000"),
+        ActiveSearchMatchBackground = Color.Parse("#B08000"),
+        TabBarBackground = Color.Parse("#000000"),
+        TabActiveBackground = Color.Parse("#000000"),
+        TabInactiveForeground = Color.Parse("#FFFF00"),
+        DockHeaderBackground = Color.Parse("#000000"),
+        ScrollbarThumb = Color.Parse("#FFFFFF"),
+        ScrollbarThumbHover = Color.Parse("#FFFF00"),
+        StatusBarBackground = Color.Parse("#000080"),
+        StatusBarForeground = Color.Parse("#FFFFFF"),
+        CardBackground = Color.Parse("#000000"),
+        BadgeBackground = Color.Parse("#1A1A1A"),
+        Warning = Color.Parse("#FFFF00"),
+        Error = Color.Parse("#FF4040"),
+        Success = Color.Parse("#00FF00"),
+
+        SyntaxPlain = Color.Parse("#FFFFFF"),
+        SyntaxKeyword = Color.Parse("#FFFF00"),
+        SyntaxTypeName = Color.Parse("#00FFFF"),
+        SyntaxMethodName = Color.Parse("#00FF00"),
+        SyntaxString = Color.Parse("#FF80FF"),
+        SyntaxComment = Color.Parse("#00FF00"),
+        SyntaxNumber = Color.Parse("#FFA500"),
+        SyntaxPreprocessor = Color.Parse("#C0C0C0"),
+        SyntaxOperator = Color.Parse("#FFFFFF"),
+        SyntaxPunctuation = Color.Parse("#FFFFFF"),
+        SyntaxLabel = Color.Parse("#FFFF00"),
+        SyntaxOpcode = Color.Parse("#FF80FF"),
+        SyntaxDirective = Color.Parse("#00FFFF"),
+        SyntaxMetadataToken = Color.Parse("#FFA500"),
+        SyntaxNamespace = Color.Parse("#FFFF00"),
+        SyntaxLocal = Color.Parse("#FFFFFF"),
+        SyntaxParameter = Color.Parse("#FFFFFF"),
+        SyntaxAssembly = Color.Parse("#FFFFFF"),
+        SyntaxAssemblyExe = Color.Parse("#FFFF00"),
+        SyntaxModule = Color.Parse("#00FFFF"),
+        SyntaxInterface = Color.Parse("#00FFFF"),
+        SyntaxEnum = Color.Parse("#00FF00"),
+        SyntaxValueType = Color.Parse("#00FF00"),
+        SyntaxDelegate = Color.Parse("#00FFFF"),
+        SyntaxStaticType = Color.Parse("#00FFFF"),
+        SyntaxSealedType = Color.Parse("#00FFFF"),
+        SyntaxStaticMethod = Color.Parse("#00FF00"),
+        SyntaxExtensionMethod = Color.Parse("#00FF00"),
+        SyntaxInstanceField = Color.Parse("#FFA500"),
+        SyntaxStaticField = Color.Parse("#FFA500"),
+        SyntaxLiteralField = Color.Parse("#FFA500"),
+        SyntaxEnumField = Color.Parse("#FFA500"),
+        SyntaxInstanceEvent = Color.Parse("#FF80FF"),
+        SyntaxStaticEvent = Color.Parse("#FF80FF"),
+        SyntaxInstanceProperty = Color.Parse("#00FFFF"),
+        SyntaxStaticProperty = Color.Parse("#00FFFF"),
+    };
+
+    public static string UiFontFamily { get; private set; } = "Inter, DejaVu Sans, Liberation Sans, sans-serif";
+    public static double UiFontSize { get; private set; } = 12.5;
+
+    /// <summary>Applies the UI font category app-wide (resources and open windows).</summary>
+    public static void ApplyUiFont(string? family, double size)
+    {
+        UiFontFamily = string.IsNullOrWhiteSpace(family)
+            ? "Inter, DejaVu Sans, Liberation Sans, sans-serif"
+            : family.Trim();
+        UiFontSize = double.IsFinite(size) ? Math.Clamp(size, 6, 72) : 12.5;
+        var app = Application.Current;
+        if (app is null)
+            return;
+        FontFamily fontFamily;
+        try { fontFamily = new FontFamily(UiFontFamily); }
+        catch { fontFamily = FontFamily.Default; }
+        app.Resources["UiFontFamily"] = fontFamily;
+        app.Resources["UiFontSize"] = UiFontSize;
+        try
+        {
+            if (app.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+            {
+                foreach (var window in desktop.Windows)
+                {
+                    window.FontFamily = fontFamily;
+                    window.FontSize = UiFontSize;
+                }
+            }
+        }
+        catch
+        {
+            // UI font update is best effort while no window exists yet.
+        }
+    }
 }

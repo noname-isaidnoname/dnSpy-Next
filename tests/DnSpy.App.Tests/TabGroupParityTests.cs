@@ -518,4 +518,235 @@ public sealed class TabGroupParityTests
         Assert.Same(doc3, s.Vm.ActiveDocument);
         Assert.True(doc3.IsActive);
     }
+
+    private static Button FindDockTab(Window window, MainWindowViewModel vm, string id)
+    {
+        var item = vm.FindToolWindow(id)!;
+        return window.GetVisualDescendants().OfType<Button>()
+            .First(b => b.IsVisible && b.Classes.Contains("dock-tab") && ReferenceEquals(b.Tag, item));
+    }
+
+    private static void DragDockTab(Window window, Button source, Button target)
+    {
+        var sourceOrigin = source.TranslatePoint(new Point(0, 0), window)!.Value;
+        var targetOrigin = target.TranslatePoint(new Point(0, 0), window)!.Value;
+        var start = sourceOrigin + new Point(source.Bounds.Width / 2, source.Bounds.Height / 2);
+        var end = targetOrigin + new Point(target.Bounds.Width / 2, target.Bounds.Height / 2);
+        var mid = new Point((start.X + end.X) / 2, (start.Y + end.Y) / 2);
+        window.MouseDown(start, MouseButton.Left, RawInputModifiers.None);
+        window.MouseMove(mid, RawInputModifiers.LeftMouseButton);
+        window.MouseMove(end, RawInputModifiers.LeftMouseButton);
+        window.MouseUp(end, MouseButton.Left, RawInputModifiers.None);
+    }
+
+    [AvaloniaFact]
+    public void ToolWindowDocking_CloseAllGroupsButThisClosesEverySide()
+    {
+        using var s = new Session();
+        var vm = s.Vm;
+        vm.ShowToolWindow(MainWindowViewModel.ToolWindowIds.Bookmarks);
+        vm.ActivateToolWindowItem(vm.FindToolWindow(MainWindowViewModel.ToolWindowIds.Bookmarks)!);
+        vm.NewVerticalToolWindowGroupCommand.Execute(null);
+        vm.MoveToolWindow(MainWindowViewModel.ToolWindowIds.Output, ToolWindowSide.Right);
+        vm.MoveToolWindow(MainWindowViewModel.ToolWindowIds.Analyzer, ToolWindowSide.Right);
+        vm.NewHorizontalToolWindowGroupCommand.Execute(null);
+        ForceRender(s.Window);
+        Assert.Contains(vm.ToolWindowGroups, g => g.Side == ToolWindowSide.Bottom);
+        Assert.True(vm.ToolWindowGroups.Select(g => g.Side).Distinct().Count() >= 2);
+        Assert.True(vm.GetToolWindowGroups(ToolWindowSide.Right).Count >= 2);
+
+        var bookmarks = vm.FindToolWindow(MainWindowViewModel.ToolWindowIds.Bookmarks)!;
+        vm.ActivateToolWindowItem(bookmarks);
+        var active = vm.ActiveToolWindowGroup!;
+        Assert.Equal(ToolWindowSide.Bottom, active.Side);
+        vm.CloseAllToolWindowGroupsButThisCommand.Execute(null);
+        ForceRender(s.Window);
+
+        var only = Assert.Single(vm.ToolWindowGroups);
+        Assert.Same(active, only);
+        Assert.Same(active, vm.ActiveToolWindowGroup);
+        Assert.Contains(bookmarks, only.Items);
+        Assert.True(bookmarks.IsVisible);
+        Assert.False(vm.FindToolWindow(MainWindowViewModel.ToolWindowIds.Output)!.IsVisible);
+        Assert.False(vm.FindToolWindow(MainWindowViewModel.ToolWindowIds.Search)!.IsVisible);
+        Assert.Empty(vm.GetToolWindowGroups(ToolWindowSide.Right));
+    }
+
+    [AvaloniaFact]
+    public void ToolWindowDocking_PointerDragMovesTabsBetweenGroupsAndSides()
+    {
+        using var s = new Session();
+        var vm = s.Vm;
+        vm.ShowToolWindow(MainWindowViewModel.ToolWindowIds.Bookmarks);
+        vm.ActivateToolWindowItem(vm.FindToolWindow(MainWindowViewModel.ToolWindowIds.Bookmarks)!);
+        vm.NewVerticalToolWindowGroupCommand.Execute(null);
+        ForceRender(s.Window);
+        var bookmarks = vm.FindToolWindow(MainWindowViewModel.ToolWindowIds.Bookmarks)!;
+        var output = vm.FindToolWindow(MainWindowViewModel.ToolWindowIds.Output)!;
+        var sourceGroup = bookmarks.Group!;
+        var targetGroup = output.Group!;
+        Assert.NotSame(sourceGroup, targetGroup);
+
+        var sourceTab = FindDockTab(s.Window, vm, MainWindowViewModel.ToolWindowIds.Bookmarks);
+        var targetTab = FindDockTab(s.Window, vm, MainWindowViewModel.ToolWindowIds.Output);
+        DragDockTab(s.Window, sourceTab, targetTab);
+        ForceRender(s.Window);
+
+        Assert.Same(targetGroup, bookmarks.Group);
+        Assert.Contains(bookmarks, targetGroup.Items);
+        Assert.Equal(targetGroup.Items.IndexOf(bookmarks) + 1, targetGroup.Items.IndexOf(output));
+        Assert.DoesNotContain(sourceGroup, vm.ToolWindowGroups);
+        Assert.Same(bookmarks, vm.ActiveToolWindow);
+        Assert.Contains("Moved tool window", vm.StatusMessage);
+
+        // Drag the same tab from the bottom dock onto a tab on the right dock.
+        vm.MoveToolWindow(MainWindowViewModel.ToolWindowIds.Analyzer, ToolWindowSide.Right);
+        ForceRender(s.Window);
+        var rightTab = FindDockTab(s.Window, vm, MainWindowViewModel.ToolWindowIds.Analyzer);
+        var bottomBookmarksTab = FindDockTab(s.Window, vm, MainWindowViewModel.ToolWindowIds.Bookmarks);
+        DragDockTab(s.Window, bottomBookmarksTab, rightTab);
+        ForceRender(s.Window);
+
+        Assert.Equal(ToolWindowSide.Right, bookmarks.Side);
+        Assert.Equal(ToolWindowSide.Right, bookmarks.Group!.Side);
+        Assert.Contains(bookmarks, bookmarks.Group!.Items);
+        var analyzer = vm.FindToolWindow(MainWindowViewModel.ToolWindowIds.Analyzer)!;
+        Assert.Same(bookmarks.Group, analyzer.Group);
+        Assert.Equal(bookmarks.Group.Items.IndexOf(bookmarks) + 1, bookmarks.Group.Items.IndexOf(analyzer));
+    }
+
+    [AvaloniaFact]
+    public void ToolWindowDocking_OrientationGroupSizesAndActiveStatePersist()
+    {
+        using var s = new Session();
+        var vm = s.Vm;
+        vm.ShowToolWindow(MainWindowViewModel.ToolWindowIds.Bookmarks);
+        var bookmarks = vm.FindToolWindow(MainWindowViewModel.ToolWindowIds.Bookmarks)!;
+        vm.ActivateToolWindowItem(bookmarks);
+        vm.NewVerticalToolWindowGroupCommand.Execute(null);
+        ForceRender(s.Window);
+        Assert.Equal(TabGroupOrientation.Vertical, vm.GetToolWindowSideOrientation(ToolWindowSide.Bottom));
+        var bottomGroups = vm.GetToolWindowGroups(ToolWindowSide.Bottom).ToList();
+        Assert.True(bottomGroups.Count >= 2);
+        var bookmarksGroup = bookmarks.Group!;
+        var otherGroup = bottomGroups.First(g => !ReferenceEquals(g, bookmarksGroup));
+        vm.SetToolWindowGroupSize(bookmarksGroup, 2.5);
+        vm.SetToolWindowGroupSize(otherGroup, 0.5);
+        vm.ActivateToolWindowItem(bookmarks);
+        vm.ActivateToolWindowGroup(bookmarksGroup);
+        vm.SaveSettings();
+
+        var reloaded = new SettingsService(s.ProfileDirectory).Load();
+        var savedBookmarks = reloaded.ToolWindows.Single(w => w.Id == MainWindowViewModel.ToolWindowIds.Bookmarks);
+        var savedSearch = reloaded.ToolWindows.Single(w => w.Id == MainWindowViewModel.ToolWindowIds.Search);
+        Assert.Equal("Vertical", savedBookmarks.Orientation);
+        Assert.Equal("Vertical", savedSearch.Orientation);
+        Assert.Equal(2.5, savedBookmarks.GroupSize, 3);
+        Assert.Equal(0.5, savedSearch.GroupSize, 3);
+        Assert.True(savedBookmarks.IsActive);
+        Assert.True(savedBookmarks.GroupActive);
+        Assert.False(savedSearch.GroupActive);
+
+        var restored = new MainWindowViewModel(new SettingsService(s.ProfileDirectory), new HeadlessDialogService(), suppressStartupRestore: true);
+        try
+        {
+            Assert.Equal(TabGroupOrientation.Vertical, restored.GetToolWindowSideOrientation(ToolWindowSide.Bottom));
+            var restoredBookmarks = restored.FindToolWindow(MainWindowViewModel.ToolWindowIds.Bookmarks)!;
+            var restoredSearch = restored.FindToolWindow(MainWindowViewModel.ToolWindowIds.Search)!;
+            Assert.NotNull(restoredBookmarks.Group);
+            Assert.NotSame(restoredSearch.Group, restoredBookmarks.Group);
+            Assert.Equal(2.5, restoredBookmarks.Group!.Size, 3);
+            Assert.Equal(0.5, restoredSearch.Group!.Size, 3);
+            Assert.Same(restoredBookmarks, restoredBookmarks.Group.ActiveItem);
+            Assert.Same(restoredBookmarks.Group, restored.ActiveToolWindowGroup);
+            Assert.Same(restoredBookmarks, restored.ActiveToolWindow);
+        }
+        finally
+        {
+            restored.Workspace.Dispose();
+        }
+    }
+
+    [AvaloniaFact]
+    public void ToolWindowDocking_EmptySideOrientationPersistsAcrossSaveReload()
+    {
+        using var s = new Session();
+        var vm = s.Vm;
+        vm.MoveToolWindow(MainWindowViewModel.ToolWindowIds.Explorer, ToolWindowSide.Top);
+        vm.NewVerticalToolWindowGroupCommand.Execute(null);
+        Assert.Equal(TabGroupOrientation.Vertical, vm.GetToolWindowSideOrientation(ToolWindowSide.Top));
+        vm.MoveToolWindow(MainWindowViewModel.ToolWindowIds.Explorer, ToolWindowSide.Left);
+        Assert.DoesNotContain(vm.ToolWindows, t => t.Side == ToolWindowSide.Top);
+        vm.SaveSettings();
+
+        var reloaded = new SettingsService(s.ProfileDirectory).Load();
+        Assert.Equal("Vertical", reloaded.ToolWindowSideOrientations["Top"]);
+        var restored = new MainWindowViewModel(new SettingsService(s.ProfileDirectory), new HeadlessDialogService(), suppressStartupRestore: true);
+        try
+        {
+            Assert.Equal(TabGroupOrientation.Vertical, restored.GetToolWindowSideOrientation(ToolWindowSide.Top));
+        }
+        finally
+        {
+            restored.Workspace.Dispose();
+        }
+    }
+
+    [AvaloniaFact]
+    public void ToolWindowDocking_LeftAndRightDockWidthsPersistIndependentlyWithLegacyFallback()
+    {
+        using var s = new Session();
+        var vm = s.Vm;
+        vm.SetToolWindowSideSize(ToolWindowSide.Left, 345);
+        vm.SetToolWindowSideSize(ToolWindowSide.Right, 210);
+        vm.SetToolWindowSideSize(ToolWindowSide.Bottom, 260);
+        vm.MoveToolWindow(MainWindowViewModel.ToolWindowIds.Bookmarks, ToolWindowSide.Right);
+        vm.SaveSettings();
+        var settings = new SettingsService(s.ProfileDirectory).Load();
+        Assert.Equal(345, settings.LeftDockWidth);
+        Assert.Equal(345, settings.ExplorerWidth);
+        Assert.Equal(210, settings.RightDockWidth);
+        Assert.Equal(260, settings.BottomDockHeight);
+
+        var restored = new MainWindowViewModel(new SettingsService(s.ProfileDirectory), new HeadlessDialogService(), suppressStartupRestore: true);
+        try
+        {
+            Assert.Equal(345, restored.GetToolWindowSideSize(ToolWindowSide.Left));
+            Assert.Equal(210, restored.GetToolWindowSideSize(ToolWindowSide.Right));
+            Assert.Equal(260, restored.GetToolWindowSideSize(ToolWindowSide.Bottom));
+        }
+        finally
+        {
+            restored.Workspace.Dispose();
+        }
+
+        // Legacy profile compatibility: ExplorerWidth remains the fallback for the left dock when
+        // LeftDockWidth is still at its default, while the right dock uses RightDockWidth.
+        var legacyProfile = Path.Combine(Path.GetTempPath(), "dnspy-next-docklegacy-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(legacyProfile);
+            var service = new SettingsService(legacyProfile);
+            service.Load();
+            service.Current.ExplorerWidth = 420;
+            service.Current.LeftDockWidth = 300;
+            service.Current.RightDockWidth = 240;
+            service.Current.ToolWindows.Clear();
+            service.Save();
+            var legacyVm = new MainWindowViewModel(new SettingsService(legacyProfile), new HeadlessDialogService(), suppressStartupRestore: true);
+            try
+            {
+                Assert.Equal(420, legacyVm.GetToolWindowSideSize(ToolWindowSide.Left));
+                Assert.Equal(240, legacyVm.GetToolWindowSideSize(ToolWindowSide.Right));
+            }
+            finally
+            {
+                legacyVm.Workspace.Dispose();
+            }
+        }
+        finally
+        {
+            try { Directory.Delete(legacyProfile, true); } catch { }
+        }
+    }
 }

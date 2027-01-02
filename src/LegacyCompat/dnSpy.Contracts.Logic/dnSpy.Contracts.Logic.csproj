@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>dnSpy.Contracts.Logic</AssemblyName>
+    <RootNamespace>dnSpy.Contracts</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../System.ComponentModel.Composition/System.ComponentModel.Composition.csproj" />
+    <ProjectReference Include="../Microsoft.VisualStudio.CoreUtility/Microsoft.VisualStudio.CoreUtility.csproj" />
+    <ProjectReference Include="../Microsoft.VisualStudio.Text.Data/Microsoft.VisualStudio.Text.Data.csproj" />
+    <ProjectReference Include="../Microsoft.VisualStudio.Text.Logic/Microsoft.VisualStudio.Text.Logic.csproj" />
+    <ProjectReference Include="../Microsoft.VisualStudio.Text.UI/Microsoft.VisualStudio.Text.UI.csproj" />
+    <ProjectReference Include="../Microsoft.VisualStudio.Text.UI.Wpf/Microsoft.VisualStudio.Text.UI.Wpf.csproj" />
+    <PackageReference Include="dnlib" />
+  </ItemGroup>
+</Project>

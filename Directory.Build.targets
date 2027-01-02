@@ -1,0 +1,15 @@
+<Project>
+  <!-- LegacyCompat ships a WindowsBase 11.0 facade for classic dnSpy extensions. .NET 11's
+       Microsoft.NETCore.App.Ref also provides a WindowsBase 4.0 facade, so drop the framework
+       reference in projects that consume the compatibility facade and let RAR bind the project
+       reference without MSB3243. -->
+  <Target Name="RemoveFrameworkWindowsBaseReference" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <_CompatWindowsBaseConsumer Include="@(ProjectReference->WithMetadataValue('Filename', 'WindowsBase'))" />
+      <_CompatWindowsBaseConsumer Include="@(ProjectReference->WithMetadataValue('Filename', 'DnSpy.App'))" />
+    </ItemGroup>
+    <ItemGroup Condition="'@(_CompatWindowsBaseConsumer)' != ''">
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' and '%(Reference.FrameworkReferenceName)' == 'Microsoft.NETCore.App'" />
+    </ItemGroup>
+  </Target>
+</Project>

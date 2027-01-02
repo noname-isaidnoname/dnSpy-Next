@@ -583,22 +583,22 @@ public sealed class DapDebuggerParityTests
 			await WaitForTerminatedAsync(service, () => service.LaunchAsync(new DapLaunchRequest(
 				probeAssembly, Arguments: "stderr", WorkingDirectory: probeDirectory)));
 			Assert.True(await WaitUntilAsync(() =>
-				entries.Any(e => e.Category == DebugOutputCategory.Process &&
+				entries.Any(e => e.Category == DebugOutputCategory.ProcessExit &&
 					e.Text.Contains("Process exited with code 0", StringComparison.Ordinal)) &&
 				entries.Any(e => e.Category == DebugOutputCategory.ProgramStdout &&
 					e.Text.Contains("parity-stdout", StringComparison.Ordinal)) &&
 				entries.Any(e => e.Category == DebugOutputCategory.ProgramStderr &&
 					e.Text.Contains("[stderr] parity-stderr", StringComparison.Ordinal)) &&
-				entries.Any(e => e.Category == DebugOutputCategory.Module &&
+				entries.Any(e => e.Category == DebugOutputCategory.ModuleLoad &&
 					e.Text.Contains("Module loaded:", StringComparison.Ordinal))),
 				"Missing categorized output: " + string.Join(" | ", entries.Select(e => $"{e.Category}:{e.Text.Trim()}")));
 			Assert.Contains(entries, e => e.Category == DebugOutputCategory.ProgramStdout &&
 				e.Text.Contains("parity-stdout", StringComparison.Ordinal));
 			Assert.Contains(entries, e => e.Category == DebugOutputCategory.ProgramStderr &&
 				e.Text.Contains("[stderr] parity-stderr", StringComparison.Ordinal));
-			Assert.Contains(entries, e => e.Category == DebugOutputCategory.Module &&
+			Assert.Contains(entries, e => e.Category == DebugOutputCategory.ModuleLoad &&
 				e.Text.Contains("Module loaded:", StringComparison.Ordinal));
-			Assert.Contains(entries, e => e.Category == DebugOutputCategory.Process &&
+			Assert.Contains(entries, e => e.Category == DebugOutputCategory.ProcessExit &&
 				e.Text.Contains("Process exited with code 0", StringComparison.Ordinal));
 		}
 		finally

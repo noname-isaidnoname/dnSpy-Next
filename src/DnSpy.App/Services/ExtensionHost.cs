@@ -17,7 +17,6 @@ public sealed class ExtensionHost : IExtensionHost
         "DnSpy.Extension.AsmEditor",
         "DnSpy.Extension.BamlDecompiler",
         "DnSpy.Extension.Debugger",
-        "DnSpy.Extension.Examples",
         "DnSpy.Extension.Mcp",
         "DnSpy.Extension.Scripting",
         "DnSpy.Extension.StringSearcher",
@@ -38,6 +37,13 @@ public sealed class ExtensionHost : IExtensionHost
     private Action<string, OutputLevel, string>? _outputSink;
     private object? _viewModel;
     private MainWindowViewModel? _owner;
+    private LegacyExtensionHost? _legacyHost;
+    private readonly List<LegacyDecompilerDescriptor> _legacyDecompilers = new();
+    private readonly HashSet<string> _openToolWindows = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<LegacyKeyBinding> _legacyKeyBindings = new();
+    private sealed record LegacyKeyBinding(Avalonia.Input.Key Key, Avalonia.Input.KeyModifiers Modifiers, Func<bool> CanExecute, Action Execute, string Description);
+    internal MainWindowViewModel? OwnerViewModel => _owner;
+    public IReadOnlyList<LegacyDecompilerDescriptor> LegacyDecompilers => _legacyDecompilers;
 
     public ExtensionHost(Action<string, OutputLevel> log, string? profileDirectory = null)
     {
@@ -73,7 +79,74 @@ public sealed class ExtensionHost : IExtensionHost
     public event EventHandler? ContributionsChanged;
     /// <summary>Raised when an extension asks the shell to show a tool window id; the shell hosts it in its docking model.</summary>
     public event EventHandler<string>? ToolWindowOpenRequested;
+    public event EventHandler<string>? ToolWindowCloseRequested;
+    public event EventHandler<System.ComponentModel.CancelEventArgs>? MainWindowClosing;
+    public event EventHandler? MainWindowClosed;
     public string? ActiveToolWindowId { get; private set; }
+    public bool IsAppLoaded { get; private set; }
+    public bool HasDialogService => _dialogs is not null;
+    public IFileDialogService? DialogService => _dialogs;
+
+    public bool RaiseMainWindowClosing(System.ComponentModel.CancelEventArgs args)
+    {
+        MainWindowClosing?.Invoke(this, args);
+        return args.Cancel;
+    }
+
+    public void RaiseMainWindowClosed() => MainWindowClosed?.Invoke(this, EventArgs.Empty);
+
+    public void NotifyContributionsChanged() => ContributionsChanged?.Invoke(this, EventArgs.Empty);
+
+    public void RegisterLegacyKeyBinding(Avalonia.Input.Key key, Avalonia.Input.KeyModifiers modifiers, Func<bool> canExecute, Action execute, string description)
+    {
+        if (key == Avalonia.Input.Key.None)
+            return;
+        _legacyKeyBindings.RemoveAll(b => b.Key == key && b.Modifiers == modifiers);
+        _legacyKeyBindings.Add(new LegacyKeyBinding(key, modifiers, canExecute, execute, description));
+    }
+
+    public bool TryExecuteLegacyKeyBinding(Avalonia.Input.Key key, Avalonia.Input.KeyModifiers modifiers)
+    {
+        for (int i = _legacyKeyBindings.Count - 1; i >= 0; i--)
+        {
+            var binding = _legacyKeyBindings[i];
+            if (binding.Key != key || binding.Modifiers != modifiers)
+                continue;
+            try
+            {
+                if (binding.CanExecute())
+                {
+                    binding.Execute();
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log(string.Format(Localization.T("Classic key binding '{0}' failed: {1}"), binding.Description, ex.Message), ExtensionLogLevel.Error);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public bool CloseToolWindow(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            return false;
+        var known = ToolWindows.Any(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase)) ||
+                    Panels.Any(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase)) ||
+                    _openToolWindows.Contains(id);
+        if (!known)
+            return false;
+        _openToolWindows.Remove(id);
+        if (string.Equals(ActiveToolWindowId, id, StringComparison.OrdinalIgnoreCase))
+            ActiveToolWindowId = null;
+        ToolWindowCloseRequested?.Invoke(this, id);
+        return true;
+    }
+
+    public bool IsToolWindowShown(string id) =>
+        !string.IsNullOrWhiteSpace(id) && _openToolWindows.Contains(id);
 
     /// <summary>Sets the profile directory used for per-extension JSON settings.</summary>
     public void SetProfileDirectory(string directory)
@@ -180,8 +253,43 @@ public sealed class ExtensionHost : IExtensionHost
     }
 
     public void Reload() => Discover();
-    public void NotifyAppLoaded() => Registry.NotifyAppLoaded(this);
-    public void Shutdown() => Registry.NotifyShutdown(this);
+    public void NotifyAppLoaded()
+    {
+        IsAppLoaded = true;
+        Registry.NotifyAppLoaded(this);
+        try { _legacyHost?.NotifyAppLoaded(); } catch { }
+    }
+    public void Shutdown()
+    {
+        Registry.NotifyShutdown(this);
+        try { _legacyHost?.NotifyShutdown(); } catch { }
+    }
+    public void SaveLegacySettings()
+    {
+        try { _legacyHost?.SaveSettings(); } catch { }
+    }
+    internal void RegisterLegacyDecompiler(LegacyDecompilerDescriptor descriptor)
+    {
+        _legacyDecompilers.Add(descriptor);
+        var commandId = "legacy-decompiler:" + descriptor.UniqueGuid.ToString("D") + ":" + descriptor.ExtensionId;
+        var title = string.Format(Localization.T("Decompile with {0}"), descriptor.Name);
+        RegisterCommand(new ExtensionCommand(commandId, title, () =>
+        {
+            var vm = _owner;
+            if (vm is null)
+                return;
+            var node = vm.Explorer?.SelectedNode is { IsPlaceholder: false } selected ? selected.Node : null;
+            var assembly = node?.Assembly ?? vm.CurrentAssembly;
+            if (assembly is null)
+            {
+                Log(string.Format(Localization.T("Select an assembly before using the classic decompiler '{0}'."), descriptor.Name), ExtensionLogLevel.Warning);
+                return;
+            }
+            _ = vm.OpenLegacyDecompiledAsync(descriptor, assembly, node);
+        }, () => _owner?.CurrentAssembly is not null || (_owner?.Explorer?.SelectedNode is { IsPlaceholder: false }),
+            null, descriptor.ExtensionId));
+        RegisterMenuItem(new ExtensionMenuItem(descriptor.ExtensionId, "View/Legacy Decompilers/" + descriptor.Name, commandId, null, null, 0));
+    }
 
     public bool IsExtensionEnabled(string extensionId)
     {
@@ -259,6 +367,7 @@ public sealed class ExtensionHost : IExtensionHost
         if (!known)
             return false;
         ActiveToolWindowId = id;
+        _openToolWindows.Add(id);
         ToolWindowOpenRequested?.Invoke(this, id);
         return true;
     }
@@ -323,6 +432,24 @@ public sealed class ExtensionHost : IExtensionHost
         return null;
     }
 
+    public async Task<string?> ShowInputValidatedAsync(string title, string prompt, string? defaultValue, Func<string, string?>? verifier)
+    {
+        if (_dialogs is not null)
+            return await _dialogs.PromptValidatedAsync(title, prompt, defaultValue ?? "", verifier);
+        return null;
+    }
+
+    public async Task<dnSpy.Contracts.App.MsgBoxButton> ShowMessageBoxAsync(string title, string message, dnSpy.Contracts.App.MsgBoxButton buttons)
+    {
+        if (_dialogs is not null)
+            return await _dialogs.ShowMessageBoxAsync(title, message, buttons);
+        Log(message, buttons.HasFlag(dnSpy.Contracts.App.MsgBoxButton.OK) && !buttons.HasFlag(dnSpy.Contracts.App.MsgBoxButton.Cancel) ? ExtensionLogLevel.Info : ExtensionLogLevel.Warning);
+        return buttons.HasFlag(dnSpy.Contracts.App.MsgBoxButton.OK) ? dnSpy.Contracts.App.MsgBoxButton.OK :
+            buttons.HasFlag(dnSpy.Contracts.App.MsgBoxButton.Yes) ? dnSpy.Contracts.App.MsgBoxButton.Yes :
+            buttons.HasFlag(dnSpy.Contracts.App.MsgBoxButton.No) ? dnSpy.Contracts.App.MsgBoxButton.No :
+            dnSpy.Contracts.App.MsgBoxButton.Cancel;
+    }
+
     public async Task<string?> PickOpenFileAsync(string title, string? filter = null)
     {
         if (_dialogs is not null)
@@ -369,7 +496,7 @@ public sealed class ExtensionHost : IExtensionHost
             }
             catch (Exception ex)
             {
-                var message = $"Extension assembly '{name}' is not available: {ex.Message}";
+                var message = string.Format(Localization.T("Extension assembly '{0}' is not available: {1}"), name, ex.Message);
                 _loadErrors.Add(message);
                 Log(message, ExtensionLogLevel.Warning);
             }
@@ -387,12 +514,13 @@ public sealed class ExtensionHost : IExtensionHost
             }
             catch (Exception ex)
             {
-                var message = $"Could not load extension '{Path.GetFileName(file)}': {ex.Message}";
+                var message = string.Format(Localization.T("Could not load extension '{0}': {1}"), Path.GetFileName(file), ex.Message);
                 _loadErrors.Add(message);
                 Log(message, ExtensionLogLevel.Warning);
             }
         }
 
+        var legacyAssemblyPaths = new List<string>();
         var previous = Registry;
         var registry = new ExtensionRegistry();
         // Clear contribution registries; re-discover publishes them freshly.
@@ -405,6 +533,8 @@ public sealed class ExtensionHost : IExtensionHost
         TreeColorizers.Clear();
         ToolBarItems.Clear();
         ContextMenuItems.Clear();
+        _openToolWindows.Clear();
+        _legacyKeyBindings.Clear();
         GlobalNodeColorizer = null;
         GlobalNodeUnderline = null;
         Extensions.Clear();
@@ -425,7 +555,7 @@ public sealed class ExtensionHost : IExtensionHost
             {
                 if (!Directory.Exists(extra))
                 {
-                    var message = $"Extra extension directory not found: {extra}";
+                    var message = string.Format(Localization.T("Extra extension directory not found: {0}"), extra);
                     _loadErrors.Add(message);
                     Log(message, ExtensionLogLevel.Warning);
                     continue;
@@ -435,11 +565,12 @@ public sealed class ExtensionHost : IExtensionHost
             }
             catch (Exception ex)
             {
-                var message = $"Failed to scan extension directory '{extra}': {ex.Message}";
+                var message = string.Format(Localization.T("Failed to scan extension directory '{0}': {1}"), extra, ex.Message);
                 _loadErrors.Add(message);
                 Log(message, ExtensionLogLevel.Warning);
             }
         }
+        var legacyFiles = CollectClassicExtensionFiles(baseDir, scanDirs);
         registry.Discover(this, assemblies, baseDir, scanDirs.Skip(1).ToArray());
         Registry = registry;
 
@@ -447,7 +578,76 @@ public sealed class ExtensionHost : IExtensionHost
             Extensions.Add(info);
         foreach (var failure in registry.Failures)
             FailedExtensions.Add(failure);
+
+        // Classic dnSpy extensions (.x.dll + dnSpy.Contracts.* + MEF) load through the compatibility host.
+        try { _legacyHost?.NotifyShutdown(); } catch { }
+        _legacyDecompilers.Clear();
+        _legacyHost = new LegacyExtensionHost(this);
+        try
+        {
+            _legacyHost.Discover(legacyFiles, scanDirs);
+            // Remove failures recorded by the native registry for files that were loaded as classic extensions.
+            foreach (var info in _legacyHost.Extensions)
+            {
+                if (string.IsNullOrEmpty(info.AssemblyPath))
+                    continue;
+                for (int i = FailedExtensions.Count - 1; i >= 0; i--)
+                {
+                    if (string.Equals(FailedExtensions[i].AssemblyPath, info.AssemblyPath, StringComparison.OrdinalIgnoreCase))
+                        FailedExtensions.RemoveAt(i);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _loadErrors.Add(string.Format(Localization.T("Classic extension host failed: {0}"), ex.Message));
+            Log(string.Format(Localization.T("Classic extension host failed: {0}"), ex), ExtensionLogLevel.Warning);
+        }
         ContributionsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static List<string> CollectClassicExtensionFiles(string baseDir, IReadOnlyList<string> scanDirs)
+    {
+        var files = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void AddDir(string? dir, bool includeSubdirs)
+        {
+            if (string.IsNullOrWhiteSpace(dir))
+                return;
+            try
+            {
+                if (!Directory.Exists(dir))
+                    return;
+                foreach (var file in Directory.EnumerateFiles(dir, "*.x.dll", SearchOption.TopDirectoryOnly))
+                {
+                    var full = Path.GetFullPath(file);
+                    if (seen.Add(full))
+                        files.Add(full);
+                }
+                if (includeSubdirs)
+                {
+                    foreach (var sub in Directory.EnumerateDirectories(dir))
+                    {
+                        foreach (var file in Directory.EnumerateFiles(sub, "*.x.dll", SearchOption.TopDirectoryOnly))
+                        {
+                            var full = Path.GetFullPath(file);
+                            if (seen.Add(full))
+                                files.Add(full);
+                        }
+                    }
+                }
+            }
+            catch { }
+        }
+        // Classic dnSpy layout: <bin>/*.x.dll, <bin>/Extensions/*.x.dll and <bin>/Extensions/<sub>/*.x.dll.
+        AddDir(baseDir, includeSubdirs: false);
+        AddDir(Path.Combine(baseDir, "Extensions"), includeSubdirs: true);
+        foreach (var dir in scanDirs)
+        {
+            AddDir(dir, includeSubdirs: false);
+            AddDir(Path.Combine(dir, "Extensions"), includeSubdirs: true);
+        }
+        return files;
     }
 
     public T? Get<T>() where T : class, IDnSpyExtension => Registry.Get<T>();
@@ -457,23 +657,23 @@ public sealed class ExtensionHost : IExtensionHost
     public string FormatSummary()
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"Loaded extensions: {Extensions.Count}");
+        sb.AppendLine(string.Format(Localization.T("Loaded extensions: {0}"), Extensions.Count));
         if (FailedExtensions.Count > 0)
-            sb.AppendLine($"Failed extensions: {FailedExtensions.Count}");
+            sb.AppendLine(string.Format(Localization.T("Failed extensions: {0}"), FailedExtensions.Count));
         foreach (var extension in Extensions)
         {
             sb.AppendLine();
-            sb.AppendLine($"{extension.Name}  v{extension.Version}  [{extension.Id}]" + (extension.Enabled ? "" : " (disabled)"));
+            sb.AppendLine($"{extension.Name}  v{extension.Version}  [{extension.Id}]" + (extension.Enabled ? "" : Localization.T(" (disabled)")));
             sb.AppendLine($"  {extension.Description}");
             if (!string.IsNullOrEmpty(extension.AssemblyPath))
-                sb.AppendLine($"  Path: {extension.AssemblyPath}");
+                sb.AppendLine(string.Format(Localization.T("  Path: {0}"), extension.AssemblyPath));
             foreach (var feature in extension.Features)
                 sb.AppendLine($"  • {feature.Title} — {feature.Description}");
         }
         if (FailedExtensions.Count > 0)
         {
             sb.AppendLine();
-            sb.AppendLine("Failed extensions:");
+            sb.AppendLine(Localization.T("Failed extensions:"));
             foreach (var failure in FailedExtensions)
                 sb.AppendLine($"  {failure.DisplayText}");
         }

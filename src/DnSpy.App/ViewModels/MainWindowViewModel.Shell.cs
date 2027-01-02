@@ -34,116 +34,16 @@ public sealed class InfoBarItem : ObservableObject
     }
 }
 
-public enum ToolWindowSide
-{
-    Left,
-    Right,
-    Bottom,
-    Top,
-}
-
-/// <summary>One dockable tool window in the shell layout.</summary>
-public sealed class ToolWindowItem : ObservableObject
-{
-    private ToolWindowSide _side;
-    private bool _isVisible = true;
-    private double _size;
-    private int _order;
-    public string Id { get; init; } = "";
-    public string Title { get; init; } = "";
-    public string IconHint { get; init; } = "ModuleFile";
-    public string[] Aliases { get; init; } = Array.Empty<string>();
-    public string? Guid { get; init; }
-
-    public ToolWindowSide Side
-    {
-        get => _side;
-        set
-        {
-            if (SetProperty(ref _side, value))
-                OnPropertyChanged(nameof(SideName));
-        }
-    }
-
-    public string SideName => Side.ToString();
-    public bool IsVisible
-    {
-        get => _isVisible;
-        set => SetProperty(ref _isVisible, value);
-    }
-    public double Size
-    {
-        get => _size;
-        set => SetProperty(ref _size, value);
-    }
-    public int Order
-    {
-        get => _order;
-        set => SetProperty(ref _order, value);
-    }
-}
-
-/// <summary>Stable window/tool-window ids for merge-time panel wiring (including feats adding panels).</summary>
-public static class WindowToolWindowIds
-{
-    public const string Explorer = "Explorer";
-    public const string Output = "Output";
-    public const string Search = "Search";
-    public const string Analyzer = "Analyzer";
-    public const string Repl = "Repl";
-    public const string Bookmarks = "Bookmarks";
-    public const string Debug = "Debug";
-    public const string StringReferences = "StringReferences";
-}
-
 public sealed partial class MainWindowViewModel
 {
-    public static class ToolWindowIds
-    {
-        public const string Explorer = "Explorer";
-        public const string Output = "Output";
-        public const string Search = "Search";
-        public const string Analyzer = "Analyzer";
-        public const string Repl = "Repl";
-        public const string Bookmarks = "Bookmarks";
-        public const string Debug = "Debug";
-        public const string StringReferences = "StringReferences";
-    }
-
-    private static readonly Dictionary<string, string> ToolWindowGuidMap = new(StringComparer.OrdinalIgnoreCase)
-    {
-        // Baseline tool window GUIDs (where known) mapped to rebuilt tool windows.
-        ["6C6DF6A3-2681-4A17-B81C-7EF8ABAC845C"] = ToolWindowIds.Explorer,
-        ["0DD9693D-DA25-40A0-A9AC-4393D5819969"] = ToolWindowIds.Output,
-        ["D2699C68-1A08-4522-9A2D-C5DF6002F5FC"] = ToolWindowIds.Search,
-        ["6C62342D-8CBE-4EC4-9E05-828DDCCFE934"] = ToolWindowIds.Analyzer,
-        ["8DBB0C94-6B10-4AC3-A715-CC4D478F7B67"] = ToolWindowIds.Repl,
-        ["0222FABA-6344-4DAE-966F-3FA5EA19598F"] = ToolWindowIds.Bookmarks,
-        ["00EC8F82-086C-4305-A07D-CC43CB035905"] = ToolWindowIds.Debug,
-    };
-
-    private bool _explorerVisible = true;
-    private bool _searchTabVisible = true;
-    private bool _analyzerTabVisible = true;
-    private bool _outputTabVisible = true;
-    private bool _scriptingTabVisible = true;
-    private bool _debugTabVisible = true;
-    private bool _bookmarksTabVisible = true;
-    private bool _stringReferencesTabVisible = true;
     private bool _startupReported;
 
     public ObservableCollection<InfoBarItem> InfoBars { get; } = new();
-    public ObservableCollection<ToolWindowItem> ToolWindows { get; } = new();
     public ObservableCollection<string> AutoLoadedDependencyPaths { get; } = new();
 
     public InfoBarItem? LatestUpdateInfoBar { get; private set; }
     public UpdateInfo? LatestAvailableUpdate { get; private set; }
 
-    public RelayCommand ToggleToolWindowCommand { get; private set; } = null!;
-    public RelayCommand ShowToolWindowCommand { get; private set; } = null!;
-    public RelayCommand HideToolWindowCommand { get; private set; } = null!;
-    public RelayCommand HideAllToolWindowsCommand { get; private set; } = null!;
-    public RelayCommand MoveToolWindowCommand { get; private set; } = null!;
     public RelayCommand DismissInfoBarCommand { get; private set; } = null!;
     public AsyncRelayCommand CheckForUpdatesCommand { get; private set; } = null!;
     public AsyncRelayCommand OpenLatestReleaseCommand { get; private set; } = null!;
@@ -153,116 +53,14 @@ public sealed partial class MainWindowViewModel
     public RelayCommand SetCultureCommand { get; private set; } = null!;
 
     public event EventHandler<string>? RequestOpenUrl;
-    public event EventHandler<string>? ToolWindowShown;
-    public event EventHandler<string>? ToolWindowHidden;
-    /// <summary>
-    /// Optional merge-time content activator: return true when a registered panel handled showing
-    /// the tool window id (e.g. WindowToolWindowIds.StringReferences); otherwise the default
-    /// fallback runs (dialog for String References).
-    /// </summary>
-    public Func<string, bool>? ToolWindowContentActivator { get; set; }
     public event EventHandler<(int? Pid, string? ProcessName)>? DebugAttachRequested;
-    public event EventHandler? ToolWindowLayoutChanged;
+    public event EventHandler? RestartAsAdministratorStarted;
+    public RelayCommand RestartAsAdministratorCommand { get; private set; } = null!;
+    public IWindowsElevationService ElevationService { get; set; } = new DefaultWindowsElevationService();
+    public bool IsRestartAsAdministratorVisible => ElevationService.IsCommandVisible;
 
-    public bool ExplorerVisible
+    private void InitializeInfoBars()
     {
-        get => _explorerVisible;
-        set
-        {
-            if (!SetProperty(ref _explorerVisible, value))
-                return;
-            var item = FindToolWindow(ToolWindowIds.Explorer);
-            if (item is not null && item.IsVisible != value)
-                item.IsVisible = value;
-            ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
-        }
-    }
-
-    public bool IsSearchTabVisible
-    {
-        get => _searchTabVisible;
-        set { if (SetProperty(ref _searchTabVisible, value)) SyncToolWindowVisibility(ToolWindowIds.Search, value); }
-    }
-
-    public bool IsAnalyzerTabVisible
-    {
-        get => _analyzerTabVisible;
-        set { if (SetProperty(ref _analyzerTabVisible, value)) SyncToolWindowVisibility(ToolWindowIds.Analyzer, value); }
-    }
-
-    public bool IsOutputTabVisible
-    {
-        get => _outputTabVisible;
-        set { if (SetProperty(ref _outputTabVisible, value)) SyncToolWindowVisibility(ToolWindowIds.Output, value); }
-    }
-
-    public bool IsScriptingTabVisible
-    {
-        get => _scriptingTabVisible;
-        set { if (SetProperty(ref _scriptingTabVisible, value)) SyncToolWindowVisibility(ToolWindowIds.Repl, value); }
-    }
-
-    public bool IsDebugTabVisible
-    {
-        get => _debugTabVisible;
-        set { if (SetProperty(ref _debugTabVisible, value)) SyncToolWindowVisibility(ToolWindowIds.Debug, value); }
-    }
-
-    public bool IsBookmarksTabVisible
-    {
-        get => _bookmarksTabVisible;
-        set { if (SetProperty(ref _bookmarksTabVisible, value)) SyncToolWindowVisibility(ToolWindowIds.Bookmarks, value); }
-    }
-
-    public bool IsStringReferencesTabVisible
-    {
-        get => _stringReferencesTabVisible;
-        set { if (SetProperty(ref _stringReferencesTabVisible, value)) SyncToolWindowVisibility(ToolWindowIds.StringReferences, value); }
-    }
-
-    private void SyncToolWindowVisibility(string id, bool visible)
-    {
-        var item = FindToolWindow(id);
-        if (item is not null && item.IsVisible != visible)
-            item.IsVisible = visible;
-        ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void InitializeShellFeatures()
-    {
-        ToolWindows.Clear();
-        void Add(string id, string title, string icon, ToolWindowSide side, params string[] aliases)
-            => ToolWindows.Add(new ToolWindowItem
-            {
-                Id = id,
-                Title = title,
-                IconHint = icon,
-                Side = side,
-                IsVisible = true,
-                Aliases = aliases,
-            });
-        Add(ToolWindowIds.Explorer, "Assembly Explorer", "Assembly", ToolWindowSide.Left, "explorer", "assembly explorer");
-        Add(ToolWindowIds.Search, "Search Results", "Search", ToolWindowSide.Bottom, "search", "search results");
-        Add(ToolWindowIds.Analyzer, "Analyzer", "ClassPublic", ToolWindowSide.Bottom, "analyzer");
-        Add(ToolWindowIds.Output, "Output", "Output", ToolWindowSide.Bottom, "output");
-        Add(ToolWindowIds.Repl, "C# Interactive", "CSInteractiveWindow", ToolWindowSide.Bottom, "repl", "c# interactive", "scripting");
-        Add(ToolWindowIds.Debug, "Debug & Diagnostics", "Run", ToolWindowSide.Bottom, "debug", "debug & diagnostics");
-        Add(ToolWindowIds.Bookmarks, "Bookmarks", "Bookmark", ToolWindowSide.Bottom, "bookmarks");
-        Add(ToolWindowIds.StringReferences, "String References", "Search", ToolWindowSide.Bottom, "string references", "stringrefs");
-
-        ToggleToolWindowCommand = new RelayCommand(p => ToggleToolWindow(p as string));
-        ShowToolWindowCommand = new RelayCommand(p => ShowToolWindow(p as string));
-        HideToolWindowCommand = new RelayCommand(p => HideToolWindow(p as string));
-        HideAllToolWindowsCommand = new RelayCommand(HideAllToolWindows);
-        MoveToolWindowCommand = new RelayCommand(p =>
-        {
-            if (p is string spec)
-            {
-                var parts = spec.Split(':', 2);
-                if (parts.Length == 2 && Enum.TryParse<ToolWindowSide>(parts[1], true, out var side))
-                    MoveToolWindow(parts[0], side);
-            }
-        });
         DismissInfoBarCommand = new RelayCommand(p =>
         {
             if (p is InfoBarItem item)
@@ -276,235 +74,57 @@ public sealed partial class MainWindowViewModel
         ClearAllWarningsCommand = new RelayCommand(ClearAllWarnings);
         ResetIgnoredUpdatesCommand = new RelayCommand(ResetIgnoredUpdates);
         SetCultureCommand = new RelayCommand(p => SetCulture(p as string));
+        RestartAsAdministratorCommand = new RelayCommand(() => { _ = RestartAsAdministratorAsync(); });
 
         InfoBars.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasInfoBars));
     }
 
+    private async Task RestartAsAdministratorAsync()
+    {
+        var elevation = ElevationService;
+        if (elevation is null || !elevation.IsSupported)
+        {
+            ReportRestartFailure(Localization.T("Restart as Administrator is only supported on Windows."), showWarning: true);
+            return;
+        }
+        try
+        {
+            if (HasModifiedDocumentsOrAssemblies)
+            {
+                var canClose = await DocumentSaver.AskUserToSaveIfModifiedAsync(AllDocuments.ToList(), Workspace.Assemblies.ToList());
+                if (!canClose)
+                {
+                    StatusMessage = Localization.T("Restart as Administrator canceled.");
+                    return;
+                }
+            }
+            var result = elevation.RestartElevated();
+            if (!result.Success)
+            {
+                ReportRestartFailure(result.Message, showWarning: !result.Canceled);
+                return;
+            }
+            if (result.Started)
+            {
+                StatusMessage = result.Message;
+                RestartAsAdministratorStarted?.Invoke(this, EventArgs.Empty);
+            }
+        }
+        catch (Exception ex)
+        {
+            ReportRestartFailure(Localization.T("Could not restart as Administrator: ") + ex.Message, showWarning: true);
+        }
+    }
+
+    private void ReportRestartFailure(string message, bool showWarning)
+    {
+        StatusMessage = message;
+        if (showWarning)
+            Output.Add(message, OutputLevel.Warning, "Application");
+    }
+
     public bool HasInfoBars => InfoBars.Any(b => b.IsVisible);
 
-    private void LoadToolWindowStates(AppSettings settings)
-    {
-        if (ToolWindows.Count == 0)
-            return;
-        // Defaults: persist sizes from settings.
-        foreach (var item in ToolWindows)
-        {
-            item.IsVisible = true;
-            item.Side = item.Id == ToolWindowIds.Explorer ? ToolWindowSide.Left : ToolWindowSide.Bottom;
-            item.Size = item.Id == ToolWindowIds.Explorer ? settings.ExplorerWidth : settings.BottomDockHeight;
-        }
-        foreach (var saved in settings.ToolWindows ?? new List<SavedToolWindowState>())
-        {
-            var item = FindToolWindow(saved.Id);
-            if (item is null)
-                continue;
-            item.Side = Enum.TryParse<ToolWindowSide>(saved.Side, true, out var side) ? side : item.Side;
-            item.IsVisible = saved.Visible;
-            if (saved.Size > 0)
-                item.Size = saved.Size;
-            item.Order = saved.Order;
-        }
-        ApplyToolWindowStatesFromItems();
-    }
-
-    private void ApplyToolWindowStatesFromItems()
-    {
-        var explorer = FindToolWindow(ToolWindowIds.Explorer);
-        _explorerVisible = explorer?.IsVisible ?? true;
-        OnPropertyChanged(nameof(ExplorerVisible));
-        bool Get(string id) => FindToolWindow(id)?.IsVisible ?? true;
-        _searchTabVisible = Get(ToolWindowIds.Search);
-        _analyzerTabVisible = Get(ToolWindowIds.Analyzer);
-        _outputTabVisible = Get(ToolWindowIds.Output);
-        _scriptingTabVisible = Get(ToolWindowIds.Repl);
-        _debugTabVisible = Get(ToolWindowIds.Debug);
-        _bookmarksTabVisible = Get(ToolWindowIds.Bookmarks);
-        _stringReferencesTabVisible = Get(ToolWindowIds.StringReferences);
-        OnPropertyChanged(nameof(IsSearchTabVisible));
-        OnPropertyChanged(nameof(IsAnalyzerTabVisible));
-        OnPropertyChanged(nameof(IsOutputTabVisible));
-        OnPropertyChanged(nameof(IsScriptingTabVisible));
-        OnPropertyChanged(nameof(IsDebugTabVisible));
-        OnPropertyChanged(nameof(IsBookmarksTabVisible));
-        OnPropertyChanged(nameof(IsStringReferencesTabVisible));
-        if (IsBottomDockVisible && !IsBottomTabVisible(SelectedBottomTab))
-            SelectNextVisibleBottomTab();
-    }
-
-    public ToolWindowItem? FindToolWindow(string? idOrAlias)
-    {
-        if (string.IsNullOrWhiteSpace(idOrAlias))
-            return null;
-        var key = idOrAlias.Trim();
-        if (ToolWindowGuidMap.TryGetValue(key, out var mapped))
-            key = mapped;
-        return ToolWindows.FirstOrDefault(t =>
-            string.Equals(t.Id, key, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(t.Title, key, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(t.Guid, key, StringComparison.OrdinalIgnoreCase) ||
-            t.Aliases.Any(a => string.Equals(a, key, StringComparison.OrdinalIgnoreCase)));
-    }
-
-    private bool IsBottomTabVisible(BottomDockTab tab) => tab switch
-    {
-        BottomDockTab.Search => IsSearchTabVisible,
-        BottomDockTab.Analyzer => IsAnalyzerTabVisible,
-        BottomDockTab.Output => IsOutputTabVisible,
-        BottomDockTab.Scripting => IsScriptingTabVisible,
-        BottomDockTab.Debug => IsDebugTabVisible,
-        BottomDockTab.Bookmarks => IsBookmarksTabVisible,
-        _ => false,
-    };
-
-    private static string ToolWindowIdFor(BottomDockTab tab) => tab switch
-    {
-        BottomDockTab.Search => ToolWindowIds.Search,
-        BottomDockTab.Analyzer => ToolWindowIds.Analyzer,
-        BottomDockTab.Output => ToolWindowIds.Output,
-        BottomDockTab.Scripting => ToolWindowIds.Repl,
-        BottomDockTab.Debug => ToolWindowIds.Debug,
-        BottomDockTab.Bookmarks => ToolWindowIds.Bookmarks,
-        _ => ToolWindowIds.Output,
-    };
-
-    private static BottomDockTab? BottomTabForId(string id) => id switch
-    {
-        ToolWindowIds.Search => BottomDockTab.Search,
-        ToolWindowIds.Analyzer => BottomDockTab.Analyzer,
-        ToolWindowIds.Output => BottomDockTab.Output,
-        ToolWindowIds.Repl => BottomDockTab.Scripting,
-        ToolWindowIds.Debug => BottomDockTab.Debug,
-        ToolWindowIds.Bookmarks => BottomDockTab.Bookmarks,
-        _ => null,
-    };
-
-    public void ShowToolWindow(string? id)
-    {
-        var item = FindToolWindow(id);
-        if (item is null)
-        {
-            StatusMessage = $"Unknown tool window: {id}";
-            return;
-        }
-        item.IsVisible = true;
-        ApplyToolWindowStatesFromItems();
-        ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
-        if (ToolWindowContentActivator?.Invoke(item.Id) == true)
-        {
-            ToolWindowShown?.Invoke(this, item.Id);
-            return;
-        }
-        if (item.Id == ToolWindowIds.Explorer)
-        {
-            ExplorerVisible = true;
-        }
-        else if (item.Id == ToolWindowIds.StringReferences)
-        {
-            if (CurrentAssembly is { } assembly)
-                RequestFindStringReferences(assembly.Tree);
-            else
-                StatusMessage = "Load an assembly before opening String References.";
-        }
-        else if (BottomTabForId(item.Id) is { } tab)
-        {
-            ShowBottomDock(tab);
-        }
-        ToolWindowShown?.Invoke(this, item.Id);
-        ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    public void HideToolWindow(string? id)
-    {
-        var item = FindToolWindow(id);
-        if (item is null)
-            return;
-        item.IsVisible = false;
-        ApplyToolWindowStatesFromItems();
-        if (item.Id == ToolWindowIds.Explorer)
-            _explorerVisible = false;
-        if (IsBottomDockVisible && !IsBottomTabVisible(SelectedBottomTab))
-            SelectNextVisibleBottomTab();
-        ToolWindowHidden?.Invoke(this, item.Id);
-        ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    public void ToggleToolWindow(string? id)
-    {
-        var item = FindToolWindow(id);
-        if (item is null)
-            return;
-        if (item.IsVisible)
-            HideToolWindow(id);
-        else
-            ShowToolWindow(id);
-    }
-
-    public void HideAllToolWindows()
-    {
-        foreach (var item in ToolWindows)
-            item.IsVisible = false;
-        ApplyToolWindowStatesFromItems();
-        _explorerVisible = false;
-        OnPropertyChanged(nameof(ExplorerVisible));
-        IsBottomDockVisible = false;
-        ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    public void MoveToolWindow(string? id, ToolWindowSide side)
-    {
-        var item = FindToolWindow(id);
-        if (item is null)
-            return;
-        item.Side = side;
-        if (item.Id == ToolWindowIds.Explorer && side == ToolWindowSide.Bottom)
-        {
-            // Explorer in the bottom dock group remains visible as the explorer dock row.
-        }
-        ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
-        StatusMessage = $"Moved {item.Title} to {side}.";
-    }
-
-    private void SelectNextVisibleBottomTab()
-    {
-        foreach (var tab in Enum.GetValues<BottomDockTab>())
-        {
-            if (!IsBottomTabVisible(tab))
-                continue;
-            SelectedBottomTab = tab;
-            IsBottomDockVisible = true;
-            return;
-        }
-        IsBottomDockVisible = false;
-    }
-
-    private List<SavedToolWindowState> CaptureToolWindowLayout()
-    {
-        var list = new List<SavedToolWindowState>();
-        int order = 0;
-        foreach (var item in ToolWindows)
-        {
-            var size = item.Id == ToolWindowIds.Explorer ? _settingsService.Current.ExplorerWidth
-                : item.Id is ToolWindowIds.Search or ToolWindowIds.Analyzer or ToolWindowIds.Output or ToolWindowIds.Repl or ToolWindowIds.Debug or ToolWindowIds.Bookmarks or ToolWindowIds.StringReferences
-                    ? _settingsService.Current.BottomDockHeight
-                    : item.Size;
-            list.Add(new SavedToolWindowState
-            {
-                Id = item.Id,
-                Side = item.Side.ToString(),
-                Visible = item.IsVisible,
-                Size = size,
-                Order = order++,
-            });
-        }
-        return list;
-    }
-
-    public void SaveToolWindowLayout()
-    {
-        _settingsService.Current.ToolWindows = CaptureToolWindowLayout();
-    }
-
-    /// <summary>Applies command line options received on startup or forwarded by another instance.</summary>
     public async Task ApplyCommandLineOptionsAsync(AppOptions options)
     {
         if (options is null)
@@ -518,16 +138,16 @@ public sealed partial class MainWindowViewModel
             }
             else
             {
-                StatusMessage = $"Unknown culture: {options.Culture}";
-                Output.Add($"Unknown culture: {options.Culture}", OutputLevel.Warning, "Application");
+                StatusMessage = string.Format(Localization.T("Unknown culture: {0}"), options.Culture);
+                Output.Add(string.Format(Localization.T("Unknown culture: {0}"), options.Culture), OutputLevel.Warning, "Application");
             }
         }
         if (!string.IsNullOrWhiteSpace(options.Theme))
         {
             if (!ApplyTheme(options.Theme))
             {
-                StatusMessage = $"Unknown theme: {options.Theme}";
-                Output.Add($"Unknown theme: {options.Theme}", OutputLevel.Warning, "Application");
+                StatusMessage = string.Format(Localization.T("Unknown theme: {0}"), options.Theme);
+                Output.Add(string.Format(Localization.T("Unknown theme: {0}"), options.Theme), OutputLevel.Warning, "Application");
             }
         }
         if (!string.IsNullOrWhiteSpace(options.Language))
@@ -539,8 +159,8 @@ public sealed partial class MainWindowViewModel
             }
             else
             {
-                StatusMessage = $"Unknown language: {options.Language}";
-                Output.Add($"Unknown language: {options.Language}", OutputLevel.Warning, "Application");
+                StatusMessage = string.Format(Localization.T("Unknown language: {0}"), options.Language);
+                Output.Add(string.Format(Localization.T("Unknown language: {0}"), options.Language), OutputLevel.Warning, "Application");
             }
         }
         if (options.FullScreen is { } fullScreen)
@@ -553,26 +173,30 @@ public sealed partial class MainWindowViewModel
             ApplyToolWindowCliSpec(spec, show: true);
         foreach (var spec in options.HideToolWindows)
             ApplyToolWindowCliSpec(spec, show: false);
-        if (options.SearchFor is { Length: > 0 } searchFor)
+        bool showSearch = false;
+        if (!string.IsNullOrWhiteSpace(options.SearchFor) &&
+            AppOptions.TryMapSearchForKind(options.SearchFor, out var searchKind))
         {
-            Search.Query = searchFor;
-            if (!string.IsNullOrWhiteSpace(options.SearchIn))
-            {
-                var scope = options.SearchIn.Trim().ToLowerInvariant() switch
-                {
-                    "selected" or "current" or "currentassembly" or "files" => 1,
-                    "samefolder" or "folder" or "same-folder" => 2,
-                    "type" or "selectedtype" => 3,
-                    _ => 0,
-                };
-                Search.ScopeIndex = scope;
-            }
-            ShowBottomDock(BottomDockTab.Search);
-            if (Search.SearchCommand.CanExecute(null))
-                Search.SearchCommand.Execute(null);
+            Search.KindIndex = searchKind;
+            showSearch = true;
+        }
+        if (!string.IsNullOrWhiteSpace(options.SearchIn) &&
+            AppOptions.TryMapSearchInScope(options.SearchIn, out var searchScope))
+        {
+            Search.ScopeIndex = searchScope;
+            showSearch = true;
         }
         if (options.Search is { Length: > 0 } search)
+        {
             Search.Query = search;
+            showSearch = true;
+        }
+        if (showSearch)
+        {
+            ShowBottomDock(BottomDockTab.Search);
+            if (!string.IsNullOrWhiteSpace(Search.Query))
+                await RunSearchAsync();
+        }
         if (options.Select is { Length: > 0 } select)
             await SelectByCliTextAsync(select);
         if (options.MetadataAssembly is not null)
@@ -585,7 +209,7 @@ public sealed partial class MainWindowViewModel
             if (target is not null)
                 await AnalyzeNodeAsync(target);
             else
-                StatusMessage = $"Analyze target not found: {analyze}";
+                StatusMessage = string.Format(Localization.T("Analyze target not found: {0}"), analyze);
         }
         if (options.Find is { Length: > 0 } find)
         {
@@ -595,7 +219,7 @@ public sealed partial class MainWindowViewModel
                 doc.OpenFind();
             }
             else
-                StatusMessage = "Open a document before using --find.";
+                StatusMessage = Localization.T("Open a document before using --find.");
         }
         if (options.ExportDirectory is { Length: > 0 } export)
             await ExportToDirectoryAsync(export);
@@ -606,17 +230,23 @@ public sealed partial class MainWindowViewModel
         }
         if (options.HasWindowsJitArguments)
         {
-            var message = "Windows JIT debugger flags (-e/--jdinfo) are not implemented by dnSpy Next and are ignored.";
-            StatusMessage = message;
-            Output.Add(message, OutputLevel.Warning, "Application");
+            var jitResult = JitDebugService.Process(options);
+            foreach (var jitWarning in jitResult.Warnings)
+                Output.Add(jitWarning, OutputLevel.Warning, "Application");
+            foreach (var jitMessage in jitResult.Messages)
+                Output.Add(jitMessage, OutputLevel.Info, "Application");
+            if (jitResult.Warnings.Count > 0)
+                StatusMessage = jitResult.Warnings[0];
+            else if (jitResult.Messages.Count > 0)
+                StatusMessage = jitResult.Messages[^1];
         }
         if (options.DebugAttachPid is { } pid || !string.IsNullOrWhiteSpace(options.DebugAttachProcess))
         {
             if (FindExtension<IDebuggerExtension>() is null)
             {
                 var message = options.DebugAttachPid is { } p
-                    ? $"Cannot attach to process {p}: the Debugger extension is not available."
-                    : $"Cannot attach to process '{options.DebugAttachProcess}': the Debugger extension is not available.";
+                    ? string.Format(Localization.T("Cannot attach to process {0}: the Debugger extension is not available."), p)
+                    : string.Format(Localization.T("Cannot attach to process '{0}': the Debugger extension is not available."), options.DebugAttachProcess);
                 StatusMessage = message;
                 Output.Add(message, OutputLevel.Warning, "Application");
             }
@@ -642,7 +272,7 @@ public sealed partial class MainWindowViewModel
         var item = FindToolWindow(id);
         if (item is null)
         {
-            StatusMessage = $"Unknown tool window: {id}";
+            StatusMessage = string.Format(Localization.T("Unknown tool window: {0}"), id);
             return;
         }
         if (parts.Length == 2)
@@ -669,8 +299,8 @@ public sealed partial class MainWindowViewModel
         var node = FindCliNode(text);
         if (node is null)
         {
-            StatusMessage = $"Target not found: {text}";
-            Output.Add($"Target not found: {text}", OutputLevel.Warning, "Application");
+            StatusMessage = string.Format(Localization.T("Target not found: {0}"), text);
+            Output.Add(string.Format(Localization.T("Target not found: {0}"), text), OutputLevel.Warning, "Application");
             return;
         }
         if (IsEntityNode(node))
@@ -760,7 +390,7 @@ public sealed partial class MainWindowViewModel
             return;
         _startupReported = true;
         var elapsed = StartupProfiler.Elapsed;
-        var message = $"Startup time: {elapsed.TotalMilliseconds:0} ms";
+        var message = string.Format(Localization.T("Startup time: {0:0} ms"), elapsed.TotalMilliseconds);
         StatusMessage = message;
         Output.Add(message, OutputLevel.Info, "Application");
     }
@@ -834,7 +464,7 @@ public sealed partial class MainWindowViewModel
         foreach (var item in InfoBars.Where(b => b.WarningId is not null).ToList())
             InfoBars.Remove(item);
         SaveSettings();
-        StatusMessage = "Cleared all ignored warnings.";
+        StatusMessage = Localization.T("Cleared all ignored warnings.");
         OnPropertyChanged(nameof(HasInfoBars));
     }
 
@@ -843,7 +473,7 @@ public sealed partial class MainWindowViewModel
         _settingsService.Current.IgnoredUpdateVersion = "";
         _settingsService.Current.IgnoredUpdateWarnings.Clear();
         SaveSettings();
-        StatusMessage = "Reset ignored updates and warnings.";
+        StatusMessage = Localization.T("Reset ignored updates and warnings.");
     }
 
     public async Task CheckForUpdatesAsync(bool manual)
@@ -851,32 +481,32 @@ public sealed partial class MainWindowViewModel
         var result = await new UpdateService().CheckForUpdatesAsync();
         if (!result.Success)
         {
-            var msg = $"Update check failed: {result.Error}";
+            var msg = string.Format(Localization.T("Update check failed: {0}"), result.Error);
             StatusMessage = msg;
             Output.Add(msg, OutputLevel.Warning, "Application");
             if (manual)
-                await _dialogs.ShowMessageAsync("Check for Updates", msg, isError: true);
+                await _dialogs.ShowMessageAsync(Localization.T("Check for Updates"), msg, isError: true);
             return;
         }
         var info = result.Info!;
         if (!result.IsNewer)
         {
-            StatusMessage = $"dnSpy Next is up to date (v{UpdateService.CurrentVersion}).";
+            StatusMessage = string.Format(Localization.T("dnSpy Next is up to date (v{0})."), UpdateService.CurrentVersion);
             if (manual)
-                await _dialogs.ShowMessageAsync("Check for Updates", $"You are running the latest version (v{UpdateService.CurrentVersion}).");
+                await _dialogs.ShowMessageAsync(Localization.T("Check for Updates"), string.Format(Localization.T("You are running the latest version (v{0})."), UpdateService.CurrentVersion));
             return;
         }
         LatestAvailableUpdate = info;
         if (string.Equals(_settingsService.Current.IgnoredUpdateVersion, info.Version, StringComparison.OrdinalIgnoreCase))
         {
-            StatusMessage = $"Update v{info.Version} is available (ignored).";
+            StatusMessage = string.Format(Localization.T("Update v{0} is available (ignored)."), info.Version);
             if (manual)
-                await _dialogs.ShowMessageAsync("Check for Updates", $"A newer version v{info.Version} is available.\n{info.HtmlUrl}");
+                await _dialogs.ShowMessageAsync(Localization.T("Check for Updates"), string.Format(Localization.T("A newer version v{0} is available.\n{1}"), info.Version, info.HtmlUrl));
             return;
         }
         ShowUpdateInfoBar(info);
         if (manual)
-            StatusMessage = $"Update v{info.Version} is available.";
+            StatusMessage = string.Format(Localization.T("Update v{0} is available."), info.Version);
     }
 
     private void ShowUpdateInfoBar(UpdateInfo info)
@@ -884,13 +514,13 @@ public sealed partial class MainWindowViewModel
         if (LatestUpdateInfoBar is not null)
             InfoBars.Remove(LatestUpdateInfoBar);
         LatestUpdateInfoBar = AddInfoBar(
-            $"Update available: v{info.Version}",
-            string.IsNullOrWhiteSpace(info.ReleaseName) ? $"A new dnSpyEx release is available ({info.TagName})." : info.ReleaseName,
-            actionText: "Open Release",
+            string.Format(Localization.T("Update available: v{0}"), info.Version),
+            string.IsNullOrWhiteSpace(info.ReleaseName) ? string.Format(Localization.T("A new dnSpyEx release is available ({0})."), info.TagName) : info.ReleaseName,
+            actionText: Localization.T("Open Release"),
             action: OpenLatestReleaseCommand,
             actionParameter: info.HtmlUrl,
             warningId: null,
-            secondaryActionText: "Ignore",
+            secondaryActionText: Localization.T("Ignore"),
             secondaryAction: IgnoreUpdateCommand,
             secondaryActionParameter: info.Version);
     }
@@ -904,8 +534,8 @@ public sealed partial class MainWindowViewModel
             SaveSettings();
             OnPropertyChanged(nameof(CurrentCultureCode));
             StatusMessage = string.IsNullOrEmpty(CultureService.CurrentCode)
-                ? "UI language set to operating system default."
-                : $"UI language set to {CultureService.CurrentCulture.NativeName}.";
+                ? Localization.T("UI language set to operating system default.")
+                : string.Format(Localization.T("UI language set to {0}."), CultureService.CurrentCulture.NativeName);
         }
     }
 
@@ -924,7 +554,7 @@ public sealed partial class MainWindowViewModel
         // Extension load errors surface as dismissible info bars.
         foreach (var error in _extensionHost.LoadErrors.Take(5))
         {
-            AddInfoBar("Extension load error", error.Replace('\n', ' '), warningId: "extension-load:" + error.GetHashCode().ToString("X8"),
+            AddInfoBar(Localization.T("Extension load error"), error.Replace('\n', ' '), warningId: "extension-load:" + error.GetHashCode().ToString("X8"),
                 isError: true);
         }
         if (_settingsService.Current.CheckForUpdatesOnStartup)

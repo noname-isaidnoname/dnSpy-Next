@@ -14,6 +14,9 @@ public sealed class AssemblyLoadOptions
 
     /// <summary>Automatically open assemblies from <see cref="SearchDirectories"/>? Kept for API parity; not used by default.</summary>
     public bool AutoLoadReferences { get; init; }
+
+    /// <summary>Memory-map the assembly file instead of reading it into memory (baseline UseMemoryMappedIO).</summary>
+    public bool UseMemoryMappedIO { get; init; }
 }
 
 public enum AssemblyNodeKind
@@ -37,6 +40,7 @@ public sealed class LoadedAssembly : IDisposable
     private readonly List<ModuleDefMD> _modules = new();
     private readonly Dictionary<ModuleDef, string> _modulePaths = new();
     private List<byte[]>? _moduleImages;
+    private List<byte[]?>? _modulePdbs;
     private readonly Dictionary<(int ModuleIndex, int Token), AssemblyTreeNode> _nodeByToken = new();
     private List<TypeDef>? _allTypeDefs;
     private Dictionary<string, TypeDef>? _typeDefsByFullName;
@@ -79,7 +83,9 @@ public sealed class LoadedAssembly : IDisposable
     }
 
     public string Id { get; }
-    public string Path { get; }
+    public string Path { get; private set; }
+    /// <summary>True when the assembly module was opened with memory-mapped IO.</summary>
+    public bool LoadedWithMemoryMappedIO { get; internal set; }
     public string FileName => System.IO.Path.GetFileName(Path);
     public string Directory => System.IO.Path.GetDirectoryName(Path) ?? ".";
     public ModuleDefMD Module => _modules[0];
@@ -87,7 +93,10 @@ public sealed class LoadedAssembly : IDisposable
     public IReadOnlyList<ModuleDefMD> Modules => _modules;
     public IReadOnlyList<ModuleDefMD> AdditionalModules => _modules.Count <= 1 ? Array.Empty<ModuleDefMD>() : _modules.Skip(1).ToArray();
     public AssemblyTreeNode Tree { get; private set; }
-    public IReadOnlyList<string> SearchDirectories { get; }
+    public IReadOnlyList<string> SearchDirectories { get; private set; }
+
+    /// <summary>Notifies the owning workspace that the assembly now represents a file at a new path.</summary>
+    internal Action<LoadedAssembly, string, string>? PathChangedHandler { get; set; }
 
     /// <summary>Raised after the explorer tree is rebuilt (for example after a metadata rename).</summary>
     public event EventHandler? TreeChanged;
@@ -126,6 +135,65 @@ public sealed class LoadedAssembly : IDisposable
     }
 
     /// <summary>
+    /// Marks the loaded assembly as persisted at <paramref name="savedPath"/>: the live module now
+    /// matches the file on disk, so dirty/in-memory flags clear and the assembly adopts the saved
+    /// path (updating module locations and the owning workspace index).
+    /// </summary>
+    public void MarkSaved(string savedPath)
+    {
+        if (string.IsNullOrWhiteSpace(savedPath))
+            throw new ArgumentException("Save path is required.", nameof(savedPath));
+        var fullPath = System.IO.Path.GetFullPath(savedPath);
+        UpdatePathCore(fullPath);
+        HasInMemoryEdits = false;
+        _moduleImages = null;
+        IsDirty = false;
+    }
+
+    private void UpdatePathCore(string fullPath)
+    {
+        if (string.Equals(Path, fullPath, StringComparison.OrdinalIgnoreCase))
+            return;
+        var oldPath = Path;
+        Path = fullPath;
+        var newDirectory = System.IO.Path.GetDirectoryName(fullPath) ?? ".";
+        for (var i = 0; i < _modules.Count; i++)
+        {
+            var module = _modules[i];
+            string newModulePath;
+            if (i == 0)
+            {
+                newModulePath = fullPath;
+            }
+            else
+            {
+                var previousPath = GetModulePath(module);
+                var fileName = System.IO.Path.GetFileName(previousPath);
+                if (string.IsNullOrWhiteSpace(fileName))
+                    fileName = System.IO.Path.GetFileName(ComputeAdditionalModulePath(fullPath, module));
+                newModulePath = System.IO.Path.Combine(newDirectory, fileName!);
+            }
+            _modulePaths[module] = newModulePath;
+            try
+            {
+                module.Location = newModulePath;
+            }
+            catch
+            {
+                // Location is informational; module path tracking above remains authoritative.
+            }
+        }
+        if (!SearchDirectories.Any(d => string.Equals(d, newDirectory, StringComparison.OrdinalIgnoreCase)))
+        {
+            var updated = SearchDirectories.ToList();
+            if (System.IO.Directory.Exists(newDirectory))
+                updated.Add(newDirectory);
+            SearchDirectories = updated;
+        }
+        PathChangedHandler?.Invoke(this, oldPath, fullPath);
+    }
+
+    /// <summary>
     /// Initializes a newly created module that only exists in memory (no backing file yet) with
     /// its serialized PE image and marks it as unsaved.
     /// </summary>
@@ -145,11 +213,23 @@ public sealed class LoadedAssembly : IDisposable
     /// model's RIDs for newly added members can differ from the serialized metadata. Reloading keeps
     /// tree tokens, Roslyn/decompiler token lookups and saved output consistent.
     /// </summary>
-    public void ReplaceEditedModule(byte[] moduleBytes)
+    public void ReplaceEditedModule(byte[] moduleBytes) => ReplaceEditedModule(moduleBytes, null);
+
+    /// <summary>Replaces the manifest module and optionally its portable PDB symbol data.</summary>
+    public void ReplaceEditedModule(byte[] moduleBytes, byte[]? pdbBytes)
     {
         if (moduleBytes is null || moduleBytes.Length == 0)
             throw new ArgumentException("Edited module bytes are required.", nameof(moduleBytes));
-        ReplaceEditedModule(_modules[0], moduleBytes);
+        if (_modules.Count == 1)
+        {
+            ReplaceModules(new[] { moduleBytes }, new[] { Path }, new byte[]?[] { pdbBytes });
+            return;
+        }
+        var images = GetCurrentModuleImages().Select(b => b.ToArray()).ToList();
+        images[0] = moduleBytes.ToArray();
+        var paths = _modules.Select(GetModulePath).ToArray();
+        var pdbs = new byte[]?[] { pdbBytes };
+        ReplaceModules(images, paths, pdbs);
     }
 
     /// <summary>Replaces one module of the assembly (manifest or extra netmodule), preserving all others.</summary>
@@ -174,7 +254,7 @@ public sealed class LoadedAssembly : IDisposable
     }
 
     /// <summary>Replaces all live modules of this loaded assembly from serialized bytes.</summary>
-    public void ReplaceModules(IReadOnlyList<byte[]> moduleBytesList, IReadOnlyList<string>? modulePaths = null)
+    public void ReplaceModules(IReadOnlyList<byte[]> moduleBytesList, IReadOnlyList<string>? modulePaths = null, IReadOnlyList<byte[]?>? modulePdbBytes = null)
     {
         if (moduleBytesList is null || moduleBytesList.Count == 0)
             throw new ArgumentException("Edited module bytes are required.", nameof(moduleBytesList));
@@ -183,20 +263,34 @@ public sealed class LoadedAssembly : IDisposable
             if (bytes is null || bytes.Length == 0)
                 throw new ArgumentException("Edited module bytes are required.", nameof(moduleBytesList));
         }
-        var options = new ModuleCreationOptions
-        {
-            Context = new ModuleContext(_resolver),
-            TryToLoadPdbFromDisk = false,
-        };
         var newModules = new List<ModuleDefMD>(moduleBytesList.Count);
+        var newPdbs = new List<byte[]?>(moduleBytesList.Count);
         try
         {
-            var manifest = ModuleDefMD.Load(moduleBytesList[0], options);
+            var manifestPdb = modulePdbBytes is { Count: > 0 } ? modulePdbBytes[0] : null;
+            if (manifestPdb is null && _modulePdbs is { Count: > 0 })
+                manifestPdb = _modulePdbs[0];
+            var manifest = ModuleDefMD.Load(moduleBytesList[0], new ModuleCreationOptions
+            {
+                Context = new ModuleContext(_resolver),
+                TryToLoadPdbFromDisk = false,
+                PdbFileOrData = manifestPdb,
+            });
             newModules.Add(manifest);
+            newPdbs.Add(manifest.PdbState is not null ? manifestPdb : null);
             for (var i = 1; i < moduleBytesList.Count; i++)
             {
-                var extra = ModuleDefMD.Load(moduleBytesList[i], options);
+                var extraPdb = modulePdbBytes is not null && i < modulePdbBytes.Count ? modulePdbBytes[i] : null;
+                if (extraPdb is null && _modulePdbs is not null && i < _modulePdbs.Count)
+                    extraPdb = _modulePdbs[i];
+                var extra = ModuleDefMD.Load(moduleBytesList[i], new ModuleCreationOptions
+                {
+                    Context = new ModuleContext(_resolver),
+                    TryToLoadPdbFromDisk = false,
+                    PdbFileOrData = extraPdb,
+                });
                 newModules.Add(extra);
+                newPdbs.Add(extra.PdbState is not null ? extraPdb : null);
                 if (manifest.Assembly is { } assembly && extra.Assembly is null && !assembly.Modules.Contains(extra))
                     assembly.Modules.Add(extra);
             }
@@ -231,6 +325,7 @@ public sealed class LoadedAssembly : IDisposable
         foreach (var old in oldModules)
             old.Dispose();
         _moduleImages = moduleBytesList.Select(b => b.ToArray()).ToList();
+        _modulePdbs = newPdbs;
         HasInMemoryEdits = true;
         IsDirty = true;
         RefreshTree();

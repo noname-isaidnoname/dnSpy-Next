@@ -1,4 +1,5 @@
 using System.Globalization;
+using DnSpy.App.Services;
 using DnSpy.Core;
 using dnlib.DotNet;
 
@@ -165,13 +166,13 @@ public sealed class MarshalTypeEditorViewModel : ObservableObject
 		{
 			NativeType = MarshalSelectedNativeType,
 			RawData = MetadataOptionParsing.TryParseHex(MarshalRawDataHex, out var raw, out _) ? raw : null,
-			Size = ParseOptionalUInt(MarshalSizeText, "Marshal size"),
+			Size = ParseOptionalUInt(MarshalSizeText, Localization.T("Marshal size")),
 			ElementType = MarshalElementTypeIndex >= 0 && MarshalElementTypeIndex < MarshalElementTypeItems.Count
 				? MarshalElementTypeItems[MarshalElementTypeIndex]
 				: notInitialized,
-			ParamNumber = ParseOptionalUInt(MarshalParamNumberText, "Marshal parameter number"),
-			NumElements = ParseOptionalUInt(MarshalNumElementsText, "Marshal element count"),
-			Flags = ParseOptionalUInt(MarshalFlagsText, "Marshal flags"),
+			ParamNumber = ParseOptionalUInt(MarshalParamNumberText, Localization.T("Marshal parameter number")),
+			NumElements = ParseOptionalUInt(MarshalNumElementsText, Localization.T("Marshal element count")),
+			Flags = ParseOptionalUInt(MarshalFlagsText, Localization.T("Marshal flags")),
 			VariantType = MarshalVariantTypeIndex >= 0 && MarshalVariantTypeIndex < MarshalVariantTypeItems.Count
 				? MarshalVariantTypeItems[MarshalVariantTypeIndex]
 				: nameof(VariantType.NotInitialized),
@@ -180,7 +181,7 @@ public sealed class MarshalTypeEditorViewModel : ObservableObject
 			NativeTypeName = string.IsNullOrWhiteSpace(MarshalNativeTypeNameText) ? null : MarshalNativeTypeNameText.Trim(),
 			CustomMarshalerType = string.IsNullOrWhiteSpace(MarshalCustomMarshalerTypeText) ? null : MarshalCustomMarshalerTypeText.Trim(),
 			Cookie = string.IsNullOrWhiteSpace(MarshalCookieText) ? null : MarshalCookieText.Trim(),
-			IidParamIndex = ParseOptionalUInt(MarshalIidParamIndexText, "Marshal IID parameter index"),
+			IidParamIndex = ParseOptionalUInt(MarshalIidParamIndexText, Localization.T("Marshal IID parameter index")),
 		};
 	}
 
@@ -217,7 +218,7 @@ public sealed class MarshalTypeEditorViewModel : ObservableObject
 		if (string.IsNullOrWhiteSpace(text))
 			return null;
 		if (!uint.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
-			throw new MetadataValidationException($"{label} must be an unsigned 32-bit integer.");
+			throw new MetadataValidationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} must be an unsigned 32-bit integer."), label));
 		return value;
 	}
 }

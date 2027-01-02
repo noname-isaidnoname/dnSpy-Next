@@ -71,7 +71,7 @@ public sealed class BamlParityTests
 		ms.Write(data);
 	}
 
-	private static byte[] BuildLegacyDocument(Action<MemoryStream>? extra = null)
+	private static byte[] BuildLegacyDocument(Action<MemoryStream>? extra = null, Action<MemoryStream>? extraAttributes = null, Action<MemoryStream>? extraContent = null)
 	{
 		using var ms = new MemoryStream();
 		ms.Write(BuildHeader());
@@ -165,9 +165,11 @@ public sealed class BamlParityTests
 			bw.Write("def tag value");
 			bw.Write((ushort)1);
 		});
+		extraAttributes?.Invoke(ms);
 		// EndAttributes and LastRecordType legacy structural records
 		FixedRecord(ms, 0x1a);
 		SizedRecord(ms, 0x10, bw => bw.Write("Element text"));
+		extraContent?.Invoke(ms);
 		FixedRecord(ms, 0x39);
 		extra?.Invoke(ms);
 		FixedRecord(ms, 0x04);
@@ -240,6 +242,113 @@ public sealed class BamlParityTests
 		Assert.Contains("custom-tag", xaml);
 		Assert.Contains("bad - - comment", xaml);
 		Assert.NotEmpty(result.Warnings ?? Array.Empty<string>());
+	}
+
+	[Fact]
+	public void ConverterRecords_RoundTripThroughXamlAndDisassembly()
+	{
+		var bytes = BuildLegacyDocument(
+			extraAttributes: ms => {
+				// PropertyWithConverter(AttributeId=2 Tag, Value="ConvValue", ConverterTypeId=0)
+				SizedRecord(ms, 0x24, bw => {
+					bw.Write((ushort)2);
+					bw.Write("ConvValue");
+					bw.Write((ushort)0);
+				});
+				// PropertyCustom(AttributeId=2, RawSerializerTypeId=0x4000, Data=0102)
+				SizedRecord(ms, 0x06, bw => {
+					bw.Write((ushort)2);
+					bw.Write((ushort)0x4000);
+					bw.Write(new byte[] { 1, 2 });
+				});
+				// AttributeInfo 3 = ToolTip, 4 = AutomationId
+				SizedRecord(ms, 0x1f, bw => {
+					bw.Write((ushort)3);
+					bw.Write((ushort)0);
+					bw.Write((byte)0);
+					bw.Write("ToolTip");
+				});
+				SizedRecord(ms, 0x1f, bw => {
+					bw.Write((ushort)4);
+					bw.Write((ushort)0);
+					bw.Write((byte)0);
+					bw.Write("AutomationId");
+				});
+				// PropertyWithStaticResourceId(AttributeId=3, StaticResourceId=0) (fixed record)
+				FixedRecord(ms, 0x38, bw => {
+					bw.Write((ushort)3);
+					bw.Write((ushort)0);
+				});
+				// PropertyStringReference(AttributeId=4, StringId=1 => "mytag") (fixed record)
+				FixedRecord(ms, 0x21, bw => {
+					bw.Write((ushort)4);
+					bw.Write((ushort)1);
+				});
+			},
+			extraContent: ms => {
+				// TextWithConverter(Value="ConvText", ConverterTypeId=0)
+				SizedRecord(ms, 0x11, bw => {
+					bw.Write("ConvText");
+					bw.Write((ushort)0);
+				});
+			});
+		var extension = new BamlDecompilerExtension();
+		var result = extension.DecompileBytes(bytes, null);
+		Assert.True(result.Success, result.Error);
+		Assert.Contains("Tag=\"ConvValue\"", result.Xaml!);
+		Assert.Contains("AutomationId=\"mytag\"", result.Xaml!);
+		Assert.Contains("ConvText", result.Xaml!);
+
+		var listing = extension.DisassembleBytes(bytes);
+		Assert.True(listing.Success, listing.Error);
+		Assert.Contains("PropertyWithConverter", listing.Xaml);
+		Assert.Contains("ConverterTypeId=0x0000", listing.Xaml);
+		Assert.Contains("TextWithConverter", listing.Xaml);
+		Assert.Contains("PropertyCustom", listing.Xaml);
+		Assert.Contains("SerializerType=Unknown", listing.Xaml);
+		Assert.Contains("Data=0102", listing.Xaml);
+		Assert.Contains("PropertyWithStaticResourceId", listing.Xaml);
+		Assert.Contains("PropertyStringReference", listing.Xaml);
+
+		var refs = extension.GetTooltipReferences(null, bytes, listing.Xaml, disassemble: true);
+		Assert.NotEmpty(refs);
+		var lines = (listing.Xaml ?? string.Empty).Replace("\r\n", "\n").Split('\n');
+		bool HasRef(string recordName, string kind, string textContains, string token) => refs.Any(r =>
+			lines[r.Line].StartsWith("0x", StringComparison.Ordinal) &&
+			lines[r.Line].Contains(recordName, StringComparison.Ordinal) &&
+			r.Kind == kind && r.Text.Contains(textContains, StringComparison.Ordinal) &&
+			lines[r.Line].Substring(r.Column, r.Length) == token);
+		Assert.True(HasRef("TypeInfo", "Type", "System.Windows.Controls.TextBlock", "0x0000"));
+		Assert.True(HasRef("AttributeInfo", "Attribute", "System.Windows.Controls.TextBlock.Text", "0x0000"));
+		Assert.True(HasRef("StringInfo", "String", "xml-stylesheet", "0x0000"));
+		Assert.True(HasRef("PropertyStringReference", "String", "mytag", "0x0001"));
+	}
+
+	[Fact]
+	public void Disassembler_MissingReferencedRecords_ProducesPlaceholdersAndTooltips()
+	{
+		using var ms = new MemoryStream();
+		ms.Write(BuildHeader());
+		FixedRecord(ms, 0x01, bw => { bw.Write(false); bw.Write((uint)0); bw.Write(false); });
+		// Reference unknown type/attribute/string/assembly ids.
+		SizedRecord(ms, 0x1d, bw => { bw.Write((ushort)98); bw.Write((ushort)42); bw.Write("Missing.Type"); });
+		FixedRecord(ms, 0x03, bw => { bw.Write((ushort)99); bw.Write((byte)0); });
+		SizedRecord(ms, 0x05, bw => { bw.Write((ushort)99); bw.Write("value"); });
+		SizedRecord(ms, 0x33, bw => bw.Write((ushort)99));
+		FixedRecord(ms, 0x04);
+		FixedRecord(ms, 0x02);
+		var bytes = ms.ToArray();
+
+		var extension = new BamlDecompilerExtension();
+		var disasm = extension.DecompileBytes(bytes, null, new BamlDecompilationOptions { DisassembleBaml = true });
+		Assert.True(disasm.Success, disasm.Error);
+		Assert.Contains("TypeId=0x0063", disasm.Xaml!);
+		Assert.Contains("AttributeId=0x0063", disasm.Xaml!);
+		Assert.Contains("ValueId=0x0063", disasm.Xaml!);
+		var refs = extension.GetTooltipReferences(null, bytes, disasm.Xaml!, disassemble: true);
+		Assert.Contains(refs, r => r.Kind == "Type" && r.Text == "UnknownType_99");
+		Assert.Contains(refs, r => r.Kind == "Attribute" && r.Text == "Attribute_99");
+		Assert.Contains(refs, r => r.Kind == "String" && r.Text == "String_99");
 	}
 
 	[Fact]

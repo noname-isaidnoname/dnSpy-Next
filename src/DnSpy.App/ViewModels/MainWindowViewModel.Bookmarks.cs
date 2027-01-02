@@ -39,6 +39,9 @@ public sealed partial class MainWindowViewModel
     public AsyncRelayCommand ExportBookmarksCommand { get; private set; } = null!;
     public AsyncRelayCommand ImportBookmarksCommand { get; private set; } = null!;
     public AsyncRelayCommand CopyFormattedBookmarksCommand { get; private set; } = null!;
+    public AsyncRelayCommand CopyBookmarksCommand { get; private set; } = null!;
+    public RelayCommand EnableSelectedBookmarksCommand { get; private set; } = null!;
+    public RelayCommand DisableSelectedBookmarksCommand { get; private set; } = null!;
 
     private void InitializeBookmarks()
     {
@@ -62,14 +65,52 @@ public sealed partial class MainWindowViewModel
         PreviousBookmarkInDocumentCommand = new RelayCommand(() => _ = GoToPreviousBookmarkInDocumentAsync(), CanNavigateBookmarks);
         NextBookmarkWithSameLabelCommand = new RelayCommand(() => _ = GoToNextBookmarkWithSameLabelAsync(), () => Bookmarks.Items.Any(b => b.Enabled && b.Labels.Count > 0));
         PreviousBookmarkWithSameLabelCommand = new RelayCommand(() => _ = GoToPreviousBookmarkWithSameLabelAsync(), () => Bookmarks.Items.Any(b => b.Enabled && b.Labels.Count > 0));
-        EnableAllBookmarksCommand = new RelayCommand(() => { Bookmarks.SetAllEnabled(true); StatusMessage = "Enabled all bookmarks."; }, () => Bookmarks.Items.Any(b => !b.Enabled));
-        DisableAllBookmarksCommand = new RelayCommand(() => { Bookmarks.SetAllEnabled(false); StatusMessage = "Disabled all bookmarks."; }, () => Bookmarks.Items.Any(b => b.Enabled));
+        EnableAllBookmarksCommand = new RelayCommand(() => { Bookmarks.SetAllEnabled(true); StatusMessage = Localization.T("Enabled all bookmarks."); }, () => Bookmarks.Items.Any(b => !b.Enabled));
+        DisableAllBookmarksCommand = new RelayCommand(() => { Bookmarks.SetAllEnabled(false); StatusMessage = Localization.T("Disabled all bookmarks."); }, () => Bookmarks.Items.Any(b => b.Enabled));
         RemoveSelectedBookmarksCommand = new RelayCommand(RemoveSelectedBookmarks, () => Bookmarks.SelectedItem is not null || Bookmarks.SelectedItems.Count > 0);
         RemoveMatchingBookmarksCommand = new RelayCommand(RemoveMatchingBookmarks, () => Bookmarks.FilteredItems.Count > 0 && Bookmarks.HasBookmarks);
         ToggleMatchingBookmarksCommand = new RelayCommand(ToggleMatchingBookmarks, () => Bookmarks.HasBookmarks && Bookmarks.FilteredItems.Count > 0);
         ExportBookmarksCommand = new AsyncRelayCommand(ExportBookmarksAsync, () => Bookmarks.HasBookmarks);
         ImportBookmarksCommand = new AsyncRelayCommand(ImportBookmarksAsync);
         CopyFormattedBookmarksCommand = new AsyncRelayCommand(CopyFormattedBookmarksAsync, () => Bookmarks.HasBookmarks);
+        CopyBookmarksCommand = new AsyncRelayCommand(CopySelectedBookmarksAsync, () => Bookmarks.SelectedItem is not null || Bookmarks.SelectedItems.Count > 0);
+        EnableSelectedBookmarksCommand = new RelayCommand(() => SetSelectedBookmarksEnabled(true), () => GetSelectedBookmarkEntries().Any(b => !b.Enabled));
+        DisableSelectedBookmarksCommand = new RelayCommand(() => SetSelectedBookmarksEnabled(false), () => GetSelectedBookmarkEntries().Any(b => b.Enabled));
+    }
+
+    private List<BookmarkEntry> GetSelectedBookmarkEntries()
+    {
+        if (Bookmarks.SelectedItems.Count > 0)
+            return Bookmarks.SelectedItems.ToList();
+        return Bookmarks.SelectedItem is { } selected ? new List<BookmarkEntry> { selected } : new List<BookmarkEntry>();
+    }
+
+    private async Task CopySelectedBookmarksAsync()
+    {
+        var entries = GetSelectedBookmarkEntries();
+        if (entries.Count == 0)
+            return;
+        var text = BookmarkPanelViewModel.FormatClipboardColumns(entries);
+        await CopyTextToClipboardAsync(text);
+        StatusMessage = entries.Count == 1 ? Localization.T("Copied bookmark.") : string.Format(Localization.T("Copied {0} bookmarks."), entries.Count);
+    }
+
+    private void SetSelectedBookmarksEnabled(bool enabled)
+    {
+        var entries = GetSelectedBookmarkEntries();
+        if (entries.Count == 0)
+            return;
+        int changed = Bookmarks.SetSelectionEnabled(entries, enabled);
+        StatusMessage = enabled ? Localization.T("Enabled selected bookmark(s).") : Localization.T("Disabled selected bookmark(s).");
+        RaiseBookmarkCommandStates();
+    }
+
+    public int ApplyBookmarkLabels(IEnumerable<BookmarkEntry> entries, string? labelsText)
+    {
+        int count = Bookmarks.SetLabelsForEntries(entries, labelsText);
+        if (count > 0)
+            StatusMessage = count == 1 ? Localization.T("Updated bookmark labels.") : string.Format(Localization.T("Updated labels for {0} bookmarks."), count);
+        return count;
     }
 
     private void OnBookmarksChanged()
@@ -101,6 +142,9 @@ public sealed partial class MainWindowViewModel
         ToggleMatchingBookmarksCommand?.RaiseCanExecuteChanged();
         ExportBookmarksCommand?.RaiseCanExecuteChanged();
         CopyFormattedBookmarksCommand?.RaiseCanExecuteChanged();
+        CopyBookmarksCommand?.RaiseCanExecuteChanged();
+        EnableSelectedBookmarksCommand?.RaiseCanExecuteChanged();
+        DisableSelectedBookmarksCommand?.RaiseCanExecuteChanged();
     }
 
     private bool CanToggleBookmark() =>
@@ -374,7 +418,7 @@ public sealed partial class MainWindowViewModel
         if (ToggleBookmarkAtSelectedExplorerNode())
             return true;
         if (ResolveSelectedBookmarkNode() is null)
-            StatusMessage = "Open a document or select a type/member to add a bookmark.";
+            StatusMessage = Localization.T("Open a document or select a type/member to add a bookmark.");
         return false;
     }
 
@@ -461,7 +505,7 @@ public sealed partial class MainWindowViewModel
         if (existing is not null)
         {
             Bookmarks.Remove(existing);
-            StatusMessage = $"Removed bookmark for {node.DisplayName}";
+            StatusMessage = string.Format(Localization.T("Removed bookmark for {0}"), node.DisplayName);
             return true;
         }
         var entry = new BookmarkEntry
@@ -479,7 +523,7 @@ public sealed partial class MainWindowViewModel
         PopulateBookmarkMetadata(entry, node);
         Bookmarks.Add(entry);
         Bookmarks.SelectedItem = entry;
-        StatusMessage = $"Added bookmark for {node.DisplayName}";
+        StatusMessage = string.Format(Localization.T("Added bookmark for {0}"), node.DisplayName);
         return true;
     }
 
@@ -493,7 +537,7 @@ public sealed partial class MainWindowViewModel
         if (existing is not null)
         {
             Bookmarks.Remove(existing);
-            StatusMessage = $"Removed bookmark at {doc.Title}:{line}";
+            StatusMessage = string.Format(Localization.T("Removed bookmark at {0}:{1}"), doc.Title, line);
             return false;
         }
         var token = FindTokenForLine(doc, line);
@@ -516,7 +560,7 @@ public sealed partial class MainWindowViewModel
             : null, doc.Assembly, token.Token);
         Bookmarks.Add(entry, doc);
         Bookmarks.SelectedItem = entry;
-        StatusMessage = $"Added bookmark at {doc.Title}:{line}";
+        StatusMessage = string.Format(Localization.T("Added bookmark at {0}:{1}"), doc.Title, line);
         return true;
     }
 
@@ -530,7 +574,7 @@ public sealed partial class MainWindowViewModel
             if (existing is not null)
             {
                 Bookmarks.Remove(existing);
-                StatusMessage = $"Removed bookmark at {doc.Title}:{line}";
+                StatusMessage = string.Format(Localization.T("Removed bookmark at {0}:{1}"), doc.Title, line);
                 return true;
             }
         }
@@ -546,7 +590,7 @@ public sealed partial class MainWindowViewModel
             if (existing is not null)
             {
                 Bookmarks.Remove(existing);
-                StatusMessage = $"Removed bookmark for {node.DisplayName}";
+                StatusMessage = string.Format(Localization.T("Removed bookmark for {0}"), node.DisplayName);
                 return true;
             }
         }
@@ -564,7 +608,7 @@ public sealed partial class MainWindowViewModel
         {
             SyncDocumentBookmarks(doc);
             int removed = Bookmarks.RemoveForDocument(doc);
-            StatusMessage = removed > 0 ? $"Removed {removed} bookmark(s) from {doc.Title}" : "No bookmarks in the active document.";
+            StatusMessage = removed > 0 ? string.Format(Localization.T("Removed {0} bookmark(s) from {1}"), removed, doc.Title) : Localization.T("No bookmarks in the active document.");
             return removed;
         }
         return 0;
@@ -575,7 +619,7 @@ public sealed partial class MainWindowViewModel
         int count = Bookmarks.Count;
         Bookmarks.Clear();
         if (count > 0)
-            StatusMessage = $"Removed all {count} bookmark(s).";
+            StatusMessage = string.Format(Localization.T("Removed all {0} bookmark(s)."), count);
     }
 
     public bool ToggleEnableBookmarkAtActiveContext(int? lineOverride = null)
@@ -591,7 +635,7 @@ public sealed partial class MainWindowViewModel
         if (target is null)
             return false;
         target.Enabled = !target.Enabled;
-        StatusMessage = target.Enabled ? $"Enabled bookmark {target.DisplayName}" : $"Disabled bookmark {target.DisplayName}";
+        StatusMessage = target.Enabled ? string.Format(Localization.T("Enabled bookmark {0}"), target.DisplayName) : string.Format(Localization.T("Disabled bookmark {0}"), target.DisplayName);
         return true;
     }
 
@@ -606,7 +650,7 @@ public sealed partial class MainWindowViewModel
         var ordered = GetOrderedEnabledBookmarks();
         if (ordered.Count == 0)
         {
-            StatusMessage = "No enabled bookmarks.";
+            StatusMessage = Localization.T("No enabled bookmarks.");
             return Task.FromResult(false);
         }
         int index = FindBookmarkNavigationStart(ordered, forward);
@@ -726,14 +770,14 @@ public sealed partial class MainWindowViewModel
         var doc = ActiveDocument;
         if (doc is null)
         {
-            StatusMessage = "Open a document to navigate bookmarks in the document.";
+            StatusMessage = Localization.T("Open a document to navigate bookmarks in the document.");
             return Task.FromResult(false);
         }
         SyncDocumentBookmarks(doc);
         var items = Bookmarks.GetForDocument(doc).Where(b => b.Enabled).ToList();
         if (items.Count == 0)
         {
-            StatusMessage = "No enabled bookmarks in the active document.";
+            StatusMessage = Localization.T("No enabled bookmarks in the active document.");
             return Task.FromResult(false);
         }
         int caretLine = doc.CaretLine;
@@ -790,7 +834,7 @@ public sealed partial class MainWindowViewModel
         var labels = ResolveReferenceLabels();
         if (labels.Count == 0)
         {
-            StatusMessage = "No bookmark labels selected for same-label navigation.";
+            StatusMessage = Localization.T("No bookmark labels selected for same-label navigation.");
             return Task.FromResult(false);
         }
         if (ActiveDocument is { } activeDoc)
@@ -801,7 +845,7 @@ public sealed partial class MainWindowViewModel
             .ToList();
         if (ordered.Count == 0)
         {
-            StatusMessage = "No enabled bookmarks share the selected label.";
+            StatusMessage = Localization.T("No enabled bookmarks share the selected label.");
             return Task.FromResult(false);
         }
         int index = FindBookmarkNavigationStart(ordered, forward);
@@ -826,13 +870,13 @@ public sealed partial class MainWindowViewModel
             return;
         foreach (var entry in targets)
             Bookmarks.Remove(entry);
-        StatusMessage = targets.Count == 1 ? "Removed bookmark." : $"Removed {targets.Count} bookmarks.";
+        StatusMessage = targets.Count == 1 ? Localization.T("Removed bookmark.") : string.Format(Localization.T("Removed {0} bookmarks."), targets.Count);
     }
 
     private void RemoveMatchingBookmarks()
     {
         int removed = Bookmarks.RemoveMatching();
-        StatusMessage = removed > 0 ? $"Removed {removed} matching bookmark(s)." : "No matching bookmarks to remove.";
+        StatusMessage = removed > 0 ? string.Format(Localization.T("Removed {0} matching bookmark(s)."), removed) : Localization.T("No matching bookmarks to remove.");
     }
 
     private void ToggleMatchingBookmarks()
@@ -842,7 +886,7 @@ public sealed partial class MainWindowViewModel
             return;
         bool enable = matching.Any(b => !b.Enabled);
         Bookmarks.SetMatchingEnabled(enable);
-        StatusMessage = enable ? $"Enabled {matching.Count} matching bookmark(s)." : $"Disabled {matching.Count} matching bookmark(s).";
+        StatusMessage = enable ? string.Format(Localization.T("Enabled {0} matching bookmark(s)."), matching.Count) : string.Format(Localization.T("Disabled {0} matching bookmark(s)."), matching.Count);
     }
 
     private async Task ExportBookmarksAsync()
@@ -850,28 +894,28 @@ public sealed partial class MainWindowViewModel
         var entries = SelectedOrMatchingBookmarks().ToList();
         if (entries.Count == 0)
         {
-            StatusMessage = "No bookmarks to export.";
+            StatusMessage = Localization.T("No bookmarks to export.");
             return;
         }
-        var path = await _dialogs.PickSaveFileAsync("Export Bookmarks", "bookmarks.json", ".json");
+        var path = await _dialogs.PickSaveFileAsync(Localization.T("Export Bookmarks"), "bookmarks.json", ".json");
         if (string.IsNullOrWhiteSpace(path))
             return;
         try
         {
             int count = Bookmarks.ExportToFile(entries, path);
-            StatusMessage = $"Exported {count} bookmark(s) to {path}.";
+            StatusMessage = string.Format(Localization.T("Exported {0} bookmark(s) to {1}."), count, path);
             Output.Add(StatusMessage, OutputLevel.Success, "Application");
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Bookmark export failed: {ex.Message}";
-            await _dialogs.ShowMessageAsync("Export Bookmarks", $"Failed to export bookmarks: {ex.Message}", isError: true);
+            StatusMessage = string.Format(Localization.T("Bookmark export failed: {0}"), ex.Message);
+            await _dialogs.ShowMessageAsync(Localization.T("Export Bookmarks"), string.Format(Localization.T("Failed to export bookmarks: {0}"), ex.Message), isError: true);
         }
     }
 
     private async Task ImportBookmarksAsync()
     {
-        var files = await _dialogs.PickFilesAsync("Import Bookmarks");
+        var files = await _dialogs.PickFilesAsync(Localization.T("Import Bookmarks"));
         if (files is null || files.Length == 0)
             return;
         int total = 0;
@@ -883,10 +927,10 @@ public sealed partial class MainWindowViewModel
             }
             catch (Exception ex)
             {
-                Output.Add($"Bookmark import failed for {path}: {ex.Message}", OutputLevel.Warning, "Application");
+                Output.Add(string.Format(Localization.T("Bookmark import failed for {0}: {1}"), path, ex.Message), OutputLevel.Warning, "Application");
             }
         }
-        StatusMessage = total > 0 ? $"Imported {total} bookmark(s)." : "No bookmarks were imported.";
+        StatusMessage = total > 0 ? string.Format(Localization.T("Imported {0} bookmark(s)."), total) : Localization.T("No bookmarks were imported.");
     }
 
     private async Task CopyFormattedBookmarksAsync()
@@ -896,7 +940,7 @@ public sealed partial class MainWindowViewModel
             return;
         var text = BookmarkPanelViewModel.FormatEntries(entries);
         await CopyTextToClipboardAsync(text);
-        StatusMessage = $"Copied {entries.Count} formatted bookmark(s).";
+        StatusMessage = string.Format(Localization.T("Copied {0} formatted bookmark(s)."), entries.Count);
     }
 
     public async Task<bool> GoToBookmarkAsync(BookmarkEntry entry)
@@ -924,12 +968,12 @@ public sealed partial class MainWindowViewModel
             doc = await OpenBookmarkDocumentAsync(entry);
         if (doc is null)
         {
-            StatusMessage = $"Cannot open bookmark location for {entry.DisplayName}.";
+            StatusMessage = string.Format(Localization.T("Cannot open bookmark location for {0}."), entry.DisplayName);
             return false;
         }
         if (!IsDocumentOpen(doc))
         {
-            StatusMessage = $"Bookmark document is no longer open for {entry.DisplayName}.";
+            StatusMessage = string.Format(Localization.T("Bookmark document is no longer open for {0}."), entry.DisplayName);
             return false;
         }
         SyncDocumentBookmarks(doc);
@@ -942,7 +986,7 @@ public sealed partial class MainWindowViewModel
         doc.CaretLine = line;
         doc.CaretColumn = column;
         doc.RequestCaretMove(line, column);
-        StatusMessage = $"Bookmark {entry.DisplayName} — {doc.Title}:{line}";
+        StatusMessage = string.Format(Localization.T("Bookmark {0} — {1}:{2}"), entry.DisplayName, doc.Title, line);
         return true;
     }
 

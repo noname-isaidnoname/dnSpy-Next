@@ -385,6 +385,30 @@ public sealed class ExtensionRegistry
         return true;
     }
 
+    private static bool ReferencesLegacyDnSpyContracts(string file)
+    {
+        try
+        {
+            using var stream = File.OpenRead(file);
+            using var pe = new System.Reflection.PortableExecutable.PEReader(stream);
+            if (!pe.HasMetadata)
+                return false;
+            var md = System.Reflection.Metadata.PEReaderExtensions.GetMetadataReader(pe);
+            foreach (var handle in md.AssemblyReferences)
+            {
+                var reference = md.GetAssemblyReference(handle);
+                var name = md.GetString(reference.Name);
+                if (name.StartsWith("dnSpy.Contracts", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+        }
+        catch
+        {
+            // Unreadable files are still handled by the normal loader so failures are reported normally.
+        }
+        return false;
+    }
+
     private static IEnumerable<string> CollectScanDirectories(string? extensionDirectory)
     {
         var dirs = new List<string>();
@@ -436,6 +460,10 @@ public sealed class ExtensionRegistry
             foreach (var file in files)
             {
                 var full = Path.GetFullPath(file);
+                // Classic dnSpy .x.dll extensions target dnSpy.Contracts.* + MEF and are loaded by the
+                // classic compatibility host; the native registry only handles new IDnSpyExtension assemblies.
+                if (full.EndsWith(".x.dll", StringComparison.OrdinalIgnoreCase) && ReferencesLegacyDnSpyContracts(full))
+                    continue;
                 if (seen.Add(full))
                     yield return full;
             }

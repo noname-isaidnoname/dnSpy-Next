@@ -28,13 +28,29 @@ public partial class App : Application
             var options = Program.Options;
             var (profileDirectory, isTemporaryProfile) = AutomationProfile.Resolve(options);
             var settingsService = new SettingsService(profileDirectory, options.SettingsFilePath);
-            var initialSettings = settingsService.Load();
+            LegacySettingsImportResult? importResult = null;
+            AppSettings initialSettings;
+            if (!string.IsNullOrWhiteSpace(options.ImportSettingsPath))
+            {
+                importResult = settingsService.ImportLegacySettings(options.ImportSettingsPath!);
+                Console.WriteLine(importResult.Summary);
+                foreach (var warning in importResult.Warnings)
+                    Console.Error.WriteLine($"warning: {warning}");
+                initialSettings = settingsService.Load();
+            }
+            else
+            {
+                initialSettings = settingsService.Load();
+            }
+            var automaticLegacyImport = importResult is null ? settingsService.LastLegacyImport : null;
             ThemeManager.LoadThemes(profileDirectory);
-            ThemeManager.ShowAllThemes = initialSettings.ShowAllThemes;
-            ThemeManager.RefreshHighContrastDecision(initialSettings.ShowAllThemes.ToString());
-            if (!ThemeManager.Apply(initialSettings.Theme) &&
-                !Enum.TryParse<ThemeKind>(initialSettings.Theme, ignoreCase: true, out _))
-                ThemeManager.Apply(ThemeKind.Dark);
+            if (!ThemeManager.ApplyConfiguredTheme(initialSettings.Theme, initialSettings.ShowAllThemes))
+            {
+                if (Enum.TryParse<ThemeKind>(initialSettings.Theme, ignoreCase: true, out var legacyTheme))
+                    ThemeManager.Apply(legacyTheme);
+                else
+                    ThemeManager.Apply(ThemeKind.Dark);
+            }
             if (!string.IsNullOrWhiteSpace(options.Culture))
                 CultureService.Apply(options.Culture);
             else
@@ -49,6 +65,17 @@ public partial class App : Application
                 ? null
                 : new[] { options.ExtensionDirectory! };
             var viewModel = new MainWindowViewModel(settingsService, dialogs, extraExtensionDirs, suppressStartupRestore: !options.LoadFiles);
+            if (importResult is not null)
+            {
+                viewModel.StatusMessage = importResult.Summary;
+                viewModel.Output.Add(importResult.Summary, importResult.Imported ? OutputLevel.Success : OutputLevel.Warning, "Settings");
+                foreach (var warning in importResult.Warnings)
+                    viewModel.Output.Add(warning, OutputLevel.Warning, "Settings");
+            }
+            if (automaticLegacyImport is { Imported: true } automaticImport)
+            {
+                viewModel.Output.Add($"Imported legacy dnSpy settings from {automaticImport.SourcePath}.", OutputLevel.Info, "Settings");
+            }
             StartupProfiler.Mark("app: MainWindowViewModel constructed");
             window.DataContext = viewModel;
             StartupProfiler.Mark("app: DataContext assigned");

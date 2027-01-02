@@ -176,7 +176,9 @@ public sealed record ExtensionCommand(
     Action Execute,
     Func<bool>? CanExecute = null,
     string? KeyGesture = null,
-    string ExtensionId = "");
+    string ExtensionId = "",
+    Func<ExtensionContextMenuContext, bool>? CanExecuteWithContext = null,
+    Action<ExtensionContextMenuContext>? ExecuteWithContext = null);
 
 /// <summary>Menu contribution. <see cref="Path"/> is a slash-separated menu path such as "View/Example 1".</summary>
 public sealed record ExtensionMenuItem(
@@ -231,7 +233,8 @@ public sealed record ExtensionToolBarItem(
     string CommandId,
     string? IconHint = null,
     string? ToolTip = null,
-    double Order = 0);
+    double Order = 0,
+    Func<object?>? CreateView = null);
 
 /// <summary>Explorer tree colorizer contribution. Returns a #RRGGBB foreground color or null.</summary>
 public sealed record ExtensionTreeColorizer(
@@ -259,9 +262,19 @@ public interface IAppSettingsPageProvider
     string Category { get; }
     string Description => "";
     string SearchKeywords => "";
+    /// <summary>Optional page GUID used by classic settings hierarchy/placement; <see cref="Guid.Empty"/> means none.</summary>
+    Guid PageGuid => Guid.Empty;
+    /// <summary>Optional parent page GUID (classic settings hierarchy); <see cref="Guid.Empty"/> means top level.</summary>
+    Guid ParentGuid => Guid.Empty;
+    /// <summary>Order among siblings (classic settings pages use ascending numeric order).</summary>
+    double Order => double.MaxValue;
     object? CreateView();
     void Load();
     void Save();
+    /// <summary>Called when the settings dialog closes, whether changes were applied or cancelled.</summary>
+    void OnClosed() { }
+    /// <summary>Called after all pages were saved and the settings were applied.</summary>
+    void OnAfterApply() { }
 }
 
 /// <summary>Alias of <see cref="IAppSettingsPageProvider"/> for extension authors using the long name.</summary>
@@ -677,6 +690,61 @@ public interface ICSharpEditorService
         CSharpCompileOptions? options = null);
 }
 
+/// <summary>
+/// Visual Basic compiler options for Edit Code (fmr. VisualBasicCompilerSettings).
+/// </summary>
+public sealed record VisualBasicCompileOptions
+{
+    /// <summary>Roslyn Visual Basic language version name (Latest, VisualBasic16, ...).</summary>
+    public string LanguageVersion { get; init; } = "Latest";
+    /// <summary>Conditional compilation symbols separated by ';' or ',' (name or name=value).</summary>
+    public string PreprocessorSymbols { get; init; } = "TRACE";
+    public bool Optimize { get; init; } = true;
+    public bool OptionExplicit { get; init; } = true;
+    public bool OptionInfer { get; init; } = true;
+    public bool OptionStrict { get; init; }
+    public bool OptionCompareBinary { get; init; } = true;
+    public bool CheckOverflow { get; init; }
+    /// <summary>Embed the Visual Basic core runtime into the temporary compilation (required on .NET Core/modern targets).</summary>
+    public bool EmbedVbCoreRuntime { get; init; } = true;
+    /// <summary>Alias used by the baseline Visual Basic compiler settings page.</summary>
+    public bool EmbedVBRuntime { get => EmbedVbCoreRuntime; init => EmbedVbCoreRuntime = value; }
+    public IReadOnlyList<string>? AdditionalReferencePaths { get; init; }
+    public static VisualBasicCompileOptions Default { get; } = new();
+}
+
+/// <summary>
+/// Visual Basic source editing for loaded assemblies (fmr. dnSpy.Roslyn VisualBasic compiler
+/// provider + dnSpy.AsmEditor Edit Code): decompile a type/member/assembly to editable VB,
+/// compile with Roslyn Visual Basic and merge the result back into the loaded module.
+/// </summary>
+public interface IVisualBasicEditorService
+{
+    VisualBasicCompileOptions DefaultCompileOptions { get; set; }
+    DecompilerPreferences DecompilerPreferences { get; set; }
+
+    CSharpSourceDocument CreateTypeSource(LoadedAssembly assembly, int typeToken, int? focusMemberToken = null, int memberLineOffset = 0);
+    CSharpSourceDocument CreateNewTypeSource(string @namespace, string? suggestedName = null);
+    CSharpSourceDocument CreateNewTypeSource(NewTypeOptions options);
+    CSharpSourceDocument CreateAddMembersSource(LoadedAssembly assembly, int typeToken);
+    CSharpSourceDocument CreateAssemblySource(LoadedAssembly assembly);
+
+    Task<CSharpCompileResult> CompileAsync(LoadedAssembly assembly, int typeToken, IReadOnlyList<CSharpSourceDocument> documents, CancellationToken cancellationToken = default, VisualBasicCompileOptions? options = null);
+    Task<CSharpCompileResult> CompileAndApplyAsync(LoadedAssembly assembly, int typeToken, IReadOnlyList<CSharpSourceDocument> documents, CancellationToken cancellationToken = default, VisualBasicCompileOptions? options = null);
+    Task<CSharpCompileResult> CompileAndAddTypesAsync(LoadedAssembly assembly, IReadOnlyList<CSharpSourceDocument> documents, CancellationToken cancellationToken = default, VisualBasicCompileOptions? options = null);
+    Task<CSharpCompileResult> CompileAndApplyAssemblyAsync(LoadedAssembly assembly, IReadOnlyList<CSharpSourceDocument> documents, CancellationToken cancellationToken = default, VisualBasicCompileOptions? options = null);
+
+    Task<IReadOnlyList<CSharpCompletionItem>> GetCompletionsAsync(
+        LoadedAssembly assembly, int typeToken, IReadOnlyList<CSharpSourceDocument> documents, int line, int column,
+        CancellationToken cancellationToken = default, VisualBasicCompileOptions? options = null);
+    Task<CSharpSignatureHelp?> GetSignatureHelpAsync(
+        LoadedAssembly assembly, int typeToken, IReadOnlyList<CSharpSourceDocument> documents, int line, int column,
+        CancellationToken cancellationToken = default, VisualBasicCompileOptions? options = null);
+    Task<CSharpQuickInfo?> GetQuickInfoAsync(
+        LoadedAssembly assembly, int typeToken, IReadOnlyList<CSharpSourceDocument> documents, int line, int column,
+        CancellationToken cancellationToken = default, VisualBasicCompileOptions? options = null);
+}
+
 public enum CSharpEnterKeyRule
 {
     Default,
@@ -756,6 +824,7 @@ public interface IAsmEditorExtension : IDnSpyExtension
 {
     IILAssemblyService ILAssembly { get; }
     ICSharpEditorService CSharpEditor { get; }
+    IVisualBasicEditorService VisualBasicEditor { get; }
 }
 
 // -------------------------------------------------------------------------
@@ -1086,9 +1155,22 @@ public interface IMcpExtension : IDnSpyExtension
 
 public sealed record DebugBreakpointInfo(int Id, string FilePath, int Line, bool Verified, string? Message = null);
 
-public sealed record DebugThreadInfo(int Id, string Name);
+public sealed record DebugThreadInfo(
+	int Id,
+	string Name,
+	int? ManagedThreadId = null,
+	string? Category = null,
+	string? State = null,
+	string? Location = null,
+	string? ProcessName = null,
+	int? ProcessId = null,
+	string? AppDomain = null,
+	int? Priority = null,
+	ulong? AffinityMask = null,
+	int? SuspendedCount = null,
+	string? ThreadKind = null);
 
-public sealed record DebugStackFrameInfo(int Id, string FunctionName, string? SourcePath, int Line, int Column, string ModuleName, bool IsOptimized = false, string? InstructionPointerReference = null, string? ModuleId = null);
+public sealed record DebugStackFrameInfo(int Id, string FunctionName, string? SourcePath, int Line, int Column, string ModuleName, bool IsOptimized = false, string? InstructionPointerReference = null, string? ModuleId = null, int? FunctionOffset = null, ulong? InstructionPointer = null);
 
 public sealed record DebugScopeInfo(string Name, int VariablesReference, bool Expensive);
 

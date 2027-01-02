@@ -619,13 +619,17 @@ internal sealed partial class CSharpEditorMergeEngine
 
 		RemoveDeletedCustomAttributes(_targetModule.CustomAttributes);
 		if (_targetModule.Assembly is { } assembly)
+		{
 			RemoveDeletedCustomAttributes(assembly.CustomAttributes);
+			RemoveDeletedDeclSecurities(assembly.DeclSecurities);
+		}
 
 		foreach (var type in _targetModule.GetTypes().ToList())
 		{
 			if (_deletedTypes.Contains(type))
 				continue;
 			RemoveDeletedCustomAttributes(type.CustomAttributes);
+			RemoveDeletedDeclSecurities(type.DeclSecurities);
 			foreach (var iface in type.Interfaces)
 				RemoveDeletedCustomAttributes(iface.CustomAttributes);
 			foreach (var gp in type.GenericParameters)
@@ -664,6 +668,7 @@ internal sealed partial class CSharpEditorMergeEngine
 			foreach (var method in type.Methods)
 			{
 				RemoveDeletedCustomAttributes(method.CustomAttributes);
+				RemoveDeletedDeclSecurities(method.DeclSecurities);
 				for (var i = method.Overrides.Count - 1; i >= 0; i--)
 				{
 					var methodOverride = method.Overrides[i];
@@ -868,6 +873,37 @@ internal sealed partial class CSharpEditorMergeEngine
 			if (IsDeletedCustomAttribute(attributes[i]))
 				attributes.RemoveAt(i);
 		}
+	}
+
+	private void RemoveDeletedDeclSecurities(IList<DeclSecurity> declSecurities)
+	{
+		for (var i = declSecurities.Count - 1; i >= 0; i--)
+		{
+			if (IsDeletedDeclSecurity(declSecurities[i]))
+				declSecurities.RemoveAt(i);
+		}
+	}
+
+	private bool IsDeletedDeclSecurity(DeclSecurity declSecurity)
+	{
+		if (declSecurity is null)
+			return false;
+		foreach (var securityAttribute in declSecurity.SecurityAttributes)
+		{
+			if (TypeReferencesDeleted(securityAttribute.AttributeType))
+				return true;
+			if (_deletedTypes.Count == 0)
+				continue;
+			foreach (var namedArg in securityAttribute.NamedArguments)
+			{
+				if (namedArg.Type is not null && TypeSigReferencesDeleted(namedArg.Type))
+					return true;
+				if (namedArg.Type is not null &&
+					CAArgumentReferencesAny(new CAArgument(namedArg.Type, namedArg.Value), _deletedTypes, new HashSet<TypeDef>()))
+					return true;
+			}
+		}
+		return false;
 	}
 
 	private bool IsDeletedCustomAttribute(CustomAttribute ca)

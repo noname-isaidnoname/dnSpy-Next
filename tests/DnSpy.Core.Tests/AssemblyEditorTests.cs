@@ -85,8 +85,9 @@ public sealed class AssemblyEditorTests
 			var savedPath = Path.Combine(dir, "saved.dll");
 			editor.SaveAs(assembly, savedPath);
 			Assert.False(assembly.IsDirty);
+			Assert.False(assembly.HasInMemoryEdits);
 			Assert.True(File.Exists(savedPath));
-			Assert.Equal(Path.GetFullPath(typeof(dnSpySample.TaskBoard).Assembly.Location), assembly.Path);
+			Assert.Equal(Path.GetFullPath(savedPath), assembly.Path);
 
 			using var saved = ModuleDefMD.Load(savedPath);
 			var savedType = FindType(saved, "DnSpy.SampleLibrary", "TaskBoard");
@@ -435,21 +436,136 @@ public sealed class AssemblyEditorTests
 	{
 		var dir = CreateTempDir();
 		var workspace = CreateWorkspace(out var assembly);
+		var originalPath = assembly.Path;
 		try
 		{
 			var editor = new AssemblyEditor();
-			var nested = Path.Combine(dir, "a", "b", "c", "output.dll");
+			var nested = Path.GetFullPath(Path.Combine(dir, "a", "b", "c", "output.dll"));
 			editor.SaveAs(assembly, nested);
 			Assert.True(File.Exists(nested));
 			Assert.True(new FileInfo(nested).Length > 1000);
-			Assert.Equal(Path.GetFullPath(typeof(dnSpySample.TaskBoard).Assembly.Location), assembly.Path);
+			// Saving to a new path rebinds the loaded assembly to that persisted file.
+			Assert.Equal(nested, assembly.Path);
+			Assert.Equal(nested, assembly.GetModulePath(assembly.Module));
+			Assert.Equal(nested, assembly.Module.Location);
+			Assert.Same(assembly, workspace.FindByPath(nested));
+			Assert.Null(workspace.FindByPath(originalPath));
+			Assert.False(assembly.IsDirty);
+			Assert.False(assembly.HasInMemoryEdits);
+			Assert.Null(assembly.GetInMemoryModuleBytes());
 
 			Assert.Throws<IOException>(() => editor.SaveAs(assembly, dir));
 			Assert.Throws<InvalidOperationException>(() => editor.SaveAs(assembly, ""));
+			Assert.Equal(nested, assembly.Path);
 		}
 		finally
 		{
 			workspace.Dispose();
+			TryDeleteDirectory(dir);
+		}
+	}
+
+	[Fact]
+	public void SaveAs_WithSecondCopyLoaded_WritesValidModule()
+	{
+		var dir = CreateTempDir();
+		using var workspace = new AssemblyWorkspace();
+		try
+		{
+			Directory.CreateDirectory(dir);
+			var pathA = Path.Combine(dir, "A.dll");
+			var pathB = Path.Combine(dir, "B.dll");
+			File.Copy(typeof(dnSpySample.TaskBoard).Assembly.Location, pathA);
+			File.Copy(typeof(dnSpySample.TaskBoard).Assembly.Location, pathB);
+			var a = workspace.LoadAssembly(pathA);
+			var b = workspace.LoadAssembly(pathB);
+			var saved = Path.Combine(dir, "A-Copy.dll");
+			new AssemblyEditor().SaveAs(a, saved);
+			Assert.True(File.Exists(saved));
+			Assert.Equal(Path.GetFullPath(saved), a.Path);
+			Assert.Equal(pathB, b.Path);
+		}
+		finally
+		{
+			TryDeleteDirectory(dir);
+		}
+	}
+
+	[Fact]
+	public void SaveAs_NewCreatedAssembly_DifferentPath_AdoptsPathAndClearsState()
+	{
+		var dir = CreateTempDir();
+		using var workspace = new AssemblyWorkspace();
+		try
+		{
+			var virtualPath = Path.GetFullPath(Path.Combine(dir, "Virtual.dll"));
+			var savedPath = Path.GetFullPath(Path.Combine(dir, "Saved", "Actual.dll"));
+			var assembly = workspace.CreateAssembly("NewLib", virtualPath);
+			Assert.True(new MetadataEditor().CreateType(assembly, new TypeDefOptions { Namespace = "Demo", Name = "Widget" }).Success);
+			Assert.True(assembly.IsDirty);
+			Assert.True(assembly.HasInMemoryEdits);
+			Assert.False(File.Exists(virtualPath));
+			Assert.Same(assembly, workspace.FindByPath(virtualPath));
+
+			new AssemblyEditor().SaveAs(assembly, savedPath);
+
+			Assert.True(File.Exists(savedPath));
+			Assert.False(File.Exists(virtualPath));
+			Assert.Equal(savedPath, assembly.Path);
+			Assert.Equal(savedPath, assembly.GetModulePath(assembly.Module));
+			Assert.Equal(savedPath, assembly.Module.Location);
+			Assert.Same(assembly, workspace.FindByPath(savedPath));
+			Assert.Null(workspace.FindByPath(virtualPath));
+			Assert.False(assembly.IsDirty);
+			Assert.False(assembly.HasInMemoryEdits);
+			Assert.Null(assembly.GetInMemoryModuleBytes());
+			using var saved = ModuleDefMD.Load(savedPath);
+			Assert.NotNull(FindType(saved, "Demo", "Widget"));
+		}
+		finally
+		{
+			TryDeleteDirectory(dir);
+		}
+	}
+
+	[Fact]
+	public void ReloadAssembly_IsAtomic_AndReplacesAssemblyOnSuccess()
+	{
+		var dir = CreateTempDir();
+		using var workspace = new AssemblyWorkspace();
+		try
+		{
+			Directory.CreateDirectory(dir);
+			var path = Path.Combine(dir, "Reload.dll");
+			File.Copy(typeof(dnSpySample.TaskBoard).Assembly.Location, path);
+			var assembly = workspace.LoadAssembly(path);
+			Assert.True(new MetadataEditor().CreateType(assembly, new TypeDefOptions { Namespace = "ReloadNs", Name = "Added" }).Success);
+			Assert.True(assembly.IsDirty);
+			Assert.True(assembly.HasInMemoryEdits);
+
+			// A corrupt on-disk image fails reload without unloading or mutating the live assembly.
+			File.WriteAllBytes(path, new byte[] { 1, 2, 3, 4, 5 });
+			Assert.ThrowsAny<Exception>(() => workspace.ReloadAssembly(assembly));
+			Assert.Same(assembly, workspace.Assemblies.Single());
+			Assert.Same(assembly, workspace.FindByPath(path));
+			Assert.True(assembly.IsDirty);
+			Assert.True(assembly.HasInMemoryEdits);
+			Assert.NotNull(assembly.FindTypeNode("ReloadNs.Added"));
+
+			// Persist the edited module, then reload succeeds and swaps to a fresh clean assembly.
+			new AssemblyEditor().SaveAs(assembly, path);
+			Assert.False(assembly.IsDirty);
+			var reloaded = workspace.ReloadAssembly(assembly);
+			Assert.NotSame(assembly, reloaded);
+			Assert.Same(reloaded, workspace.Assemblies.Single());
+			Assert.Same(reloaded, workspace.FindByPath(path));
+			Assert.Equal(path, reloaded.Path);
+			Assert.False(reloaded.IsDirty);
+			Assert.False(reloaded.HasInMemoryEdits);
+			Assert.NotNull(reloaded.FindTypeNode("ReloadNs.Added"));
+		}
+		finally
+		{
 			TryDeleteDirectory(dir);
 		}
 	}

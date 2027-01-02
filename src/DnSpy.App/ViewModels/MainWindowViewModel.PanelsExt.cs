@@ -24,11 +24,7 @@ public sealed partial class MainWindowViewModel
             if (!StringSearcher.HasSearched)
                 _ = StringSearcher.StartSearchIfNotStartedAsync();
         });
-        ShowVisualBasicReplCommand = new RelayCommand(() =>
-        {
-            SetReplLanguage("VB");
-            ShowBottomDock(BottomDockTab.Scripting);
-        });
+        ShowVisualBasicReplCommand = new RelayCommand(() => ShowToolWindow(ToolWindowIds.ReplVb));
         foreach (var line in _settingsService.Current.McpLogMessages)
             McpLog.Add(line);
     }
@@ -45,8 +41,8 @@ public sealed partial class MainWindowViewModel
     public InAppMcpHost? McpHttpHost => _inAppMcpHost;
     public bool IsMcpServerRunning => _inAppMcpHost?.IsRunning == true;
     public string McpServerStatus => _inAppMcpHost?.IsRunning == true
-        ? $"Running on {_inAppMcpHost.Endpoint}"
-        : (Settings.McpEnabled ? "Starting…" : "Stopped");
+        ? string.Format(Localization.T("Running on {0}"), _inAppMcpHost.Endpoint)
+        : (Settings.McpEnabled ? Localization.T("Starting…") : Localization.T("Stopped"));
 
     public void AppendMcpLog(string message)
     {
@@ -86,7 +82,7 @@ public sealed partial class MainWindowViewModel
                     _inAppMcpHost.LogReceived -= OnMcpHostLog;
                     _inAppMcpHost = null;
                     _mcpRunningKey = null;
-                    AppendMcpLog("MCP server disabled");
+                    AppendMcpLog(Localization.T("MCP server disabled"));
                 }
                 OnPropertyChanged(nameof(McpServerStatus));
                 OnPropertyChanged(nameof(IsMcpServerRunning));
@@ -107,7 +103,7 @@ public sealed partial class MainWindowViewModel
                 await host.StartAsync(s.McpHost, s.McpPort).ConfigureAwait(true);
                 _inAppMcpHost = host;
                 _mcpRunningKey = desiredKey;
-                AppendMcpLog($"MCP HTTP server started: {host.Endpoint}");
+                AppendMcpLog(string.Format(Localization.T("MCP HTTP server started: {0}"), host.Endpoint));
                 var mcpExt = _extensionHost.Get<IMcpExtension>() as McpExtension;
                 mcpExt?.AttachTransport(
                     _ => _inAppMcpHost is null ? Task.CompletedTask : _inAppMcpHost.StartAsync(s.McpHost, s.McpPort),
@@ -117,7 +113,7 @@ public sealed partial class MainWindowViewModel
             catch (Exception ex)
             {
                 try { await host.StopAsync().ConfigureAwait(true); } catch { }
-                AppendMcpLog($"MCP HTTP server failed to start: {ex.Message}");
+                AppendMcpLog(string.Format(Localization.T("MCP HTTP server failed to start: {0}"), ex.Message));
             }
             OnPropertyChanged(nameof(McpServerStatus));
             OnPropertyChanged(nameof(IsMcpServerRunning));
@@ -151,7 +147,7 @@ public sealed partial class MainWindowViewModel
 
     public void NotifyAppLoadedExtensions()
     {
-        try { _extensionHost.Registry.NotifyAppLoaded(_extensionHost); } catch { }
+        try { _extensionHost.NotifyAppLoaded(); } catch { }
         ApplyMcpSettings();
     }
 
@@ -159,7 +155,7 @@ public sealed partial class MainWindowViewModel
     {
         try { SaveSettings(); } catch { }
         try { StopMcpHostAsync().GetAwaiter().GetResult(); } catch { }
-        try { _extensionHost.Registry.NotifyShutdown(_extensionHost); } catch { }
+        try { _extensionHost.Shutdown(); } catch { }
     }
 
     /// <summary>Synchronous open used by MCP open_files on the UI thread (no async-over-sync deadlock).</summary>
@@ -168,7 +164,7 @@ public sealed partial class MainWindowViewModel
         var existing = Workspace.FindByPath(path);
         if (existing is not null)
             return existing;
-        var assembly = Workspace.LoadAssembly(path);
+        var assembly = Workspace.LoadAssembly(path, CreateAssemblyLoadOptions());
         try
         {
             Explorer.RefreshFromWorkspace(Workspace.Assemblies);
@@ -176,8 +172,8 @@ public sealed partial class MainWindowViewModel
             RaiseCommandStates();
         }
         catch { }
-        Output.Add($"Opened {assembly.Name} (MCP).", OutputLevel.Info);
-        StatusMessage = $"Opened {assembly.Name}";
+        Output.Add(string.Format(Localization.T("Opened {0} (MCP)."), assembly.Name), OutputLevel.Info);
+        StatusMessage = string.Format(Localization.T("Opened {0}"), assembly.Name);
         return assembly;
     }
 
@@ -285,7 +281,7 @@ public sealed partial class MainWindowViewModel
         var node = AssemblyTreeLookup.FindNodeByToken(item.Assembly, item.Token);
         if (node is null)
         {
-            Output.Add($"Analysis target 0x{item.Token:X8} was not found in {item.Assembly.Name}.", OutputLevel.Warning);
+            Output.Add(string.Format(Localization.T("Analysis target 0x{0:X8} was not found in {1}."), item.Token, item.Assembly.Name), OutputLevel.Warning);
             return false;
         }
         if (item.ILOffset > 0)
@@ -318,7 +314,7 @@ public sealed partial class MainWindowViewModel
                 }
                 catch { }
             }
-            Output.Add($"Containing member for string reference 0x{info.Token:X8} was not found in {info.Assembly.Name}.", OutputLevel.Warning);
+            Output.Add(string.Format(Localization.T("Containing member for string reference 0x{0:X8} was not found in {1}."), info.Token, info.Assembly.Name), OutputLevel.Warning);
             return false;
         }
         if (info.ILOffset > 0)
@@ -353,7 +349,7 @@ public sealed partial class MainWindowViewModel
                     if (best is not null && best.ILOffset >= 0)
                     {
                         csharpDoc.RequestCaretMove(best.DocumentStartLine, best.DocumentStartColumn);
-                        StatusMessage = $"Go to reference in code: line {best.DocumentStartLine} (IL_{ilOffset:X4})";
+                        StatusMessage = string.Format(Localization.T("Go to reference in code: line {0} (IL_{1:X4})"), best.DocumentStartLine, ilOffset);
                         return true;
                     }
                 }
@@ -384,7 +380,7 @@ public sealed partial class MainWindowViewModel
             if (lines[i].Contains(needle, StringComparison.OrdinalIgnoreCase))
             {
                 ilDoc.RequestCaretMove(i + 1, Math.Max(1, lines[i].IndexOf(needle, StringComparison.OrdinalIgnoreCase) + 1));
-                StatusMessage = $"Go to reference in code: line {i + 1} ({needle})";
+                StatusMessage = string.Format(Localization.T("Go to reference in code: line {0} ({1})"), i + 1, needle);
                 return true;
             }
         }

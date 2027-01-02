@@ -452,10 +452,10 @@ public sealed class DebuggerParity2Tests
 			runtimeVersions: new[] { "11.0.1", "10.0.0" },
 			optionsCache: cache);
 		Assert.Equal(4, vm.Engines.Count);
-		Assert.Contains(vm.Engines, e => e.DisplayName == ".NET Framework" && !e.IsAvailable && e.ComboLabel.Contains("unavailable"));
+		Assert.Contains(vm.Engines, e => e.DisplayName == ".NET Framework" && e.IsAvailable && e.ComboLabel == ".NET Framework");
 		Assert.Contains(vm.Engines, e => e.DisplayName == ".NET" && e.IsAvailable);
-		Assert.Contains(vm.Engines, e => e.DisplayName == "Unity" && !e.IsAvailable);
-		Assert.Contains(vm.Engines, e => e.DisplayName == "Unity Connect" && !e.IsAvailable);
+		Assert.Contains(vm.Engines, e => e.DisplayName == "Unity" && e.IsAvailable);
+		Assert.Contains(vm.Engines, e => e.DisplayName == "Unity Connect" && e.IsAvailable);
 		Assert.Equal(".NET", vm.SelectedEngineName);
 		Assert.True(vm.IsNetEnginePage);
 		Assert.Equal(new[] { "Don't Break", "CreateProcess", "Entry Point", "Module .cctor or Entry Point" }, DebugProgramDialogViewModel.BreakAtKinds);
@@ -474,6 +474,10 @@ public sealed class DebuggerParity2Tests
 		vm.BreakAtKindIndex = 2;
 		Assert.Equal(DapBreakAtKind.EntryPoint, vm.BreakAtKind);
 		Assert.True(vm.StopAtEntry);
+		vm.BreakAtKindIndex = 1;
+		Assert.Equal(DapBreakAtKind.CreateProcess, vm.BreakAtKind);
+		Assert.False(vm.HasError);
+		vm.BreakAtKindIndex = 2;
 		vm.RuntimeVersionIndex = 1;
 		Assert.Equal("11.0.1", vm.SelectedRuntimeVersion);
 		vm.UseHost = true;
@@ -497,14 +501,25 @@ public sealed class DebuggerParity2Tests
 			Assert.NotNull(dialog.FindControl<ComboBox>("BreakAtCombo"));
 			Assert.NotNull(dialog.FindControl<CheckBox>("UseHostCheckBox"));
 
-			// Unavailable engines show the reason and disable OK.
+			// All baseline engines are available and expose their engine-specific fields.
 			vm.SelectedEngineIndex = 0; // .NET Framework
-			Assert.True(vm.IsUnavailableEngine);
+			Assert.False(vm.IsUnavailableEngine);
 			Assert.False(vm.IsNetEnginePage);
-			Assert.Contains("Windows", vm.EngineNote);
-			Assert.True(vm.HasError);
-			Assert.False(vm.CanStart);
+			Assert.True(vm.IsFrameworkEnginePage);
+			Assert.True(vm.IsMonoEnginePage);
+			Assert.Contains(".NET Framework", vm.EngineNote);
+			Assert.False(vm.HasError);
+			Assert.True(vm.CanStart);
+			vm.SelectedEngineIndex = 2; // Unity
+			Assert.True(vm.IsUnityEnginePage);
+			Assert.Contains("DNSPY_UNITY_DBG", vm.EngineNote);
+			Assert.False(vm.HasError);
+			vm.SelectedEngineIndex = 3; // Unity Connect
+			Assert.True(vm.IsUnityConnectEnginePage);
+			Assert.Equal("55555", vm.ConnectionPortText);
+			Assert.False(vm.HasError);
 			vm.SelectedEngineIndex = 1; // .NET
+			Assert.True(vm.IsNetEnginePage);
 			Assert.False(vm.HasError);
 
 			Assert.True(dialog.TryAccept());
@@ -736,7 +751,7 @@ public sealed class DebuggerParity2Tests
 		});
 		Assert.True(customItem.HasConditions);
 		Assert.Equal("Module name equals 'My.dll' And Module name not equals 'Other.dll'", customItem.ConditionsText);
-		Assert.Contains("netcoredbg", customItem.ConditionsToolTip);
+		Assert.Contains("active debug engine", customItem.ConditionsToolTip);
 
 		var editVm = new EditExceptionConditionsViewModel(customItem.Conditions);
 		Assert.Equal(2, editVm.Conditions.Count);
@@ -843,8 +858,8 @@ public sealed class DebuggerParity2Tests
 		Assert.Equal("No", vm.Items[0].OptimizedText);
 		Assert.Equal("Yes", vm.Items[0].UserCodeText);
 		Assert.Equal("1.0.0.0", vm.Items[0].VersionText);
-		Assert.Contains("E_NOTIMPL", vm.SourceNote);
-		Assert.Contains("0x80004001", vm.SourceNote);
+		Assert.Contains("Modules are collected from the active debug engine", vm.SourceNote);
+		Assert.Contains("module", vm.SourceNote, StringComparison.OrdinalIgnoreCase);
 		Assert.Contains("-n", vm.SearchHelpText);
 
 		vm.FilterText = "-n Sample";

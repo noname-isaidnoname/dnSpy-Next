@@ -24,7 +24,7 @@ public partial class AboutDialog : Window
 	{
 		ArgumentNullException.ThrowIfNull(main);
 		_main = main;
-		RuntimeText.Text = $".NET {Environment.Version} · {System.Runtime.InteropServices.RuntimeInformation.OSDescription}";
+		RuntimeText.Text = string.Format(Localization.T(".NET {0} · {1}"), Environment.Version, System.Runtime.InteropServices.RuntimeInformation.OSDescription);
 		DecompilerText.Text = DecompilerService.Version;
 		ProfileText.Text = main.SettingsService.ProfileDirectory;
 		BuildLoadedFiles(main);
@@ -35,7 +35,7 @@ public partial class AboutDialog : Window
 
 	private void BuildLoadedFiles(MainWindowViewModel main)
 	{
-		LoadedFilesPanel.Children.Add(FileCard(ProductInfo.Name, ProductInfo.Version, "Cross-platform .NET assembly explorer, decompiler and debugger.",
+		LoadedFilesPanel.Children.Add(FileCard(ProductInfo.Name, ProductInfo.Version, Localization.T("Cross-platform .NET assembly explorer, decompiler and debugger."),
 			"dnSpy Next", typeof(AboutDialog).Assembly.Location));
 		foreach (var extension in main.Extensions.Extensions.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
 		{
@@ -67,7 +67,7 @@ public partial class AboutDialog : Window
 		sb.AppendLine($"dnSpy Next {ProductInfo.Version}");
 		sb.AppendLine(RuntimeText.Text ?? "");
 		sb.AppendLine(DecompilerText.Text ?? "");
-		sb.AppendLine("Profile: " + (ProfileText.Text ?? ""));
+		sb.AppendLine(string.Format(Localization.T("Profile: {0}"), ProfileText.Text ?? ""));
 		foreach (var child in LoadedFilesPanel.Children)
 		{
 			if (child is StackPanel panel)
@@ -85,25 +85,25 @@ public partial class AboutDialog : Window
 	{
 		if (_main is null)
 			return;
-		UpdateStatusText.Text = "Checking for updates…";
+		UpdateStatusText.Text = Localization.T("Checking for updates…");
 		CheckUpdatesButton.IsEnabled = false;
 		try
 		{
 			var result = await new UpdateService().CheckForUpdatesAsync();
 			if (!result.Success)
 			{
-				UpdateStatusText.Text = $"Update check failed: {result.Error}";
+				UpdateStatusText.Text = string.Format(Localization.T("Update check failed: {0}"), result.Error);
 				return;
 			}
 			var info = result.Info!;
 			if (!result.IsNewer)
 			{
-				UpdateStatusText.Text = $"Running the latest version (v{UpdateService.CurrentVersion}).";
+				UpdateStatusText.Text = string.Format(Localization.T("Running the latest version (v{0})."), UpdateService.CurrentVersion);
 				return;
 			}
-			UpdateStatusText.Text = $"New version v{info.Version} available.";
-			await _main.Dialogs.ShowMessageAsync("Update Available",
-				$"A newer version v{info.Version} is available.\n{info.HtmlUrl}");
+			UpdateStatusText.Text = string.Format(Localization.T("New version v{0} available."), info.Version);
+			await _main.Dialogs.ShowMessageAsync(Localization.T("Update Available"),
+				string.Format(Localization.T("A newer version v{0} is available.\n{1}"), info.Version, info.HtmlUrl));
 		}
 		finally
 		{
@@ -114,7 +114,7 @@ public partial class AboutDialog : Window
 	private async void CopyInfo_Click(object? sender, RoutedEventArgs e)
 	{
 		var text = BuildInfoText();
-		UpdateStatusText.Text = "Copied version and extension info.";
+		UpdateStatusText.Text = Localization.T("Copied version and extension info.");
 		try
 		{
 			var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
@@ -182,7 +182,8 @@ public partial class AboutDialog : Window
 		{
 			// fall through to embedded credits
 		}
-		return "dnSpy Next is an independent cross-platform rebuild inspired by dnSpy / dnSpyEx (GPLv3).\n" +
+		Localization.EnsureResources();
+		return Localization.T("dnSpy Next is an independent cross-platform rebuild inspired by dnSpy / dnSpyEx (GPLv3).") + "\n" +
 		       "ICSharpCode.Decompiler 11.3 (MIT) · dnlib 4.5.0 (MIT) · Avalonia 12.2.2 (MIT) · AvaloniaEdit 12.0.0 (MIT)\n" +
 		       "Roslyn 5.13.0 (MIT) · Microsoft.NETCore.ILAsm 11.0.1 (MIT) · netcoredbg 3.2.0 (MIT)\n" +
 		       "Microsoft.Diagnostics.NETCore.Client (MIT) · xUnit.net (Apache-2.0) · Inter font (SIL OFL 1.1)";

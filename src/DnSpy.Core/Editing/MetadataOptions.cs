@@ -139,6 +139,14 @@ public sealed class MethodOverrideOptions
 	/// <summary>Fallback display/name for an existing override that does not reference a local method.</summary>
 	public string? MethodDeclarationName { get; set; }
 	public string? MethodBodyName { get; set; }
+	/// <summary>External method declaration descriptor (workspace method imported as a MemberRef).</summary>
+	public string? MethodDeclarationParentType { get; set; }
+	public string? MethodDeclarationParentAssembly { get; set; }
+	public string? MethodDeclarationMemberName { get; set; }
+	public string? MethodDeclarationReturnType { get; set; }
+	public List<string>? MethodDeclarationParameterTypes { get; set; }
+	public bool MethodDeclarationHasThis { get; set; } = true;
+	public CallingConvention? MethodDeclarationCallingConvention { get; set; }
 	public int? ExistingIndex { get; set; }
 	public bool IsUnchanged { get; set; }
 }
@@ -309,6 +317,10 @@ public sealed class MethodDefOptions
 	public bool ExplicitThis { get; set; }
 	/// <summary>Base calling convention (without HasThis/Generic/ExplicitThis flags).</summary>
 	public CallingConvention? CallingConvention { get; set; }
+	/// <summary>Explicit Generic calling-convention flag override. Null derives it from the generic parameters/count.</summary>
+	public bool? GenericFlag { get; set; }
+	/// <summary>Explicit method signature generic parameter count. Null uses the GenericParameters count.</summary>
+	public uint? GenericParameterCount { get; set; }
 	/// <summary>Number of leading parameters before the vararg sentinel. Null means no sentinel.</summary>
 	public int? SentinelParameterIndex { get; set; }
 	public ImplMapOptions? ImplMap { get; set; }
@@ -716,11 +728,44 @@ public static class TypeNameFormatter
 		if (sig is SZArraySig szArray)
 			return FormatCore(szArray.Next, depth + 1) + "[]";
 		if (sig is ArraySig array)
-			return FormatCore(array.Next, depth + 1) + "[" + new string(',', Math.Max(0, (int)array.Rank - 1)) + "]";
+		{
+			var rank = Math.Max(1, (int)array.Rank);
+			var sizes = array.Sizes;
+			var lower = array.LowerBounds;
+			if (sizes.Count > 0 || lower.Count > 0)
+			{
+				var entries = new List<string>(rank);
+				for (var i = 0; i < rank; i++)
+				{
+					var hasLb = i < lower.Count;
+					var hasSize = i < sizes.Count;
+					if (hasLb || hasSize)
+					{
+						var lb = hasLb ? lower[i] : 0;
+						entries.Add(hasSize ? $"{lb}:{sizes[i]}" : $"{lb}:");
+					}
+					else
+					{
+						entries.Add("");
+					}
+				}
+				return FormatCore(array.Next, depth + 1) + "[" + string.Join(",", entries) + "]";
+			}
+			return FormatCore(array.Next, depth + 1) + "[" + new string(',', Math.Max(0, rank - 1)) + "]";
+		}
 		if (sig is PinnedSig pinned)
-			return FormatCore(pinned.Next, depth + 1);
-		if (sig is CModOptSig or CModReqdSig)
-			return FormatCore(sig.Next!, depth + 1);
+			return "pinned " + FormatCore(pinned.Next, depth + 1);
+		if (sig is CModReqdSig modReqd)
+			return "modreq(" + FormatTypeDefOrRef(modReqd.Modifier) + ") " + FormatCore(modReqd.Next, depth + 1);
+		if (sig is CModOptSig modOpt)
+			return "modopt(" + FormatTypeDefOrRef(modOpt.Modifier) + ") " + FormatCore(modOpt.Next, depth + 1);
+		if (sig is FnPtrSig fnPtr)
+		{
+			var msig = fnPtr.MethodSig ?? fnPtr.Signature as MethodSig;
+			if (msig is null)
+				return "fnptr()";
+			return FormatFnPtr(msig, depth);
+		}
 		if (sig is GenericInstSig genericInst)
 		{
 			var name = genericInst.GenericType is null ? "?" : FormatTypeDefOrRef(genericInst.GenericType.TypeDefOrRef);
@@ -742,6 +787,46 @@ public static class TypeNameFormatter
 		if (sig is TypeDefOrRefSig tdr)
 			return FormatTypeDefOrRef(tdr.TypeDefOrRef);
 		return sig.TypeName ?? "System.Object";
+	}
+
+	private static string FormatFnPtr(MethodSig msig, int depth)
+	{
+		var baseConv = msig.CallingConvention & CallingConvention.Mask;
+		var isGeneric = (msig.CallingConvention & CallingConvention.Generic) != 0 || msig.GenParamCount != 0;
+		var hasThis = (msig.CallingConvention & CallingConvention.HasThis) != 0;
+		var explicitThis = (msig.CallingConvention & CallingConvention.ExplicitThis) != 0;
+		var hasSentinel = msig.ParamsAfterSentinel is { Count: > 0 } || (msig.ParamsAfterSentinel is not null && msig.CallingConvention == CallingConvention.VarArg);
+		var simple = !isGeneric && !hasThis && !explicitThis && !hasSentinel &&
+			baseConv is CallingConvention.Default or CallingConvention.C or CallingConvention.StdCall or
+				CallingConvention.ThisCall or CallingConvention.FastCall or CallingConvention.VarArg;
+		if (simple)
+		{
+			var convText = baseConv switch
+			{
+				CallingConvention.C => " unmanaged[Cdecl]",
+				CallingConvention.StdCall => " unmanaged[Stdcall]",
+				CallingConvention.ThisCall => " unmanaged[Thiscall]",
+				CallingConvention.FastCall => " unmanaged[Fastcall]",
+				CallingConvention.VarArg => " vararg",
+				_ => "",
+			};
+			var all = msig.Params.Select(p => FormatCore(p, depth + 1)).ToList();
+			all.Add(msig.RetType is null ? "void" : FormatCore(msig.RetType, depth + 1));
+			return "delegate*" + convText + "<" + string.Join(", ", all) + ">";
+		}
+		var flags = new List<string> { baseConv.ToString() };
+		if (isGeneric)
+			flags.Add("Generic=" + msig.GenParamCount.ToString(CultureInfo.InvariantCulture));
+		if (hasThis)
+			flags.Add("HasThis");
+		if (explicitThis)
+			flags.Add("ExplicitThis");
+		if (msig.ParamsAfterSentinel is not null)
+			flags.Add("Sentinel=" + msig.Params.Count.ToString(CultureInfo.InvariantCulture));
+		var allTypes = new List<string> { msig.RetType is null ? "void" : FormatCore(msig.RetType, depth + 1) };
+		allTypes.AddRange(msig.Params.Select(p => FormatCore(p, depth + 1)));
+		allTypes.AddRange((msig.ParamsAfterSentinel ?? new List<TypeSig>()).Select(p => FormatCore(p, depth + 1)));
+		return "fnptr[" + string.Join(", ", flags) + "](" + string.Join(", ", allTypes) + ")";
 	}
 
 	private static string FormatCorLib(ElementType elementType, string? fallback) => elementType switch

@@ -8,6 +8,18 @@
     <Project Path="src/DnSpy.App/DnSpy.App.csproj" />
     <Project Path="src/DnSpy.Extensions.Abstractions/DnSpy.Extensions.Abstractions.csproj" />
   </Folder>
+  <Folder Name="/src/LegacyCompat/">
+    <Project Path="src/LegacyCompat/PresentationFramework/PresentationFramework.csproj" />
+    <Project Path="src/LegacyCompat/System.ComponentModel.Composition/System.ComponentModel.Composition.csproj" />
+    <Project Path="src/LegacyCompat/dnSpy.Contracts.Logic/dnSpy.Contracts.Logic.csproj" />
+    <Project Path="src/LegacyCompat/dnSpy.Contracts.DnSpy/dnSpy.Contracts.DnSpy.csproj" />
+    <Project Path="src/LegacyCompat/Microsoft.VisualStudio.CoreUtility/Microsoft.VisualStudio.CoreUtility.csproj" />
+    <Project Path="src/LegacyCompat/Microsoft.VisualStudio.Text.Data/Microsoft.VisualStudio.Text.Data.csproj" />
+    <Project Path="src/LegacyCompat/Microsoft.VisualStudio.Text.Logic/Microsoft.VisualStudio.Text.Logic.csproj" />
+    <Project Path="src/LegacyCompat/Microsoft.VisualStudio.Text.UI/Microsoft.VisualStudio.Text.UI.csproj" />
+    <Project Path="src/LegacyCompat/Microsoft.VisualStudio.Text.UI.Wpf/Microsoft.VisualStudio.Text.UI.Wpf.csproj" />
+    <Project Path="src/LegacyCompat/System.Windows.Forms/System.Windows.Forms.csproj" />
+  </Folder>
   <Folder Name="/src/Extensions/">
     <Project Path="src/Extensions/DnSpy.Extension.Analyzer/DnSpy.Extension.Analyzer.csproj" />
     <Project Path="src/Extensions/DnSpy.Extension.AsmEditor/DnSpy.Extension.AsmEditor.csproj" />
@@ -29,6 +41,9 @@
       <Build Solution="*|*" Project="false" />
     </Project>
     <Project Path="tests/DnSpy.App.TearHost/DnSpy.App.TearHost.csproj">
+      <Build Solution="*|*" Project="false" />
+    </Project>
+    <Project Path="tests/DnSpy.Cli.TearHost/DnSpy.Cli.TearHost.csproj">
       <Build Solution="*|*" Project="false" />
     </Project>
   </Folder>

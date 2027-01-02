@@ -208,6 +208,30 @@ public sealed class AssemblyTreeNode
         }
     }
 
+    /// <summary>Creates a node contributed by an extension provider.</summary>
+    public static AssemblyTreeNode CreateExtensionNode(
+        string name,
+        string displayName,
+        LoadedAssembly assembly,
+        string? iconHint,
+        object? metadataObject,
+        Func<IReadOnlyList<AssemblyTreeNode>>? childrenFactory,
+        bool hasChildren)
+    {
+        return new AssemblyTreeNode(
+            AssemblyNodeKind.Folder,
+            name,
+            displayName,
+            assembly,
+            parent: null,
+            fullName: "extension:" + name,
+            detail: displayName,
+            iconHint: iconHint ?? "Folder",
+            metadataObject: metadataObject,
+            childrenFactory: childrenFactory,
+            hasChildren: hasChildren);
+    }
+
     public override string ToString() => DisplayName;
 }
 
@@ -387,6 +411,7 @@ internal static class AssemblyTreeBuilder
                 category: AssemblyNodeCategory.Module);
             nodes.Add(moduleNode);
         }
+        nodes.AddRange(AssemblyTreeExtensionPoints.GetExtraChildren(assembly, null, null));
         return nodes;
     }
 
@@ -463,6 +488,7 @@ internal static class AssemblyTreeBuilder
                 module: module));
         }
 
+        result.AddRange(AssemblyTreeExtensionPoints.GetExtraChildren(assembly, null, module));
         return result;
     }
 

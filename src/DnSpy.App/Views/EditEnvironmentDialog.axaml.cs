@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 
 namespace DnSpy.App.Views;
@@ -17,6 +18,7 @@ public partial class EditEnvironmentDialog : Window
 	public EditEnvironmentDialog(EnvironmentVariablesViewModel source)
 	{
 		ArgumentNullException.ThrowIfNull(source);
+		Localization.EnsureResources();
 		ViewModel = source.Clone();
 		_original = source.Clone();
 		InitializeComponent();

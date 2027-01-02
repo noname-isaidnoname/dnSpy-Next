@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Headless;
@@ -333,6 +334,81 @@ public sealed class LocalizationFollowupTests
 		finally
 		{
 			CultureService.Apply(previous);
+			Dispatcher.UIThread.RunJobs();
+		}
+	}
+
+	[Fact]
+	public void AvailableCultures_AlwaysIncludesExplicitEnglish()
+	{
+		var cultures = CultureService.AvailableCultures;
+		Assert.Contains(cultures, c => c.Code == "");
+		Assert.Equal(1, cultures.Count(c => string.Equals(c.Code, "en", StringComparison.OrdinalIgnoreCase)));
+		Assert.Contains(cultures, c => string.Equals(c.Code, "de", StringComparison.OrdinalIgnoreCase));
+		Assert.Equal("English", cultures.Single(c => string.Equals(c.Code, "en", StringComparison.OrdinalIgnoreCase)).DisplayName);
+	}
+
+	[AvaloniaFact]
+	public void EmptyCulture_ResolvesOperatingSystemLocaleCatalog()
+	{
+		var previous = CultureService.CurrentCode;
+		try
+		{
+			Assert.True(CultureService.Apply("de"));
+			var german = CultureService.GetString("Menu_Edit");
+			Assert.True(CultureService.Apply("en"));
+			var english = CultureService.GetString("Menu_Edit");
+			Assert.NotEqual(german, english);
+
+			Assert.True(CultureService.Apply("", new CultureInfo("de-DE")));
+			Assert.Equal("", CultureService.CurrentCode);
+			Assert.Equal("de", CultureService.ResolvedCatalogCode);
+			Assert.Equal(german, CultureService.GetString("Menu_Edit"));
+			Assert.Equal("fr", CultureService.ResolveCatalogCode("fr-CA"));
+
+			Assert.True(CultureService.Apply("", new CultureInfo("en-US")));
+			Assert.Equal("", CultureService.CurrentCode);
+			Assert.Equal("en", CultureService.ResolvedCatalogCode);
+			Assert.Equal(english, CultureService.GetString("Menu_Edit"));
+		}
+		finally
+		{
+			if (string.IsNullOrEmpty(previous))
+				CultureService.Apply("", CultureInfo.InstalledUICulture);
+			else
+				CultureService.Apply(previous);
+		}
+	}
+
+	[AvaloniaFact]
+	public void CultureChange_RefreshesCachedToolWindowTitlesAndDynamicShellStrings()
+	{
+		var previous = CultureService.CurrentCode;
+		try
+		{
+			CultureService.Apply("en");
+			using var session = new Session();
+			ForceRender(session.Window);
+			var output = session.Vm.ToolWindows.First(t => t.Id == MainWindowViewModel.ToolWindowIds.Output);
+			Assert.Equal("Output", output.Title);
+			var englishDockHeader = session.Vm.DockHeaderTitle;
+			var englishTooltip = session.Vm.FullScreenButtonToolTip;
+
+			CultureService.Apply("de");
+			Dispatcher.UIThread.RunJobs();
+			ForceRender(session.Window);
+			Assert.Equal("Ausgabe", output.Title);
+			Assert.Contains(session.Window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Ausgabe");
+			Assert.NotEqual(englishDockHeader, session.Vm.DockHeaderTitle);
+			Assert.Equal("Vollbildmodus (Umschalt+Alt+Eingabe)", session.Vm.FullScreenButtonToolTip);
+			Assert.NotEqual(englishTooltip, session.Vm.FullScreenButtonToolTip);
+		}
+		finally
+		{
+			if (string.IsNullOrEmpty(previous))
+				CultureService.Apply("", CultureInfo.InstalledUICulture);
+			else
+				CultureService.Apply(previous);
 			Dispatcher.UIThread.RunJobs();
 		}
 	}

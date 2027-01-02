@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using DnSpy.App.Services;
 using DnSpy.Core;
 using dnlib.DotNet;
 using dnlib.PE;
@@ -209,7 +210,7 @@ public sealed class CustomAttributeRowViewModel : MetadataRowViewModel
 	{
 		if (IsRawData)
 		{
-			DisplayText = $"{ConstructorType} (raw)";
+			DisplayText = string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} (raw)"), ConstructorType);
 			return;
 		}
 		var args = ConstructorArguments.Select(a => a.Value);
@@ -400,7 +401,7 @@ public sealed class DeclSecurityRowViewModel : MetadataRowViewModel
 	{
 		var action = MetadataEditorViewModel.SecurityActionItemsStatic[Math.Clamp(_actionIndex, 0, MetadataEditorViewModel.SecurityActionItemsStatic.Count - 1)];
 		if (UseXml)
-			DisplayText = $"{action} (XML)";
+			DisplayText = string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} (XML)"), action);
 		else
 			DisplayText = SecurityAttributes.Count == 0 ? $"{action} ()" : $"{action} ({string.Join(", ", SecurityAttributes.Select(a => a.Type))})";
 	}
@@ -542,20 +543,32 @@ public sealed class MethodOverrideRowViewModel : MetadataRowViewModel
 	public string DisplayText
 	{
 		get => string.IsNullOrEmpty(_displayText)
-			? (Declaration is null ? "" : $"{Declaration.Display} <- {(Body?.Token is null ? "(this method)" : Body.Display)}")
+			? (Declaration is null ? "" : $"{Declaration.Display} <- {(Body?.Token is null ? Localization.T("(this method)") : Body.Display)}")
 			: _displayText;
 		set => SetProperty(ref _displayText, value ?? "");
 	}
 
-	public MethodOverrideOptions BuildOptions() => new()
+	public MethodOverrideOptions BuildOptions()
 	{
-		MethodDeclarationToken = Declaration?.Token,
-		MethodBodyToken = Body?.Token,
-		MethodDeclarationName = Declaration?.Display,
-		MethodBodyName = Body?.Display,
-		ExistingIndex = ExistingIndex,
-		IsUnchanged = IsUnchanged,
-	};
+		var decl = Declaration;
+		var body = Body;
+		return new MethodOverrideOptions
+		{
+			MethodDeclarationToken = decl?.IsLocalToken == true ? decl.Token : null,
+			MethodBodyToken = body?.IsLocalToken == true ? body.Token : null,
+			MethodDeclarationName = decl?.Display,
+			MethodBodyName = body?.Display,
+			MethodDeclarationParentType = decl?.IsExternal == true ? decl.ParentType : null,
+			MethodDeclarationParentAssembly = decl?.IsExternal == true ? decl.ParentAssemblyName : null,
+			MethodDeclarationMemberName = decl?.IsExternal == true ? decl.MemberName : null,
+			MethodDeclarationReturnType = decl?.IsExternal == true ? decl.ReturnType : null,
+			MethodDeclarationParameterTypes = decl?.IsExternal == true ? decl.ParameterTypes.ToList() : null,
+			MethodDeclarationHasThis = decl?.IsExternal == true ? decl.HasThis : true,
+			MethodDeclarationCallingConvention = decl?.IsExternal == true ? decl.CallingConvention : null,
+			ExistingIndex = ExistingIndex,
+			IsUnchanged = IsUnchanged,
+		};
+	}
 }
 
 public static class MetadataOptionParsing
@@ -569,14 +582,14 @@ public static class MetadataOptionParsing
 			return true;
 		if (hex.Length % 2 != 0)
 		{
-			error = "Hex data must have an even number of digits.";
+			error = Localization.T("Hex data must have an even number of digits.");
 			return false;
 		}
 		foreach (var ch in hex)
 		{
 			if (!Uri.IsHexDigit(ch))
 			{
-				error = $"Invalid hex character '{ch}'.";
+				error = string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Invalid hex character '{0}'."), ch);
 				return false;
 			}
 		}

@@ -17,16 +17,29 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\LegacyCompat\PresentationFramework\PresentationFramework.csproj" />
+    <ProjectReference Include="..\LegacyCompat\PresentationCore\PresentationCore.csproj" />
+    <ProjectReference Include="..\LegacyCompat\WindowsBase\WindowsBase.csproj" />
+    <ProjectReference Include="..\LegacyCompat\System.Xaml\System.Xaml.csproj" />
+    <ProjectReference Include="..\LegacyCompat\System.ComponentModel.Composition\System.ComponentModel.Composition.csproj" />
+    <ProjectReference Include="..\LegacyCompat\dnSpy.Contracts.Logic\dnSpy.Contracts.Logic.csproj" />
+    <ProjectReference Include="..\LegacyCompat\dnSpy.Contracts.DnSpy\dnSpy.Contracts.DnSpy.csproj" />
+    <ProjectReference Include="..\LegacyCompat\Microsoft.VisualStudio.CoreUtility\Microsoft.VisualStudio.CoreUtility.csproj" />
+    <ProjectReference Include="..\LegacyCompat\Microsoft.VisualStudio.Text.Data\Microsoft.VisualStudio.Text.Data.csproj" />
+    <ProjectReference Include="..\LegacyCompat\Microsoft.VisualStudio.Text.Logic\Microsoft.VisualStudio.Text.Logic.csproj" />
+    <ProjectReference Include="..\LegacyCompat\Microsoft.VisualStudio.Text.UI\Microsoft.VisualStudio.Text.UI.csproj" />
+    <ProjectReference Include="..\LegacyCompat\Microsoft.VisualStudio.Text.UI.Wpf\Microsoft.VisualStudio.Text.UI.Wpf.csproj" />
     <ProjectReference Include="..\DnSpy.Core\DnSpy.Core.csproj" />
     <ProjectReference Include="..\DnSpy.Extensions.Abstractions\DnSpy.Extensions.Abstractions.csproj" />
     <ProjectReference Include="..\Extensions\DnSpy.Extension.Analyzer\DnSpy.Extension.Analyzer.csproj" />
     <ProjectReference Include="..\Extensions\DnSpy.Extension.AsmEditor\DnSpy.Extension.AsmEditor.csproj" />
     <ProjectReference Include="..\Extensions\DnSpy.Extension.BamlDecompiler\DnSpy.Extension.BamlDecompiler.csproj" />
     <ProjectReference Include="..\Extensions\DnSpy.Extension.Debugger\DnSpy.Extension.Debugger.csproj" />
-    <ProjectReference Include="..\Extensions\DnSpy.Extension.Examples\DnSpy.Extension.Examples.csproj" />
+    <ProjectReference Include="..\Extensions\DnSpy.Extension.Examples\DnSpy.Extension.Examples.csproj" Condition="'$(IncludeExampleExtensions)' != 'false'" />
     <ProjectReference Include="..\Extensions\DnSpy.Extension.Mcp\DnSpy.Extension.Mcp.csproj" />
     <ProjectReference Include="..\Extensions\DnSpy.Extension.Scripting\DnSpy.Extension.Scripting.csproj" />
     <ProjectReference Include="..\Extensions\DnSpy.Extension.StringSearcher\DnSpy.Extension.StringSearcher.csproj" />
+    <ProjectReference Include="..\LegacyCompat\System.Windows.Forms\System.Windows.Forms.csproj" />
   </ItemGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />

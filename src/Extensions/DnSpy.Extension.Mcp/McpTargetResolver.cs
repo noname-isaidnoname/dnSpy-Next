@@ -47,6 +47,18 @@ internal static class McpTargetResolver
         if (string.IsNullOrWhiteSpace(query))
             throw new McpToolException("Type name is empty.");
 
+        var trimmedQuery = query.Trim();
+        if (LooksLikeToken(trimmedQuery))
+        {
+            var tokenValue = ParseToken(trimmedQuery);
+            if (((uint)tokenValue >> 24) != 0x02)
+                throw new McpToolException($"Metadata token {FormatToken(tokenValue)} is not a type token.");
+            var byToken = assembly.Module.GetTypes().FirstOrDefault(t => unchecked((int)t.MDToken.Raw) == tokenValue);
+            if (byToken is null)
+                throw new McpToolException($"No type with metadata token {FormatToken(tokenValue)} was found in {assembly.Name}.");
+            return byToken;
+        }
+
         var normalized = NormalizeTypeName(query);
         var types = assembly.Module.GetTypes().ToList();
 
@@ -194,8 +206,9 @@ internal static class McpTargetResolver
             var byToken = members.FirstOrDefault(n => n.Token == token);
             if (byToken is not null)
                 return byToken;
-            var anyNode = assembly.FindNodeByToken(token);
-            if (anyNode is not null && anyNode.Parent == typeNode)
+            var anyNode = assembly.FindNodeByToken(token, type?.Module);
+            if (anyNode is not null && anyNode.Parent == typeNode &&
+                anyNode.Kind is AssemblyNodeKind.Field or AssemblyNodeKind.Method or AssemblyNodeKind.Property or AssemblyNodeKind.Event)
                 return anyNode;
             throw new McpToolException($"No member with token {FormatToken(token)} was found in '{typeName}'.");
         }

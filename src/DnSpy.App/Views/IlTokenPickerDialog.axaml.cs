@@ -1,3 +1,4 @@
+using DnSpy.App.Services;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
@@ -114,8 +115,8 @@ public partial class IlTokenPickerDialog : Window, INotifyPropertyChanged
 		if (StatusText is null)
 			return;
 		StatusText.Text = FilteredItems.Count == 0
-			? "No matching entries."
-			: $"{FilteredItems.Count} item(s)" + (SelectedItem is null ? "" : $" — selected {SelectedItem.TokenText}");
+			? Localization.T("No matching entries.")
+			: string.Format(CultureInfo.CurrentCulture, Localization.T("{0} item(s)"), FilteredItems.Count) + (SelectedItem is null ? "" : string.Format(CultureInfo.CurrentCulture, Localization.T(" — selected {0}"), SelectedItem.TokenText));
 		if (OkButton is not null)
 			OkButton.IsEnabled = SelectedItem is not null;
 	}

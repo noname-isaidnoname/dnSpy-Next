@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
+using DnSpy.App.Services;
 using DnSpy.Core;
 using dnlib.DotNet;
 
@@ -40,6 +41,17 @@ public sealed class MethodChoice
 {
 	public int? Token { get; }
 	public string Display { get; }
+	public LoadedAssembly? Assembly { get; init; }
+	public string? ParentType { get; init; }
+	public string? ParentAssemblyName { get; init; }
+	public string? MemberName { get; init; }
+	public string? ReturnType { get; init; }
+	public IReadOnlyList<string> ParameterTypes { get; init; } = Array.Empty<string>();
+	public bool HasThis { get; init; } = true;
+	public CallingConvention CallingConvention { get; init; } = CallingConvention.Default;
+	public uint GenericParameterCount { get; init; }
+	public bool IsExternal { get; init; }
+	public bool IsLocalToken => !IsExternal && Token is > 0;
 	public MethodChoice(int? token, string display) { Token = token; Display = display; }
 	public override string ToString() => Display;
 }
@@ -472,28 +484,28 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 		Mode = mode;
 		Title = mode switch
 		{
-			MetadataDialogMode.CreateType => "Create Type",
-			MetadataDialogMode.CreateNestedType => "Create Nested Type",
-			MetadataDialogMode.EditType => "Edit Type",
-			MetadataDialogMode.DuplicateType => "Duplicate Type",
-			MetadataDialogMode.CreateMethod => "Create Method",
-			MetadataDialogMode.EditMethod => "Edit Method (Metadata)",
-			MetadataDialogMode.DuplicateMethod => "Duplicate Method",
-			MetadataDialogMode.CreateField => "Create Field",
-			MetadataDialogMode.EditField => "Edit Field (Metadata)",
-			MetadataDialogMode.DuplicateField => "Duplicate Field",
-			MetadataDialogMode.CreateProperty => "Create Property",
-			MetadataDialogMode.EditProperty => "Edit Property (Metadata)",
-			MetadataDialogMode.DuplicateProperty => "Duplicate Property",
-			MetadataDialogMode.CreateEvent => "Create Event",
-			MetadataDialogMode.EditEvent => "Edit Event (Metadata)",
-			MetadataDialogMode.DuplicateEvent => "Duplicate Event",
-			MetadataDialogMode.EditAssembly => "Edit Assembly",
-			MetadataDialogMode.EditModule => "Edit Module",
-			MetadataDialogMode.CreateResource => "Create Resource",
-			MetadataDialogMode.EditResource => "Edit Resource",
-			MetadataDialogMode.EditNamespace => "Edit Namespace",
-			_ => "Metadata Editor",
+			MetadataDialogMode.CreateType => Localization.T("Create Type"),
+			MetadataDialogMode.CreateNestedType => Localization.T("Create Nested Type"),
+			MetadataDialogMode.EditType => Localization.T("Edit Type"),
+			MetadataDialogMode.DuplicateType => Localization.T("Duplicate Type"),
+			MetadataDialogMode.CreateMethod => Localization.T("Create Method"),
+			MetadataDialogMode.EditMethod => Localization.T("Edit Method (Metadata)"),
+			MetadataDialogMode.DuplicateMethod => Localization.T("Duplicate Method"),
+			MetadataDialogMode.CreateField => Localization.T("Create Field"),
+			MetadataDialogMode.EditField => Localization.T("Edit Field (Metadata)"),
+			MetadataDialogMode.DuplicateField => Localization.T("Duplicate Field"),
+			MetadataDialogMode.CreateProperty => Localization.T("Create Property"),
+			MetadataDialogMode.EditProperty => Localization.T("Edit Property (Metadata)"),
+			MetadataDialogMode.DuplicateProperty => Localization.T("Duplicate Property"),
+			MetadataDialogMode.CreateEvent => Localization.T("Create Event"),
+			MetadataDialogMode.EditEvent => Localization.T("Edit Event (Metadata)"),
+			MetadataDialogMode.DuplicateEvent => Localization.T("Duplicate Event"),
+			MetadataDialogMode.EditAssembly => Localization.T("Edit Assembly"),
+			MetadataDialogMode.EditModule => Localization.T("Edit Module"),
+			MetadataDialogMode.CreateResource => Localization.T("Create Resource"),
+			MetadataDialogMode.EditResource => Localization.T("Edit Resource"),
+			MetadataDialogMode.EditNamespace => Localization.T("Edit Namespace"),
+			_ => Localization.T("Metadata Editor"),
 		};
 		Subtitle = assembly.DisplayName;
 		InitializeParity();
@@ -501,15 +513,16 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 
 
 	// Instance option lists for runtime XAML bindings (static members are not bindable properties).
-	public IReadOnlyList<string> TypeKindItems => TypeKindItemsList;
-	public IReadOnlyList<string> TypeLayoutItems => TypeLayoutItemsList;
-	public IReadOnlyList<string> TypeSemanticsItems => TypeSemanticsItemsList;
+	private static IReadOnlyList<string> LocalizedItems(IReadOnlyList<string> items) => items.Select(Localization.T).ToArray();
+	public IReadOnlyList<string> TypeKindItems => LocalizedItems(TypeKindItemsList);
+	public IReadOnlyList<string> TypeLayoutItems => LocalizedItems(TypeLayoutItemsList);
+	public IReadOnlyList<string> TypeSemanticsItems => LocalizedItems(TypeSemanticsItemsList);
 	public IReadOnlyList<string> TypeStringFormatItems => TypeStringFormatItemsList;
 	public IReadOnlyList<string> TypeCustomFormatItems => TypeCustomFormatItemsList;
 	public IReadOnlyList<string> AccessItems => AccessItemsList;
 	public IReadOnlyList<string> VtableLayoutItems => VtableLayoutItemsList;
 	public IReadOnlyList<string> CodeTypeItems => CodeTypeItemsList;
-	public IReadOnlyList<string> ManagedTypeItems => ManagedTypeItemsList;
+	public IReadOnlyList<string> ManagedTypeItems => LocalizedItems(ManagedTypeItemsList);
 	public IReadOnlyList<string> ConstantKindItems => ConstantKindItemsList;
 	public IReadOnlyList<string> HashAlgorithmItems => HashAlgorithmItemsList;
 	public IReadOnlyList<string> ProcessArchitectureItems => ProcessArchitectureItemsList;
@@ -569,7 +582,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 	// Type properties
 	// ---------------------------------------------------------------------
 
-	public IReadOnlyList<string> TypeVisibilityItems => _isNestedType ? NestedVisibilityItems : TopLevelVisibilityItems;
+	public IReadOnlyList<string> TypeVisibilityItems => LocalizedItems(_isNestedType ? NestedVisibilityItems : TopLevelVisibilityItems);
 
 	public int TypeKindIndex
 	{
@@ -1067,7 +1080,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 
 	private void PopulateEditType()
 	{
-		var type = FindTypeByToken(TargetToken) ?? throw new InvalidOperationException($"Type token 0x{TargetToken:X8} was not found.");
+		var type = FindTypeByToken(TargetToken) ?? throw new InvalidOperationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Type token 0x{0:X8} was not found."), TargetToken));
 		_isNestedType = type.DeclaringType is not null;
 		OnPropertyChanged(nameof(TypeVisibilityItems));
 		OnPropertyChanged(nameof(IsNamespaceVisible));
@@ -1085,7 +1098,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 
 	private void PopulateDuplicateType()
 	{
-		var type = FindTypeByToken(TargetToken) ?? throw new InvalidOperationException($"Type token 0x{TargetToken:X8} was not found.");
+		var type = FindTypeByToken(TargetToken) ?? throw new InvalidOperationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Type token 0x{0:X8} was not found."), TargetToken));
 		_isNestedType = type.DeclaringType is not null;
 		OnPropertyChanged(nameof(TypeVisibilityItems));
 		OnPropertyChanged(nameof(IsNamespaceVisible));
@@ -1097,7 +1110,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 
 	private void PopulateCreateMethod()
 	{
-		var owner = FindTypeByToken(DeclaringTypeToken) ?? throw new InvalidOperationException($"Declaring type token 0x{DeclaringTypeToken:X8} was not found.");
+		var owner = FindTypeByToken(DeclaringTypeToken) ?? throw new InvalidOperationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Declaring type token 0x{0:X8} was not found."), DeclaringTypeToken));
 		OwnerTypeToken = DeclaringTypeToken;
 		Name = "MyMethod";
 		SetMethodAttributes(MethodAttributes.Public | MethodAttributes.HideBySig);
@@ -1114,13 +1127,18 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 
 	private void PopulateEditMethod()
 	{
-		var (type, method) = FindMethodByToken(TargetToken) ?? throw new InvalidOperationException($"Method token 0x{TargetToken:X8} was not found.");
+		var (type, method) = FindMethodByToken(TargetToken) ?? throw new InvalidOperationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Method token 0x{0:X8} was not found."), TargetToken));
 		DeclaringTypeToken = (int)type.MDToken.Raw;
 		OwnerTypeToken = (int)type.MDToken.Raw;
 		Name = method.Name?.String ?? "";
 		SetMethodAttributes(method.Attributes);
 		SetMethodImplAttributes(method.ImplAttributes);
 		ReturnTypeText = TypeNameFormatter.FormatEditable(method.MethodSig?.RetType);
+		MethodGenericFlag = method.MethodSig is not null &&
+			((method.MethodSig.CallingConvention & CallingConvention.Generic) != 0 || method.MethodSig.GenParamCount > 0);
+		MethodGenericParameterCountText = method.MethodSig is not null && method.MethodSig.GenParamCount != (uint)method.GenericParameters.Count
+			? method.MethodSig.GenParamCount.ToString(CultureInfo.InvariantCulture)
+			: "";
 		var sigParams = method.MethodSig?.Params ?? new List<TypeSig>();
 		var paramDefsBySeq = new Dictionary<ushort, ParamDef>();
 		foreach (var p in method.ParamDefs)
@@ -1164,14 +1182,14 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 			_ => null,
 		};
 		if (memberName is null)
-			throw new InvalidOperationException($"{kind} token 0x{TargetToken:X8} was not found.");
+			throw new InvalidOperationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} token 0x{1:X8} was not found."), kind, TargetToken));
 		_duplicateSourceName = memberName;
 		Name = _duplicateSourceName;
 	}
 
 	private void PopulateCreateField()
 	{
-		var owner = FindTypeByToken(DeclaringTypeToken) ?? throw new InvalidOperationException($"Declaring type token 0x{DeclaringTypeToken:X8} was not found.");
+		var owner = FindTypeByToken(DeclaringTypeToken) ?? throw new InvalidOperationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Declaring type token 0x{0:X8} was not found."), DeclaringTypeToken));
 		OwnerTypeToken = DeclaringTypeToken;
 		Name = "MyField";
 		FieldAccessIndex = 6; // Public
@@ -1216,7 +1234,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 
 	private void PopulateEditField()
 	{
-		var (type, field) = FindFieldByToken(TargetToken) ?? throw new InvalidOperationException($"Field token 0x{TargetToken:X8} was not found.");
+		var (type, field) = FindFieldByToken(TargetToken) ?? throw new InvalidOperationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Field token 0x{0:X8} was not found."), TargetToken));
 		DeclaringTypeToken = (int)type.MDToken.Raw;
 		OwnerTypeToken = (int)type.MDToken.Raw;
 		Name = field.Name?.String ?? "";
@@ -1238,7 +1256,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 
 	private void PopulateCreateProperty()
 	{
-		var owner = FindTypeByToken(DeclaringTypeToken) ?? throw new InvalidOperationException($"Declaring type token 0x{DeclaringTypeToken:X8} was not found.");
+		var owner = FindTypeByToken(DeclaringTypeToken) ?? throw new InvalidOperationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Declaring type token 0x{0:X8} was not found."), DeclaringTypeToken));
 		OwnerTypeToken = DeclaringTypeToken;
 		Name = "MyProperty";
 		PropertySpecialName = false;
@@ -1257,7 +1275,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 
 	private void PopulateEditProperty()
 	{
-		var (type, prop) = FindPropertyByToken(TargetToken) ?? throw new InvalidOperationException($"Property token 0x{TargetToken:X8} was not found.");
+		var (type, prop) = FindPropertyByToken(TargetToken) ?? throw new InvalidOperationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Property token 0x{0:X8} was not found."), TargetToken));
 		DeclaringTypeToken = (int)type.MDToken.Raw;
 		OwnerTypeToken = (int)type.MDToken.Raw;
 		Name = prop.Name?.String ?? "";
@@ -1286,7 +1304,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 
 	private void PopulateCreateEvent()
 	{
-		var owner = FindTypeByToken(DeclaringTypeToken) ?? throw new InvalidOperationException($"Declaring type token 0x{DeclaringTypeToken:X8} was not found.");
+		var owner = FindTypeByToken(DeclaringTypeToken) ?? throw new InvalidOperationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Declaring type token 0x{0:X8} was not found."), DeclaringTypeToken));
 		OwnerTypeToken = DeclaringTypeToken;
 		Name = "MyEvent";
 		EventSpecialName = false;
@@ -1301,7 +1319,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 
 	private void PopulateEditEvent()
 	{
-		var (type, evt) = FindEventByToken(TargetToken) ?? throw new InvalidOperationException($"Event token 0x{TargetToken:X8} was not found.");
+		var (type, evt) = FindEventByToken(TargetToken) ?? throw new InvalidOperationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Event token 0x{0:X8} was not found."), TargetToken));
 		DeclaringTypeToken = (int)type.MDToken.Raw;
 		OwnerTypeToken = (int)type.MDToken.Raw;
 		Name = evt.Name?.String ?? "";
@@ -1316,7 +1334,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 
 	private void PopulateEditAssembly()
 	{
-		var asm = ActiveModule.Assembly ?? throw new InvalidOperationException("The module has no assembly manifest.");
+		var asm = ActiveModule.Assembly ?? throw new InvalidOperationException(Localization.T("The module has no assembly manifest."));
 		Name = asm.Name?.String ?? "";
 		CultureText = asm.Culture?.String ?? "";
 		var version = asm.Version ?? new Version(0, 0, 0, 0);
@@ -1573,9 +1591,43 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 	public void AddParameter()
 	{
 		Parameters.Add(new ParameterRowViewModel { Name = "arg" + Parameters.Count, Type = "int" });
+		RenumberParameterSequences();
 	}
 
-	public void RemoveParameter(ParameterRowViewModel row) => Parameters.Remove(row);
+	public void RemoveParameter(ParameterRowViewModel row)
+	{
+		if (Parameters.Remove(row))
+			RenumberParameterSequences();
+	}
+
+	public void MoveParameterUp(ParameterRowViewModel row)
+	{
+		MoveItem(Parameters, row, -1);
+		RenumberParameterSequences();
+	}
+
+	public void MoveParameterDown(ParameterRowViewModel row)
+	{
+		MoveItem(Parameters, row, 1);
+		RenumberParameterSequences();
+	}
+
+	private void RenumberParameterSequences()
+	{
+		for (var i = 0; i < Parameters.Count; i++)
+			Parameters[i].Sequence = (ushort)(i + 1);
+	}
+
+	private static void MoveItem<T>(ObservableCollection<T> list, T item, int delta)
+	{
+		var index = list.IndexOf(item);
+		if (index < 0)
+			return;
+		var target = index + delta;
+		if (target < 0 || target >= list.Count)
+			return;
+		list.Move(index, target);
+	}
 
 	public void AddGenericParam()
 	{
@@ -1591,6 +1643,22 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 			TypeGenericParameters.Remove(row);
 		else
 			GenericParameters.Remove(row);
+	}
+
+	public void MoveGenericParamUp(GenericParamRowViewModel row)
+	{
+		if (IsTypeSection)
+			MoveItem(TypeGenericParameters, row, -1);
+		else
+			MoveItem(GenericParameters, row, -1);
+	}
+
+	public void MoveGenericParamDown(GenericParamRowViewModel row)
+	{
+		if (IsTypeSection)
+			MoveItem(TypeGenericParameters, row, 1);
+		else
+			MoveItem(GenericParameters, row, 1);
 	}
 
 	private GenericParamRowViewModel GenericParamRowFrom(GenericParam gp)
@@ -1611,7 +1679,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 	private void BuildMethodChoices(TypeDef ownerType)
 	{
 		MethodChoices.Clear();
-		MethodChoices.Add(new MethodChoice(null, "<None>"));
+		MethodChoices.Add(new MethodChoice(null, Localization.T("<None>")));
 		foreach (var m in ownerType.Methods.OrderBy(m => m.Name?.String, StringComparer.OrdinalIgnoreCase).ThenBy(m => m.MDToken.Raw))
 		{
 			var token = (int)m.MDToken.Raw;
@@ -1655,7 +1723,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 		if (!string.IsNullOrEmpty(_validationError))
 			return Fail(_validationError);
 		if (string.IsNullOrWhiteSpace(Name) && !IsAssemblySection && !IsModuleSection && !IsResourceSection && !IsNamespaceSection)
-			return Fail("Name cannot be empty.");
+			return Fail(Localization.T("Name cannot be empty."));
 		try
 		{
 			return Mode switch
@@ -1681,7 +1749,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 				MetadataDialogMode.CreateResource => editor.CreateResource(Assembly, BuildResourceOptions(), ActiveModule),
 				MetadataDialogMode.EditResource => editor.EditResource(Assembly, ResourceOriginalName ?? "", BuildResourceOptions(), ActiveModule),
 				MetadataDialogMode.EditNamespace => editor.RenameNamespace(Assembly, NamespaceOriginalName ?? "", Name.Trim(), ActiveModule),
-				_ => MetadataEditResult.Fail("Unknown metadata edit mode."),
+				_ => MetadataEditResult.Fail(Localization.T("Unknown metadata edit mode.")),
 			};
 		}
 		catch (MetadataValidationException ex)
@@ -1708,8 +1776,8 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 			Name = Name.Trim(),
 			Attributes = BuildTypeAttributes(),
 			BaseType = string.IsNullOrWhiteSpace(BaseTypeText) ? null : BaseTypeText.Trim(),
-			PackingSize = ParseOptionalUShort(PackingSizeText, "Packing size"),
-			ClassSize = ParseOptionalUInt(ClassSizeText, "Class size"),
+			PackingSize = ParseOptionalUShort(PackingSizeText, Localization.T("Packing size")),
+			ClassSize = ParseOptionalUInt(ClassSizeText, Localization.T("Class size")),
 			GenericParameters = BuildGenericParamOptions(TypeGenericParameters),
 			InterfaceImpls = BuildInterfaceOptions(),
 			CustomAttributes = BuildCustomAttributeOptions(CustomAttributes),
@@ -1731,7 +1799,9 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 			HasThis = MethodHasThis,
 			ExplicitThis = MethodExplicitThis,
 			CallingConvention = CallingConventionValues[Math.Clamp(CallingConventionIndex, 0, CallingConventionValues.Length - 1)],
-			SentinelParameterIndex = string.IsNullOrWhiteSpace(SentinelParameterIndexText) ? null : ParseOptionalInt(SentinelParameterIndexText, "Sentinel parameter index"),
+			GenericFlag = MethodGenericFlag || !string.IsNullOrWhiteSpace(MethodGenericParameterCountText),
+			GenericParameterCount = string.IsNullOrWhiteSpace(MethodGenericParameterCountText) ? null : ParseOptionalUInt(MethodGenericParameterCountText, Localization.T("Method generic parameter count")),
+			SentinelParameterIndex = string.IsNullOrWhiteSpace(SentinelParameterIndexText) ? null : ParseOptionalInt(SentinelParameterIndexText, Localization.T("Sentinel parameter index")),
 			ImplMap = MethodPinvokeImpl ? BuildImplMapOptions() : null,
 			ImplMapSpecified = true,
 			Overrides = BuildMethodOverrideOptions(),
@@ -1774,7 +1844,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 			{
 				var targetSig = TryParseType(row.Type, ownerType, allowVoid: false);
 				if (!ConstantValueParser.TryParse(row.DefaultValue, "Auto", targetSig, out var value, out var et, out var error))
-					throw new MetadataValidationException($"Parameter '{p.Name}' default value: {error}");
+					throw new MetadataValidationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Parameter '{0}' default value: {1}"), p.Name, error));
 				p.DefaultValue = value;
 				p.DefaultValueType = et;
 			}
@@ -1791,14 +1861,14 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 			Name = Name.Trim(),
 			Attributes = BuildFieldAttributes(),
 			FieldType = FieldTypeText.Trim(),
-			FieldOffset = ParseOptionalUInt(FieldOffsetText, "Field offset"),
+			FieldOffset = ParseOptionalUInt(FieldOffsetText, Localization.T("Field offset")),
 			MarshalType = BuildMarshalTypeOptions(),
 			MarshalTypeSpecified = true,
 			ImplMap = FieldPinvokeImpl ? BuildImplMapOptions() : null,
 			ImplMapSpecified = true,
 			FieldRvaSpecified = true,
 			InitialValue = FieldHasFieldRVA ? (MetadataOptionParsing.TryParseHex(FieldInitialValueHex, out var iv, out _) ? iv : Array.Empty<byte>()) : null,
-			RVA = FieldHasFieldRVA ? ParseOptionalUInt(FieldRvaText, "Field RVA") : null,
+			RVA = FieldHasFieldRVA ? ParseOptionalUInt(FieldRvaText, Localization.T("Field RVA")) : null,
 			CustomAttributes = BuildCustomAttributeOptions(CustomAttributes),
 		};
 		if (FieldHasConstant)
@@ -1806,7 +1876,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 			var targetSig = TryParseType(FieldTypeText, ownerType, allowVoid: false);
 			var kind = ConstantKindItems[Math.Clamp(ConstantKindIndex, 0, ConstantKindItems.Count - 1)];
 			if (!ConstantValueParser.TryParse(ConstantText, kind, targetSig, out var value, out var et, out var error))
-				throw new MetadataValidationException(error ?? "Invalid constant value.");
+				throw new MetadataValidationException(error ?? Localization.T("Invalid constant value."));
 			options.HasConstant = true;
 			options.ConstantValue = value;
 			options.ConstantType = et;
@@ -1838,7 +1908,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 			var retSig = TryParseType(PropertyTypeText, ownerType, allowVoid: false);
 			var kind = ConstantKindItems[Math.Clamp(PropertyConstantKindIndex, 0, ConstantKindItems.Count - 1)];
 			if (!ConstantValueParser.TryParse(PropertyConstantText, kind, retSig, out var value, out var et, out var error))
-				throw new MetadataValidationException(error ?? "Invalid property default value.");
+				throw new MetadataValidationException(error ?? Localization.T("Invalid property default value."));
 			options.DefaultValue = value;
 			options.DefaultValueType = et;
 		}
@@ -1860,8 +1930,8 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 	public AssemblyMetadataOptions BuildAssemblyOptions()
 	{
 		if (string.IsNullOrWhiteSpace(Name))
-			throw new MetadataValidationException("Assembly name cannot be empty.");
-		var asm = ActiveModule.Assembly ?? throw new MetadataValidationException("The module has no assembly manifest.");
+			throw new MetadataValidationException(Localization.T("Assembly name cannot be empty."));
+		var asm = ActiveModule.Assembly ?? throw new MetadataValidationException(Localization.T("The module has no assembly manifest."));
 		var old = asm.Attributes;
 		var attrs = old & ~(AssemblyAttributes.PA_Mask | AssemblyAttributes.ContentType_Mask |
 			AssemblyAttributes.PublicKey | AssemblyAttributes.PA_Specified | AssemblyAttributes.Retargetable |
@@ -1873,21 +1943,21 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 		if (AssemblyRetargetable) attrs |= AssemblyAttributes.Retargetable;
 		if (AssemblyEnableJitTracking) attrs |= AssemblyAttributes.EnableJITcompileTracking;
 		if (AssemblyDisableJitOptimizer) attrs |= AssemblyAttributes.DisableJITcompileOptimizer;
-		var major = ParseVersionPart(VersionMajorText, "Version major");
-		var minor = ParseVersionPart(VersionMinorText, "Version minor");
-		var build = ParseVersionPart(VersionBuildText, "Version build");
-		var revision = ParseVersionPart(VersionRevisionText, "Version revision");
+		var major = ParseVersionPart(VersionMajorText, Localization.T("Version major"));
+		var minor = ParseVersionPart(VersionMinorText, Localization.T("Version minor"));
+		var build = ParseVersionPart(VersionBuildText, Localization.T("Version build"));
+		var revision = ParseVersionPart(VersionRevisionText, Localization.T("Version revision"));
 		byte[] publicKey;
 		try
 		{
 			var hex = (PublicKeyText ?? "").Replace(" ", "").Replace("-", "");
 			if (hex.Length % 2 != 0)
-				throw new MetadataValidationException("Public key hex must have an even number of digits.");
+				throw new MetadataValidationException(Localization.T("Public key hex must have an even number of digits."));
 			publicKey = hex.Length == 0 ? Array.Empty<byte>() : Convert.FromHexString(hex);
 		}
 		catch (FormatException)
 		{
-			throw new MetadataValidationException("Public key must be a valid hexadecimal string.");
+			throw new MetadataValidationException(Localization.T("Public key must be a valid hexadecimal string."));
 		}
 		return new AssemblyMetadataOptions
 		{
@@ -1966,7 +2036,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 		if (string.IsNullOrWhiteSpace(text))
 			return null;
 		if (!ushort.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
-			throw new MetadataValidationException($"{label} must be an unsigned 16-bit integer.");
+			throw new MetadataValidationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} must be an unsigned 16-bit integer."), label));
 		return value;
 	}
 
@@ -1975,7 +2045,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 		if (string.IsNullOrWhiteSpace(text))
 			return null;
 		if (!uint.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
-			throw new MetadataValidationException($"{label} must be an unsigned 32-bit integer.");
+			throw new MetadataValidationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} must be an unsigned 32-bit integer."), label));
 		return value;
 	}
 
@@ -1984,7 +2054,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 		if (string.IsNullOrWhiteSpace(text))
 			return 0;
 		if (!int.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) || value < 0 || value > ushort.MaxValue)
-			throw new MetadataValidationException($"{label} must be an integer between 0 and 65535.");
+			throw new MetadataValidationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} must be an integer between 0 and 65535."), label));
 		return value;
 	}
 

@@ -224,10 +224,11 @@ public sealed class AsmEditorExtensionTests
 		var host = new FakeExtensionHost();
 		extension.Initialize(host);
 
-		Assert.Equal(["asm-rename", "asm-save", "asm-il-roundtrip", "asm-csharp-edit"], host.Features.Select(f => f.Id).ToArray());
+		Assert.Equal(["asm-rename", "asm-save", "asm-il-roundtrip", "asm-csharp-edit", "asm-vb-edit"], host.Features.Select(f => f.Id).ToArray());
 		Assert.Contains(host.Features, f => f.Id == "asm-save" && f.Title.Contains("Save", StringComparison.OrdinalIgnoreCase));
 		Assert.Contains(host.Features, f => f.Id == "asm-il-roundtrip" && f.Title.Contains("IL", StringComparison.OrdinalIgnoreCase));
 		Assert.Contains(host.Features, f => f.Id == "asm-csharp-edit" && f.Title.Contains("C#", StringComparison.OrdinalIgnoreCase));
+		Assert.Contains(host.Features, f => f.Id == "asm-vb-edit" && f.Title.Contains("Visual Basic", StringComparison.OrdinalIgnoreCase));
 		Assert.NotEmpty(host.Messages);
 	}
 

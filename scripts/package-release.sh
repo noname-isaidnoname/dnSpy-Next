@@ -55,6 +55,30 @@ mkdir -p "$OUT"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/dnspy-next-release.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
+check_no_example_extensions() {
+	local target="$1"
+	local found
+	found="$(find "$target" \( -name 'DnSpy.Extension.Examples*' -o -type d -name 'Examples' \) -print -quit)"
+	if [[ -n "$found" ]]; then
+		echo "error: example extension output found in release staging: $found" >&2
+		exit 1
+	fi
+}
+
+check_archive_no_example_extensions() {
+	local archive="$1"
+	local listing
+	if [[ "$archive" == *.zip ]]; then
+		listing="$(unzip -Z1 "$archive")"
+	else
+		listing="$(tar -tzf "$archive")"
+	fi
+	if grep -qE '(^|/)(DnSpy\.Extension\.Examples[^/]*|Examples)(/|$)' <<<"$listing"; then
+		echo "error: example extension output found in release archive: $archive" >&2
+		exit 1
+	fi
+}
+
 for rid in linux-x64 win-x64; do
 	for variant in framework-dependent self-contained; do
 		build_args=(--configuration "$CONFIGURATION" --runtime "$rid" --no-tests)
@@ -67,6 +91,7 @@ for rid in linux-x64 win-x64; do
 		./build.sh "${build_args[@]}"
 
 		PUBLISHED="$ROOT/artifacts/dnspy"
+		check_no_example_extensions "$PUBLISHED"
 		BASE="dnSpy-Next-${VERSION}-${rid}-${variant}"
 		if [[ "$rid" == linux* ]]; then
 			[[ -x "$PUBLISHED/dnSpy" && -x "$PUBLISHED/dnspy-cli" ]] || {
@@ -95,8 +120,10 @@ for rid in linux-x64 win-x64; do
 		cp -a "$PUBLISHED" "$WORK/$BASE"
 		if [[ "$rid" == win* ]]; then
 			(cd "$WORK" && zip -qr "$OUT/$BASE.zip" "$BASE")
+			check_archive_no_example_extensions "$OUT/$BASE.zip"
 		else
 			tar -C "$WORK" -czf "$OUT/$BASE.tar.gz" "$BASE"
+			check_archive_no_example_extensions "$OUT/$BASE.tar.gz"
 		fi
 		rm -rf "$WORK/$BASE"
 	done

@@ -309,7 +309,7 @@ public sealed class DebugCodeMappingService
 			return new DebugDocumentMap(
 				document,
 				Array.Empty<DebugMappingEntry>(),
-				$"No debug source mapping for {document.DisplayLanguage} documents.",
+				string.Format(Localization.T("No debug source mapping for {0} documents."), document.DisplayLanguage),
 				isSupported: false);
 		}
 		try
@@ -323,7 +323,7 @@ public sealed class DebugCodeMappingService
 			return new DebugDocumentMap(
 				document,
 				Array.Empty<DebugMappingEntry>(),
-				$"Could not build source map: {ex.Message}",
+				string.Format(Localization.T("Could not build source map: {0}"), ex.Message),
 				isSupported: true);
 		}
 	}
@@ -389,7 +389,7 @@ public sealed class DebugCodeMappingService
 			return new DebugDocumentMap(
 				document,
 				Array.Empty<DebugMappingEntry>(),
-				$"No portable PDB found for {Path.GetFileName(assembly.Path)}; source breakpoints are unavailable.");
+				string.Format(Localization.T("No portable PDB found for {0}; source breakpoints are unavailable."), Path.GetFileName(assembly.Path)));
 		}
 
 		using var pdb = PortablePdbSymbols.TryOpen(pdbPath);
@@ -398,7 +398,7 @@ public sealed class DebugCodeMappingService
 			return new DebugDocumentMap(
 				document,
 				Array.Empty<DebugMappingEntry>(),
-				$"Could not read portable PDB '{Path.GetFileName(pdbPath)}'; source breakpoints are unavailable.");
+				string.Format(Localization.T("Could not read portable PDB '{0}'; source breakpoints are unavailable."), Path.GetFileName(pdbPath)));
 		}
 
 		var pointsByFunction = decompiler.CreateSequencePoints(tree);
@@ -501,8 +501,8 @@ public sealed class DebugCodeMappingService
 		});
 
 		string status = entries.Count > 0
-			? $"{entries.Count} source-mapped statement(s)"
-			: "No source-mapped statements (the method has no PDB sequence points).";
+			? string.Format(Localization.T("{0} source-mapped statement(s)"), entries.Count)
+			: Localization.T("No source-mapped statements (the method has no PDB sequence points).");
 		return new DebugDocumentMap(document, entries, status);
 	}
 
@@ -586,7 +586,7 @@ public sealed class DebugCodeMappingService
 			return new DebugDocumentMap(
 				document,
 				Array.Empty<DebugMappingEntry>(),
-				$"No portable PDB found for {Path.GetFileName(assembly.Path)}; source breakpoints are unavailable.");
+				string.Format(Localization.T("No portable PDB found for {0}; source breakpoints are unavailable."), Path.GetFileName(assembly.Path)));
 		}
 		using var pdb = PortablePdbSymbols.TryOpen(pdbPath);
 		if (pdb is null)
@@ -594,7 +594,7 @@ public sealed class DebugCodeMappingService
 			return new DebugDocumentMap(
 				document,
 				Array.Empty<DebugMappingEntry>(),
-				$"Could not read portable PDB '{Path.GetFileName(pdbPath)}'; source breakpoints are unavailable.");
+				string.Format(Localization.T("Could not read portable PDB '{0}'; source breakpoints are unavailable."), Path.GetFileName(pdbPath)));
 		}
 
 		string assemblyDirectory = Path.GetDirectoryName(assembly.Path) ?? "";
@@ -663,8 +663,8 @@ public sealed class DebugCodeMappingService
 		}
 
 		string status = entries.Count > 0
-			? $"{entries.Count} source-mapped IL instruction(s)"
-			: "No source-mapped IL instructions (metadata tokens are hidden or the method has no PDB sequence points).";
+			? string.Format(Localization.T("{0} source-mapped IL instruction(s)"), entries.Count)
+			: Localization.T("No source-mapped IL instructions (metadata tokens are hidden or the method has no PDB sequence points).");
 		return new DebugDocumentMap(document, entries, status);
 	}
 

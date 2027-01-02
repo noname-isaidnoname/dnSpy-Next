@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using DnSpy.Core.Text;
 using Avalonia.Controls;
+using DnSpy.App.Services;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
@@ -52,23 +53,23 @@ public partial class EditCodeWindow : Window
 
     private EditableCodeView ActiveEditor => _activeEditor ?? Editor;
 
-    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, int typeToken, int? memberToken = null, bool addMembersOnly = false, int memberLineOffset = 0)
-        : this(new EditCodeWindowViewModel(main, assembly, typeToken, memberToken, addMembersOnly, memberLineOffset))
+    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, int typeToken, int? memberToken = null, bool addMembersOnly = false, int memberLineOffset = 0, DecompilerLanguage language = DecompilerLanguage.CSharp)
+        : this(new EditCodeWindowViewModel(main, assembly, typeToken, memberToken, addMembersOnly, memberLineOffset, language))
     {
     }
 
-    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, string @namespace, string? suggestedName = null)
-        : this(new EditCodeWindowViewModel(main, assembly, @namespace, suggestedName))
+    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, string @namespace, string? suggestedName = null, DecompilerLanguage language = DecompilerLanguage.CSharp)
+        : this(new EditCodeWindowViewModel(main, assembly, @namespace, suggestedName, language))
     {
     }
 
-    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, NewTypeOptions options)
-        : this(new EditCodeWindowViewModel(main, assembly, options))
+    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, NewTypeOptions options, DecompilerLanguage language = DecompilerLanguage.CSharp)
+        : this(new EditCodeWindowViewModel(main, assembly, options, language))
     {
     }
 
-    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, CompilationKind kind)
-        : this(new EditCodeWindowViewModel(main, assembly, kind))
+    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, CompilationKind kind, DecompilerLanguage language = DecompilerLanguage.CSharp)
+        : this(new EditCodeWindowViewModel(main, assembly, kind, language))
     {
     }
 
@@ -104,7 +105,7 @@ public partial class EditCodeWindow : Window
         get
         {
             var p = ActiveEditor.GetCaretPosition();
-            return $"Ln {p.Line}, Col {p.Column}";
+            return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Ln {0}, Col {1}"), p.Line, p.Column);
         }
     }
 
@@ -271,7 +272,7 @@ public partial class EditCodeWindow : Window
             return existing;
         var view = new EditableCodeView
         {
-            Language = CodeLanguage.CSharp,
+            Language = ViewModel.EditorCodeLanguage,
             Text = document.Text,
         };
         CopyEditorSettings(ActiveEditor, view);
@@ -301,6 +302,20 @@ public partial class EditCodeWindow : Window
         target.UseVirtualSpace = source.UseVirtualSpace;
         target.HorizontalScrollBarVisibility = source.HorizontalScrollBarVisibility;
         target.VerticalScrollBarVisibility = source.VerticalScrollBarVisibility;
+        target.BlockStructureLineKind = source.BlockStructureLineKind;
+        target.SelectionMargin = source.SelectionMargin;
+        target.HighlightReferences = source.HighlightReferences;
+        target.DisplayUrlsAsHyperlinks = source.DisplayUrlsAsHyperlinks;
+        target.WordWrapVisualGlyphs = source.WordWrapVisualGlyphs;
+        target.HighlightRelatedKeywords = source.HighlightRelatedKeywords;
+        target.BraceMatching = source.BraceMatching;
+        target.ShowBlockStructure = source.ShowBlockStructure;
+        target.CompressEmptyOrWhitespaceLines = source.CompressEmptyOrWhitespaceLines;
+        target.CompressNonLetterLines = source.CompressNonLetterLines;
+        target.MinimumLineSpacing = source.MinimumLineSpacing;
+        target.GlyphMargin = source.GlyphMargin;
+        target.CutOrCopyBlankLineIfNoSelection = source.CutOrCopyBlankLineIfNoSelection;
+        target.ForceClearTypeIfNeeded = source.ForceClearTypeIfNeeded;
         target.IsReadOnly = source.IsReadOnly;
     }
 
@@ -360,6 +375,20 @@ public partial class EditCodeWindow : Window
         view.UseVirtualSpace = ViewModel.UseVirtualSpace;
         view.HorizontalScrollBarVisibility = ViewModel.HorizontalScrollBarVisibility;
         view.VerticalScrollBarVisibility = ViewModel.VerticalScrollBarVisibility;
+        view.BlockStructureLineKind = ViewModel.BlockStructureLineKind;
+        view.SelectionMargin = ViewModel.SelectionMargin;
+        view.HighlightReferences = ViewModel.HighlightReferences;
+        view.DisplayUrlsAsHyperlinks = ViewModel.DisplayUrlsAsHyperlinks;
+        view.WordWrapVisualGlyphs = ViewModel.WordWrapVisualGlyphs;
+        view.HighlightRelatedKeywords = ViewModel.HighlightRelatedKeywords;
+        view.BraceMatching = ViewModel.BraceMatching;
+        view.ShowBlockStructure = ViewModel.ShowBlockStructure;
+        view.CompressEmptyOrWhitespaceLines = ViewModel.CompressEmptyOrWhitespaceLines;
+        view.CompressNonLetterLines = ViewModel.CompressNonLetterLines;
+        view.MinimumLineSpacing = ViewModel.MinimumLineSpacing;
+        view.GlyphMargin = ViewModel.GlyphMargin;
+        view.CutOrCopyBlankLineIfNoSelection = ViewModel.CutOrCopyBlankLineIfNoSelection;
+        view.ForceClearTypeIfNeeded = ViewModel.ForceClearTypeIfNeeded;
         view.IsReadOnly = ViewModel.IsCompiling;
     }
 
@@ -485,7 +514,14 @@ public partial class EditCodeWindow : Window
             nameof(EditCodeWindowViewModel.EnableHyperlinks) or nameof(EditCodeWindowViewModel.MouseWheelZoomEnabled) or
             nameof(EditCodeWindowViewModel.ShowZoomControl) or nameof(EditCodeWindowViewModel.LineSeparators) or
             nameof(EditCodeWindowViewModel.UseVirtualSpace) or nameof(EditCodeWindowViewModel.HorizontalScrollBarVisibility) or
-            nameof(EditCodeWindowViewModel.VerticalScrollBarVisibility) or nameof(EditCodeWindowViewModel.IsCompiling))
+            nameof(EditCodeWindowViewModel.VerticalScrollBarVisibility) or nameof(EditCodeWindowViewModel.BlockStructureLineKind) or
+            nameof(EditCodeWindowViewModel.SelectionMargin) or nameof(EditCodeWindowViewModel.HighlightReferences) or
+            nameof(EditCodeWindowViewModel.DisplayUrlsAsHyperlinks) or nameof(EditCodeWindowViewModel.WordWrapVisualGlyphs) or
+            nameof(EditCodeWindowViewModel.HighlightRelatedKeywords) or nameof(EditCodeWindowViewModel.BraceMatching) or
+            nameof(EditCodeWindowViewModel.ShowBlockStructure) or nameof(EditCodeWindowViewModel.CompressEmptyOrWhitespaceLines) or
+            nameof(EditCodeWindowViewModel.CompressNonLetterLines) or nameof(EditCodeWindowViewModel.MinimumLineSpacing) or
+            nameof(EditCodeWindowViewModel.GlyphMargin) or nameof(EditCodeWindowViewModel.CutOrCopyBlankLineIfNoSelection) or
+            nameof(EditCodeWindowViewModel.ForceClearTypeIfNeeded) or nameof(EditCodeWindowViewModel.IsCompiling))
         {
             if (_uiReady && !_isClosed)
                 ApplyViewBindingOverrides(ActiveEditor);
@@ -922,7 +958,7 @@ public partial class EditCodeWindow : Window
         if (_findMatches.Count == 0)
         {
             _findMatchIndex = -1;
-            ViewModel.FindStatus = "No results";
+            ViewModel.FindStatus = Localization.T("No results");
             return;
         }
         if (selectFirst || _findMatchIndex < 0 || _findMatchIndex >= _findMatches.Count)
@@ -950,12 +986,12 @@ public partial class EditCodeWindow : Window
         }
         if (_findMatches.Count == 0)
         {
-            ViewModel.FindStatus = "No results";
+            ViewModel.FindStatus = Localization.T("No results");
             return;
         }
-        var status = $"{Math.Max(0, _findMatchIndex) + 1} of {_findMatches.Count}";
+        var status = string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} of {1}"), Math.Max(0, _findMatchIndex) + 1, _findMatches.Count);
         if (ViewModel.IsIncrementalSearchActive && _incrementalWrapped)
-            status += _incrementalForward ? " (wrapped to start)" : " (wrapped to end)";
+            status += _incrementalForward ? Localization.T(" (wrapped to start)") : Localization.T(" (wrapped to end)");
         ViewModel.FindStatus = status;
     }
 
@@ -1001,7 +1037,7 @@ public partial class EditCodeWindow : Window
         if (_findMatches.Count == 0)
         {
             _findMatchIndex = -1;
-            ViewModel.FindStatus = "No results";
+            ViewModel.FindStatus = Localization.T("No results");
             return true;
         }
         int next = 0;
@@ -1200,7 +1236,7 @@ public partial class EditCodeWindow : Window
         if (_findMatches.Count == 0)
         {
             _findMatchIndex = -1;
-            ViewModel.FindStatus = "No results";
+            ViewModel.FindStatus = Localization.T("No results");
             return;
         }
         _incrementalWrapped = false;

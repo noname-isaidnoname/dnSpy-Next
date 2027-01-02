@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using DnSpy.App.Services;
 using DnSpy.Core;
 using dnlib.DotNet;
 using dnlib.DotNet.Resources;
@@ -156,14 +157,14 @@ public sealed class ResourceElementRowViewModel : ObservableObject
 			if (ImageListStreamerCodec.TryParse(bytes, out var doc, out var error) && doc is not null)
 				_imageListDocument = doc;
 			else
-				_serializedParseError = error ?? "ImageListStreamer payload could not be parsed.";
+				_serializedParseError = error ?? Localization.T("ImageListStreamer payload could not be parsed.");
 		}
 		else if (SerializedImageUtilities.IsSerializedImageType(_serializedTypeName))
 		{
 			if (SerializedImageUtilities.TryParse(bytes, _serializedTypeName, out var info, out var error) && info is not null)
 				_serializedImageInfo = info;
 			else
-				_serializedParseError = error ?? "Serialized image payload could not be parsed.";
+				_serializedParseError = error ?? Localization.T("Serialized image payload could not be parsed.");
 		}
 	}
 
@@ -172,7 +173,7 @@ public sealed class ResourceElementRowViewModel : ObservableObject
 		error = null;
 		if (!IsSerializedImage)
 		{
-			error = "The selected element is not a serialized System.Drawing image.";
+			error = Localization.T("The selected element is not a serialized System.Drawing image.");
 			return false;
 		}
 		var current = _serializedImageInfo?.Wrapper.ToBytes() ?? Options.Data ?? Array.Empty<byte>();
@@ -194,7 +195,7 @@ public sealed class ResourceElementRowViewModel : ObservableObject
 		error = null;
 		if (_imageListDocument is null)
 		{
-			error = _serializedParseError ?? "ImageListStreamer payload could not be parsed.";
+			error = _serializedParseError ?? Localization.T("ImageListStreamer payload could not be parsed.");
 			return false;
 		}
 		try
@@ -224,7 +225,7 @@ public sealed class ResourceElementRowViewModel : ObservableObject
 		error = null;
 		if (_imageListDocument is null)
 		{
-			error = _serializedParseError ?? "ImageListStreamer payload could not be parsed.";
+			error = _serializedParseError ?? Localization.T("ImageListStreamer payload could not be parsed.");
 			return false;
 		}
 		try
@@ -252,7 +253,7 @@ public sealed class ResourceElementRowViewModel : ObservableObject
 		error = null;
 		if (_imageListDocument is null)
 		{
-			error = _serializedParseError ?? "ImageListStreamer payload could not be parsed.";
+			error = _serializedParseError ?? Localization.T("ImageListStreamer payload could not be parsed.");
 			return false;
 		}
 		try
@@ -381,7 +382,7 @@ public sealed class ResourceElementRowViewModel : ObservableObject
 				}
 				if (string.IsNullOrWhiteSpace(SerializedTypeName))
 				{
-					error = "Serialized type name is required.";
+					error = Localization.T("Serialized type name is required.");
 					ValidationError = error;
 					return false;
 				}
@@ -417,7 +418,7 @@ public sealed class ResourceElementRowViewModel : ObservableObject
 			{
 				if (!Uri.IsHexDigit(ch))
 				{
-					error = $"Invalid hexadecimal data near '{token}'.";
+					error = string.Format(Localization.T("Invalid hexadecimal data near '{0}'."), token);
 					return false;
 				}
 				clean.Append(ch);
@@ -425,7 +426,7 @@ public sealed class ResourceElementRowViewModel : ObservableObject
 		}
 		if (clean.Length % 2 != 0)
 		{
-			error = "Hexadecimal data must contain an even number of digits.";
+			error = Localization.T("Hexadecimal data must contain an even number of digits.");
 			return false;
 		}
 		bytes = Convert.FromHexString(clean.ToString());
@@ -447,9 +448,10 @@ public sealed class ResourceElementEditorViewModel : ObservableObject
 	private byte[]? _rawFallbackData;
 	private string? _rawFallbackReason;
 
-	public ResourceElementEditorViewModel(LoadedAssembly assembly, string? resourceName = null, string? newResourceName = null)
+	public ResourceElementEditorViewModel(LoadedAssembly assembly, string? resourceName = null, string? newResourceName = null, ModuleDef? targetModule = null)
 	{
 		Assembly = assembly ?? throw new ArgumentNullException(nameof(assembly));
+		TargetModule = targetModule ?? FindOwningModule(assembly, resourceName) ?? assembly.Module;
 		ExistingResourceName = resourceName;
 		_resourceName = newResourceName ?? resourceName ?? "my.resources";
 		TypeNames = Enum.GetNames<ResourceElementType>();
@@ -464,6 +466,8 @@ public sealed class ResourceElementEditorViewModel : ObservableObject
 	}
 
 	public LoadedAssembly Assembly { get; }
+	/// <summary>Module that owns the resource being edited (manifest module or an additional netmodule).</summary>
+	public ModuleDef TargetModule { get; }
 	public string? ExistingResourceName { get; }
 	public IReadOnlyList<string> TypeNames { get; }
 	public IReadOnlyList<string> SerializationFormatNames { get; }
@@ -508,14 +512,23 @@ public sealed class ResourceElementEditorViewModel : ObservableObject
 	public string? Error { get => _error; set { if (SetProperty(ref _error, value)) OnPropertyChanged(nameof(HasError)); } }
 	public bool HasError => !string.IsNullOrEmpty(_error);
 
+	private static ModuleDef? FindOwningModule(LoadedAssembly assembly, string? resourceName)
+	{
+		if (string.IsNullOrEmpty(resourceName))
+			return null;
+		return assembly.Modules.FirstOrDefault(m => m.Resources.Any(r => string.Equals(r.Name?.String, resourceName, StringComparison.Ordinal)))
+			?? assembly.Modules.FirstOrDefault(m => m.Resources.Any(r => string.Equals(r.Name?.String, resourceName, StringComparison.OrdinalIgnoreCase)));
+	}
+
 	private void LoadExisting(string resourceName)
 	{
-		var read = MetadataEditor.ReadResourceElements(Assembly, resourceName);
+		var read = MetadataEditor.ReadResourceElements(Assembly, resourceName, TargetModule);
 		if (!read.Success)
 		{
 			_rawFallback = true;
-			_rawFallbackReason = read.Error ?? "The resource is not a valid .resources container.";
-			var resource = Assembly.Module.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, resourceName, StringComparison.Ordinal));
+			_rawFallbackReason = read.Error ?? Localization.T("The resource is not a valid .resources container.");
+			var resource = TargetModule.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, resourceName, StringComparison.Ordinal))
+				?? TargetModule.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, resourceName, StringComparison.OrdinalIgnoreCase));
 			if (resource is EmbeddedResource embedded)
 				_rawFallbackData = embedded.CreateReader().ToArray();
 			return;
@@ -688,7 +701,7 @@ public sealed class ResourceElementEditorViewModel : ObservableObject
 	{
 		if (!File.Exists(path))
 		{
-			Error = $"File not found: {path}";
+			Error = string.Format(Localization.T("File not found: {0}"), path);
 			return false;
 		}
 		byte[] data;
@@ -711,21 +724,21 @@ public sealed class ResourceElementEditorViewModel : ObservableObject
 
 	public async Task<bool> ReplaceSelectedImageListFrameAsync(int index, string path)
 	{
-		if (!File.Exists(path)) { Error = $"File not found: {path}"; return false; }
+		if (!File.Exists(path)) { Error = string.Format(Localization.T("File not found: {0}"), path); return false; }
 		try { return ReplaceSelectedImageListFrame(index, await File.ReadAllBytesAsync(path)); }
 		catch (Exception ex) { Error = ex.Message; return false; }
 	}
 
 	public async Task<bool> AddSelectedImageListFrameAsync(string path)
 	{
-		if (!File.Exists(path)) { Error = $"File not found: {path}"; return false; }
+		if (!File.Exists(path)) { Error = string.Format(Localization.T("File not found: {0}"), path); return false; }
 		try { return AddSelectedImageListFrame(await File.ReadAllBytesAsync(path)); }
 		catch (Exception ex) { Error = ex.Message; return false; }
 	}
 
 	public async Task<bool> ReplaceSelectedSerializedImageAsync(string path)
 	{
-		if (!File.Exists(path)) { Error = $"File not found: {path}"; return false; }
+		if (!File.Exists(path)) { Error = string.Format(Localization.T("File not found: {0}"), path); return false; }
 		try { return ReplaceSelectedSerializedImage(await File.ReadAllBytesAsync(path)); }
 		catch (Exception ex) { Error = ex.Message; return false; }
 	}
@@ -749,9 +762,9 @@ public sealed class ResourceElementEditorViewModel : ObservableObject
 		foreach (var row in Elements)
 		{
 			if (!row.TryCommit(out var error))
-				errors.Add($"{row.Name}: {error}");
+				errors.Add(string.Format(Localization.T("{0}: {1}"), row.Name, error));
 			else if (!names.Add(row.Options.Name))
-				errors.Add($"Duplicate element name '{row.Options.Name}'.");
+				errors.Add(string.Format(Localization.T("Duplicate element name '{0}'."), row.Options.Name));
 		}
 		if (errors.Count > 0)
 		{
@@ -766,22 +779,22 @@ public sealed class ResourceElementEditorViewModel : ObservableObject
 	public MetadataEditResult Save()
 	{
 		if (IsRawFallback)
-			return MetadataEditResult.Fail(RawFallbackReason ?? "The resource cannot be parsed as .resources.");
+			return MetadataEditResult.Fail(RawFallbackReason ?? Localization.T("The resource cannot be parsed as .resources."));
 		if (!CommitSelected())
-			return MetadataEditResult.Fail(Error ?? "Invalid resource elements.");
+			return MetadataEditResult.Fail(Error ?? Localization.T("Invalid resource elements."));
 		var name = string.IsNullOrWhiteSpace(ResourceName) ? "my.resources" : ResourceName.Trim();
 		if (!name.EndsWith(".resources", StringComparison.OrdinalIgnoreCase))
 			name += ".resources";
 		if (ExistingResourceName is not null)
 		{
-			var result = _editor.SetResourceElements(Assembly, ExistingResourceName, Elements.Select(e => e.Options).ToList());
+			var result = _editor.SetResourceElements(Assembly, ExistingResourceName, Elements.Select(e => e.Options).ToList(), TargetModule);
 			if (!result.Success)
 				Error = result.Error;
 			return result;
 		}
-		if (Assembly.Module.Resources.Any(r => string.Equals(r.Name?.String, name, StringComparison.Ordinal)))
+		if (TargetModule.Resources.Any(r => string.Equals(r.Name?.String, name, StringComparison.Ordinal)))
 		{
-			Error = $"A resource named '{name}' already exists.";
+			Error = string.Format(Localization.T("A resource named '{0}' already exists."), name);
 			return MetadataEditResult.Fail(Error);
 		}
 		var create = _editor.CreateResource(Assembly, new ResourceOptions
@@ -790,7 +803,7 @@ public sealed class ResourceElementEditorViewModel : ObservableObject
 			Name = name,
 			Attributes = ManifestResourceAttributes.Public,
 			Elements = Elements.Select(e => e.Options).ToList(),
-		});
+		}, TargetModule);
 		if (!create.Success)
 			Error = create.Error;
 		return create;

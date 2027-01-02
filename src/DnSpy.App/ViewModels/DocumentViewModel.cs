@@ -77,7 +77,7 @@ public static class DecompilerLanguageUi
     public static string ToDisplayName(this DecompilerLanguage language) => language switch
     {
         DecompilerLanguage.IL => "IL",
-        DecompilerLanguage.Mixed => "IL with C#",
+        DecompilerLanguage.Mixed => Localization.T("IL with C#"),
         DecompilerLanguage.VisualBasic => "VB",
         _ => "C#",
     };
@@ -289,11 +289,37 @@ public sealed class CodeDocumentViewModel : ObservableObject
     public int SelectionAnchorColumn { get; set; }
 
     /// <summary>Binary payload for <see cref="CodeDocumentKind.Hex"/> documents (owned by the document).</summary>
-    public HexDocument? HexDocument { get; init; }
-    /// <summary>PE/metadata structure map for hex documents (tooltips/references).</summary>
-    public HexStructureMap? StructureMap { get; set; }
+    private HexDocument? _hexDocument;
+    public HexDocument? HexDocument
+    {
+        get => _hexDocument;
+        init
+        {
+            _hexDocument = value;
+            if (value is not null)
+                value.DirtyChanged += (_, _) => IsModified = value.IsDirty;
+        }
+    }
+    private HexStructureMap? _structureMap;
+    /// <summary>PE/metadata structure map for hex documents (tooltips/references). Built lazily so memory-mapped hex files stay unmaterialized until needed.</summary>
+    public HexStructureMap? StructureMap
+    {
+        get
+        {
+            if (_structureMap is null && HexDocument is { } hex)
+                _structureMap = HexStructureMap.TryBuild(Assembly, hex.Bytes);
+            return _structureMap;
+        }
+        set => _structureMap = value;
+    }
+    /// <summary>The structure map without forcing it to build (keeps memory-mapped files unmaterialized on view attach).</summary>
+    public HexStructureMap? StructureMapIfBuilt => _structureMap;
     /// <summary>Pending byte offset to reveal in a hex document when its view is attached.</summary>
     public long? PendingHexOffset { get; set; }
+    /// <summary>Current hex view selection snapshot (updated by CodeDocumentView for save-selection).</summary>
+    public byte[]? HexSelectionBytes { get; set; }
+    public long HexSelectionStart { get; set; }
+    public long HexSelectionEnd { get; set; }
 
     /// <summary>BAML document metadata: container resource name, BAML entry name and raw bytes.</summary>
     public string? BamlResourceName { get; init; }
@@ -305,7 +331,15 @@ public sealed class CodeDocumentViewModel : ObservableObject
     public bool BamlDisassemble
     {
         get => _bamlDisassemble;
-        set => SetProperty(ref _bamlDisassemble, value);
+        set
+        {
+            if (SetProperty(ref _bamlDisassemble, value))
+            {
+                OnPropertyChanged(nameof(DisassembleBaml));
+                OnPropertyChanged(nameof(CodeLanguage));
+                OnPropertyChanged(nameof(DisplayLanguage));
+            }
+        }
     }
     public bool DisassembleBaml
     {
@@ -318,7 +352,13 @@ public sealed class CodeDocumentViewModel : ObservableObject
     public IReadOnlyList<string>? BamlReferencedAssemblies { get; init; }
 
     public bool IsHex => Kind == CodeDocumentKind.Hex;
-    public bool IsCodeViewVisible => !IsEditableIl && Kind != CodeDocumentKind.Hex;
+    public bool IsCodeViewVisible => !IsEditableIl && Kind != CodeDocumentKind.Hex && !HasResourcePreviewImages;
+    /// <summary>Decoded images shown in the resource preview (raw images, serialized images or ImageListStreamer frames).</summary>
+    public IReadOnlyList<Bitmap> ResourcePreviewImages { get; init; } = Array.Empty<Bitmap>();
+    public bool HasResourcePreviewImages => Kind == CodeDocumentKind.Resource && ResourcePreviewImages.Count > 0;
+    public bool CanInlineSaveResource => Kind is CodeDocumentKind.Resource or CodeDocumentKind.Baml && Node is not null;
+    public string ResourcePreviewSummary { get; init; } = string.Empty;
+    public bool HasResourcePreviewSummary => !string.IsNullOrEmpty(ResourcePreviewSummary);
 
     /// <summary>
     /// Word wrap setting for the read-only viewer (default on, baseline behavior). Bound two-way to
@@ -404,18 +444,18 @@ public sealed class CodeDocumentViewModel : ObservableObject
         _ => null,
     };
 
-    public CodeLanguage CodeLanguage => Kind.ToCodeLanguage();
+    public CodeLanguage CodeLanguage => Kind == CodeDocumentKind.Baml && BamlDisassemble ? DnSpy.Core.Text.CodeLanguage.Text : Kind.ToCodeLanguage();
 
     public string DisplayLanguage => Kind switch
     {
         CodeDocumentKind.CSharp => "C#",
         CodeDocumentKind.IL => "IL",
-        CodeDocumentKind.Mixed => "IL with C#",
+        CodeDocumentKind.Mixed => Localization.T("IL with C#"),
         CodeDocumentKind.VisualBasic => "VB",
-        CodeDocumentKind.Baml => "XAML",
-        CodeDocumentKind.Metadata => "Metadata",
-        CodeDocumentKind.Hex => "Hex",
-        _ => "Text",
+        CodeDocumentKind.Baml => BamlDisassemble ? Localization.T("Disassembly") : "XAML",
+        CodeDocumentKind.Metadata => Localization.T("Metadata"),
+        CodeDocumentKind.Hex => Localization.T("Hex"),
+        _ => Localization.T("Text"),
     };
 
     public bool CanSwitchLanguage => EntityToken != 0 && Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic or CodeDocumentKind.Mixed;
@@ -435,14 +475,14 @@ public sealed class CodeDocumentViewModel : ObservableObject
         get
         {
             if (IsError)
-                return $"Error: {Error}";
+                return string.Format(Localization.T("Error: {0}"), Error);
             return Kind switch
             {
-                CodeDocumentKind.Metadata => $"{LineCount:N0} lines  ·  PE / metadata overview",
-                CodeDocumentKind.Baml => $"{LineCount:N0} lines  ·  BAML decompiled to XAML",
-                CodeDocumentKind.Resource => $"{LineCount:N0} lines  ·  Resource preview",
-                CodeDocumentKind.Hex => $"{(HexDocument?.ByteCount ?? 0):N0} bytes  ·  Hex view",
-                _ => $"Decompiled in {Elapsed.TotalMilliseconds:0} ms  ·  {LineCount:N0} lines",
+                CodeDocumentKind.Metadata => string.Format(Localization.T("{0:N0} lines  ·  PE / metadata overview"), LineCount),
+                CodeDocumentKind.Baml => string.Format(Localization.T("{0:N0} lines  ·  BAML decompiled to XAML"), LineCount),
+                CodeDocumentKind.Resource => string.Format(Localization.T("{0:N0} lines  ·  Resource preview"), LineCount),
+                CodeDocumentKind.Hex => string.Format(Localization.T("{0:N0} bytes  ·  Hex view"), HexDocument?.ByteCount ?? 0),
+                _ => string.Format(Localization.T("Decompiled in {0:0} ms  ·  {1:N0} lines"), Elapsed.TotalMilliseconds, LineCount),
             };
         }
     }
@@ -626,10 +666,10 @@ public sealed class CodeDocumentViewModel : ObservableObject
             if (string.IsNullOrEmpty(FindQuery))
                 return "";
             if (Matches.Count == 0)
-                return "No results";
-            var status = $"{Math.Max(0, ActiveMatchIndex) + 1} of {Matches.Count}";
+                return Localization.T("No results");
+            var status = string.Format(Localization.T("{0} of {1}"), Math.Max(0, ActiveMatchIndex) + 1, Matches.Count);
             if (_isIncrementalSearchActive && _incrementalWrapped)
-                status += _incrementalForward ? " (wrapped to start)" : " (wrapped to end)";
+                status += _incrementalForward ? Localization.T(" (wrapped to start)") : Localization.T(" (wrapped to end)");
             return status;
         }
     }

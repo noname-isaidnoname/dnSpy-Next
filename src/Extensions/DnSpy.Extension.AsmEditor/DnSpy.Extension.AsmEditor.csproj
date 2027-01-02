@@ -19,6 +19,9 @@
     <DnSpyILAsmPackagePath>$(NuGetPackageRoot)$(DnSpyILAsmPackageFolder)/11.0.1/runtimes/$(DnSpyILAsmRid)/native/$(DnSpyILAsmFileName)</DnSpyILAsmPackagePath>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="DnSpy.Extensions.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\DnSpy.Core\DnSpy.Core.csproj" />
     <ProjectReference Include="..\..\DnSpy.Extensions.Abstractions\DnSpy.Extensions.Abstractions.csproj" />
   </ItemGroup>

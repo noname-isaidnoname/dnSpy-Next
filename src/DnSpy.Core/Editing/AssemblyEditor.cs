@@ -247,9 +247,7 @@ public sealed class AssemblyEditor
             throw new IOException($"Failed to save assembly to '{fullPath}': {ex.Message}", ex);
         }
 
-        assembly.IsDirty = false;
-        if (string.Equals(fullPath, Path.GetFullPath(assembly.Path), StringComparison.OrdinalIgnoreCase))
-            assembly.ClearInMemoryEdits();
+        assembly.MarkSaved(fullPath);
     }
 
     private static RenameResult RenameType(AssemblyTreeNode node, string newName)

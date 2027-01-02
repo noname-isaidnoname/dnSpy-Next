@@ -5,6 +5,19 @@
              x:Class="DnSpy.App.Views.CodeDocumentView"
              x:DataType="vm:CodeDocumentViewModel">
     <Grid RowDefinitions="Auto,Auto,*,Auto" Background="{DynamicResource CodeBackgroundBrush}">
+        <!-- Resource preview inline Save button (baseline ResourceNode/ResourceElementNode Save button) -->
+        <Border Grid.Row="0"
+                IsVisible="{Binding CanInlineSaveResource}"
+                Background="{DynamicResource PanelAltBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}"
+                BorderThickness="0,0,0,1"
+                Padding="8,4">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="InlineSaveResourceButton" Classes="accent" Content="{DynamicResource SaveResourceButton}" MinHeight="24" Padding="10,2" FontSize="11.5"
+                        Click="ResourceSave_Click" />
+                <TextBlock Text="{Binding ResourcePreviewSummary}" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+            </StackPanel>
+        </Border>
         <!-- AsmEditor editable IL toolbar -->
         <Border Grid.Row="0"
                 IsVisible="{Binding IsEditableIl}"
@@ -30,26 +43,53 @@
                 BorderBrush="{DynamicResource BorderBrushX}"
                 BorderThickness="0,0,0,1" Padding="8,5">
             <StackPanel Orientation="Vertical" Spacing="4">
-                <Grid ColumnDefinitions="Auto,240,Auto,Auto,Auto,*" ColumnSpacing="6">
-                    <TextBlock Grid.Column="0" Text="{DynamicResource Loc_FindCommand2}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <TextBox Grid.Column="1" x:Name="HexSearchBox" PlaceholderText="{DynamicResource Loc_Recreated_0995}" MinHeight="26" Padding="6,2" KeyDown="HexSearchBox_KeyDown" />
-                    <Button Grid.Column="2" x:Name="HexSearchPrevButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0630}" ToolTip.Tip="{DynamicResource Loc_Recreated_0653}" Click="HexSearchPrev_Click" />
-                    <Button Grid.Column="3" x:Name="HexSearchNextButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0632}" ToolTip.Tip="{DynamicResource Loc_Recreated_0654}" Click="HexSearchNext_Click" />
-                    <Button Grid.Column="4" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0012}" ToolTip.Tip="{DynamicResource Loc_Recreated_0996}" Click="HexSearchClear_Click" />
-                    <TextBlock Grid.Column="5" x:Name="HexSearchStatus" Text="{Binding $parent[Window].DataContext.HexSearchStatus}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Grid ColumnDefinitions="Auto,Auto,240,Auto,Auto,Auto,Auto,*" ColumnSpacing="6">
+                    <Button Grid.Column="0" x:Name="HexToggleReplaceButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0645}" ToolTip.Tip="{DynamicResource Loc_Search_ToggleReplaceModeToolTip}" Click="HexToggleReplace_Click" />
+                    <TextBlock Grid.Column="1" Text="{DynamicResource Loc_FindCommand2}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox Grid.Column="2" x:Name="HexSearchBox" Text="{Binding $parent[Window].DataContext.HexSearchString, Mode=TwoWay}" PlaceholderText="{DynamicResource Loc_Recreated_0995}" MinHeight="26" Padding="6,2" KeyDown="HexSearchBox_KeyDown" />
+                    <Button Grid.Column="3" x:Name="HexSearchPrevButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0630}" ToolTip.Tip="{DynamicResource Loc_Recreated_0653}" Click="HexSearchPrev_Click" />
+                    <Button Grid.Column="4" x:Name="HexSearchNextButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0632}" ToolTip.Tip="{DynamicResource Loc_Recreated_0654}" Click="HexSearchNext_Click" />
+                    <Button Grid.Column="5" x:Name="HexSearchClearButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0012}" ToolTip.Tip="{DynamicResource Loc_Recreated_0996}" Click="HexSearchClear_Click" />
+                    <TextBlock Grid.Column="6" x:Name="HexSearchStatus" Text="{Binding $parent[Window].DataContext.HexSearchStatus}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                 </Grid>
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <TextBlock Text="{DynamicResource Loc_Recreated_0997}" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <ComboBox x:Name="HexBytesPerRowCombo" Width="66" MinHeight="24" ItemsSource="{Binding $parent[Window].DataContext.HexBytesPerRowItems}" SelectedIndex="{Binding $parent[Window].DataContext.HexBytesPerRowIndex, Mode=TwoWay}" />
+                <WrapPanel Orientation="Horizontal">
+                    <CheckBox x:Name="HexMatchCaseCheck" Content="{DynamicResource Loc_Search_MatchCaseToolTip}" IsChecked="{Binding $parent[Window].DataContext.HexSearchMatchCase, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Search_MatchCaseToolTip}" MinHeight="24" FontSize="11.5" />
+                    <CheckBox x:Name="HexBigEndianCheck" Content="{DynamicResource Loc_Search_BigEndianToolTip}" IsChecked="{Binding $parent[Window].DataContext.HexSearchBigEndian, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Search_BigEndianToolTip}" MinHeight="24" FontSize="11.5" Margin="8,0,0,0" />
+                    <ComboBox x:Name="HexDataKindCombo" Width="190" MinHeight="24" Margin="8,0,0,0"
+                              ItemsSource="{Binding $parent[Window].DataContext.HexSearchDataKindItems}"
+                              SelectedIndex="{Binding $parent[Window].DataContext.HexSearchDataKindIndex, Mode=TwoWay}" />
+                </WrapPanel>
+                <Grid ColumnDefinitions="Auto,240,Auto,Auto,Auto,*" ColumnSpacing="6"
+                      IsVisible="{Binding $parent[Window].DataContext.HexSearchReplaceMode}">
+                    <TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_0656}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox Grid.Column="1" x:Name="HexReplaceBox" Text="{Binding $parent[Window].DataContext.HexReplaceString, Mode=TwoWay}" PlaceholderText="{DynamicResource Loc_Recreated_0995}" MinHeight="26" Padding="6,2" KeyDown="HexReplaceBox_KeyDown" />
+                    <Button Grid.Column="2" x:Name="HexReplaceNextButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0859}" ToolTip.Tip="{DynamicResource Loc_Search_ReplaceNextToolTip}" Click="HexReplaceNext_Click" />
+                    <Button Grid.Column="3" x:Name="HexReplaceAllButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0860}" ToolTip.Tip="{DynamicResource Loc_Search_ReplaceAllToolTip}" Click="HexReplaceAll_Click" />
+                </Grid>
+                <WrapPanel Orientation="Horizontal">
+                    <TextBlock Text="{DynamicResource Loc_Recreated_0997}" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,6,0" />
+                    <ComboBox x:Name="HexBytesPerRowCombo" Width="112" MinHeight="24" ItemsSource="{Binding $parent[Window].DataContext.HexBytesPerRowItems}" SelectedIndex="{Binding $parent[Window].DataContext.HexBytesPerRowIndex, Mode=TwoWay}" />
+                    <CheckBox x:Name="HexShowOffsetCheck" IsChecked="{Binding $parent[Window].DataContext.HexShowOffset, Mode=TwoWay}" />
+                    <CheckBox x:Name="HexShowValuesCheck" IsChecked="{Binding $parent[Window].DataContext.HexShowValues, Mode=TwoWay}" />
                     <CheckBox x:Name="HexShowAsciiCheck" Content="{DynamicResource Loc_Recreated_0977}" IsChecked="{Binding $parent[Window].DataContext.HexShowAscii, Mode=TwoWay}" />
                     <CheckBox x:Name="HexLowerCaseCheck" Content="{DynamicResource Loc_Recreated_0998}" IsChecked="{Binding $parent[Window].DataContext.HexLowerCaseHex, Mode=TwoWay}" />
-                    <TextBlock Text="{DynamicResource Loc_Recreated_0999}" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <CheckBox x:Name="HexOffsetLowerCaseCheck" IsChecked="{Binding $parent[Window].DataContext.HexOffsetLowerCaseHex, Mode=TwoWay}" />
+                    <TextBlock Text="{DynamicResource Loc_Recreated_0999}" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="6,0,0,0" />
                     <ComboBox x:Name="HexGroupSizeCombo" Width="56" MinHeight="24" ItemsSource="{Binding $parent[Window].DataContext.HexGroupSizeItems}" SelectedIndex="{Binding $parent[Window].DataContext.HexGroupSizeIndex, Mode=TwoWay}" />
-                    <TextBlock Text="{DynamicResource Loc_HexEditorOffsetFormat}" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <ComboBox x:Name="HexOffsetFormatCombo" Width="78" MinHeight="24" ItemsSource="{Binding $parent[Window].DataContext.HexOffsetFormatItems}" SelectedIndex="{Binding $parent[Window].DataContext.HexOffsetFormatIndex, Mode=TwoWay}" />
-                    <TextBlock Text="{DynamicResource Loc_Recreated_0983}" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <ComboBox x:Name="HexValueFormatCombo" Width="78" MinHeight="24" ItemsSource="{Binding $parent[Window].DataContext.HexValueFormatItems}" SelectedIndex="{Binding $parent[Window].DataContext.HexValueFormatIndex, Mode=TwoWay}" />
-                </StackPanel>
+                    <TextBlock Text="{DynamicResource Loc_HexEditorOffsetFormat}" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="6,0,0,0" />
+                    <ComboBox x:Name="HexOffsetFormatCombo" Width="90" MinHeight="24" ItemsSource="{Binding $parent[Window].DataContext.HexOffsetFormatItems}" SelectedIndex="{Binding $parent[Window].DataContext.HexOffsetFormatIndex, Mode=TwoWay}" />
+                    <TextBlock Text="{DynamicResource Loc_Recreated_0983}" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="6,0,0,0" />
+                    <ComboBox x:Name="HexValueFormatCombo" Width="170" MinHeight="24" ItemsSource="{Binding $parent[Window].DataContext.HexValueFormatItems}" SelectedIndex="{Binding $parent[Window].DataContext.HexValueFormatIndex, Mode=TwoWay}" />
+                    <Button x:Name="HexGoToButton" Classes="toolbar" Content="{DynamicResource Loc_GoToOffsetCommand}" ToolTip.Tip="{DynamicResource Loc_ShortCutKeyCtrlG}" Click="HexGoToOffset_Click" Margin="6,0,0,0" />
+                    <Button x:Name="HexGoToMetadataButton" Classes="toolbar" Content="{DynamicResource Loc_GoToMetadataCommand}" ToolTip.Tip="{DynamicResource Loc_ShortCutKeyCtrlM}" Click="HexGoToMetadata_Click" />
+                    <Button x:Name="HexSelectButton" Classes="toolbar" Content="{DynamicResource Loc_HexEditorSelectCommand}" ToolTip.Tip="{DynamicResource Loc_ShortCutKeyCtrlL}" Click="HexSelectSpecial_Click" />
+                    <Button x:Name="HexMetadataTableButton" Classes="toolbar" Click="HexOpenMetadataTable_Click" />
+                    <Button x:Name="HexSaveSelectionButton" Classes="toolbar" Content="{DynamicResource Loc_HexEditorSaveSelectionCommand}" ToolTip.Tip="{DynamicResource Loc_ShortCutKeyCtrlAltS}" Click="HexSaveSelection_Click" />
+                    <Button x:Name="HexShowOnlyButton" Classes="toolbar" Content="{DynamicResource Loc_ShowOnlySelectedBytesCommand}" ToolTip.Tip="{DynamicResource Loc_ShortCutKeyCtrlD}" Click="HexShowOnly_Click" />
+                    <Button x:Name="HexShowAllButton" Classes="toolbar" Content="{DynamicResource Loc_ShowAllBytesCommand}" ToolTip.Tip="{DynamicResource Loc_ShortCutKeyCtrlShiftD}" Click="HexShowAll_Click" />
+                    <Button x:Name="HexRefreshButton" Classes="toolbar" Content="{DynamicResource Loc_Refresh}" ToolTip.Tip="{DynamicResource Loc_ShortCutKeyF5}" Click="HexRefresh_Click" />
+                    <Button x:Name="HexLocalSettingsButton" Classes="toolbar" Content="{DynamicResource Loc_HexEditorSettingsCommand}" Click="HexLocalSettings_Click" />
+                </WrapPanel>
             </StackPanel>
         </Border>
 
@@ -158,6 +198,11 @@
                     <MenuItem Click="AddClassMembersCSharp_Click" Tag="Recreated_0694" />
                     <MenuItem Click="AddClassCSharp_Click" Tag="Recreated_0695" />
                     <Separator />
+                    <MenuItem Click="EditMethodVB_Click" Tag="Recreated_1905" />
+                    <MenuItem Click="EditClassVB_Click" Tag="Recreated_1906" />
+                    <MenuItem Click="AddClassMembersVB_Click" Tag="Recreated_1907" />
+                    <MenuItem Click="AddClassVB_Click" Tag="Recreated_1908" />
+                    <Separator />
                     <MenuItem Click="OpenInNewTab_Click" Tag="Recreated_0863" />
                     <MenuItem Tag="Recreated_0964" Click="ShowInHex_Click" />
                     <MenuItem InputGesture="Alt+Enter" Click="EditType_Click" Tag="Recreated_0081" />
@@ -174,6 +219,7 @@
                     <MenuItem Click="CopyIlBytes_Click" Tag="Recreated_0116" />
                     <MenuItem InputGesture="F6" Click="EditIl_Click" Tag="Recreated_0698" />
                     <MenuItem Tag="Recreated_0894" Click="EditAssemblyAttributesCode_Click" />
+                    <MenuItem Tag="Recreated_1904" Click="EditAssemblyAttributesVB_Click" />
                     <MenuItem Tag="Recreated_0965" Click="MergeWithAssembly_Click" />
                     <MenuItem Tag="Recreated_0966" Click="ConvertNetModuleToAssembly_Click" />
                     <MenuItem Tag="Recreated_0967" Click="ConvertAssemblyToNetModule_Click" />
@@ -189,6 +235,7 @@
                     <MenuItem Click="CopyFullName_Click" Tag="CopyFullNameCommand" />
                     <MenuItem InputGesture="Ctrl+Shift+R" Click="AnalyzeContext_Click" Tag="Recreated_0220" />
                     <MenuItem Click="SearchMsdn_Click" Tag="Recreated_0867" />
+                    <MenuItem x:Name="GoToResourceItem" Click="GoToResource_Click" Tag="GoToResourceCommand" />
                     <Separator />
                     <MenuItem InputGesture="Ctrl+F" Click="Find_Click" Tag="Recreated_0707" />
                     <MenuItem InputGesture="Ctrl+H" Click="Replace_Click" Tag="Recreated_0708" />
@@ -202,57 +249,134 @@
             </controls:CodeView.ContextMenu>
         </controls:CodeView>
 
+        <!-- Decoded image/ImageListStreamer resource preview -->
+        <Border Grid.Row="2"
+                IsVisible="{Binding HasResourcePreviewImages}"
+                Background="{DynamicResource CodeBackgroundBrush}"
+                ZIndex="15">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                <StackPanel Margin="12" Spacing="10">
+                    <TextBlock Text="{Binding ResourcePreviewSummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding ResourcePreviewImages}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,0,10" Padding="6" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1">
+                                    <Image Source="{Binding}" MaxWidth="512" MaxHeight="512" Stretch="Uniform" HorizontalAlignment="Left" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
         <!-- Read-only hex viewer -->
         <controls:HexView Grid.Row="2" x:Name="Hex"
                           IsVisible="{Binding IsHex}"
                           Document="{Binding HexDocument}"
+                          UseMemoryMappedIO="{Binding $parent[Window].DataContext.UseMemoryMappedIO}"
                           BytesPerRow="{Binding $parent[Window].DataContext.HexBytesPerRow}"
+                          ShowOffset="{Binding $parent[Window].DataContext.HexShowOffset}"
+                          ShowValues="{Binding $parent[Window].DataContext.HexShowValues}"
                           ShowAscii="{Binding $parent[Window].DataContext.HexShowAscii}"
                           LowerCaseHex="{Binding $parent[Window].DataContext.HexLowerCaseHex}"
+                          OffsetLowerCaseHex="{Binding $parent[Window].DataContext.HexOffsetLowerCaseHex}"
                           GroupSize="{Binding $parent[Window].DataContext.HexGroupSize}"
                           OffsetFormat="{Binding $parent[Window].DataContext.HexOffsetFormat}"
                           ValueFormat="{Binding $parent[Window].DataContext.HexValueFormat}"
+                          UseRelativePositions="{Binding $parent[Window].DataContext.HexUseRelativePositions}"
+                          BasePosition="{Binding $parent[Window].DataContext.HexBasePosition}"
+                          OffsetBitSize="{Binding $parent[Window].DataContext.HexOffsetBitSize}"
+                          EnableColorization="{Binding $parent[Window].DataContext.HexEnableColorization}"
+                          EnableHighlightCurrentLine="{Binding $parent[Window].DataContext.HexHighlightCurrentLine}"
+                          HighlightCurrentValue="{Binding $parent[Window].DataContext.HexHighlightCurrentValue}"
+                          HighlightActiveColumn="{Binding $parent[Window].DataContext.HexHighlightActiveColumn}"
+                          HighlightStructureUnderMouseCursor="{Binding $parent[Window].DataContext.HexHighlightStructureUnderMouseCursor}"
+                          ShowColumnLines="{Binding $parent[Window].DataContext.HexShowColumnLines}"
+                          ColumnLine0="{Binding $parent[Window].DataContext.HexColumnLine0}"
+                          ColumnLine1="{Binding $parent[Window].DataContext.HexColumnLine1}"
+                          ColumnGroupLine0="{Binding $parent[Window].DataContext.HexColumnGroupLine0}"
+                          ColumnGroupLine1="{Binding $parent[Window].DataContext.HexColumnGroupLine1}"
+                          HorizontalScrollBarEnabled="{Binding $parent[Window].DataContext.HexHorizontalScrollBar}"
+                          VerticalScrollBarEnabled="{Binding $parent[Window].DataContext.HexVerticalScrollBar}"
+                          SelectionMargin="{Binding $parent[Window].DataContext.HexSelectionMargin}"
+                          GlyphMargin="{Binding $parent[Window].DataContext.HexGlyphMargin}"
+                          ShowZoomControl="{Binding $parent[Window].DataContext.HexShowZoomControl}"
+                          EnableMouseWheelZoom="{Binding $parent[Window].DataContext.HexEnableMouseWheelZoom}"
+                          RemoveExtraTextLineVerticalPixels="{Binding $parent[Window].DataContext.HexRemoveExtraTextLineVerticalPixels}"
+                          EncodingCodePage="{Binding $parent[Window].DataContext.HexEncodingCodePage}"
                           InsertMode="{Binding $parent[Window].DataContext.HexInsertMode, Mode=TwoWay}"
                           FontSize="{Binding $parent[Window].DataContext.HexFontSize}"
                           EditorFontFamily="{Binding $parent[Window].DataContext.HexFontFamily}">
             <controls:HexView.ContextMenu>
                 <ContextMenu>
-                    <MenuItem InputGesture="Ctrl+G" Click="HexGoToOffset_Click" Tag="Recreated_0872" />
-                    <MenuItem Tag="Recreated_0969" Click="HexGoToToken_Click" />
-                    <MenuItem Tag="Recreated_0970" Click="HexGoToTableRow_Click" />
+                    <MenuItem x:Name="HexGoToOffsetItem" InputGesture="Ctrl+G" Click="HexGoToOffset_Click" Tag="GoToOffsetCommand" />
+                    <MenuItem x:Name="HexGoToMetadataItem" InputGesture="Ctrl+M" Click="HexGoToMetadata_Click" Tag="GoToMetadataCommand" />
+                    <MenuItem x:Name="HexGoToTokenItem" Click="HexGoToToken_Click" Tag="Recreated_0969" />
+                    <MenuItem x:Name="HexGoToTableRowItem" Click="HexGoToTableRow_Click" Tag="Recreated_0970" />
+                    <MenuItem x:Name="HexOpenMetadataTableItem" Click="HexOpenMetadataTable_Click" />
                     <Separator />
-                    <MenuItem Tag="Recreated_0971" InputGesture="Ctrl+Z" Click="HexUndo_Click" />
-                    <MenuItem Tag="Recreated_0972" InputGesture="Ctrl+Y" Click="HexRedo_Click" />
-                    <MenuItem Tag="Recreated_0973" Click="HexToggleInsert_Click" />
-                    <MenuItem Tag="Recreated_0974" Click="HexFillSelection_Click" />
-                    <MenuItem Tag="Recreated_0975" InputGesture="Ctrl+Shift+T" Click="HexSortMetadataTable_Click" />
+                    <MenuItem x:Name="HexGoToCodeOrStructureItem" InputGesture="F12" Click="HexGoToCodeOrStructure_Click" Tag="HexGoToCodeOrStructure" />
+                    <MenuItem x:Name="HexFollowReferenceItem" InputGesture="Ctrl+F12" Click="HexFollowReference_Click" Tag="HexFollowFieldValueReference" />
+                    <MenuItem x:Name="HexSaveSelectionItem" InputGesture="Ctrl+Alt+S" Click="HexSaveSelection_Click" Tag="HexEditorSaveSelectionCommand" />
+                    <MenuItem x:Name="HexShowOnlyItem" InputGesture="Ctrl+D" Click="HexShowOnly_Click" Tag="ShowOnlySelectedBytesCommand" />
+                    <MenuItem x:Name="HexShowAllItem" InputGesture="Ctrl+Shift+D" Click="HexShowAll_Click" Tag="ShowAllBytesCommand" />
+                    <MenuItem x:Name="HexSelectSpecialItem" Tag="SelectSpecialCommand">
+                        <MenuItem x:Name="HexSelectItem" InputGesture="Ctrl+L" Click="HexSelectSpecial_Click" Tag="HexEditorSelectCommand" />
+                        <MenuItem Click="HexSelectFile_Click" Tag="HexEditorSelectFileCommand" />
+                        <MenuItem Click="HexSelectNestedFile_Click" Tag="HexEditorSelectNestedFileCommand" />
+                        <MenuItem Click="HexSelectStructure_Click" Tag="HexEditorSelectStructureCommand" />
+                    </MenuItem>
                     <Separator />
-                    <MenuItem Tag="Recreated_0870">
+                    <MenuItem x:Name="HexUndoItem" InputGesture="Ctrl+Z" Click="HexUndo_Click" Tag="Recreated_0971" />
+                    <MenuItem x:Name="HexRedoItem" InputGesture="Ctrl+Y" Click="HexRedo_Click" Tag="Recreated_0972" />
+                    <MenuItem x:Name="HexToggleInsertItem" Click="HexToggleInsert_Click" Tag="Recreated_0973" />
+                    <MenuItem x:Name="HexClearItem" InputGesture="Delete" Click="HexClear_Click" Tag="Recreated_0974" />
+                    <MenuItem x:Name="HexFillSelectionItem" Click="HexFillSelection_Click" Tag="Recreated_0974" />
+                    <MenuItem x:Name="HexEditFieldItem" Tag="HexEditFieldCommand" />
+                    <MenuItem x:Name="HexSortMetadataTableItem" InputGesture="Ctrl+Shift+T" Click="HexSortMetadataTable_Click" Tag="Recreated_0975" />
+                    <Separator />
+                    <MenuItem x:Name="HexBytesPerLineMenu" Tag="BytesPerLineCommand" />
+                    <MenuItem x:Name="HexValueFormatMenu" Tag="ValueFormatCommand" />
+                    <MenuItem x:Name="HexLocalSettingsItem" Click="HexLocalSettings_Click" Tag="HexEditorSettingsCommand" />
+                    <Separator />
+                    <MenuItem x:Name="HexCopySpecialMenu" Tag="CopySpecialCommand">
                         <MenuItem InputGesture="Ctrl+C" Click="HexCopyHex_Click" Tag="Recreated_0714" />
+                        <MenuItem InputGesture="Ctrl+Shift+8" Click="HexCopyUtf8_Click" Tag="CopyUTF8StringCommand" />
+                        <MenuItem InputGesture="Ctrl+Shift+U" Click="HexCopyUnicode_Click" Tag="CopyUnicodeStringCommand" />
+                        <MenuItem InputGesture="Ctrl+Shift+H" Click="HexCopyCSharp_Click" Tag="CopyCSharpArrayCommand" />
+                        <MenuItem InputGesture="Ctrl+Shift+B" Click="HexCopyVb_Click" Tag="CopyVisualBasicArrayCommand" />
+                        <MenuItem InputGesture="Ctrl+Shift+C" Click="HexCopyText_Click" Tag="CopyTextCommand" />
+                        <MenuItem InputGesture="Ctrl+Alt+O" Click="HexCopyOffset_Click" Tag="CopyOffsetCommand" />
+                        <MenuItem InputGesture="Ctrl+Shift+V" Click="HexCopyValue_Click" Tag="CopyValueCommand" />
+                        <MenuItem x:Name="HexCopyUInt16Item" Click="HexCopyUInt16_Click" />
+                        <MenuItem x:Name="HexCopyUInt16BEItem" Click="HexCopyUInt16BE_Click" />
+                        <MenuItem x:Name="HexCopyUInt32Item" InputGesture="Ctrl+Shift+Q" Click="HexCopyUInt32_Click" />
+                        <MenuItem x:Name="HexCopyUInt32BEItem" Click="HexCopyUInt32BE_Click" />
+                        <MenuItem x:Name="HexCopyUInt64Item" Click="HexCopyUInt64_Click" />
+                        <MenuItem x:Name="HexCopyUInt64BEItem" Click="HexCopyUInt64BE_Click" />
+                        <MenuItem InputGesture="Ctrl+Shift+O" Click="HexCopyFileOffset_Click" Tag="CopyFileOffsetCommand" />
+                        <MenuItem InputGesture="Ctrl+Shift+A" Click="HexCopyAbsoluteFileOffset_Click" Tag="CopyAbsoluteFileOffsetCommand" />
+                        <MenuItem InputGesture="Ctrl+Shift+R" Click="HexCopyRva_Click" Tag="CopyRVACommand" />
                         <MenuItem Click="HexCopyAscii_Click" Tag="Recreated_0715" />
                         <MenuItem Click="HexCopyCStyle_Click" Tag="Recreated_0716" />
-                        <MenuItem Tag="Recreated_0979" Click="HexCopyCSharp_Click" />
-                        <MenuItem Tag="Recreated_0980" Click="HexCopyVb_Click" />
-                        <MenuItem Tag="HexEditorOffsetFormat" Click="HexCopyOffset_Click" />
-                        <MenuItem Tag="Recreated_0981" Click="HexCopyRva_Click" />
-                        <MenuItem Tag="Recreated_0982" Click="HexCopyFileOffset_Click" />
-                        <MenuItem Tag="Recreated_0983" Click="HexCopyValue_Click" />
-                        <MenuItem Tag="Recreated_0984" Click="HexCopyUtf8_Click" />
-                        <MenuItem Tag="Recreated_0985" Click="HexCopyUnicode_Click" />
-                        <MenuItem Tag="CopySpecialCommand" Click="HexCopySpecial_Click" />
+                        <MenuItem x:Name="HexCopySpecialBlockItem" Click="HexCopySpecial_Click" />
                     </MenuItem>
-                    <MenuItem Tag="Recreated_0986" InputGesture="Ctrl+V" Click="HexPaste_Click" />
-                    <MenuItem Tag="PasteSpecialCommand">
-                        <MenuItem CommandParameter="Utf8" Click="HexPasteSpecial_Click" Tag="Recreated_0987" />
-                        <MenuItem CommandParameter="Unicode" Click="HexPasteSpecial_Click" Tag="Recreated_0988" />
-                        <MenuItem CommandParameter="HexBytes" Click="HexPasteSpecial_Click" Tag="Recreated_0976" />
-                        <MenuItem CommandParameter="CSharpArray" Click="HexPasteSpecial_Click" Tag="Recreated_0989" />
-                        <MenuItem CommandParameter="VbArray" Click="HexPasteSpecial_Click" Tag="Recreated_0990" />
-                        <MenuItem CommandParameter="Utf8WithLength" Click="HexPasteSpecial_Click" Tag="Recreated_0991" />
-                        <MenuItem CommandParameter="UnicodeWithLength" Click="HexPasteSpecial_Click" Tag="Recreated_0992" />
-                        <MenuItem CommandParameter="MetadataBlob" Click="HexPasteSpecial_Click" Tag="Recreated_0993" />
+                    <MenuItem x:Name="HexPasteItem" InputGesture="Ctrl+V" Click="HexPaste_Click" Tag="Recreated_0986" />
+                    <MenuItem x:Name="HexPasteSpecialMenu" Tag="PasteSpecialCommand">
+                        <MenuItem InputGesture="Ctrl+8" Click="HexPasteSpecial_Click" CommandParameter="Utf8" Tag="Recreated_0987" />
+                        <MenuItem Click="HexPasteSpecial_Click" CommandParameter="Utf8WithLength" Tag="Recreated_0991" />
+                        <MenuItem InputGesture="Ctrl+U" Click="HexPasteSpecial_Click" CommandParameter="Unicode" Tag="Recreated_0988" />
+                        <MenuItem Click="HexPasteSpecial_Click" CommandParameter="UnicodeWithLength" Tag="Recreated_0992" />
+                        <MenuItem InputGesture="Ctrl+B" Click="HexPasteSpecial_Click" CommandParameter="MetadataBlob" Tag="Recreated_0993" />
+                        <MenuItem Click="HexPasteSpecial_Click" CommandParameter="HexBytes" Tag="Recreated_0976" />
+                        <MenuItem Click="HexPasteSpecial_Click" CommandParameter="CSharpArray" Tag="Recreated_0989" />
+                        <MenuItem Click="HexPasteSpecial_Click" CommandParameter="VbArray" Tag="Recreated_0990" />
                     </MenuItem>
                     <Separator />
+                    <MenuItem x:Name="HexRefreshItem" InputGesture="F5" Click="HexRefresh_Click" Tag="Refresh" />
+                    <MenuItem InputGesture="Ctrl+F" Click="HexFind_Click" Tag="FindCommand" />
+                    <MenuItem InputGesture="Ctrl+I" Click="HexIncrementalSearch_Click" Tag="IncrementalSearchCommand" />
                     <MenuItem InputGesture="Ctrl+A" Click="HexSelectAll_Click" Tag="Recreated_0871" />
                     <MenuItem Tag="Recreated_0994" InputGesture="Ctrl+S" Click="HexSave_Click" />
                 </ContextMenu>

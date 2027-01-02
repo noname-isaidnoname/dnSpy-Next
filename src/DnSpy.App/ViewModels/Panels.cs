@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
 using System.Windows.Input;
+using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
@@ -27,6 +28,13 @@ public sealed class OutputEntry : ObservableObject
 	private string _timestampFormat = AppSettings.DefaultOutputTimestampFormat;
 	private bool _highlightCurrentLine = true;
 	private bool _isCurrent;
+	private int _tabSize = 4;
+	private bool _convertTabsToSpaces;
+	private bool _lineSeparators = true;
+	private bool _compressed;
+	private bool _minimumLineSpacing;
+	private bool _selectionMargin = true;
+	private bool _glyphMargin = true;
 
 	public DateTime Timestamp { get; init; } = DateTime.Now;
 	public OutputLevel Level { get; init; }
@@ -91,6 +99,124 @@ public sealed class OutputEntry : ObservableObject
 		}
 	}
 
+	public int TabSize
+	{
+		get => _tabSize;
+		set
+		{
+			if (SetProperty(ref _tabSize, Math.Clamp(value, 1, 60)))
+				OnPropertyChanged(nameof(DisplayMessage));
+		}
+	}
+
+	public bool ConvertTabsToSpaces
+	{
+		get => _convertTabsToSpaces;
+		set
+		{
+			if (SetProperty(ref _convertTabsToSpaces, value))
+				OnPropertyChanged(nameof(DisplayMessage));
+		}
+	}
+
+	/// <summary>Message text with tabs expanded according to the Output Tabs options.</summary>
+	public string DisplayMessage
+	{
+		get
+		{
+			if (string.IsNullOrEmpty(Message) || !_convertTabsToSpaces || !Message.Contains('\t', StringComparison.Ordinal))
+				return Message;
+			var sb = new StringBuilder(Message.Length + 8);
+			int column = 0;
+			foreach (char c in Message)
+			{
+				if (c == '\t')
+				{
+					int spaces = _tabSize - (column % _tabSize);
+					if (spaces <= 0)
+						spaces = _tabSize;
+					sb.Append(' ', spaces);
+					column += spaces;
+				}
+				else
+				{
+					sb.Append(c);
+					column++;
+				}
+			}
+			return sb.ToString();
+		}
+	}
+
+	public bool LineSeparators
+	{
+		get => _lineSeparators;
+		set
+		{
+			if (SetProperty(ref _lineSeparators, value))
+			{
+				OnPropertyChanged(nameof(RowBorderThickness));
+				OnPropertyChanged(nameof(RowBorderBrush));
+			}
+		}
+	}
+
+	public bool Compressed
+	{
+		get => _compressed;
+		set
+		{
+			if (SetProperty(ref _compressed, value))
+				OnPropertyChanged(nameof(RowPadding));
+		}
+	}
+
+	public bool MinimumLineSpacing
+	{
+		get => _minimumLineSpacing;
+		set
+		{
+			if (SetProperty(ref _minimumLineSpacing, value))
+				OnPropertyChanged(nameof(RowPadding));
+		}
+	}
+
+	public bool SelectionMargin
+	{
+		get => _selectionMargin;
+		set
+		{
+			if (SetProperty(ref _selectionMargin, value))
+				OnPropertyChanged(nameof(RowPadding));
+		}
+	}
+
+	public bool GlyphMargin
+	{
+		get => _glyphMargin;
+		set
+		{
+			if (SetProperty(ref _glyphMargin, value))
+				OnPropertyChanged(nameof(RowPadding));
+		}
+	}
+
+	public Thickness RowPadding
+	{
+		get
+		{
+			double horizontal = _selectionMargin ? 8 : 2;
+			double vertical = _compressed || _minimumLineSpacing ? 0 : 2;
+			return new Thickness(horizontal, vertical, 8, vertical);
+		}
+	}
+
+	public Thickness RowBorderThickness => _lineSeparators ? new Thickness(0, 0, 0, 1) : new Thickness(0);
+
+	public IBrush RowBorderBrush => _lineSeparators
+		? new ImmutableSolidColorBrush(ThemeManager.Current.BorderLight)
+		: Brushes.Transparent;
+
 	public string IconHint => Level switch
 	{
 		OutputLevel.Error => "StatusError",
@@ -114,6 +240,29 @@ public sealed class OutputPanelViewModel : ObservableObject
 	private string _filterText = "";
 	private bool _highlightCurrentLine = true;
 	private bool _showVirtualSpace;
+	private int _tabSize = 4;
+	private int _indentationSize = 4;
+	private bool _convertTabsToSpaces;
+	private bool _horizontalScrollBar = true;
+	private bool _verticalScrollBar = true;
+	private bool _highlightReferences = true;
+	private bool _highlightRelatedKeywords = true;
+	private bool _braceMatching = true;
+	private bool _lineSeparators = true;
+	private bool _showBlockStructure = true;
+	private int _blockStructureLineKind = 3;
+	private bool _compressEmptyOrWhitespaceLines;
+	private bool _compressNonLetterLines;
+	private bool _minimumLineSpacing;
+	private bool _selectionMargin = true;
+	private bool _glyphMargin = true;
+	private bool _mouseWheelZoom = true;
+	private bool _showZoomControl = true;
+	private bool _wordWrapVisualGlyphs = true;
+	private bool _displayUrlsAsHyperlinks = true;
+	private bool _cutOrCopyBlankLineIfNoSelection = true;
+	private bool _forceClearTypeIfNeeded;
+	private double _zoom = 100;
 	private bool _clearing;
 	private OutputEntry? _currentEntry;
 	private readonly Dictionary<string, int> _sourceLineNumbers = new(StringComparer.Ordinal);
@@ -127,7 +276,7 @@ public sealed class OutputPanelViewModel : ObservableObject
 
 	public bool HasEntries => Entries.Count > 0;
 	public int EntryCount => Entries.Count;
-	public string CountText => Entries.Count == 1 ? "1 entry" : $"{Entries.Count:N0} entries";
+	public string CountText => Entries.Count == 1 ? Localization.T("1 entry") : string.Format(Localization.T("{0:N0} entries"), Entries.Count);
 
 	public event EventHandler? OptionsChanged;
 
@@ -172,9 +321,124 @@ public sealed class OutputPanelViewModel : ObservableObject
 		}
 	}
 
-	/// <summary>Disables horizontal scrolling while wrapping so long output lines wrap at the viewport edge.</summary>
+	/// <summary>Disables horizontal scrolling while wrapping or when the horizontal scroll bar is disabled.</summary>
 	public ScrollBarVisibility HorizontalScrollBarVisibility =>
-		_wordWrap ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+		_wordWrap || !_horizontalScrollBar ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+
+	public ScrollBarVisibility VerticalScrollBarVisibility =>
+		_verticalScrollBar ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+
+	public int TabSize
+	{
+		get => _tabSize;
+		set
+		{
+			if (!SetProperty(ref _tabSize, Math.Clamp(value, 1, 60)))
+				return;
+			foreach (var entry in Entries)
+				entry.TabSize = value;
+			OptionsChanged?.Invoke(this, EventArgs.Empty);
+		}
+	}
+
+	public int IndentationSize
+	{
+		get => _indentationSize;
+		set
+		{
+			if (SetProperty(ref _indentationSize, Math.Clamp(value, 1, 16)))
+				OptionsChanged?.Invoke(this, EventArgs.Empty);
+		}
+	}
+
+	public bool ConvertTabsToSpaces
+	{
+		get => _convertTabsToSpaces;
+		set
+		{
+			if (!SetProperty(ref _convertTabsToSpaces, value))
+				return;
+			foreach (var entry in Entries)
+				entry.ConvertTabsToSpaces = value;
+			OptionsChanged?.Invoke(this, EventArgs.Empty);
+		}
+	}
+
+	public bool HorizontalScrollBar
+	{
+		get => _horizontalScrollBar;
+		set
+		{
+			if (SetProperty(ref _horizontalScrollBar, value))
+				OnPropertyChanged(nameof(HorizontalScrollBarVisibility));
+		}
+	}
+
+	public bool VerticalScrollBar
+	{
+		get => _verticalScrollBar;
+		set
+		{
+			if (SetProperty(ref _verticalScrollBar, value))
+				OnPropertyChanged(nameof(VerticalScrollBarVisibility));
+		}
+	}
+
+	public bool HighlightReferences { get => _highlightReferences; set { if (SetProperty(ref _highlightReferences, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool HighlightRelatedKeywords { get => _highlightRelatedKeywords; set { if (SetProperty(ref _highlightRelatedKeywords, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool BraceMatching { get => _braceMatching; set { if (SetProperty(ref _braceMatching, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool ShowBlockStructure
+	{
+		get => _showBlockStructure;
+		set { if (SetProperty(ref _showBlockStructure, value)) { UpdateEntryRowStyle(); OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	}
+	public int BlockStructureLineKind { get => _blockStructureLineKind; set { if (SetProperty(ref _blockStructureLineKind, Math.Clamp(value, 0, 4))) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool CompressEmptyOrWhitespaceLines
+	{
+		get => _compressEmptyOrWhitespaceLines;
+		set { if (SetProperty(ref _compressEmptyOrWhitespaceLines, value)) { UpdateEntryRowStyle(); OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	}
+	public bool CompressNonLetterLines
+	{
+		get => _compressNonLetterLines;
+		set { if (SetProperty(ref _compressNonLetterLines, value)) { UpdateEntryRowStyle(); OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	}
+	public bool MinimumLineSpacing
+	{
+		get => _minimumLineSpacing;
+		set { if (SetProperty(ref _minimumLineSpacing, value)) { UpdateEntryRowStyle(); OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	}
+	public bool SelectionMargin
+	{
+		get => _selectionMargin;
+		set { if (SetProperty(ref _selectionMargin, value)) { UpdateEntryRowStyle(); OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	}
+	public bool GlyphMargin { get => _glyphMargin; set { if (SetProperty(ref _glyphMargin, value)) { UpdateEntryRowStyle(); OptionsChanged?.Invoke(this, EventArgs.Empty); } } }
+	public bool LineSeparators
+	{
+		get => _lineSeparators;
+		set { if (SetProperty(ref _lineSeparators, value)) { UpdateEntryRowStyle(); OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	}
+	public bool MouseWheelZoom { get => _mouseWheelZoom; set { if (SetProperty(ref _mouseWheelZoom, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool ShowZoomControl { get => _showZoomControl; set { if (SetProperty(ref _showZoomControl, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool WordWrapVisualGlyphs { get => _wordWrapVisualGlyphs; set { if (SetProperty(ref _wordWrapVisualGlyphs, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool DisplayUrlsAsHyperlinks { get => _displayUrlsAsHyperlinks; set { if (SetProperty(ref _displayUrlsAsHyperlinks, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool CutOrCopyBlankLineIfNoSelection { get => _cutOrCopyBlankLineIfNoSelection; set { if (SetProperty(ref _cutOrCopyBlankLineIfNoSelection, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool ForceClearTypeIfNeeded { get => _forceClearTypeIfNeeded; set { if (SetProperty(ref _forceClearTypeIfNeeded, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public double Zoom
+	{
+		get => _zoom;
+		set
+		{
+			var clamped = double.IsFinite(value) ? Math.Clamp(value, 20, 400) : 100;
+			if (SetProperty(ref _zoom, clamped))
+			{
+				OnPropertyChanged(nameof(EffectiveFontScale));
+				OptionsChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
+	}
+	public double EffectiveFontScale => _zoom / 100.0;
 
 	public bool ShowLineNumbers
 	{
@@ -224,8 +488,12 @@ public sealed class OutputPanelViewModel : ObservableObject
 			if (_currentEntry is not null)
 				_currentEntry.IsCurrent = true;
 			OnPropertyChanged(nameof(CurrentEntry));
+			OnPropertyChanged(nameof(CurrentEntryMessage));
 		}
 	}
+
+	/// <summary>Plain message of <see cref="CurrentEntry"/> (used by reference/related-keyword highlighting).</summary>
+	public string CurrentEntryMessage => _currentEntry?.Message ?? "";
 
 	public bool ShowVirtualSpace
 	{
@@ -269,6 +537,44 @@ public sealed class OutputPanelViewModel : ObservableObject
 		RefreshFilter();
 	}
 
+	/// <summary>Applies every persisted Output Window option.</summary>
+	public void ApplyOptions(AppSettings s)
+	{
+		if (s is null)
+			return;
+		ShowTimestamps = s.OutputShowTimestamps;
+		TimestampFormat = s.OutputTimestampFormat;
+		WordWrap = s.OutputWordWrap;
+		ShowLineNumbers = s.OutputShowLineNumbers;
+		HighlightCurrentLine = s.OutputHighlightCurrentLine;
+		ShowVirtualSpace = s.OutputShowVirtualSpace;
+		FilterText = s.OutputFilterText;
+		TabSize = s.OutputTabSize;
+		IndentationSize = s.OutputIndentationSize;
+		ConvertTabsToSpaces = s.OutputConvertTabsToSpaces;
+		HorizontalScrollBar = s.OutputHorizontalScrollBar;
+		VerticalScrollBar = s.OutputVerticalScrollBar;
+		HighlightReferences = s.OutputHighlightReferences;
+		HighlightRelatedKeywords = s.OutputHighlightRelatedKeywords;
+		BraceMatching = s.OutputBraceMatching;
+		LineSeparators = s.OutputLineSeparators;
+		ShowBlockStructure = s.OutputShowBlockStructure;
+		BlockStructureLineKind = s.OutputBlockStructureLineKind;
+		CompressEmptyOrWhitespaceLines = s.OutputCompressEmptyOrWhitespaceLines;
+		CompressNonLetterLines = s.OutputCompressNonLetterLines;
+		MinimumLineSpacing = s.OutputMinimumLineSpacing;
+		SelectionMargin = s.OutputSelectionMargin;
+		GlyphMargin = s.OutputGlyphMargin;
+		MouseWheelZoom = s.OutputMouseWheelZoom;
+		ShowZoomControl = s.OutputShowZoomControl;
+		WordWrapVisualGlyphs = s.OutputWordWrapVisualGlyphs;
+		DisplayUrlsAsHyperlinks = s.OutputDisplayUrlsAsHyperlinks;
+		CutOrCopyBlankLineIfNoSelection = s.OutputCutOrCopyBlankLineIfNoSelection;
+		ForceClearTypeIfNeeded = s.OutputForceClearTypeIfNeeded;
+		Zoom = s.OutputZoom;
+		RefreshFilter();
+	}
+
 	public void Add(string message, OutputLevel level = OutputLevel.Info) => Add(message, level, DefaultSource);
 
 	public void Add(string message, OutputLevel level, string source)
@@ -292,7 +598,10 @@ public sealed class OutputPanelViewModel : ObservableObject
 				ShowTimestamp = _showTimestamps,
 				TimestampFormat = _timestampFormat,
 				HighlightCurrentLine = _highlightCurrentLine,
+				TabSize = _tabSize,
+				ConvertTabsToSpaces = _convertTabsToSpaces,
 			};
+			ApplyRowStyleToEntry(entry);
 			Entries.Add(entry);
 			if (string.Equals(source, _selectedSource, StringComparison.Ordinal) && MatchesFilter(entry))
 			{
@@ -331,6 +640,25 @@ public sealed class OutputPanelViewModel : ObservableObject
 		OnPropertyChanged(nameof(HasEntries));
 		OnPropertyChanged(nameof(EntryCount));
 		OnPropertyChanged(nameof(CountText));
+	}
+
+	private void ApplyRowStyleToEntry(OutputEntry entry)
+	{
+		if (entry is null)
+			return;
+		bool isBlank = string.IsNullOrWhiteSpace(entry.Message);
+		bool nonLetter = entry.Message is { Length: > 0 } && !entry.Message.Any(char.IsLetterOrDigit);
+		entry.LineSeparators = _lineSeparators;
+		entry.Compressed = (_compressEmptyOrWhitespaceLines && isBlank) || (_compressNonLetterLines && nonLetter);
+		entry.MinimumLineSpacing = _minimumLineSpacing;
+		entry.SelectionMargin = _selectionMargin;
+		entry.GlyphMargin = _glyphMargin;
+	}
+
+	private void UpdateEntryRowStyle()
+	{
+		foreach (var entry in Entries)
+			ApplyRowStyleToEntry(entry);
 	}
 
 	private bool MatchesFilter(OutputEntry entry)
@@ -563,20 +891,29 @@ public sealed class SearchPanelViewModel : ObservableObject
 	private int _scopeIndex;
 	private bool _isSearching;
 	private bool _hasSearched;
-	private string _status = "Search loaded assemblies by type, member or string literal.";
+	private string _status = Localization.T("Search loaded assemblies by type, member or string literal.");
 	private string _elapsedText = "";
 	private bool _truncated;
 	private int _resultCount;
 	private SearchResultItemViewModel? _selectedItem;
 	private CancellationTokenSource? _liveSearchCts;
 	private TimeSpan _liveSearchDelay = TimeSpan.FromMilliseconds(500);
+	private readonly HashSet<LoadedAssembly> _subscribedAssemblies = new();
+	private string _scopeSignature = "";
+	private bool _scopeSignatureInitialized;
 
 	public SearchPanelViewModel(MainWindowViewModel main)
 	{
 		_main = main;
 		SearchCommand = new AsyncRelayCommand(() => _main.RunSearchAsync(), _ => !IsSearching && !string.IsNullOrWhiteSpace(Query));
 		ClearCommand = new RelayCommand(Clear, () => HasSearched || HasResults);
-		try { LoadFromSettings(_main.Settings); } catch { }
+		LoadFromSettings(_main.Settings);
+		_main.Workspace.AssemblyLoaded += OnWorkspaceAssemblyLoaded;
+		_main.Workspace.AssemblyUnloaded += OnWorkspaceAssemblyUnloaded;
+		_main.Explorer.SelectionChanged += OnExplorerSelectionChanged;
+		foreach (var assembly in _main.Workspace.Assemblies)
+			SubscribeAssembly(assembly);
+		RefreshScopeSignature();
 	}
 
 	/// <summary>Loads persisted search panel options without triggering a live search or save.</summary>
@@ -584,10 +921,10 @@ public sealed class SearchPanelViewModel : ObservableObject
 	{
 		if (settings is null)
 			return;
+		bool hadActiveSearch = HasSearched && !string.IsNullOrWhiteSpace(_query);
 		_loadingSettings = true;
 		try
 		{
-			_query = "";
 			_matchCase = settings.SearchMatchCase;
 			_useRegex = settings.SearchUseRegex;
 			_wholeWord = settings.SearchWholeWord;
@@ -616,6 +953,9 @@ public sealed class SearchPanelViewModel : ObservableObject
 		OnPropertyChanged(nameof(ScopeIndex));
 		OnPropertyChanged(nameof(SelectedScope));
 		OnPropertyChanged(nameof(SyntaxHighlight));
+		RefreshScopeSignature();
+		if (hadActiveSearch)
+			RestartForOptionChange();
 	}
 
 	private void PersistSettings()
@@ -668,7 +1008,16 @@ public sealed class SearchPanelViewModel : ObservableObject
 			{
 				SearchCommand.RaiseCanExecuteChanged();
 				OnPropertyChanged(nameof(CanSearch));
-				ScheduleLiveSearch();
+				if (string.IsNullOrWhiteSpace(_query))
+				{
+					CancelPendingLiveSearch();
+					_main.InvalidatePendingSearch();
+					ClearResultsOnly();
+				}
+				else
+				{
+					ScheduleLiveSearch();
+				}
 			}
 		}
 	}
@@ -812,7 +1161,8 @@ public sealed class SearchPanelViewModel : ObservableObject
 			{
 				OnPropertyChanged(nameof(SelectedScope));
 				PersistSettings();
-				ScheduleLiveSearch();
+				RefreshScopeSignature();
+				RestartForOptionChange();
 			}
 		}
 	}
@@ -835,7 +1185,8 @@ public sealed class SearchPanelViewModel : ObservableObject
 	public string Status { get => _status; private set => SetProperty(ref _status, value); }
 	public string ElapsedText { get => _elapsedText; private set => SetProperty(ref _elapsedText, value); }
 	public bool Truncated { get => _truncated; private set => SetProperty(ref _truncated, value); }
-	public int ResultCount { get => _resultCount; private set => SetProperty(ref _resultCount, value); }
+	public int ResultCount { get => _resultCount; private set { if (SetProperty(ref _resultCount, value)) OnPropertyChanged(nameof(ResultCountText)); } }
+	public string ResultCountText => string.Format(Localization.T("{0:N0} results"), ResultCount);
 	public int MaxResults { get; set; } = DefaultMaxResults;
 	public ObservableCollection<SearchGroupViewModel> Groups { get; } = new();
 	public bool HasResults => Groups.Count > 0;
@@ -911,6 +1262,163 @@ public sealed class SearchPanelViewModel : ObservableObject
 		_ = RunLiveSearchAsync(cts);
 	}
 
+	private void RestartForOptionChange()
+	{
+		if (_loadingSettings)
+			return;
+		CancelPendingLiveSearch();
+		if (string.IsNullOrWhiteSpace(Query))
+		{
+			if (Groups.Count > 0 || HasSearched || IsSearching)
+			{
+				_main.InvalidatePendingSearch();
+				ClearResultsOnly();
+			}
+			return;
+		}
+		_ = _main.RunSearchAsync(activatePanel: false);
+	}
+
+	/// <summary>Restarts an active search after the assembly model, workspace or scoped selection changed.</summary>
+	internal void RestartForWorkspaceChange()
+	{
+		if (_loadingSettings)
+			return;
+		RefreshScopeSignature();
+		RestartForOptionChange();
+	}
+
+	/// <summary>Baseline SearchService.OnClose: hiding/removing the Search tool window clears it.</summary>
+	internal void OnToolWindowHidden() => Clear();
+
+	internal void ResetForWorkspaceClear()
+	{
+		CancelPendingLiveSearch();
+		_main.InvalidatePendingSearch();
+		bool hadQuery = _query.Length > 0;
+		_query = "";
+		if (hadQuery)
+		{
+			OnPropertyChanged(nameof(Query));
+			SearchCommand.RaiseCanExecuteChanged();
+			OnPropertyChanged(nameof(CanSearch));
+		}
+		ClearResultsOnly();
+		RefreshScopeSignature();
+	}
+
+	private void SubscribeAssembly(LoadedAssembly assembly)
+	{
+		if (_subscribedAssemblies.Add(assembly))
+			assembly.TreeChanged += OnAssemblyTreeChanged;
+	}
+
+	private void UnsubscribeAssembly(LoadedAssembly assembly)
+	{
+		if (_subscribedAssemblies.Remove(assembly))
+			assembly.TreeChanged -= OnAssemblyTreeChanged;
+	}
+
+	private static void RunOnUi(Action action)
+	{
+		if (Dispatcher.UIThread.CheckAccess())
+			action();
+		else
+			Dispatcher.UIThread.Post(action);
+	}
+
+	private void OnAssemblyTreeChanged(object? sender, EventArgs e) => RunOnUi(RestartForWorkspaceChange);
+
+	private void OnWorkspaceAssemblyLoaded(object? sender, LoadedAssembly assembly)
+	{
+		RunOnUi(() =>
+		{
+			SubscribeAssembly(assembly);
+			if (!_main.IsAssemblyAutoLoaded(assembly))
+				RestartForWorkspaceChange();
+			else
+				RefreshScopeSignature();
+		});
+	}
+
+	private void OnWorkspaceAssemblyUnloaded(object? sender, LoadedAssembly assembly)
+	{
+		RunOnUi(() =>
+		{
+			UnsubscribeAssembly(assembly);
+			RestartForWorkspaceChange();
+		});
+	}
+
+	private void OnExplorerSelectionChanged(object? sender, TreeNodeViewModel? node)
+	{
+		var signature = ComputeScopeSignature();
+		if (!_scopeSignatureInitialized)
+		{
+			_scopeSignature = signature;
+			_scopeSignatureInitialized = true;
+			return;
+		}
+		if (string.Equals(_scopeSignature, signature, StringComparison.Ordinal))
+			return;
+		_scopeSignature = signature;
+		if (SelectedScope != SearchScope.AllAssemblies)
+			RestartForOptionChange();
+	}
+
+	private void RefreshScopeSignature()
+	{
+		_scopeSignature = ComputeScopeSignature();
+		_scopeSignatureInitialized = true;
+	}
+
+	private string ComputeScopeSignature()
+	{
+		switch (SelectedScope)
+		{
+			case SearchScope.CurrentAssembly:
+			{
+				var assembly = ResolveScopeAssembly();
+				return assembly is null ? "none" : assembly.Id + "|" + assembly.Path;
+			}
+			case SearchScope.SameFolder:
+			{
+				var assembly = ResolveScopeAssembly();
+				if (assembly is null || string.IsNullOrWhiteSpace(assembly.Path) || !File.Exists(assembly.Path))
+					return "none";
+				return Path.GetDirectoryName(assembly.Path) ?? "";
+			}
+			case SearchScope.SelectedType:
+			{
+				var node = FindSelectedTypeNode();
+				return node is null ? "none" : node.Assembly.Id + "|" + node.Token;
+			}
+			default:
+				return "all";
+		}
+	}
+
+	private LoadedAssembly? ResolveScopeAssembly()
+	{
+		if (_main.Explorer.SelectedNode is { IsPlaceholder: false } selected)
+			return selected.Node.Assembly;
+		return _main.CurrentAssembly;
+	}
+
+	private AssemblyTreeNode? FindSelectedTypeNode()
+	{
+		AssemblyTreeNode? start = _main.Explorer.SelectedNode is { IsPlaceholder: false } selected ? selected.Node : null;
+		start ??= _main.ActiveDocument?.Node;
+		if (start is null && _main.ActiveDocument is { EntityToken: not 0 } doc)
+			start = AssemblyTreeLookup.FindNodeByToken(doc.Assembly, doc.EntityToken);
+		for (var node = start; node is not null; node = node.Parent)
+		{
+			if (node.Kind == AssemblyNodeKind.Type)
+				return node;
+		}
+		return null;
+	}
+
 	private async Task RunLiveSearchAsync(CancellationTokenSource cts)
 	{
 		try
@@ -947,8 +1455,14 @@ public sealed class SearchPanelViewModel : ObservableObject
 	{
 		CancelPendingLiveSearch();
 		IsSearching = true;
-		Status = $"Searching for \"{Query}\"…";
+		Groups.Clear();
+		SelectedItem = null;
+		Truncated = false;
+		ResultCount = 0;
+		HasSearched = false;
+		Status = string.Format(Localization.T("Searching for \"{0}\"…"), Query);
 		ElapsedText = "";
+		NotifyResultsChanged();
 	}
 
 	public void SetResults(AdvancedSearchResponse response, SearchTargetKind target)
@@ -963,7 +1477,7 @@ public sealed class SearchPanelViewModel : ObservableObject
 		if (response.Error is not null)
 		{
 			ResultCount = 0;
-			Status = $"Search error: {response.Error}";
+			Status = string.Format(Localization.T("Search error: {0}"), response.Error);
 			NotifyResultsChanged();
 			return;
 		}
@@ -1003,14 +1517,15 @@ public sealed class SearchPanelViewModel : ObservableObject
 		if (response.Truncated)
 		{
 			var limit = response.Limit > 0 ? response.Limit : MaxResults;
-			Status = $"Too many results: result limit reached at {limit:N0} matches (showing {total:N0}). Refine the search.";
+			Status = string.Format(Localization.T("Too many results: result limit reached at {0:N0} matches (showing {1:N0}). Refine the search."), limit, total);
 		}
 		else
 		{
-			var hitWord = total == 1 ? "match" : "matches";
 			Status = total == 0
-				? $"No matches for \"{Query}\""
-				: $"{total:N0} {hitWord} for \"{Query}\"";
+				? string.Format(Localization.T("No matches for \"{0}\""), Query)
+				: total == 1
+					? string.Format(Localization.T("1 match for \"{0}\""), Query)
+					: string.Format(Localization.T("{0:N0} matches for \"{1}\""), total, Query);
 		}
 		NotifyResultsChanged();
 	}
@@ -1032,22 +1547,41 @@ public sealed class SearchPanelViewModel : ObservableObject
 	{
 		IsSearching = false;
 		HasSearched = true;
+		Groups.Clear();
+		SelectedItem = null;
+		Truncated = false;
+		ElapsedText = "";
 		ResultCount = 0;
 		Status = message;
+		NotifyResultsChanged();
+	}
+
+	private void ClearResultsOnly()
+	{
+		Groups.Clear();
+		HasSearched = false;
+		IsSearching = false;
+		Truncated = false;
+		ElapsedText = "";
+		ResultCount = 0;
+		SelectedItem = null;
+		Status = Localization.T("Search loaded assemblies by type, member or string literal.");
 		NotifyResultsChanged();
 	}
 
 	public void Clear()
 	{
 		CancelPendingLiveSearch();
-		Groups.Clear();
-		HasSearched = false;
-		Truncated = false;
-		ElapsedText = "";
-		ResultCount = 0;
-		SelectedItem = null;
-		Status = "Search loaded assemblies by type, member or string literal.";
-		NotifyResultsChanged();
+		_main.InvalidatePendingSearch();
+		bool hadQuery = _query.Length > 0;
+		_query = "";
+		if (hadQuery)
+		{
+			OnPropertyChanged(nameof(Query));
+			SearchCommand.RaiseCanExecuteChanged();
+			OnPropertyChanged(nameof(CanSearch));
+		}
+		ClearResultsOnly();
 	}
 
 	private void NotifyResultsChanged()
@@ -1078,22 +1612,22 @@ public sealed class SearchPanelViewModel : ObservableObject
 
 	private static string GroupTitle(AdvancedSearchResultKind kind) => kind switch
 	{
-		AdvancedSearchResultKind.Type => "Types",
-		AdvancedSearchResultKind.Method => "Methods",
-		AdvancedSearchResultKind.Property => "Properties",
-		AdvancedSearchResultKind.Event => "Events",
-		AdvancedSearchResultKind.Field => "Fields",
-		AdvancedSearchResultKind.String => "String literals",
-		AdvancedSearchResultKind.Literal => "Literals",
-		AdvancedSearchResultKind.Parameter => "Parameters",
-		AdvancedSearchResultKind.Local => "Locals",
-		AdvancedSearchResultKind.Resource => "Resources",
-		AdvancedSearchResultKind.Assembly => "Assemblies",
-		AdvancedSearchResultKind.Module => "Modules",
-		AdvancedSearchResultKind.Namespace => "Namespaces",
-		AdvancedSearchResultKind.AssemblyReference => "Assembly references",
-		AdvancedSearchResultKind.ModuleReference => "Module references",
-		_ => "Results",
+		AdvancedSearchResultKind.Type => Localization.T("Types"),
+		AdvancedSearchResultKind.Method => Localization.T("Methods"),
+		AdvancedSearchResultKind.Property => Localization.T("Properties"),
+		AdvancedSearchResultKind.Event => Localization.T("Events"),
+		AdvancedSearchResultKind.Field => Localization.T("Fields"),
+		AdvancedSearchResultKind.String => Localization.T("String literals"),
+		AdvancedSearchResultKind.Literal => Localization.T("Literals"),
+		AdvancedSearchResultKind.Parameter => Localization.T("Parameters"),
+		AdvancedSearchResultKind.Local => Localization.T("Locals"),
+		AdvancedSearchResultKind.Resource => Localization.T("Resources"),
+		AdvancedSearchResultKind.Assembly => Localization.T("Assemblies"),
+		AdvancedSearchResultKind.Module => Localization.T("Modules"),
+		AdvancedSearchResultKind.Namespace => Localization.T("Namespaces"),
+		AdvancedSearchResultKind.AssemblyReference => Localization.T("Assembly references"),
+		AdvancedSearchResultKind.ModuleReference => Localization.T("Module references"),
+		_ => Localization.T("Results"),
 	};
 }
 
@@ -1121,6 +1655,9 @@ public sealed class AnalysisItemViewModel : ObservableObject
 		GoToReferenceInCodeNewTabCommand = new RelayCommand(() => _ = main.GoToAnalysisReferenceAsync(Item, newTab: true), () => CanNavigate);
 		AnalyzeCommand = new RelayCommand(() => _ = main.AnalyzeAnalysisItemAsync(this), () => CanNavigate);
 		CopyCommand = new RelayCommand(() => _ = main.CopyAnalysisItemAsTextAsync(this));
+		CopyMDTokenCommand = new RelayCommand(() => _ = main.CopyAnalysisItemTokenAsync(this), () => Item.Token != 0);
+		CopyFullNameCommand = new RelayCommand(() => _ = main.CopyAnalysisItemFullNameAsync(this));
+		SearchMsdnCommand = new RelayCommand(() => _ = main.SearchMsdnForAnalysisItemAsync(this));
 		ToggleExpandCommand = new AsyncRelayCommand(ToggleExpandAsync, () => IsExpandable && !IsLoadingChildren);
 		ApplyAppearance();
 	}
@@ -1142,6 +1679,9 @@ public sealed class AnalysisItemViewModel : ObservableObject
 	public ICommand GoToReferenceInCodeNewTabCommand { get; }
 	public ICommand AnalyzeCommand { get; }
 	public ICommand CopyCommand { get; }
+	public ICommand CopyMDTokenCommand { get; }
+	public ICommand CopyFullNameCommand { get; }
+	public ICommand SearchMsdnCommand { get; }
 	public AsyncRelayCommand ToggleExpandCommand { get; }
 	public AnalysisGroupViewModel? Group { get; internal set; }
 	public AnalysisRootViewModel? Root { get; internal set; }
@@ -1320,6 +1860,18 @@ public sealed class AnalysisRootViewModel : ObservableObject
 	private bool _isActive;
 	private bool _isExpanded = true;
 
+	public AnalysisRootViewModel()
+	{
+		CopyMDTokenCommand = new RelayCommand(() => _ = Owner?.CopyAnalysisRootTokenAsync(this), () => Token != 0);
+		CopyFullNameCommand = new RelayCommand(() => _ = (Owner?.CopyAnalysisRootFullNameAsync(this) ?? Task.CompletedTask));
+		SearchMsdnCommand = new RelayCommand(() => _ = (Owner?.SearchMsdnForAnalysisRootAsync(this) ?? Task.CompletedTask));
+	}
+
+	internal MainWindowViewModel? Owner { get; set; }
+	public ICommand CopyMDTokenCommand { get; }
+	public ICommand CopyFullNameCommand { get; }
+	public ICommand SearchMsdnCommand { get; }
+
 	public string Key { get; init; } = "";
 	public string AssemblyId { get; internal set; } = "";
 	public int Token { get; internal set; }
@@ -1330,7 +1882,7 @@ public sealed class AnalysisRootViewModel : ObservableObject
 	public ObservableCollection<AnalysisGroupViewModel> Groups { get; } = new();
 	public int GroupCount => Groups.Count;
 	public int ItemCount => Groups.Sum(g => g.Items.Count);
-	public string Header => $"{TargetTitle} — {GroupCount} group(s), {ItemCount} item(s)";
+	public string Header => string.Format(Localization.T("{0} — {1} group(s), {2} item(s)"), TargetTitle, GroupCount, ItemCount);
 
 	public bool IsActive
 	{
@@ -1358,8 +1910,8 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 	private readonly ObservableCollection<AnalysisGroupViewModel> _emptyGroups = new();
 	private bool _isAnalyzing;
 	private string _targetKindHint = "Analyzer";
-	private string _analyzingTitle = "Nothing analyzed yet";
-	private string _analyzingSummary = "Select a type or member in Assembly Explorer, then choose Analyze (or press Ctrl+Shift+R).";
+	private string _analyzingTitle = Localization.T("Nothing analyzed yet");
+	private string _analyzingSummary = Localization.T("Select a type or member in Assembly Explorer, then choose Analyze (or press Ctrl+Shift+R).");
 	private string _errorSummary = "";
 	private AnalysisRootViewModel? _activeRoot;
 	private AnalysisItemViewModel? _selectedItem;
@@ -1455,8 +2007,8 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 		}
 	}
 
-	public string TargetTitle => IsAnalyzing ? _analyzingTitle : ActiveRoot?.TargetTitle ?? "Nothing analyzed yet";
-	public string Summary => IsAnalyzing ? _analyzingSummary : (!string.IsNullOrEmpty(_errorSummary) ? _errorSummary : ActiveRoot?.Summary ?? "Select a type or member in Assembly Explorer, then choose Analyze (or press Ctrl+Shift+R).");
+	public string TargetTitle => IsAnalyzing ? _analyzingTitle : ActiveRoot?.TargetTitle ?? Localization.T("Nothing analyzed yet");
+	public string Summary => IsAnalyzing ? _analyzingSummary : (!string.IsNullOrEmpty(_errorSummary) ? _errorSummary : ActiveRoot?.Summary ?? Localization.T("Select a type or member in Assembly Explorer, then choose Analyze (or press Ctrl+Shift+R)."));
 	public bool IsAnalyzing { get => _isAnalyzing; private set { if (SetProperty(ref _isAnalyzing, value)) NotifyActiveRootChanged(); } }
 	public bool HasResult => Roots.Count > 0;
 	public bool HasGroups => ActiveRoot?.Groups.Count > 0;
@@ -1545,7 +2097,7 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 	public void SetAnalyzing(string targetTitle)
 	{
 		_analyzingTitle = targetTitle;
-		_analyzingSummary = "Analyzing IL metadata and call graph…";
+		_analyzingSummary = Localization.T("Analyzing IL metadata and call graph…");
 		_errorSummary = "";
 		IsAnalyzing = true;
 		OnPropertyChanged(nameof(TargetTitle));
@@ -1559,7 +2111,7 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 		foreach (var group in result.Groups)
 		{
 			var items = group.Items.ToList();
-			sections.Add(new AnalysisSection(AnalysisCategory.Other, group.Title, "item", "Reference", items.Any(AnalysisPresentation.CanAnalyzeFurther), items));
+			sections.Add(new AnalysisSection(AnalysisCategory.Other, group.Title, Localization.T("item"), "Reference", items.Any(AnalysisPresentation.CanAnalyzeFurther), items));
 		}
 		var report = new AnalysisReport(result.TargetTitle, result.Summary, sections, result.Elapsed);
 		AddReport(report);
@@ -1576,7 +2128,7 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 				: null);
 		if (root is null)
 		{
-			root = new AnalysisRootViewModel { Key = rootKey };
+			root = new AnalysisRootViewModel { Key = rootKey, Owner = _main };
 			Roots.Add(root);
 		}
 		else
@@ -1633,7 +2185,7 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 		foreach (var section in report.Sections)
 		{
 			var title = section.Title is "Base Type" or "Interfaces"
-				? section.Title
+				? Localization.T(section.Title)
 				: $"{section.Title} ({section.Items.Count})";
 			var group = new AnalysisGroupViewModel
 			{
@@ -1794,7 +2346,7 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 		SelectedItem = null;
 		IsAnalyzing = false;
 		_errorSummary = "";
-		_analyzingTitle = "Nothing analyzed yet";
+		_analyzingTitle = Localization.T("Nothing analyzed yet");
 		OnPropertyChanged(nameof(TargetTitle));
 		OnPropertyChanged(nameof(Summary));
 		OnPropertyChanged(nameof(ElapsedText));

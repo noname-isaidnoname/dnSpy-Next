@@ -166,7 +166,18 @@ internal static class TargetResolver
 		if (memberPart.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
 		{
 			var token = ParseToken(memberPart);
-			var node = assembly.FindNodeByToken(token);
+			// A token is only valid for this target when it belongs to the resolved declaring type; a
+			// token from another type must never be accepted merely because it exists in the module.
+			var belongsToType = kind switch
+			{
+				AssemblyNodeKind.Field => type.Fields.Any(f => unchecked((int)f.MDToken.Raw) == token),
+				AssemblyNodeKind.Property => type.Properties.Any(p => unchecked((int)p.MDToken.Raw) == token),
+				AssemblyNodeKind.Event => type.Events.Any(e => unchecked((int)e.MDToken.Raw) == token),
+				_ => false,
+			};
+			if (!belongsToType)
+				throw new CliOperationException($"No {kind.ToString().ToLowerInvariant()} with token {FormatToken(token)} was found in '{typeName}'.");
+			var node = assembly.FindNodeByToken(token, type.Module);
 			if (node is null || node.Kind != kind)
 				throw new CliOperationException($"No {kind.ToString().ToLowerInvariant()} with token {FormatToken(token)} was found in '{typeName}'.");
 			return new ResolvedTarget(token, kind, node.DisplayName);
@@ -228,8 +239,9 @@ internal static class TargetResolver
 			var byToken = members.FirstOrDefault(n => n.Token == token);
 			if (byToken is not null)
 				return byToken;
-			var anyNode = assembly.FindNodeByToken(token);
-			if (anyNode is not null && anyNode.Parent == typeNode)
+			var anyNode = assembly.FindNodeByToken(token, type?.Module);
+			if (anyNode is not null && anyNode.Parent == typeNode &&
+				anyNode.Kind is AssemblyNodeKind.Field or AssemblyNodeKind.Method or AssemblyNodeKind.Property or AssemblyNodeKind.Event)
 				return anyNode;
 			throw new CliOperationException($"No member with token {FormatToken(token)} was found in '{typeName}'.");
 		}

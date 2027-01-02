@@ -1,19 +1,19 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="DnSpy.App.Views.AddGacReferenceDialog"
-        Title="Add Assembly Reference (GAC)"
+        Title="{DynamicResource Loc_Recreated_3428}"
         Width="620" Height="440"
         MinWidth="400" MinHeight="280"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
         Background="{DynamicResource WindowBackgroundBrush}">
     <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="14">
-        <TextBlock Grid.Row="0" Text="Select one or more runtime assemblies to add as references:"
+        <TextBlock Grid.Row="0" Text="{DynamicResource Loc_Recreated_3429}"
                    Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8" />
         <TextBox Grid.Row="1" x:Name="SearchBox" MinHeight="28" Padding="8,4"
                  Margin="0,0,0,8"
-                 PlaceholderText="Search assemblies"
-                 ToolTip.Tip="Filter assemblies by name or path" />
+                 PlaceholderText="{DynamicResource Loc_Recreated_3430}"
+                 ToolTip.Tip="{DynamicResource Loc_Recreated_3431}" />
         <Border Grid.Row="2" Background="{DynamicResource InputBackgroundBrush}"
                 BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" CornerRadius="3">
             <ListBox x:Name="AssembliesList"
@@ -37,8 +37,8 @@
             </ListBox>
         </Border>
         <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,10,0,0">
-            <Button x:Name="OkButton" Classes="accent" Content="OK" MinWidth="88" IsDefault="True" Click="Ok_Click" />
-            <Button x:Name="CancelButton" Classes="secondary" Content="Cancel" MinWidth="88" IsCancel="True" Click="Cancel_Click" />
+            <Button x:Name="OkButton" Classes="accent" Content="{DynamicResource Loc_Recreated_0849}" MinWidth="88" IsDefault="True" Click="Ok_Click" />
+            <Button x:Name="CancelButton" Classes="secondary" Content="{DynamicResource Loc_DecompileCancelButton}" MinWidth="88" IsCancel="True" Click="Cancel_Click" />
         </StackPanel>
     </Grid>
 </Window>

@@ -31,16 +31,16 @@
                                TextWrapping="Wrap" MaxHeight="34" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <CheckBox x:Name="ShowTokensCheck" Content="Tokens" IsChecked="{Binding Analyzer.ShowTokens, Mode=TwoWay}"
-                              ToolTip.Tip="Show metadata tokens (@XXXXXXXX) on analysis results" FontSize="11" MinHeight="24" />
-                    <CheckBox x:Name="SyntaxHighlightCheck" Content="Highlight" IsChecked="{Binding Analyzer.SyntaxHighlight, Mode=TwoWay}"
-                              ToolTip.Tip="Syntax highlight result labels" FontSize="11" MinHeight="24" />
-                    <Button x:Name="CopyAnalyzerButton" Classes="toolbar" Content="Copy" Command="{Binding Analyzer.CopySelectedCommand}"
-                            ToolTip.Tip="Copy selected result(s) as tab-indented text" Padding="6,2" MinHeight="24" FontSize="11" />
-                    <Button x:Name="RemoveRootButton" Classes="toolbar" Content="Remove" Command="{Binding Analyzer.RemoveActiveRootCommand}"
-                            ToolTip.Tip="Remove the selected analyzed target (Del)" Padding="6,2" MinHeight="24" FontSize="11" />
-                    <Button x:Name="ClearAnalyzerButton" Classes="toolbar" Content="Clear All" Command="{Binding Analyzer.ClearCommand}"
-                            ToolTip.Tip="Remove all analyzed targets" Padding="6,2" MinHeight="24" FontSize="11" />
+                    <CheckBox x:Name="ShowTokensCheck" Content="{DynamicResource Loc_Recreated_5038}" IsChecked="{Binding Analyzer.ShowTokens, Mode=TwoWay}"
+                              ToolTip.Tip="{DynamicResource Loc_Recreated_5039}" FontSize="11" MinHeight="24" />
+                    <CheckBox x:Name="SyntaxHighlightCheck" Content="{DynamicResource Loc_Recreated_5040}" IsChecked="{Binding Analyzer.SyntaxHighlight, Mode=TwoWay}"
+                              ToolTip.Tip="{DynamicResource Loc_Recreated_5041}" FontSize="11" MinHeight="24" />
+                    <Button x:Name="CopyAnalyzerButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0870}" Command="{Binding Analyzer.CopySelectedCommand}"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_5042}" Padding="6,2" MinHeight="24" FontSize="11" />
+                    <Button x:Name="RemoveRootButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_5043}" Command="{Binding Analyzer.RemoveActiveRootCommand}"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_5044}" Padding="6,2" MinHeight="24" FontSize="11" />
+                    <Button x:Name="ClearAnalyzerButton" Classes="toolbar" Content="{DynamicResource Loc_Output_ClearAll_ToolTip}" Command="{Binding Analyzer.ClearCommand}"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_5045}" Padding="6,2" MinHeight="24" FontSize="11" />
                     <TextBlock Text="{Binding Analyzer.ElapsedText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                 </StackPanel>
             </Grid>
@@ -58,7 +58,7 @@
                                           Background="Transparent" PointerPressed="RootHeader_PointerPressed"
                                           ContextRequested="Root_ContextRequested">
                                         <Button Grid.Column="0" Classes="toolbar icon-only" Padding="3" MinWidth="20" MinHeight="20"
-                                                Click="ToggleRoot_Click" ToolTip.Tip="Expand/collapse this analyzed target">
+                                                Click="ToggleRoot_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_5046}">
                                             <TextBlock Text="{Binding ExpandGlyph}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
                                         </Button>
                                         <StackPanel Grid.Column="1" Spacing="1">
@@ -69,7 +69,7 @@
                                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding ElapsedText}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                                             <Button Classes="toolbar icon-only" Content="✕" Padding="3" MinWidth="20" MinHeight="20" FontSize="10"
-                                                    Click="RemoveRoot_Click" ToolTip.Tip="Remove analyzed target (Del)" />
+                                                    Click="RemoveRoot_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_5047}" />
                                         </StackPanel>
                                     </Grid>
                                     <ItemsControl ItemsSource="{Binding Groups}" IsVisible="{Binding IsExpanded}">
@@ -96,7 +96,7 @@
                                                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="2">
                                                                         <Button Grid.Column="0" Classes="toolbar icon-only" Padding="2" MinWidth="18" MinHeight="22"
                                                                                 Command="{Binding ToggleExpandCommand}" IsVisible="{Binding IsExpandable}"
-                                                                                ToolTip.Tip="Expand references">
+                                                                                ToolTip.Tip="{DynamicResource Loc_Recreated_5048}">
                                                                             <TextBlock Text="{Binding ExpandGlyph}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
                                                                         </Button>
                                                                         <Button Grid.Column="1" Classes="result-row" Command="{Binding OpenCommand}"
@@ -112,7 +112,7 @@
                                                                                     <TextBlock Text="{Binding DisplaySubtitle}" FontSize="10.5"
                                                                                                Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
                                                                                 </StackPanel>
-                                                                                <TextBlock Grid.Column="2" Text="Open ›" FontSize="10.5"
+                                                                                <TextBlock Grid.Column="2" Text="{DynamicResource Loc_Recreated_5049}" FontSize="10.5"
                                                                                            Foreground="{DynamicResource AccentTextBrush}"
                                                                                            VerticalAlignment="Center" IsVisible="{Binding CanNavigate}" />
                                                                             </Grid>
@@ -145,7 +145,7 @@
                                                                                 </DataTemplate>
                                                                             </ItemsControl.ItemTemplate>
                                                                         </ItemsControl>
-                                                                        <TextBlock Text="Loading…" IsVisible="{Binding IsLoadingChildren}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Margin="4,2" />
+                                                                        <TextBlock Text="{DynamicResource Loc_Recreated_5050}" IsVisible="{Binding IsLoadingChildren}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Margin="4,2" />
                                                                     </StackPanel>
                                                                 </StackPanel>
                                                             </DataTemplate>

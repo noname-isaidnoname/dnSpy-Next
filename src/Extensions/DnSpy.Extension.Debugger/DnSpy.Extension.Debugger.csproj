@@ -5,13 +5,24 @@
     <Description>Process explorer, process launch with console output capture, and .NET runtime diagnostics snapshots for dnSpy Next.</Description>
     <!-- Keep target RID flowing through project references so cross-publishing picks win vs linux native tools. -->
     <IsRidAgnostic>false</IsRidAgnostic>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);NET_4_0;NET_4_5;NET_4_6;MONO;WIN_PLATFORM;MULTIPLEX_OS;MONO_DATACONVERTER_STATIC_METHODS</DefineConstants>
     <DnSpyTargetsWindows Condition="$(RuntimeIdentifier.StartsWith('win')) Or ('$(RuntimeIdentifier)' == '' And '$(OS)' == 'Windows_NT')">true</DnSpyTargetsWindows>
+    <DefineConstants Condition="'$(DnSpyTargetsWindows)' == 'true'">$(DefineConstants);WINDOWS</DefineConstants>
+    <!-- Ported Mono debugger sources are nullable-unaware and contain compatibility fields for protocol completeness. -->
+    <NoWarn>$(NoWarn);CS0169;CS0219;CS0414;CS1717;CS8600;CS8601;CS8602;CS8603;CS8604;CS8605;CS8618;CS8620;CS8622;CS8625;CS8765</NoWarn>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DnSpy.Extensions.Tests" />
+    <InternalsVisibleTo Include="DnSpy.App.Tests" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Diagnostics.NETCore.Client" />
     <PackageReference Include="Microsoft.Diagnostics.Runtime" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic" />
     <PackageReference Include="Iced" />
+    <PackageReference Include="ClrDebug" Condition="'$(DnSpyTargetsWindows)' == 'true'" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\DnSpy.Core\DnSpy.Core.csproj" />

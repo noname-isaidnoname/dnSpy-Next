@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="DnSpy.App.Views.ExportToProjectDialog"
-        Title="Export to Project"
+        Title="{DynamicResource Loc_ExportToProject_Title}"
         Width="440" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
@@ -17,7 +17,7 @@
                 BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal" Spacing="10">
                 <Image Source="avares://dnSpy/Assets/Icons/ModulePublic.16.16.png" Width="18" Height="18" VerticalAlignment="Center" />
-                <TextBlock Text="Export to Project" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Text="{DynamicResource Loc_ExportToProject_Title}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
         </Border>
 
@@ -25,46 +25,46 @@
             <StackPanel Margin="16,12" Spacing="10">
                 <StackPanel Spacing="7" IsEnabled="{Binding CanEditSettings}" IsVisible="{Binding NoExportErrors}">
                     <Grid ColumnDefinitions="92,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="6">
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Folder" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Loc_Recreated_3397}" VerticalAlignment="Center" />
                         <TextBox Grid.Row="0" Grid.Column="1" x:Name="FolderBox" Text="{Binding Directory, Mode=TwoWay}"
-                                 Classes.invalid="{Binding HasDirectoryError}" PlaceholderText="Destination folder" />
+                                 Classes.invalid="{Binding HasDirectoryError}" PlaceholderText="{DynamicResource Loc_Recreated_3398}" />
                         <Button Grid.Row="0" Grid.Column="2" x:Name="BrowseFolderButton" Classes="secondary"
-                                Content="…" MinWidth="30" Padding="8,4" Click="BrowseFolder_Click" ToolTip.Tip="Select destination folder" />
+                                Content="…" MinWidth="30" Padding="8,4" Click="BrowseFolder_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_3399}" />
 
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Solution" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource Loc_Recreated_3400}" VerticalAlignment="Center" />
                         <TextBox Grid.Row="1" Grid.Column="1" x:Name="SolutionBox" Text="{Binding SolutionFilename, Mode=TwoWay}"
                                  IsEnabled="{Binding CreateSolution}" Classes.invalid="{Binding HasSolutionFilenameError}"
-                                 PlaceholderText="Solution filename" />
+                                 PlaceholderText="{DynamicResource Loc_Recreated_3401}" />
                         <CheckBox Grid.Row="1" Grid.Column="2" x:Name="CreateSolutionCheck" IsChecked="{Binding CreateSolution, Mode=TwoWay}"
-                                  VerticalAlignment="Center" ToolTip.Tip="Create solution" />
+                                  VerticalAlignment="Center" ToolTip.Tip="{DynamicResource Loc_Recreated_3402}" />
 
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Version" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource Loc_OpenGAC_Version_Column}" VerticalAlignment="Center" />
                         <ComboBox Grid.Row="2" Grid.Column="1" x:Name="VersionCombo" HorizontalAlignment="Stretch"
                                   ItemsSource="{Binding ProjectVersionNames}" SelectedIndex="{Binding ProjectVersionIndex, Mode=TwoWay}" />
 
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Language" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="{DynamicResource Loc_LanguageCommand}" VerticalAlignment="Center" />
                         <ComboBox Grid.Row="3" Grid.Column="1" x:Name="LanguageCombo" HorizontalAlignment="Stretch"
                                   ItemsSource="{Binding LanguageNames}" SelectedIndex="{Binding LanguageIndex, Mode=TwoWay}" />
 
-                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Project GUID" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="{DynamicResource Loc_Recreated_3403}" VerticalAlignment="Center" />
                         <TextBox Grid.Row="4" Grid.Column="1" x:Name="ProjectGuidBox" Text="{Binding ProjectGuidText, Mode=TwoWay}"
                                  Classes.invalid="{Binding HasProjectGuidError}" />
                         <Button Grid.Row="4" Grid.Column="2" x:Name="NewGuidButton" Classes="secondary"
-                                Content="New" MinWidth="46" Padding="8,4" Click="NewGuid_Click" />
+                                Content="{DynamicResource Loc_Recreated_3056}" MinWidth="46" Padding="8,4" Click="NewGuid_Click" />
                     </Grid>
 
                     <CheckBox Grid.Column="0" x:Name="UnpackResourcesCheck" IsChecked="{Binding UnpackResources, Mode=TwoWay}"
-                              Content="Unpack resources" />
+                              Content="{DynamicResource Loc_Recreated_3404}" />
                     <CheckBox x:Name="CreateResXCheck" IsChecked="{Binding CreateResX, Mode=TwoWay}" IsEnabled="{Binding CanCreateResX}"
-                              Content="Create .resx files" />
+                              Content="{DynamicResource Loc_Recreated_3405}" />
                     <CheckBox x:Name="DecompileXamlCheck" IsChecked="{Binding DecompileXaml, Mode=TwoWay}" IsEnabled="{Binding CanDecompileXaml}"
-                              Content="Decompile baml to xaml" />
+                              Content="{DynamicResource Loc_Recreated_3406}" />
                     <CheckBox x:Name="UseSdkStyleCheck" IsChecked="{Binding UseSdkStyleProjectFormat, Mode=TwoWay}"
-                              Content="Use SDK style project format" />
+                              Content="{DynamicResource Loc_Recreated_3407}" />
                     <CheckBox x:Name="DontReferenceStdLibCheck" IsChecked="{Binding DontReferenceStdLib, Mode=TwoWay}"
-                              Content="Do not reference standard library" />
+                              Content="{DynamicResource Loc_Recreated_3408}" />
                     <CheckBox x:Name="OpenProjectCheck" IsChecked="{Binding OpenProject, Mode=TwoWay}"
-                              Content="Open project in Visual Studio" ToolTip.Tip="Opens the generated solution or project with the system default application." />
+                              Content="{DynamicResource Loc_Recreated_3409}" ToolTip.Tip="{DynamicResource Loc_Recreated_3410}" />
 
                     <TextBlock Text="{Binding FilesToExportMessage}" TextWrapping="Wrap" Margin="0,2,0,0" />
                     <TextBlock Text="{Binding CurrentItem}" TextWrapping="Wrap" FontSize="11"
@@ -76,7 +76,7 @@
                 <Border IsVisible="{Binding ExportErrors}" BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1"
                         CornerRadius="3" Padding="8">
                     <StackPanel Spacing="5">
-                        <TextBlock Text="An error occurred while exporting the project:" FontWeight="SemiBold" />
+                        <TextBlock Text="{DynamicResource Loc_Recreated_3411}" FontWeight="SemiBold" />
                         <TextBox x:Name="ErrorLogBox" Text="{Binding ErrorLog, Mode=OneWay}" IsReadOnly="True"
                                  TextWrapping="Wrap" AcceptsReturn="True" MinHeight="90" MaxHeight="180"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto" Foreground="{DynamicResource ErrorBrush}"
@@ -87,7 +87,7 @@
                 <Border IsVisible="{Binding ExportWarnings}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1"
                         CornerRadius="3" Padding="8">
                     <StackPanel Spacing="5">
-                        <TextBlock Text="The export completed with warnings:" FontWeight="SemiBold" />
+                        <TextBlock Text="{DynamicResource Loc_Recreated_3412}" FontWeight="SemiBold" />
                         <TextBox x:Name="WarningLogBox" Text="{Binding WarningLog, Mode=OneWay}" IsReadOnly="True"
                                  TextWrapping="Wrap" AcceptsReturn="True" MinHeight="60" MaxHeight="120"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto" BorderBrush="{DynamicResource WarningBrush}" />
@@ -105,11 +105,11 @@
                              Minimum="{Binding ProgressMinimum}"
                              Maximum="{Binding ProgressMaximum}"
                              Value="{Binding TotalProgress, Mode=OneWay}" />
-                <Button Grid.Column="1" x:Name="ExportButton" Classes="accent" Content="Export"
+                <Button Grid.Column="1" x:Name="ExportButton" Classes="accent" Content="{DynamicResource Loc_Recreated_3413}"
                         IsEnabled="{Binding CanExport}" IsDefault="True" MinWidth="86" Click="Export_Click" />
-                <Button Grid.Column="2" x:Name="CancelButton" Classes="secondary" Content="Cancel"
+                <Button Grid.Column="2" x:Name="CancelButton" Classes="secondary" Content="{DynamicResource Loc_DecompileCancelButton}"
                         IsVisible="{Binding IsNotComplete}" IsCancel="True" MinWidth="86" Click="Cancel_Click" />
-                <Button Grid.Column="3" x:Name="CloseButton" Classes="secondary" Content="Close"
+                <Button Grid.Column="3" x:Name="CloseButton" Classes="secondary" Content="{DynamicResource Loc_CloseTabButtonToolTip}"
                         IsVisible="{Binding IsComplete}" MinWidth="86" Click="Close_Click" />
             </Grid>
         </Border>

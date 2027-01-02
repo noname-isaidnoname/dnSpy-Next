@@ -424,9 +424,13 @@ public sealed class EditCodeParityP0Tests
             Assert.True(dialog.SaveSettings());
             Assert.False(session.Vm.Workspace.Decompiler.Preferences.ShowTokenAndRvaComments);
             Assert.False(session.Vm.Workspace.Decompiler.Preferences.ILShowTokenAndRvaComments);
-            var editor = session.Vm.Extensions.Get<IAsmEditorExtension>()!.CSharpEditor;
+            var asmEditor = session.Vm.Extensions.Get<IAsmEditorExtension>()!;
+            var editor = asmEditor.CSharpEditor;
+            var vbEditor = asmEditor.VisualBasicEditor;
             Assert.False(editor.DecompilerPreferences.ShowTokenAndRvaComments);
             Assert.False(editor.DecompilerPreferences.ILShowTokenAndRvaComments);
+            Assert.False(vbEditor.DecompilerPreferences.ShowTokenAndRvaComments);
+            Assert.False(vbEditor.DecompilerPreferences.ILShowTokenAndRvaComments);
 
             var noComment = session.Vm.Workspace.Decompiler.Decompile(assembly, typeNode.Token, DecompilerLanguage.CSharp);
             Assert.True(noComment.Success, noComment.Error);
@@ -440,6 +444,7 @@ public sealed class EditCodeParityP0Tests
             Assert.True(session.Vm.Workspace.Decompiler.Preferences.ShowTokenAndRvaComments);
             Assert.True(session.Vm.Workspace.Decompiler.Preferences.ILShowTokenAndRvaComments);
             Assert.True(editor.DecompilerPreferences.ShowTokenAndRvaComments);
+            Assert.True(vbEditor.DecompilerPreferences.ShowTokenAndRvaComments);
             var withComment = session.Vm.Workspace.Decompiler.Decompile(assembly, typeNode.Token, DecompilerLanguage.CSharp);
             Assert.True(withComment.Success, withComment.Error);
             Assert.Contains("// Token: 0x", withComment.Text);

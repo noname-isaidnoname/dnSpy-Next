@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using dnlib.DotNet;
+using dnlib.DotNet.Resources;
 
 namespace DnSpy.Core;
 
@@ -24,10 +25,13 @@ public sealed class SerializedBinaryObject
 	private readonly byte[] _suffix;
 	private readonly byte[] _originalData;
 
-	private SerializedBinaryObject(string typeName, string fieldName, byte[] originalBytes, byte[] prefix, byte[] middle, byte[] suffix, byte[] data)
+	public IReadOnlyList<string> MemberNames { get; }
+
+	private SerializedBinaryObject(string typeName, string fieldName, byte[] originalBytes, byte[] prefix, byte[] middle, byte[] suffix, byte[] data, IReadOnlyList<string> memberNames)
 	{
 		TypeName = typeName;
 		FieldName = fieldName;
+		MemberNames = memberNames;
 		OriginalBytes = originalBytes;
 		_prefix = prefix;
 		_middle = middle;
@@ -56,6 +60,7 @@ public sealed class SerializedBinaryObject
 			int pos = 17;
 			string? typeName = null;
 			string? fieldName = null;
+			List<string>? rootMemberNames = null;
 			while (pos < bytes.Length)
 			{
 				byte recordType = bytes[pos++];
@@ -87,13 +92,15 @@ public sealed class SerializedBinaryObject
 					}
 					if (memberNames.Count != memberCount)
 						break;
-					// Member type info
+					// MemberTypeInfo: all BinaryTypeEnum bytes first, then the additional infos.
+					var binaryTypes = new byte[memberCount];
+					for (int i = 0; i < memberCount && pos < bytes.Length; i++)
+						binaryTypes[i] = bytes[pos++];
 					for (int i = 0; i < memberCount; i++)
 					{
 						if (pos >= bytes.Length)
 							break;
-						byte binaryType = bytes[pos++];
-						switch (binaryType)
+						switch (binaryTypes[i])
 						{
 							case 0: // Primitive
 							case 7: // PrimitiveArray
@@ -120,6 +127,7 @@ public sealed class SerializedBinaryObject
 					{
 						typeName = className;
 						fieldName = memberNames.FirstOrDefault(n => n is "Data" or "IconData") ?? memberNames.FirstOrDefault();
+						rootMemberNames = memberNames;
 					}
 					break;
 				}
@@ -153,7 +161,7 @@ public sealed class SerializedBinaryObject
 				var middle = bytes.AsSpan(i + 9, 1).ToArray();
 				var suffix = bytes.AsSpan(after).ToArray();
 				var data = bytes.AsSpan(i + 10, length).ToArray();
-				result = new SerializedBinaryObject(typeName ?? string.Empty, fieldName ?? string.Empty, (byte[])bytes.Clone(), prefix, middle, suffix, data);
+				result = new SerializedBinaryObject(typeName ?? string.Empty, fieldName ?? string.Empty, (byte[])bytes.Clone(), prefix, middle, suffix, data, rootMemberNames ?? new List<string>());
 				return true;
 			}
 			error = "No serialized byte[] payload was found.";
@@ -349,6 +357,225 @@ public static class SerializedImageUtilities
 	public static byte[] SerializeBitmap(byte[] imageBytes, string assemblyName = "System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a") =>
 		SerializedBinaryObject.Serialize(BitmapTypeName, "Data", assemblyName, imageBytes);
 
+	public const string SystemDrawingAssemblyName = "System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a";
+
+	/// <summary>Ports baseline SerializationUtilities.SerializeIcon (System.Drawing.Icon wrapper).</summary>
+	public static byte[] SerializeIcon(byte[] iconBytes, int width = 0, int height = 0, string assemblyName = SystemDrawingAssemblyName)
+	{
+		ArgumentNullException.ThrowIfNull(iconBytes);
+		using var ms = new MemoryStream();
+		using var writer = new BinaryWriter(ms, Encoding.UTF8, leaveOpen: true);
+		const int libraryId = 2;
+		const int arrayId = 3;
+		// SerializationHeader
+		writer.Write((byte)0);
+		writer.Write(1);
+		writer.Write(-1);
+		writer.Write(1);
+		writer.Write(0);
+		// BinaryLibrary
+		writer.Write((byte)0x0C);
+		writer.Write(libraryId);
+		writer.Write(assemblyName);
+		// ClassWithMembersAndTypes: System.Drawing.Icon { byte[] IconData; Size IconSize; }
+		writer.Write((byte)0x05);
+		writer.Write(1);
+		writer.Write("System.Drawing.Icon");
+		writer.Write(2);
+		writer.Write("IconData");
+		writer.Write("IconSize");
+		writer.Write((byte)7); // BinaryType.PrimitiveArray
+		writer.Write((byte)4); // BinaryType.Class
+		writer.Write((byte)2); // PrimitiveType.Byte
+		writer.Write("System.Drawing.Size");
+		writer.Write(libraryId);
+		writer.Write(libraryId);
+		// MemberReference then nested ClassWithMembersAndTypes System.Drawing.Size
+		writer.Write((byte)0x09);
+		writer.Write(arrayId);
+		writer.Write((byte)0x05);
+		writer.Write(-4);
+		writer.Write("System.Drawing.Size");
+		writer.Write(2);
+		writer.Write("width");
+		writer.Write("height");
+		writer.Write((byte)0); // Primitive
+		writer.Write((byte)0); // Primitive
+		writer.Write((byte)8); // PrimitiveType.Int32
+		writer.Write((byte)8);
+		writer.Write(libraryId);
+		writer.Write(width);
+		writer.Write(height);
+		// MemberReference + ArraySinglePrimitive
+		writer.Write((byte)0x09);
+		writer.Write(arrayId);
+		writer.Write((byte)0x0F);
+		writer.Write(arrayId);
+		writer.Write(iconBytes.Length);
+		writer.Write((byte)2);
+		writer.Write(iconBytes);
+		writer.Write((byte)0x0B);
+		writer.Flush();
+		return ms.ToArray();
+	}
+
+	public static byte[] SerializeImage(byte[] imageBytes, SerializationFormat format, string assemblyName = SystemDrawingAssemblyName)
+	{
+		ArgumentNullException.ThrowIfNull(imageBytes);
+		bool isIcon = imageBytes.Length >= 4 && BinaryPrimitives.ReadUInt32LittleEndian(imageBytes) == 0x00010000;
+		switch (format)
+		{
+			case SerializationFormat.BinaryFormatter:
+				return isIcon ? SerializeIcon(imageBytes, 0, 0, assemblyName) : SerializeBitmap(imageBytes, assemblyName);
+			case SerializationFormat.ActivatorStream:
+				return (byte[])imageBytes.Clone();
+			case SerializationFormat.TypeConverterByteArray:
+				return isIcon ? (byte[])imageBytes.Clone() : WrapLegacyBitmapConverterBytes(imageBytes);
+			default:
+				throw new ArgumentOutOfRangeException(nameof(format));
+		}
+	}
+
+	/// <summary>Inverse of <see cref="GetBitmapData"/>: wraps raw image bytes in the legacy ImageConverter PBrush container.</summary>
+	public static byte[] WrapLegacyBitmapConverterBytes(byte[] imageBytes)
+	{
+		ArgumentNullException.ThrowIfNull(imageBytes);
+		const int headerSize = 78;
+		var output = new byte[headerSize + imageBytes.Length];
+		output[0] = 0x15;
+		output[1] = 0x1C;
+		output[2] = 0x02;
+		output[3] = 0x00;
+		// PBrush marker at headerSize candidate + 12 (= 14)
+		Encoding.ASCII.GetBytes("PBrush").CopyTo(output, 14);
+		Buffer.BlockCopy(imageBytes, 0, output, headerSize, imageBytes.Length);
+		return output;
+	}
+
+	public static byte[]? GetBitmapData(byte[] rawData)
+	{
+		if (rawData.Length <= 18)
+			return null;
+		short sig = (short)(rawData[0] | rawData[1] << 8);
+		if (sig != 0x1C15)
+			return null;
+		short headerSize = (short)(rawData[2] | rawData[3] << 8);
+		if (headerSize < 0 || rawData.Length <= headerSize + 18)
+			return null;
+		if (headerSize + 18 > rawData.Length || Encoding.ASCII.GetString(rawData, headerSize + 12, 6) != "PBrush")
+			return null;
+		if (rawData.Length < 78)
+			return null;
+		var newData = new byte[rawData.Length - 78];
+		Buffer.BlockCopy(rawData, 78, newData, 0, newData.Length);
+		return newData;
+	}
+
+	/// <summary>
+	/// Ports baseline SerializedImageUtilities.GetImageData: returns the embedded image bytes for
+	/// BinaryFormatter Bitmap/Icon wrappers and raw/legacy-converter streams.
+	/// </summary>
+	public static bool TryGetImageData(string? typeName, byte[] serializedData, SerializationFormat format, out byte[]? imageData, out string? error)
+	{
+		imageData = null;
+		error = null;
+		if (serializedData is null || serializedData.Length == 0)
+		{
+			error = "Image payload is empty.";
+			return false;
+		}
+		if (MatchesType(typeName, BitmapTypeName, "System.Drawing") || MatchesType(typeName, ImageTypeName, "System.Drawing"))
+		{
+			switch (format)
+			{
+				case SerializationFormat.BinaryFormatter:
+					if (!TryReadWrapperField(serializedData, "System.Drawing.Bitmap", "Data", ignoreCase: true, out imageData, out error))
+						return false;
+					return true;
+				case SerializationFormat.ActivatorStream:
+					imageData = (byte[])serializedData.Clone();
+					return true;
+				case SerializationFormat.TypeConverterByteArray:
+					imageData = GetBitmapData(serializedData) ?? (byte[])serializedData.Clone();
+					return true;
+			}
+		}
+		if (MatchesType(typeName, IconTypeName, "System.Drawing"))
+		{
+			switch (format)
+			{
+				case SerializationFormat.BinaryFormatter:
+					return TryReadWrapperField(serializedData, "System.Drawing.Icon", "IconData", ignoreCase: false, out imageData, out error);
+				case SerializationFormat.ActivatorStream:
+				case SerializationFormat.TypeConverterByteArray:
+					imageData = (byte[])serializedData.Clone();
+					return true;
+			}
+		}
+		error = $"Unsupported serialized image type '{typeName}'.";
+		return false;
+	}
+
+	public static bool TryReadWrapperField(byte[] serializedData, string expectedTypeFullName, string fieldName, bool ignoreCase, out byte[]? data, out string? error)
+	{
+		data = null;
+		error = null;
+		if (!SerializedBinaryObject.TryParse(serializedData, out var wrapper, out error) || wrapper is null)
+		{
+			error ??= "Could not parse BinaryFormatter wrapper.";
+			return false;
+		}
+		if (!string.Equals(wrapper.TypeName, expectedTypeFullName, StringComparison.Ordinal))
+		{
+			error = $"Serialized object is '{wrapper.TypeName}', expected '{expectedTypeFullName}'.";
+			return false;
+		}
+		var fields = wrapper.MemberNames;
+		var matched = fields.FirstOrDefault(n => string.Equals(n, fieldName, ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal));
+		if (matched is null)
+		{
+			error = $"Serialized object has no '{fieldName}' field.";
+			return false;
+		}
+		data = (byte[])wrapper.Data.Clone();
+		return true;
+	}
+
+	/// <summary>Creates a serialized System.Drawing.Bitmap or Icon resource element from a file path.</summary>
+	public static ResourceElementOptions CreateSerializedImage(string filename)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(filename);
+		var data = File.ReadAllBytes(filename);
+		return CreateSerializedImage(data, filename);
+	}
+
+	public static ResourceElementOptions CreateSerializedImage(byte[] data, string filename)
+	{
+		ArgumentNullException.ThrowIfNull(data);
+		string typeName;
+		byte[] serializedData;
+		bool isIcon = filename.EndsWith(".ico", StringComparison.OrdinalIgnoreCase) ||
+			(data.Length >= 4 && BinaryPrimitives.ReadUInt32LittleEndian(data) == 0x00010000);
+		if (isIcon)
+		{
+			serializedData = SerializeIcon(data, 0, 0, SystemDrawingAssemblyName);
+			typeName = IconTypeName + ", " + SystemDrawingAssemblyName;
+		}
+		else
+		{
+			serializedData = SerializeBitmap(data, SystemDrawingAssemblyName);
+			typeName = BitmapTypeName + ", " + SystemDrawingAssemblyName;
+		}
+		return new ResourceElementOptions
+		{
+			Name = Path.GetFileName(filename),
+			Type = ResourceElementType.SerializedType,
+			TypeName = typeName,
+			Data = serializedData,
+			Format = SerializationFormat.BinaryFormatter,
+		};
+	}
+
 	internal static bool TryLocateImage(byte[] data, out int offset, out int length, out string format, out string? error)
 	{
 		offset = 0;
@@ -511,10 +738,14 @@ public sealed class ImageListStreamerDocument
 	private readonly int _colorBitsOffset;
 	private readonly int _maskBitsOffset;
 	private readonly byte[] _header;
+	private readonly int _colorBitCount;
 	private readonly List<ImageListFrame> _frames = new();
 	private bool _modified;
 
 	public byte[] OriginalBytes { get; }
+	public byte[] InnerData => (byte[])_wrapper.Data.Clone();
+	public int ColorBitCount => _colorBitCount;
+	public int ColorDepth => _colorBitCount switch { <= 4 => 4, <= 8 => 8, <= 16 => 16, <= 24 => 24, _ => 32 };
 	public int ImageWidth { get; }
 	public int ImageHeight { get; }
 	public int FrameCount => _frames.Count;
@@ -530,8 +761,9 @@ public sealed class ImageListStreamerDocument
 
 	private ImageListStreamerDocument(byte[] originalBytes, SerializedBinaryObject wrapper, byte[] innerUncompressed, bool compressed,
 		byte[] header, int cx, int cy, uint bkColor, ushort flags, byte[] trailer, int colorBitsOffset, int maskBitsOffset,
-		int colorWidth, int colorHeight, List<ImageListFrame> frames)
+		int colorWidth, int colorHeight, int colorBitCount, List<ImageListFrame> frames)
 	{
+		_colorBitCount = colorBitCount;
 		OriginalBytes = originalBytes;
 		_wrapper = wrapper;
 		_innerUncompressed = innerUncompressed;
@@ -570,7 +802,7 @@ public sealed class ImageListStreamerDocument
 		document = new ImageListStreamerDocument(serializedData, wrapper, innerData.InnerBytes, innerData.Compressed,
 			innerData.Header, innerData.ImageWidth, innerData.ImageHeight, innerData.BackgroundColor, innerData.Flags,
 			innerData.Trailer, innerData.ColorBitsOffset, innerData.MaskBitsOffset, innerData.ColorWidth, innerData.ColorHeight,
-			innerData.Frames);
+			innerData.ColorBitCount, innerData.Frames);
 		return true;
 	}
 
@@ -603,6 +835,8 @@ public sealed class ImageListStreamerDocument
 	{
 		if (index < 0 || index >= _frames.Count)
 			throw new ArgumentOutOfRangeException(nameof(index));
+		if (_frames.Count <= 1)
+			throw new InvalidOperationException("It's not possible to remove the last image from an image list.");
 		_frames.RemoveAt(index);
 		_modified = true;
 		RenumberFrames();
@@ -626,7 +860,9 @@ public sealed class ImageListStreamerDocument
 	{
 		if (!_modified)
 			return (byte[])OriginalBytes.Clone();
-		var inner = ImageListDataCodec.RebuildInner(_header, _frames, ImageWidth, ImageHeight, _tileColumns, _hadMask, _trailer);
+		if (_frames.Count == 0)
+			throw new InvalidOperationException("It's not possible to create an empty image list.");
+		var inner = ImageListDataCodec.RebuildInner(_header, _frames, ImageWidth, ImageHeight, _tileColumns, _hadMask, _trailer, ColorDepth);
 		var bytes = _wrapper.ReplaceData(inner);
 		// Optional compressed bytes were fed to RebuildInner as uncompressed; compress here.
 		if (IsCompressed)
@@ -684,6 +920,7 @@ internal sealed class ParsedImageListInner
 	public int MaskBitsOffset { get; init; }
 	public int ColorWidth { get; init; }
 	public int ColorHeight { get; init; }
+	public int ColorBitCount { get; init; } = 32;
 	public List<ImageListFrame> Frames { get; init; } = new();
 }
 
@@ -866,6 +1103,7 @@ internal static class ImageListDataCodec
 				MaskBitsOffset = mask?.BitsOffset ?? -1,
 				ColorWidth = color.Width,
 				ColorHeight = color.Height,
+				ColorBitCount = color.BitCount,
 				Frames = frames,
 			};
 			return true;
@@ -956,11 +1194,16 @@ internal static class ImageListDataCodec
 	}
 
 	public static byte[] RebuildInner(byte[] originalHeader, IReadOnlyList<ImageListFrame> frames, int cx, int cy,
-		int tileColumns, bool hadMask, byte[] trailer)
+		int tileColumns, bool hadMask, byte[] trailer, int colorDepth = 32)
 	{
+		if (frames.Count == 0)
+			throw new InvalidOperationException("It's not possible to create an empty image list.");
+		if (cx < 1 || cx > 256 || cy < 1 || cy > 256)
+			throw new ArgumentOutOfRangeException(nameof(cx), "ImageList dimensions must be between 1 and 256 pixels.");
 		tileColumns = Math.Max(1, tileColumns);
+		colorDepth = colorDepth is 4 or 8 or 16 or 24 ? colorDepth : 32;
 		int atlasWidth = cx * tileColumns;
-		int rows = Math.Max(1, (Math.Max(1, frames.Count) + tileColumns - 1) / tileColumns);
+		int rows = Math.Max(1, (frames.Count + tileColumns - 1) / tileColumns);
 		int atlasHeight = cy * rows;
 		var header = (byte[])originalHeader.Clone();
 		BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(4), (ushort)frames.Count);
@@ -968,28 +1211,24 @@ internal static class ImageListDataCodec
 		ushort newMax = (ushort)Math.Max(oldMax, frames.Count);
 		BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(6), newMax);
 		ushort flags = BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(18));
-		ushort newFlags = (ushort)((flags & ~0x00FE) | 0x0020 | (hadMask ? 0x0001 : 0));
+		ushort newFlags = (ushort)((flags & ~0x00FE) | (ushort)(colorDepth & 0xFE) | (hadMask ? 0x0001 : 0));
 		BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(18), newFlags);
 
-		// 32bpp BGRA color DIB atlas (bottom-up, matching the classic writer).
-		int colorBitsSize = atlasWidth * atlasHeight * 4;
-		var color = new byte[54 + colorBitsSize];
-		WriteDibHeader(color, atlasWidth, atlasHeight, 32, 54, colorBitsSize);
+		// Build a top-down atlas of BGRA pixels from the frames.
+		var atlas = new byte[atlasWidth * atlasHeight * 4];
 		for (int fi = 0; fi < frames.Count; fi++)
 		{
 			var frame = frames[fi];
-			if (frame.Bgra.Length < cx * cy * 4)
-				continue;
+			if (frame.Width != cx || frame.Height != cy)
+				throw new ArgumentException($"Frame {fi} is {frame.Width}x{frame.Height} pixels, expected {cx}x{cy}. Scale frames before rebuilding the image list.");
+			if (frame.Bgra is null || frame.Bgra.Length != cx * cy * 4)
+				throw new ArgumentException($"Frame {fi} must contain exactly {cx * cy * 4} BGRA bytes for a {cx}x{cy} image list.");
 			int tileX = (fi % tileColumns) * cx;
 			int tileY = (fi / tileColumns) * cy;
 			for (int y = 0; y < cy; y++)
-			{
-				int dstRow = atlasHeight - 1 - (tileY + y);
-				int dst = 54 + dstRow * atlasWidth * 4 + tileX * 4;
-				int src = y * cx * 4;
-				Buffer.BlockCopy(frame.Bgra, src, color, dst, cx * 4);
-			}
+				Buffer.BlockCopy(frame.Bgra, y * cx * 4, atlas, ((tileY + y) * atlasWidth + tileX) * 4, cx * 4);
 		}
+		var color = EncodeDibAtlas(atlas, atlasWidth, atlasHeight, colorDepth);
 
 		byte[]? mask = null;
 		if (hadMask)
@@ -1001,26 +1240,17 @@ internal static class ImageListDataCodec
 			// bit 1 = transparent
 			mask[54] = 0; mask[55] = 0; mask[56] = 0; mask[57] = 0;
 			mask[58] = 0xFF; mask[59] = 0xFF; mask[60] = 0xFF; mask[61] = 0;
-			for (int fi = 0; fi < frames.Count; fi++)
+			for (int y = 0; y < atlasHeight; y++)
 			{
-				var frame = frames[fi];
-				if (frame.Bgra.Length < cx * cy * 4)
-					continue;
-				int tileX = (fi % tileColumns) * cx;
-				int tileY = (fi / tileColumns) * cy;
-				for (int y = 0; y < cy; y++)
+				int dstRow = atlasHeight - 1 - y;
+				int rowStart = 62 + dstRow * stride;
+				for (int x = 0; x < atlasWidth; x++)
 				{
-					int dstRow = atlasHeight - 1 - (tileY + y);
-					int rowStart = 62 + dstRow * stride;
-					for (int x = 0; x < cx; x++)
+					byte alpha = atlas[(y * atlasWidth + x) * 4 + 3];
+					if (alpha == 0)
 					{
-						byte alpha = frame.Bgra[(y * cx + x) * 4 + 3];
-						if (alpha == 0)
-						{
-							int ax = tileX + x;
-							int byteIndex = rowStart + ax / 8;
-							mask[byteIndex] |= (byte)(0x80 >> (ax % 8));
-						}
+						int byteIndex = rowStart + x / 8;
+						mask[byteIndex] |= (byte)(0x80 >> (x % 8));
 					}
 				}
 			}
@@ -1034,6 +1264,138 @@ internal static class ImageListDataCodec
 		if (trailer is { Length: > 0 })
 			ms.Write(trailer);
 		return ms.ToArray();
+	}
+
+	private static byte[] EncodeDibAtlas(byte[] topDownBgra, int width, int height, int bpp)
+	{
+		if (bpp == 32)
+		{
+			int bitsSize = width * height * 4;
+			var dib = new byte[54 + bitsSize];
+			WriteDibHeader(dib, width, height, 32, 54, bitsSize);
+			for (int y = 0; y < height; y++)
+			{
+				int dstRow = height - 1 - y;
+				Buffer.BlockCopy(topDownBgra, y * width * 4, dib, 54 + dstRow * width * 4, width * 4);
+			}
+			return dib;
+		}
+		if (bpp == 24)
+		{
+			int stride = ((width * 24 + 31) / 32) * 4;
+			int bitsSize = stride * height;
+			var dib = new byte[54 + bitsSize];
+			WriteDibHeader(dib, width, height, 24, 54, bitsSize);
+			for (int y = 0; y < height; y++)
+			{
+				int dstRow = height - 1 - y;
+				int rowStart = 54 + dstRow * stride;
+				for (int x = 0; x < width; x++)
+				{
+					int si = (y * width + x) * 4;
+					int di = rowStart + x * 3;
+					dib[di] = topDownBgra[si];
+					dib[di + 1] = topDownBgra[si + 1];
+					dib[di + 2] = topDownBgra[si + 2];
+				}
+			}
+			return dib;
+		}
+		if (bpp == 16)
+		{
+			int stride = ((width * 16 + 31) / 32) * 4;
+			int bitsSize = stride * height;
+			var dib = new byte[54 + bitsSize];
+			WriteDibHeader(dib, width, height, 16, 54, bitsSize);
+			for (int y = 0; y < height; y++)
+			{
+				int dstRow = height - 1 - y;
+				int rowStart = 54 + dstRow * stride;
+				for (int x = 0; x < width; x++)
+				{
+					int si = (y * width + x) * 4;
+					byte b = topDownBgra[si], g = topDownBgra[si + 1], r = topDownBgra[si + 2];
+					ushort v = (ushort)(((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3));
+					BinaryPrimitives.WriteUInt16LittleEndian(dib.AsSpan(rowStart + x * 2), v);
+				}
+			}
+			return dib;
+		}
+		// 4/8 bpp indexed palette built from the atlas colors (<= 2^bpp distinct colors kept exact).
+		int paletteSize = bpp == 8 ? 256 : 16;
+		var colors = new List<(byte B, byte G, byte R, byte A)>();
+		var exact = new Dictionary<uint, int>();
+		for (int i = 0; i < topDownBgra.Length && colors.Count < paletteSize; i += 4)
+		{
+			byte b = topDownBgra[i], g = topDownBgra[i + 1], r = topDownBgra[i + 2], a = topDownBgra[i + 3];
+			if (a == 0) continue;
+			uint key = ((uint)r << 16) | ((uint)g << 8) | b;
+			if (!exact.ContainsKey(key))
+			{
+				exact[key] = colors.Count;
+				colors.Add((b, g, r, 255));
+			}
+		}
+		if (colors.Count == 0)
+			colors.Add((0, 0, 0, 255));
+		while (colors.Count < paletteSize)
+			colors.Add(colors[colors.Count - 1]);
+		Int32 stride2 = ((width * bpp + 31) / 32) * 4;
+		int bitsSize2 = stride2 * height;
+		int paletteOffset = 54;
+		var dib2 = new byte[paletteOffset + paletteSize * 4 + bitsSize2];
+		WriteDibHeader(dib2, width, height, bpp, paletteSize * 4 + paletteOffset, bitsSize2);
+		for (int p = 0; p < paletteSize; p++)
+		{
+			int po = paletteOffset + p * 4;
+			dib2[po] = colors[p].B;
+			dib2[po + 1] = colors[p].G;
+			dib2[po + 2] = colors[p].R;
+			dib2[po + 3] = 0;
+		}
+		int bitsOffset = paletteOffset + paletteSize * 4;
+		for (int y = 0; y < height; y++)
+		{
+			int dstRow = height - 1 - y;
+			int rowStart = bitsOffset + dstRow * stride2;
+			for (int x = 0; x < width; x++)
+			{
+				int si = (y * width + x) * 4;
+				byte b = topDownBgra[si], g = topDownBgra[si + 1], r = topDownBgra[si + 2], a = topDownBgra[si + 3];
+				int idx;
+				if (a == 0) idx = 0;
+				else
+				{
+					uint key = ((uint)r << 16) | ((uint)g << 8) | b;
+					if (exact.TryGetValue(key, out var found)) idx = found;
+					else idx = FindNearestColor(colors, b, g, r);
+				}
+				if (bpp == 8)
+					dib2[rowStart + x] = (byte)Math.Clamp(idx, 0, 255);
+				else
+				{
+					int byteIndex = rowStart + x / 2;
+					if ((x & 1) == 0)
+						dib2[byteIndex] = (byte)((dib2[byteIndex] & 0x0F) | ((idx & 0x0F) << 4));
+					else
+						dib2[byteIndex] = (byte)((dib2[byteIndex] & 0xF0) | (idx & 0x0F));
+				}
+			}
+		}
+		return dib2;
+	}
+
+	private static int FindNearestColor(List<(byte B, byte G, byte R, byte A)> colors, byte b, byte g, byte r)
+	{
+		int best = 0;
+		long bestDist = long.MaxValue;
+		for (int i = 0; i < colors.Count; i++)
+		{
+			int db = colors[i].B - b, dg = colors[i].G - g, dr = colors[i].R - r;
+			long dist = (long)db * db + (long)dg * dg + (long)dr * dr;
+			if (dist < bestDist) { bestDist = dist; best = i; }
+		}
+		return best;
 	}
 
 	private static void WriteDibHeader(byte[] data, int width, int height, int bpp, int offBits, int sizeImage)
@@ -1118,17 +1480,69 @@ public static class ImageListStreamerCodec
 		return true;
 	}
 
+	public const string ImageListStreamerTypeName = "System.Windows.Forms.ImageListStreamer";
+	public const string ImageListStreamerAssemblyQualifiedTypeName = "System.Windows.Forms.ImageListStreamer, " + AssemblyName;
+
+	public static bool IsImageListStreamerType(string? typeName) =>
+		SerializedImageUtilities.MatchesType(typeName, ImageListStreamerTypeName, "System.Windows.Forms");
+
+	public static bool TryGetSerializedData(byte[] serializedData, string? typeName, out byte[]? innerData, out string? error)
+	{
+		innerData = null;
+		error = null;
+		if (!string.IsNullOrEmpty(typeName) && !IsImageListStreamerType(typeName))
+		{
+			error = $"Unsupported serialized type '{typeName}'.";
+			return false;
+		}
+		if (!SerializedBinaryObject.TryParse(serializedData, out var wrapper, out error) || wrapper is null)
+		{
+			error ??= "Could not parse ImageListStreamer BinaryFormatter wrapper.";
+			return false;
+		}
+		if (!string.Equals(wrapper.TypeName, ImageListStreamerTypeName, StringComparison.Ordinal))
+		{
+			error = $"Serialized object is '{wrapper.TypeName}', expected '{ImageListStreamerTypeName}'.";
+			return false;
+		}
+		if (!wrapper.MemberNames.Any(n => string.Equals(n, "Data", StringComparison.Ordinal)))
+		{
+			error = "Serialized ImageListStreamer has no Data field.";
+			return false;
+		}
+		innerData = (byte[])wrapper.Data.Clone();
+		return true;
+	}
+
 	public static byte[] Serialize(string typeName, byte[] wrapperData, string assemblyName = AssemblyName)
 	{
-		var field = ImageListStreamerDocument.TryParse(wrapperData, out _, out _) ? "Data" : "Data";
-		return SerializedBinaryObject.Serialize(ImageListStreamerTypeName, field, assemblyName, wrapperData);
+		return SerializedBinaryObject.Serialize(ImageListStreamerTypeName, "Data", assemblyName, wrapperData);
 	}
 
 	public static byte[] CreateSerializedPayload(int width, int height, bool hasMask,
 		IEnumerable<byte[]> framesBgra, bool compressed = false, uint backgroundColor = 0xFFFFFFFF,
-		string? assemblyName = null, ushort colorFlags = 0x20)
+		string? assemblyName = null, ushort colorFlags = 0x20) =>
+		CreateSerializedPayload(width, height, hasMask, framesBgra, compressed, backgroundColor, assemblyName, colorFlags, 32);
+
+	public static byte[] CreateSerializedPayload(int width, int height, bool hasMask,
+		IEnumerable<byte[]> framesBgra, bool compressed, uint backgroundColor,
+		string? assemblyName, ushort colorFlags, int colorDepth)
 	{
-		var frames = framesBgra.Select(f => new ImageListFrame { Width = width, Height = height, Bgra = f }).ToList();
+		if (framesBgra is null)
+			throw new ArgumentNullException(nameof(framesBgra));
+		if (width < 1 || width > 256 || height < 1 || height > 256)
+			throw new ArgumentOutOfRangeException(nameof(width), "ImageList dimensions must be between 1 and 256 pixels.");
+		if (colorDepth is not (4 or 8 or 16 or 24 or 32))
+			throw new ArgumentOutOfRangeException(nameof(colorDepth));
+		var frames = new List<ImageListFrame>();
+		foreach (var bgra in framesBgra)
+		{
+			if (bgra is null || bgra.Length != width * height * 4)
+				throw new ArgumentException($"Every frame must contain exactly {width * height * 4} BGRA bytes for a {width}x{height} image list.", nameof(framesBgra));
+			frames.Add(new ImageListFrame { Width = width, Height = height, Bgra = bgra });
+		}
+		if (frames.Count == 0)
+			throw new InvalidOperationException("It's not possible to create an empty image list.");
 		var header = new byte[28];
 		BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(0), 0x4C49);
 		BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(2), 0x0101);
@@ -1143,12 +1557,112 @@ public static class ImageListStreamerCodec
 		for (int i = 0; i < 4; i++)
 			BinaryPrimitives.WriteInt16LittleEndian(header.AsSpan(20 + i * 2), -1);
 		int tileColumns = 4;
-		var inner = ImageListDataCodec.RebuildInner(header, frames, width, height, tileColumns, hasMask, Array.Empty<byte>());
+		var inner = ImageListDataCodec.RebuildInner(header, frames, width, height, tileColumns, hasMask, Array.Empty<byte>(), colorDepth);
 		var encodedInner = ImageListDataCodec.EncodeInnerBytes(inner, compressed);
 		return SerializedBinaryObject.Serialize(ImageListStreamerTypeName, "Data", assemblyName ?? AssemblyName, encodedInner);
 	}
 
-	private const string ImageListStreamerTypeName = "System.Windows.Forms.ImageListStreamer";
+	/// <summary>Creates a serialized ImageListStreamer resource element from BGRA source frames.</summary>
+	public static ResourceElementOptions CreateResourceElementOptions(string name, int width, int height, int colorDepth,
+		uint backgroundArgb, IEnumerable<byte[]> framesBgra, bool compressed = false)
+	{
+		var frames = framesBgra.ToList();
+		if (frames.Count == 0)
+			throw new InvalidOperationException("It's not possible to create an empty image list.");
+		var payload = CreateSerializedPayload(width, height, hasMask: true, frames, compressed, backgroundArgb,
+			null, (ushort)colorDepth, colorDepth);
+		var options = new ResourceElementOptions
+		{
+			Name = name,
+			Type = ResourceElementType.SerializedType,
+			TypeName = ImageListStreamerAssemblyQualifiedTypeName,
+			Data = payload,
+			Format = SerializationFormat.BinaryFormatter,
+		};
+		return options;
+	}
+
+	/// <summary>
+	/// Creates a serialized ImageListStreamer resource element from source frames with explicit
+	/// dimensions. Each frame is scaled to the declared image-list Width/Height before encoding.
+	/// </summary>
+	public static ResourceElementOptions CreateResourceElementOptionsFromFrames(string name, int width, int height, int colorDepth,
+		uint backgroundArgb, IEnumerable<(byte[] Bgra, int Width, int Height)> frames, bool compressed = false)
+	{
+		if (frames is null)
+			throw new ArgumentNullException(nameof(frames));
+		if (width < 1 || width > 256 || height < 1 || height > 256)
+			throw new ArgumentOutOfRangeException(nameof(width), "ImageList dimensions must be between 1 and 256 pixels.");
+		var scaled = new List<byte[]>();
+		foreach (var frame in frames)
+			scaled.Add(ScaleBgra(frame.Bgra, frame.Width, frame.Height, width, height));
+		if (scaled.Count == 0)
+			throw new InvalidOperationException("It's not possible to create an empty image list.");
+		return CreateResourceElementOptions(name, width, height, colorDepth, backgroundArgb, scaled, compressed);
+	}
+
+	/// <summary>Creates a serialized image list element from encoded image file bytes (decoded by SimpleImageCodec).</summary>
+	public static ResourceElementOptions CreateResourceElementOptionsFromImages(string name, int width, int height, int colorDepth,
+		uint backgroundArgb, IEnumerable<byte[]> imageFileBytes, bool compressed = false)
+	{
+		var frames = new List<byte[]>();
+		foreach (var image in imageFileBytes)
+		{
+			if (!SimpleImageCodec.TryDecode(image, out int w, out int h, out var bgra, out var error))
+				throw new InvalidDataException(error ?? "Could not decode image.");
+			frames.Add(ScaleBgra(bgra, w, h, width, height));
+		}
+		return CreateResourceElementOptions(name, width, height, colorDepth, backgroundArgb, frames, compressed);
+	}
+
+	public static bool TryReadOptions(byte[] serializedData, out int width, out int height, out int colorDepth,
+		out uint backgroundArgb, out IReadOnlyList<byte[]> framesBgra, out string? error)
+	{
+		width = height = colorDepth = 0;
+		backgroundArgb = 0xFFFFFFFF;
+		framesBgra = Array.Empty<byte[]>();
+		if (!ImageListStreamerDocument.TryParse(serializedData, out var document, out error) || document is null)
+			return false;
+		width = document.ImageWidth;
+		height = document.ImageHeight;
+		colorDepth = document.ColorDepth;
+		backgroundArgb = document.BackgroundColor;
+		framesBgra = document.Frames.Select(f => (byte[])f.Bgra.Clone()).ToList();
+		return true;
+	}
+
+	public static string CheckCanUpdateData(byte[] serializedData, string? typeName)
+	{
+		if (!TryGetSerializedData(serializedData, typeName, out var inner, out var error) || inner is null)
+			return "The new data is not an image list.";
+		if (!ImageListDataCodec.TryParseInner(inner, out var parsed, out _) || parsed is null)
+			return "The new data is not an image list.";
+		return string.Empty;
+	}
+
+	internal static byte[] ScaleBgra(byte[] bgra, int srcWidth, int srcHeight, int dstWidth, int dstHeight)
+	{
+		if (bgra is null || srcWidth <= 0 || srcHeight <= 0 || bgra.Length < srcWidth * srcHeight * 4)
+			throw new ArgumentException("Frame pixels must be top-down BGRA with width*height*4 bytes.", nameof(bgra));
+		if (srcWidth == dstWidth && srcHeight == dstHeight)
+			return (byte[])bgra.Clone();
+		var dst = new byte[dstWidth * dstHeight * 4];
+		for (int y = 0; y < dstHeight; y++)
+		{
+			int sy = Math.Min(srcHeight - 1, (int)((long)y * srcHeight / Math.Max(1, dstHeight)));
+			for (int x = 0; x < dstWidth; x++)
+			{
+				int sx = Math.Min(srcWidth - 1, (int)((long)x * srcWidth / Math.Max(1, dstWidth)));
+				int si = (sy * srcWidth + sx) * 4;
+				int di = (y * dstWidth + x) * 4;
+				dst[di] = bgra[si];
+				dst[di + 1] = bgra[si + 1];
+				dst[di + 2] = bgra[si + 2];
+				dst[di + 3] = bgra[si + 3];
+			}
+		}
+		return dst;
+	}
 }
 
 /// <summary>Minimal cross-platform BGRA decoder for PNG (8-bit, non-interlaced) and BMP.</summary>
@@ -1166,8 +1680,154 @@ public static class SimpleImageCodec
 			return TryDecodePng(data, out width, out height, out bgra, out error);
 		if (data[0] == (byte)'B' && data[1] == (byte)'M')
 			return TryDecodeBmp(data, out width, out height, out bgra, out error);
-		error = "Only PNG and BMP image streams can be decoded by the core codec.";
+		if (data.Length >= 6 && data[0] == 0 && data[1] == 0 && (data[2] == 1 || data[2] == 2) && data[3] == 0)
+			return TryDecodeIco(data, out width, out height, out bgra, out error);
+		error = "Only PNG, BMP and ICO image streams can be decoded by the core codec.";
 		return false;
+	}
+
+	/// <summary>Validates that the bytes look like a recognized image stream (header/dimensions/bounds).</summary>
+	public static bool IsRecognizedImage(byte[]? data, out string? error)
+	{
+		error = null;
+		if (data is null || data.Length < 8)
+		{
+			error = "Image data is empty.";
+			return false;
+		}
+		if (TryDecode(data, out _, out _, out _, out _))
+			return true;
+		try
+		{
+			if (data[0] == 0x89 && data[1] == 0x50 && data[2] == 0x4E && data[3] == 0x47)
+				return HasPngDimensions(data);
+			if (data[0] == (byte)'B' && data[1] == (byte)'M')
+				return data.Length >= 26 && BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(18)) > 0;
+			if ((data[0] == (byte)'G' && data[1] == (byte)'I' && data[2] == (byte)'F' && data[3] == (byte)'8') &&
+				(data[4] == (byte)'7' || data[4] == (byte)'9') && data[5] == (byte)'a')
+				return data.Length >= 10 && BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(6)) > 0 && BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(8)) > 0;
+			if (data[0] == 0xFF && data[1] == 0xD8)
+				return true;
+			if (data.Length >= 26 && ((data[0] == (byte)'I' && data[1] == (byte)'I') || (data[0] == (byte)'M' && data[1] == (byte)'M')))
+				return true;
+		}
+		catch
+		{
+		}
+		error = "The data is not a recognized image.";
+		return false;
+	}
+
+	private static bool HasPngDimensions(byte[] data) =>
+		data.Length >= 24 && data[12] == (byte)'I' && data[13] == (byte)'H' && data[14] == (byte)'D' && data[15] == (byte)'R' &&
+		BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(16)) > 0 && BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(20)) > 0;
+
+	private static bool TryDecodeIco(byte[] data, out int width, out int height, out byte[] bgra, out string? error)
+	{
+		width = 0; height = 0; bgra = Array.Empty<byte>(); error = null;
+		try
+		{
+			int count = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(4));
+			if (count <= 0 || 6 + count * 16 > data.Length)
+			{
+				error = "ICO directory is invalid.";
+				return false;
+			}
+			int best = -1, bestArea = -1;
+			for (int i = 0; i < count; i++)
+			{
+				int entry = 6 + i * 16;
+				int size = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(entry + 8));
+				int off = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(entry + 12));
+				if (size <= 0 || off <= 0 || (long)off + size > data.Length)
+					continue;
+				int w = data[entry] == 0 ? 256 : data[entry];
+				int h = data[entry + 1] == 0 ? 256 : data[entry + 1];
+				int area = w * h;
+				if (area > bestArea) { bestArea = area; best = i; }
+			}
+			if (best < 0)
+			{
+				error = "ICO has no valid image entries.";
+				return false;
+			}
+			int e = 6 + best * 16;
+			int imgSize = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(e + 8));
+			int imgOff = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(e + 12));
+			var img = data.AsSpan(imgOff, imgSize).ToArray();
+			if (img.Length >= 8 && img[0] == 0x89 && img[1] == 0x50 && img[2] == 0x4E && img[3] == 0x47)
+				return TryDecodePng(img, out width, out height, out bgra, out error);
+			// BMP DIB inside ICO: 40-byte BITMAPINFOHEADER, height doubled (XOR+AND).
+			if (img.Length >= 40)
+			{
+				int headerSize = BinaryPrimitives.ReadInt32LittleEndian(img);
+				if (headerSize < 40 || headerSize > img.Length)
+				{
+					error = "ICO bitmap header is invalid.";
+					return false;
+				}
+				int w = BinaryPrimitives.ReadInt32LittleEndian(img.AsSpan(4));
+				int rawH = BinaryPrimitives.ReadInt32LittleEndian(img.AsSpan(8));
+				int h = Math.Abs(rawH) / 2;
+				ushort bpp = BinaryPrimitives.ReadUInt16LittleEndian(img.AsSpan(14));
+				int paletteCount = bpp <= 8 ? (int)BinaryPrimitives.ReadUInt32LittleEndian(img.AsSpan(32)) : 0;
+				if (paletteCount == 0 && bpp <= 8) paletteCount = 1 << bpp;
+				int paletteOff = headerSize;
+				int stride = ((w * bpp + 31) / 32) * 4;
+				int xorOff = paletteOff + paletteCount * 4;
+				int andStride = ((w + 31) / 32) * 4;
+				var expectedEnd = (long)xorOff + stride * h + andStride * h;
+				if (w <= 0 || h <= 0 || expectedEnd > img.Length || bpp is not (1 or 4 or 8 or 16 or 24 or 32))
+				{
+					error = "ICO bitmap data is invalid.";
+					return false;
+				}
+				bgra = new byte[w * h * 4];
+				var palette = new (byte B, byte G, byte R, byte A)[paletteCount];
+				for (int i = 0; i < paletteCount; i++)
+				{
+					int p = paletteOff + i * 4;
+					palette[i] = (img[p], img[p + 1], img[p + 2], 255);
+				}
+				for (int y = 0; y < h; y++)
+				{
+					int srcRow = xorOff + (h - 1 - y) * stride;
+					int andRow = xorOff + stride * h + (h - 1 - y) * andStride;
+					for (int x = 0; x < w; x++)
+					{
+						byte b, g, r, a = 255;
+						switch (bpp)
+						{
+							case 32: b = img[srcRow + x * 4]; g = img[srcRow + x * 4 + 1]; r = img[srcRow + x * 4 + 2]; a = img[srcRow + x * 4 + 3]; break;
+							case 24: b = img[srcRow + x * 3]; g = img[srcRow + x * 3 + 1]; r = img[srcRow + x * 3 + 2]; break;
+							case 16:
+							{
+								ushort v = BinaryPrimitives.ReadUInt16LittleEndian(img.AsSpan(srcRow + x * 2));
+								r = (byte)(((v >> 10) & 0x1F) * 255 / 31); g = (byte)(((v >> 5) & 0x1F) * 255 / 31); b = (byte)((v & 0x1F) * 255 / 31); break;
+							}
+							default:
+							{
+								int idx = bpp == 8 ? img[srcRow + x] : bpp == 4 ? ((x % 2 == 0 ? img[srcRow + x / 2] >> 4 : img[srcRow + x / 2] & 0xF)) : ((img[srcRow + x / 8] >> (7 - x % 8)) & 1);
+								(b, g, r) = idx < palette.Length ? (palette[idx].B, palette[idx].G, palette[idx].R) : ((byte)0, (byte)0, (byte)0); break;
+							}
+						}
+						bool transparent = ((img[andRow + x / 8] >> (7 - x % 8)) & 1) != 0;
+						if (transparent && bpp != 32) a = 0;
+						int di = (y * w + x) * 4;
+						bgra[di] = b; bgra[di + 1] = g; bgra[di + 2] = r; bgra[di + 3] = a;
+					}
+				}
+				width = w; height = h;
+				return true;
+			}
+			error = "Unsupported ICO image entry.";
+			return false;
+		}
+		catch (Exception ex)
+		{
+			error = ex.Message;
+			return false;
+		}
 	}
 
 	private static bool TryDecodeBmp(byte[] data, out int width, out int height, out byte[] bgra, out string? error)

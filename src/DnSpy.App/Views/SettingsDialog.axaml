@@ -175,6 +175,8 @@
                                       SelectionChanged="FontCategoryCombo_SelectionChanged">
                                 <ComboBoxItem Content="{DynamicResource Loc_TextEditor}" />
                                 <ComboBoxItem Content="{DynamicResource Loc_OutputWindowSettings}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_1007}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_1008}" />
                             </ComboBox>
                         </StackPanel>
 
@@ -212,6 +214,42 @@
                                                Value="{Binding OutputFontSize, Mode=TwoWay}" />
                             </StackPanel>
                             <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0290}" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="HexFontPanel" Spacing="8" IsVisible="False">
+                            <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_1009}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ComboBox x:Name="HexFontFamilyPresetCombo" Width="170" SelectionChanged="HexFontFamilyPreset_SelectionChanged" />
+                                <TextBox x:Name="HexFontFamilyBox" Width="420"
+                                         Text="{Binding HexFontFamily, Mode=TwoWay}"
+                                         PlaceholderText="{DynamicResource Loc_Recreated_1010}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_1011}" />
+                                <ComboBox x:Name="HexFontSizeCombo" Width="130" SelectionChanged="HexFontSizeCombo_SelectionChanged" />
+                                <TextBlock Text="{DynamicResource Loc_Recreated_1014}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <NumericUpDown x:Name="HexFontSizeBox" Width="120" Minimum="1" Maximum="200" Increment="0.5" FormatString="0.##"
+                                               Value="{Binding HexFontSize, Mode=TwoWay}" />
+                            </StackPanel>
+                            <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_1015}" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="UiFontPanel" Spacing="8" IsVisible="False">
+                            <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_1013}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ComboBox x:Name="UiFontFamilyPresetCombo" Width="170" SelectionChanged="UiFontFamilyPreset_SelectionChanged" />
+                                <TextBox x:Name="UiFontFamilyBox" Width="420"
+                                         Text="{Binding UiFontFamily, Mode=TwoWay}"
+                                         PlaceholderText="{DynamicResource Loc_Recreated_1012}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_1011}" />
+                                <ComboBox x:Name="UiFontSizeCombo" Width="130" SelectionChanged="UiFontSizeCombo_SelectionChanged" />
+                                <TextBlock Text="{DynamicResource Loc_Recreated_1014}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <NumericUpDown x:Name="UiFontSizeBox" Width="120" Minimum="6" Maximum="72" Increment="0.5" FormatString="0.##"
+                                               Value="{Binding UiFontSize, Mode=TwoWay}" />
+                            </StackPanel>
+                            <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_1016}" />
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
@@ -613,7 +651,7 @@
 
                 <!-- ===== Debugger ===== -->
                 <ScrollViewer x:Name="PageDebugger" IsVisible="False" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Spacing="4" MaxWidth="700" HorizontalAlignment="Left">
+                    <StackPanel Spacing="4" MaxWidth="720" HorizontalAlignment="Left">
                         <TextBlock Classes="page-title" Text="{DynamicResource Loc_Recreated_0454}" />
                         <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0455}" />
 
@@ -622,63 +660,63 @@
                         <CheckBox Content="{DynamicResource Loc_Recreated_0457}" IsChecked="{Binding DebuggerLogSessionOutput, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0458}" IsChecked="{Binding DebuggerUseHexadecimal, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0459}" IsChecked="{Binding DebuggerUseDigitSeparators, Mode=TwoWay}" />
-                        <CheckBox Content="{DynamicResource Loc_Recreated_0460}" IsChecked="{Binding DebuggerSyntaxHighlight, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="{DynamicResource Loc_Recreated_0920}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0460}" IsChecked="{Binding DebuggerSyntaxHighlight, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0461}" IsChecked="{Binding DebuggerFullString, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0462}" IsChecked="{Binding DebuggerAutoOpenLocalsWindow, Mode=TwoWay}" />
 
                         <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0463}" />
                         <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0464}" />
-                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="0" IsEnabled="False">
-                            <CheckBox Grid.Row="0" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0465}" IsChecked="{Binding DebuggerAntiIsDebuggerPresent, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="{DynamicResource Loc_Recreated_0921}" />
-                            <CheckBox Grid.Row="0" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_0466}" IsChecked="{Binding DebuggerAntiCheckRemoteDebuggerPresent, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="{DynamicResource Loc_Recreated_0921}" />
-                            <CheckBox Grid.Row="1" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0467}" IsChecked="{Binding DebuggerPreventManagedDebuggerDetection, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="{DynamicResource Loc_Recreated_0921}" />
-                            <CheckBox Grid.Row="1" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_0468}" IsChecked="{Binding DebuggerAntiNtRaiseHardError, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="{DynamicResource Loc_Recreated_0921}" />
-                            <CheckBox Grid.Row="2" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0469}" IsChecked="{Binding DebuggerAntiCloseHandle, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="{DynamicResource Loc_Recreated_0921}" />
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="0">
+                            <CheckBox Grid.Row="0" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0465}" IsChecked="{Binding DebuggerAntiIsDebuggerPresent, Mode=TwoWay}" IsEnabled="False" />
+                            <CheckBox Grid.Row="0" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_0466}" IsChecked="{Binding DebuggerAntiCheckRemoteDebuggerPresent, Mode=TwoWay}" IsEnabled="False" />
+                            <CheckBox Grid.Row="1" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0467}" IsChecked="{Binding DebuggerPreventManagedDebuggerDetection, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="1" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_0468}" IsChecked="{Binding DebuggerAntiNtRaiseHardError, Mode=TwoWay}" IsEnabled="False" />
+                            <CheckBox Grid.Row="2" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0469}" IsChecked="{Binding DebuggerAntiCloseHandle, Mode=TwoWay}" IsEnabled="False" />
                         </Grid>
 
                         <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0470}" />
-                        <CheckBox x:Name="DebuggerPropertyEvalCheckBox" Content="{DynamicResource Loc_Recreated_0471}" IsChecked="{Binding DebuggerPropertyEvalAndFunctionCalls, Mode=TwoWay}" IsEnabled="False" IsCheckedChanged="DebuggerPropertyEval_Changed" ToolTip.Tip="{DynamicResource Loc_Recreated_0921}" />
-                        <CheckBox x:Name="DebuggerStringConversionCheckBox" Content="{DynamicResource Loc_Recreated_0472}" IsChecked="{Binding DebuggerUseStringConversionFunction, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="{DynamicResource Loc_Recreated_0921}" />
+                        <CheckBox x:Name="DebuggerPropertyEvalCheckBox" Content="{DynamicResource Loc_Recreated_0471}" IsChecked="{Binding DebuggerPropertyEvalAndFunctionCalls, Mode=TwoWay}" IsCheckedChanged="DebuggerPropertyEval_Changed" />
+                        <CheckBox x:Name="DebuggerStringConversionCheckBox" Content="{DynamicResource Loc_Recreated_0472}" IsChecked="{Binding DebuggerUseStringConversionFunction, Mode=TwoWay}" />
                         <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0922}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0473}" IsChecked="{Binding DebuggerStepOverPropertiesAndOperators, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0923}" />
-                        <CheckBox Content="{DynamicResource Loc_Recreated_0474}" IsChecked="{Binding DebuggerIgnoreBreakInstructions, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="{DynamicResource Loc_Recreated_0921}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0474}" IsChecked="{Binding DebuggerIgnoreBreakInstructions, Mode=TwoWay}" />
 
                         <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0475}" />
-                        <CheckBox Content="{DynamicResource Loc_Recreated_0476}" IsChecked="{Binding DebuggerUseMemoryModules, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="{DynamicResource Loc_Recreated_0921}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0476}" IsChecked="{Binding DebuggerUseMemoryModules, Mode=TwoWay}" IsEnabled="False" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0477}" IsChecked="{Binding DebuggerBreakAllProcesses, Mode=TwoWay}" />
-                        <CheckBox Content="{DynamicResource Loc_Recreated_0478}" IsChecked="{Binding DebuggerAsyncDebugging, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="{DynamicResource Loc_Recreated_0921}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0478}" IsChecked="{Binding DebuggerAsyncDebugging, Mode=TwoWay}" IsEnabled="False" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0479}" IsChecked="{Binding DebuggerFocusActiveProcess, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0480}" IsChecked="{Binding DebuggerFocusDebuggerWhenProcessBreaks, Mode=TwoWay}" />
-                        <CheckBox Content="{DynamicResource Loc_Recreated_0481}" IsChecked="{Binding DebuggerRedirectGuiConsoleOutput, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0924}" />
-                        <CheckBox Content="{DynamicResource Loc_Recreated_0482}" IsChecked="{Binding DebuggerEnableManagedDebuggingAssistants, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="{DynamicResource Loc_Recreated_0921}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0481}" IsChecked="{Binding DebuggerRedirectGuiConsoleOutput, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0924}" IsEnabled="False" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0482}" IsChecked="{Binding DebuggerEnableManagedDebuggingAssistants, Mode=TwoWay}" IsEnabled="False" />
                         <CheckBox x:Name="DebuggerJmcCheckBox" Content="{DynamicResource Loc_Recreated_0483}" IsChecked="{Binding DebuggerEnableJustMyCodeDebugging, Mode=TwoWay}" IsCheckedChanged="DebuggerJmc_Changed" />
                         <CheckBox x:Name="DebuggerStepOverSystemCheckBox" Content="{DynamicResource Loc_Recreated_0484}" IsChecked="{Binding DebuggerStepOverCodeInSystemModules, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0925}" />
                         <CheckBox x:Name="DebuggerOnlyPrimaryCheckBox" Content="{DynamicResource Loc_Recreated_0485}" IsChecked="{Binding DebuggerOnlyStepIntoCodeInPrimaryModule, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0925}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0486}" IsChecked="{Binding DebuggerShowRawStructureOfObjects, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0487}" IsChecked="{Binding DebuggerIgnoreUnhandledExceptions, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0926}" />
-                        <StackPanel Spacing="2" IsEnabled="False">
+                        <StackPanel Spacing="2">
                             <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0488}" />
-                            <CheckBox Content="{DynamicResource Loc_Recreated_0489}" IsChecked="{Binding DebuggerSuppressJITOptimizationSystemModules, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="{DynamicResource Loc_Recreated_0921}" />
-                            <CheckBox Content="{DynamicResource Loc_Recreated_0490}" IsChecked="{Binding DebuggerSuppressJITOptimizationProgramModules, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="{DynamicResource Loc_Recreated_0921}" />
+                            <CheckBox Content="{DynamicResource Loc_Recreated_0489}" IsChecked="{Binding DebuggerSuppressJITOptimizationSystemModules, Mode=TwoWay}" />
+                            <CheckBox Content="{DynamicResource Loc_Recreated_0490}" IsChecked="{Binding DebuggerSuppressJITOptimizationProgramModules, Mode=TwoWay}" />
                         </StackPanel>
 
                         <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0491}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0492}" IsChecked="{Binding DebuggerHideCompilerGeneratedMembers, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0493}" IsChecked="{Binding DebuggerRespectHideMemberAttributes, Mode=TwoWay}" />
-                        <CheckBox Content="{DynamicResource Loc_Recreated_0494}" IsChecked="{Binding DebuggerHideDeprecatedError, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="{DynamicResource Loc_Recreated_0927}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0494}" IsChecked="{Binding DebuggerHideDeprecatedError, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0495}" IsChecked="{Binding DebuggerSortParameters, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0496}" IsChecked="{Binding DebuggerSortLocals, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0497}" IsChecked="{Binding DebuggerGroupParametersAndLocalsTogether, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0498}" IsChecked="{Binding DebuggerShowCompilerGeneratedVariables, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0499}" IsChecked="{Binding DebuggerShowDecompilerGeneratedVariables, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0500}" IsChecked="{Binding DebuggerShowRawLocals, Mode=TwoWay}" />
-                        <CheckBox Content="{DynamicResource Loc_Recreated_0501}" IsChecked="{Binding DebuggerShowReturnValues, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="{DynamicResource Loc_Recreated_0928}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0501}" IsChecked="{Binding DebuggerShowReturnValues, Mode=TwoWay}" IsEnabled="False" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0502}" IsChecked="{Binding DebuggerHighlightChangedVariables, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0503}" IsChecked="{Binding DebuggerShowOnlyPublicMembers, Mode=TwoWay}" />
 
                         <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0929}" />
                         <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0930}" />
-                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="0">
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="0">
                             <CheckBox Grid.Row="0" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0931}" IsChecked="{Binding DebuggerOutputShowProgramStdout, Mode=TwoWay}" />
                             <CheckBox Grid.Row="0" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_0932}" IsChecked="{Binding DebuggerOutputShowProgramStderr, Mode=TwoWay}" />
                             <CheckBox Grid.Row="1" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0933}" IsChecked="{Binding DebuggerOutputShowDebuggerMessages, Mode=TwoWay}" />
@@ -686,10 +724,16 @@
                             <CheckBox Grid.Row="2" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0935}" IsChecked="{Binding DebuggerOutputShowThreadEvents, Mode=TwoWay}" />
                             <CheckBox Grid.Row="2" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_0936}" IsChecked="{Binding DebuggerOutputShowProcessEvents, Mode=TwoWay}" />
                             <CheckBox Grid.Row="3" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0937}" IsChecked="{Binding DebuggerOutputShowExceptionEvents, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="3" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_2000}" IsChecked="{Binding DebuggerOutputShowModuleLoadEvents, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="4" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_2001}" IsChecked="{Binding DebuggerOutputShowModuleUnloadEvents, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="4" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_2002}" IsChecked="{Binding DebuggerOutputShowStepFilteringMessages, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="5" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_2003}" IsChecked="{Binding DebuggerOutputShowMdaMessages, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="5" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_2004}" IsChecked="{Binding DebuggerOutputShowProcessExitEvents, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="6" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_2005}" IsChecked="{Binding DebuggerOutputShowThreadExitEvents, Mode=TwoWay}" />
                         </Grid>
 
                         <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0938}" />
-                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="0">
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="0">
                             <CheckBox Grid.Row="0" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0939}" IsChecked="{Binding DebuggerCallStackShowModuleNames, Mode=TwoWay}" />
                             <CheckBox Grid.Row="0" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_0940}" IsChecked="{Binding DebuggerCallStackShowParameterTypes, Mode=TwoWay}" />
                             <CheckBox Grid.Row="1" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0941}" IsChecked="{Binding DebuggerCallStackShowParameterNames, Mode=TwoWay}" />
@@ -699,13 +743,20 @@
                             <CheckBox Grid.Row="3" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0944}" IsChecked="{Binding DebuggerCallStackShowReturnType, Mode=TwoWay}" />
                             <CheckBox Grid.Row="3" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_0945}" IsChecked="{Binding DebuggerCallStackShowTokens, Mode=TwoWay}" />
                             <CheckBox Grid.Row="4" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0946}" IsChecked="{Binding DebuggerCallStackShowIntrinsicKeywords, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="4" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_2006}" IsChecked="{Binding DebuggerCallStackShowFunctionOffset, Mode=TwoWay}" />
                         </Grid>
 
                         <TextBlock Classes="section" Text="{DynamicResource Loc_LanguageCommand}" />
                         <Border Classes="card">
-                            <StackPanel Spacing="3">
-                                <TextBlock Text="{DynamicResource Loc_Recreated_0504}" FontSize="12" />
-                                <TextBlock Text="{DynamicResource Loc_Recreated_0505}" FontSize="12" />
+                            <StackPanel Spacing="6">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{DynamicResource Loc_Recreated_2007}" Width="150" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="DebuggerRuntimeCombo" Width="220" SelectionChanged="DebuggerRuntimeCombo_SelectionChanged" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{DynamicResource Loc_Recreated_2008}" Width="150" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="DebuggerLanguageCombo" Width="220" SelectionChanged="DebuggerLanguageCombo_SelectionChanged" />
+                                </StackPanel>
                                 <TextBlock Text="{DynamicResource Loc_Recreated_0506}"
                                            FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
                             </StackPanel>
@@ -780,7 +831,11 @@
                             <NumericUpDown x:Name="McpPortBox" Width="130" Minimum="1024" Maximum="65535" Increment="1" FormatString="0" Value="{Binding McpPort, Mode=TwoWay}" />
                         </StackPanel>
                         <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0952}" />
-                        <TextBlock Text="{DynamicResource Loc_Recreated_0953}" FontWeight="SemiBold" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_0953}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" x:Name="McpCopyLogsButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_1017}"
+                                    Click="McpCopyLogs_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_1018}" MinHeight="26" />
+                        </Grid>
                         <TextBox x:Name="McpLogText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="160" MaxHeight="300"
                                  FontFamily="DejaVu Sans Mono, monospace" FontSize="11.5" />
                     </StackPanel>

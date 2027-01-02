@@ -13,6 +13,7 @@ using System.Text;
 using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
+using AvaloniaEdit.Editing;
 using AvaloniaEdit.Indentation;
 using AvaloniaEdit.Rendering;
 using DnSpy.App.Services;
@@ -37,6 +38,7 @@ public sealed class EditableCodeView : UserControl
 	private const int SignatureHelpDebounceMilliseconds = 80;
 	private const int QuickInfoHoverDelayMilliseconds = 450;
 	private const int MaxMruItems = 10;
+	private const double ChordTimeoutSeconds = 2;
 
 	private static readonly char[] DefaultCommitCharacters =
 	[
@@ -49,6 +51,23 @@ public sealed class EditableCodeView : UserControl
 	private static readonly object SharedMruLock = new();
 	private static int _attachedViewCount;
 	private bool _forceSuggestionMode;
+	private bool _ctrlKPendingChord;
+	private DateTime _ctrlKChordUtc;
+	private char _pendingChordKey;
+	private DateTime _pendingChordUtc;
+
+	/// <summary>Clock source for multi-key chord expiry; tests may replace it to advance time deterministically.</summary>
+	public Func<DateTime> UtcNowProvider { get; set; } = () => DateTime.UtcNow;
+
+	/// <summary>True while a two-key chord prefix (Ctrl+K, Ctrl+R or Ctrl+E) is waiting for its second key.</summary>
+	public bool IsWaitingForChord => _ctrlKPendingChord || _pendingChordKey != '\0';
+
+	/// <summary>Drops any pending multi-key chord state (focus loss, document switch, Escape).</summary>
+	public void CancelPendingChords()
+	{
+		_ctrlKPendingChord = false;
+		_pendingChordKey = '\0';
+	}
 
 	public static readonly StyledProperty<string?> TextProperty =
 		AvaloniaProperty.Register<EditableCodeView, string?>(nameof(Text), string.Empty, defaultBindingMode: BindingMode.TwoWay);
@@ -95,6 +114,24 @@ public sealed class EditableCodeView : UserControl
 	public static readonly StyledProperty<bool> ShowEndOfLineProperty =
 		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(ShowEndOfLine), false);
 
+	/// <summary>Unified visible-whitespace toggle (old ToggleVisSpace command): any of spaces/tabs/EOL shown.</summary>
+	public bool ShowWhitespace
+	{
+		get => ShowSpaces || ShowTabs || ShowEndOfLine;
+		set
+		{
+			if (ShowWhitespace == value)
+				return;
+			ShowSpaces = value;
+			ShowTabs = value;
+			ShowEndOfLine = value;
+		}
+	}
+
+	public void ToggleVisibleWhitespace() => ShowWhitespace = !ShowWhitespace;
+
+	public void ToggleWordWrap() => WordWrap = !WordWrap;
+
 	public static readonly StyledProperty<bool> EnableHyperlinksProperty =
 		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(EnableHyperlinks), false);
 
@@ -116,6 +153,48 @@ public sealed class EditableCodeView : UserControl
 	public static readonly StyledProperty<bool> LineSeparatorsProperty =
 		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(LineSeparators), false);
 
+	public static readonly StyledProperty<int> BlockStructureLineKindProperty =
+		AvaloniaProperty.Register<EditableCodeView, int>(nameof(BlockStructureLineKind), 3, coerce: (_, v) => Math.Clamp(v, 0, 4));
+
+	public static readonly StyledProperty<bool> SelectionMarginProperty =
+		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(SelectionMargin), true);
+
+	public static readonly StyledProperty<bool> HighlightReferencesProperty =
+		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(HighlightReferences), true);
+
+	public static readonly StyledProperty<bool> DisplayUrlsAsHyperlinksProperty =
+		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(DisplayUrlsAsHyperlinks), true);
+
+	public static readonly StyledProperty<bool> WordWrapVisualGlyphsProperty =
+		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(WordWrapVisualGlyphs), true);
+
+	public static readonly StyledProperty<bool> HighlightRelatedKeywordsProperty =
+		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(HighlightRelatedKeywords), true);
+
+	public static readonly StyledProperty<bool> BraceMatchingProperty =
+		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(BraceMatching), true);
+
+	public static readonly StyledProperty<bool> ShowBlockStructureProperty =
+		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(ShowBlockStructure), true);
+
+	public static readonly StyledProperty<bool> CompressEmptyOrWhitespaceLinesProperty =
+		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(CompressEmptyOrWhitespaceLines), false);
+
+	public static readonly StyledProperty<bool> CompressNonLetterLinesProperty =
+		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(CompressNonLetterLines), false);
+
+	public static readonly StyledProperty<bool> MinimumLineSpacingProperty =
+		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(MinimumLineSpacing), false);
+
+	public static readonly StyledProperty<bool> GlyphMarginProperty =
+		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(GlyphMargin), true);
+
+	public static readonly StyledProperty<bool> CutOrCopyBlankLineIfNoSelectionProperty =
+		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(CutOrCopyBlankLineIfNoSelection), true);
+
+	public static readonly StyledProperty<bool> ForceClearTypeIfNeededProperty =
+		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(ForceClearTypeIfNeeded), false);
+
 	private readonly TextEditor _editor;
 	private readonly HighlightColorizer _colorizer;
 	private readonly List<HighlightedLineState> _highlightedLines = new();
@@ -123,6 +202,16 @@ public sealed class EditableCodeView : UserControl
 	private readonly SignatureHelpPopupView _signatureHelpPopup;
 	private readonly QuickInfoPopupView _quickInfoPopup;
 	private readonly EditableGlyphMargin _glyphMargin;
+	private readonly SelectionMarginControl _selectionMarginControl;
+	private readonly EditableExtraHighlighter _extraHighlighter;
+	private readonly EditableBlockStructureRenderer _blockStructureRenderer;
+	private readonly EditableBackgroundRenderer _backgroundRenderer;
+	private bool _selectionMarginInMargins;
+	private bool _glyphMarginInMargins;
+	private string? _caretWord;
+	private HashSet<int>? _braceHighlightLines;
+	private Dictionary<int, List<int>>? _braceHighlightColumns;
+	private string? _relatedKeyword;
 	private readonly Popup _glyphPopup;
 	private readonly TextBlock _glyphPopupText;
 	private readonly List<Button> _glyphPopupButtons = new();
@@ -153,8 +242,6 @@ public sealed class EditableCodeView : UserControl
 	private int _quickInfoGeneration;
 	private bool _quickInfoByHover;
 	private Point _quickInfoAnchor;
-	private bool _ctrlKPending;
-	private DateTime _ctrlKPressedUtc;
 	private bool _initialized;
 	private bool _syncingFromProperty;
 	private bool _syncingFromEditor;
@@ -203,7 +290,14 @@ public sealed class EditableCodeView : UserControl
 		_editor.TextArea.IndentationStrategy = new EditableIndentationStrategy(this);
 		AddHandler(PointerWheelChangedEvent, OnPointerWheelChanged, RoutingStrategies.Tunnel);
 		_editor.TextArea.TextView.LineTransformers.Add(_colorizer);
+		_extraHighlighter = new EditableExtraHighlighter(this);
+		_editor.TextArea.TextView.LineTransformers.Add(_extraHighlighter);
 		_editor.TextArea.TextView.BackgroundRenderers.Add(new EditableLineSeparatorRenderer(this));
+		_blockStructureRenderer = new EditableBlockStructureRenderer(this);
+		_editor.TextArea.TextView.BackgroundRenderers.Add(_blockStructureRenderer);
+		_backgroundRenderer = new EditableBackgroundRenderer(this);
+		_editor.TextArea.TextView.BackgroundRenderers.Add(_backgroundRenderer);
+		_selectionMarginControl = new SelectionMarginControl(this);
 		_editor.TextArea.Caret.PositionChanged += OnCaretPositionChanged;
 		_editor.Document.Changing += OnDocumentChanging;
 		_editor.Document.Changed += OnDocumentChanged;
@@ -249,7 +343,8 @@ public sealed class EditableCodeView : UserControl
 		_glyphMargin.GlyphClicked += (_, args) => GlyphMarginClicked?.Invoke(this, args);
 		_glyphMargin.GlyphDoubleClicked += (_, args) => GlyphMarginDoubleClicked?.Invoke(this, args);
 		_glyphMargin.HoverChanged += OnGlyphMarginHoverChanged;
-		try { _editor.TextArea.LeftMargins.Insert(0, _glyphMargin); } catch { }
+		try { _editor.TextArea.LeftMargins.Insert(0, _glyphMargin); _glyphMarginInMargins = true; } catch { }
+		try { _editor.TextArea.LeftMargins.Insert(0, _selectionMarginControl); _selectionMarginInMargins = true; } catch { }
 
 		_glyphPopupText = new TextBlock { FontSize = 11.5, TextWrapping = TextWrapping.Wrap, MaxWidth = 420 };
 		var glyphButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(0, 6, 0, 0) };
@@ -260,11 +355,11 @@ public sealed class EditableCodeView : UserControl
 			glyphButtons.Children.Add(button);
 			_glyphPopupButtons.Add(button);
 		}
-		AddGlyphButton("Delete", CodeGlyphAction.Delete);
-		AddGlyphButton("Enable", CodeGlyphAction.Enable);
-		AddGlyphButton("Disable", CodeGlyphAction.Disable);
-		AddGlyphButton("Edit Settings", CodeGlyphAction.EditSettings);
-		AddGlyphButton("Tracepoint", CodeGlyphAction.Tracepoint);
+		AddGlyphButton(Localization.T("Delete"), CodeGlyphAction.Delete);
+		AddGlyphButton(Localization.T("Enable"), CodeGlyphAction.Enable);
+		AddGlyphButton(Localization.T("Disable"), CodeGlyphAction.Disable);
+		AddGlyphButton(Localization.T("Edit Settings"), CodeGlyphAction.EditSettings);
+		AddGlyphButton(Localization.T("Tracepoint"), CodeGlyphAction.Tracepoint);
 		var glyphPanel = new StackPanel();
 		glyphPanel.Children.Add(_glyphPopupText);
 		glyphPanel.Children.Add(glyphButtons);
@@ -319,16 +414,30 @@ public sealed class EditableCodeView : UserControl
 		ApplyEditorOptions();
 		ApplyZoomFontSize();
 		ApplyScrollBarVisibility();
+		ApplyTextRenderingMode();
 		_initialized = true;
 		RefreshHighlightNow();
+	}
+
+	private void ApplyTextRenderingMode()
+	{
+		var mode = ForceClearTypeIfNeeded ? TextRenderingMode.SubpixelAntialias : TextRenderingMode.Unspecified;
+		TextOptions.SetTextRenderingMode(this, mode);
+		TextOptions.SetTextRenderingMode(_editor, mode);
+		if (_editor.TextArea?.TextView is { } view)
+			TextOptions.SetTextRenderingMode(view, mode);
 	}
 
 	private ContextMenu BuildEditorContextMenu()
 	{
 		MenuItem Item(string header, Action action, string? gesture = null)
 		{
-			var item = new MenuItem { Header = header };
-			_ = gesture;
+			var item = new MenuItem { Header = Localization.T(header) };
+			if (!string.IsNullOrWhiteSpace(gesture))
+			{
+				try { item.InputGesture = KeyGesture.Parse(gesture); }
+				catch { }
+			}
 			item.Click += (_, _) => action();
 			return item;
 		}
@@ -337,8 +446,8 @@ public sealed class EditableCodeView : UserControl
 		menu.Items.Add(Item("Undo", () => _editor.Undo(), "Ctrl+Z"));
 		menu.Items.Add(Item("Redo", () => _editor.Redo(), "Ctrl+Y"));
 		menu.Items.Add(new Separator());
-		menu.Items.Add(Item("Cut", () => _editor.Cut(), "Ctrl+X"));
-		menu.Items.Add(Item("Copy", () => _editor.Copy(), "Ctrl+C"));
+		menu.Items.Add(Item("Cut", () => Cut(), "Ctrl+X"));
+		menu.Items.Add(Item("Copy", () => Copy(), "Ctrl+C"));
 		menu.Items.Add(Item("Paste", () => _editor.Paste(), "Ctrl+V"));
 		menu.Items.Add(Item("Select All", () => _editor.SelectAll(), "Ctrl+A"));
 		menu.Items.Add(Item("Select Current Word", () => SelectCurrentWord(), "Ctrl+W"));
@@ -378,6 +487,61 @@ public sealed class EditableCodeView : UserControl
 
 	/// <summary>True when the editor has a redoable user edit.</summary>
 	public bool CanRedo => _editor.CanRedo;
+
+	/// <summary>
+	/// Copies the selection, or the current line when there is no selection. When
+	/// <see cref="CutOrCopyBlankLineIfNoSelection"/> is false a whitespace-only line is not copied.
+	/// </summary>
+	public void Copy()
+	{
+		if (_editor.SelectionLength > 0)
+		{
+			_editor.Copy();
+			return;
+		}
+		TryCopyCurrentLine(cut: false);
+	}
+
+	/// <summary>Cuts the selection, or the current line when there is no selection (blank-line option honored).</summary>
+	public void Cut()
+	{
+		if (_editor.SelectionLength > 0)
+		{
+			_editor.Cut();
+			return;
+		}
+		TryCopyCurrentLine(cut: true);
+	}
+
+	private bool TryCopyCurrentLine(bool cut)
+	{
+		var doc = _editor.Document;
+		if (doc is null || doc.TextLength == 0)
+			return false;
+		if (cut && (IsReadOnly || _editor.IsReadOnly))
+			return false;
+		int offset = Math.Clamp(_editor.CaretOffset, 0, doc.TextLength);
+		var line = doc.GetLineByOffset(offset);
+		string text = doc.GetText(line.Offset, line.TotalLength);
+		if (!CutOrCopyBlankLineIfNoSelection && string.IsNullOrWhiteSpace(text))
+			return false;
+		try
+		{
+			var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+			if (clipboard is not null)
+				_ = clipboard.SetTextAsync(text);
+		}
+		catch
+		{
+			// Clipboard can be unavailable in headless hosts; cut still edits the document.
+		}
+		if (cut)
+		{
+			doc.Remove(line.Offset, line.TotalLength);
+			_editor.CaretOffset = Math.Min(line.Offset, doc.TextLength);
+		}
+		return true;
+	}
 
 	/// <summary>Reverts the last user edit.</summary>
 	public void Undo() => _editor.Undo();
@@ -524,6 +688,90 @@ public sealed class EditableCodeView : UserControl
 		set => SetValue(LineSeparatorsProperty, value);
 	}
 
+	public int BlockStructureLineKind
+	{
+		get => GetValue(BlockStructureLineKindProperty);
+		set => SetValue(BlockStructureLineKindProperty, value);
+	}
+
+	public bool SelectionMargin
+	{
+		get => GetValue(SelectionMarginProperty);
+		set => SetValue(SelectionMarginProperty, value);
+	}
+
+	public bool HighlightReferences
+	{
+		get => GetValue(HighlightReferencesProperty);
+		set => SetValue(HighlightReferencesProperty, value);
+	}
+
+	public bool DisplayUrlsAsHyperlinks
+	{
+		get => GetValue(DisplayUrlsAsHyperlinksProperty);
+		set => SetValue(DisplayUrlsAsHyperlinksProperty, value);
+	}
+
+	public bool WordWrapVisualGlyphs
+	{
+		get => GetValue(WordWrapVisualGlyphsProperty);
+		set => SetValue(WordWrapVisualGlyphsProperty, value);
+	}
+
+	public bool HighlightRelatedKeywords
+	{
+		get => GetValue(HighlightRelatedKeywordsProperty);
+		set => SetValue(HighlightRelatedKeywordsProperty, value);
+	}
+
+	public bool BraceMatching
+	{
+		get => GetValue(BraceMatchingProperty);
+		set => SetValue(BraceMatchingProperty, value);
+	}
+
+	public bool ShowBlockStructure
+	{
+		get => GetValue(ShowBlockStructureProperty);
+		set => SetValue(ShowBlockStructureProperty, value);
+	}
+
+	public bool CompressEmptyOrWhitespaceLines
+	{
+		get => GetValue(CompressEmptyOrWhitespaceLinesProperty);
+		set => SetValue(CompressEmptyOrWhitespaceLinesProperty, value);
+	}
+
+	public bool CompressNonLetterLines
+	{
+		get => GetValue(CompressNonLetterLinesProperty);
+		set => SetValue(CompressNonLetterLinesProperty, value);
+	}
+
+	public bool MinimumLineSpacing
+	{
+		get => GetValue(MinimumLineSpacingProperty);
+		set => SetValue(MinimumLineSpacingProperty, value);
+	}
+
+	public bool GlyphMargin
+	{
+		get => GetValue(GlyphMarginProperty);
+		set => SetValue(GlyphMarginProperty, value);
+	}
+
+	public bool CutOrCopyBlankLineIfNoSelection
+	{
+		get => GetValue(CutOrCopyBlankLineIfNoSelectionProperty);
+		set => SetValue(CutOrCopyBlankLineIfNoSelectionProperty, value);
+	}
+
+	public bool ForceClearTypeIfNeeded
+	{
+		get => GetValue(ForceClearTypeIfNeededProperty);
+		set => SetValue(ForceClearTypeIfNeededProperty, value);
+	}
+
 	/// <summary>Effective rendered font size including <see cref="ZoomLevel"/>.</summary>
 	public double EffectiveFontSize => FontSize * (Math.Clamp(ZoomLevel, 20, 400) / 100.0);
 
@@ -654,7 +902,7 @@ public sealed class EditableCodeView : UserControl
 		if (marker is null)
 			return false;
 		_glyphHoverMarker = marker;
-		_glyphPopupText.Text = marker.ToolTip + "\nClick toggles; double-click edits settings; Ctrl+F9 toggles enable/disable";
+		_glyphPopupText.Text = marker.ToolTip + "\n" + Localization.T("Click toggles; double-click edits settings; Ctrl+F9 toggles enable/disable");
 		bool isBookmark = marker.Kind is CodeGlyphKind.BookmarkEnabled or CodeGlyphKind.BookmarkDisabled;
 		foreach (var button in _glyphPopupButtons)
 			button.IsVisible = !isBookmark;
@@ -840,6 +1088,9 @@ public sealed class EditableCodeView : UserControl
 	{
 		_editor.SelectAll();
 	}
+
+	/// <summary>Currently selected editor text (tests/automation).</summary>
+	public string SelectedText => _editor.SelectedText ?? "";
 
 	/// <summary>
 	/// <summary>
@@ -1124,10 +1375,12 @@ public sealed class EditableCodeView : UserControl
 			return;
 
 		if (change.Property == TextProperty) {
+			CancelPendingChords();
 			if (!_syncingFromEditor)
 				ApplyPropertyText(change.GetNewValue<string?>());
 		}
 		else if (change.Property == LanguageProperty) {
+			CancelPendingChords();
 			RefreshHighlightNow();
 			CloseCompletion();
 			DismissSignatureHelp();
@@ -1153,7 +1406,33 @@ public sealed class EditableCodeView : UserControl
 		else if (change.Property == HorizontalScrollBarVisibilityProperty || change.Property == VerticalScrollBarVisibilityProperty) {
 			ApplyScrollBarVisibility();
 		}
-		else if (change.Property == LineSeparatorsProperty) {
+		else if (change.Property == ForceClearTypeIfNeededProperty) {
+			ApplyTextRenderingMode();
+		}
+		else if (change.Property == MinimumLineSpacingProperty) {
+			ApplyLineMetrics();
+			_editor.TextArea?.TextView?.Redraw();
+		}
+		else if (change.Property == LineSeparatorsProperty ||
+			change.Property == BlockStructureLineKindProperty ||
+			change.Property == ShowBlockStructureProperty ||
+			change.Property == WordWrapVisualGlyphsProperty ||
+			change.Property == CompressEmptyOrWhitespaceLinesProperty ||
+			change.Property == CompressNonLetterLinesProperty) {
+			_editor.TextArea?.TextView?.Redraw();
+		}
+		else if (change.Property == SelectionMarginProperty) {
+			ApplySelectionMargin();
+			_editor.TextArea?.TextView?.Redraw();
+		}
+		else if (change.Property == GlyphMarginProperty) {
+			ApplyGlyphMargin();
+			_editor.TextArea?.TextView?.Redraw();
+		}
+		else if (change.Property == HighlightReferencesProperty ||
+			change.Property == HighlightRelatedKeywordsProperty ||
+			change.Property == BraceMatchingProperty) {
+			RefreshCaretHighlights();
 			_editor.TextArea?.TextView?.Redraw();
 		}
 		else if (change.Property == ShowLineNumbersProperty) {
@@ -1176,6 +1455,7 @@ public sealed class EditableCodeView : UserControl
 			change.Property == ShowTabsProperty ||
 			change.Property == ShowEndOfLineProperty ||
 			change.Property == EnableHyperlinksProperty ||
+			change.Property == DisplayUrlsAsHyperlinksProperty ||
 			change.Property == UseVirtualSpaceProperty) {
 			ApplyEditorOptions();
 		}
@@ -1200,7 +1480,7 @@ public sealed class EditableCodeView : UserControl
 		options.IndentationSize = IndentationSize;
 		options.ConvertTabsToSpaces = ConvertTabsToSpaces;
 		options.AllowScrollBelowDocument = AllowScrollBelowDocument;
-		options.EnableHyperlinks = EnableHyperlinks;
+		options.EnableHyperlinks = EnableHyperlinks && DisplayUrlsAsHyperlinks;
 		options.HighlightCurrentLine = HighlightCurrentLine;
 		options.ShowSpaces = ShowSpaces;
 		options.ShowTabs = ShowTabs;
@@ -1212,6 +1492,14 @@ public sealed class EditableCodeView : UserControl
 	private void ApplyZoomFontSize()
 	{
 		_editor.FontSize = EffectiveFontSize;
+		ApplyLineMetrics();
+	}
+
+	private void ApplyLineMetrics()
+	{
+		double vertical = MinimumLineSpacing ? 2 : 4;
+		_editor.Padding = new Thickness(4, vertical, 4, vertical);
+		_editor.TextArea?.TextView?.Redraw();
 	}
 
 	private void ApplyScrollBarVisibility()
@@ -1285,6 +1573,7 @@ public sealed class EditableCodeView : UserControl
 
 		if (!_applyingCompletion)
 			OnUserTextChanged();
+		RefreshCaretHighlights();
 		TextModified?.Invoke(this, EventArgs.Empty);
 	}
 
@@ -1457,7 +1746,18 @@ public sealed class EditableCodeView : UserControl
 		}
 		ThemeManager.Changed -= OnThemeManagerChanged;
 		ThemeManager.Changed += OnThemeManagerChanged;
+		BackgroundImageService.Changed -= OnBackgroundImageChanged;
+		BackgroundImageService.Changed += OnBackgroundImageChanged;
 		ApplyTheme();
+		RefreshCaretHighlights();
+	}
+
+	private void OnBackgroundImageChanged(object? sender, EventArgs e)
+	{
+		if (Dispatcher.UIThread.CheckAccess())
+			_editor.TextArea?.TextView?.Redraw();
+		else
+			Dispatcher.UIThread.Post(() => _editor.TextArea?.TextView?.Redraw());
 	}
 
 	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -1468,6 +1768,8 @@ public sealed class EditableCodeView : UserControl
 				_attachedViewCount--;
 		}
 		ThemeManager.Changed -= OnThemeManagerChanged;
+		BackgroundImageService.Changed -= OnBackgroundImageChanged;
+		CancelPendingChords();
 		CloseCompletion();
 		DismissSignatureHelp();
 		DismissQuickInfo();
@@ -1526,6 +1828,41 @@ public sealed class EditableCodeView : UserControl
 		_quickInfoPopup.ApplyTheme(p);
 
 		textView.Redraw();
+		ApplySelectionMargin();
+	}
+
+	private void ApplySelectionMargin()
+	{
+		if (_editor?.TextArea?.LeftMargins is not { } margins)
+			return;
+		if (SelectionMargin && !_selectionMarginInMargins)
+		{
+			int index = _glyphMarginInMargins ? Math.Max(0, margins.IndexOf(_glyphMargin)) : 0;
+			margins.Insert(index, _selectionMarginControl);
+			_selectionMarginInMargins = true;
+		}
+		else if (!SelectionMargin && _selectionMarginInMargins)
+		{
+			margins.Remove(_selectionMarginControl);
+			_selectionMarginInMargins = false;
+		}
+	}
+
+	private void ApplyGlyphMargin()
+	{
+		if (_editor?.TextArea?.LeftMargins is not { } margins)
+			return;
+		if (GlyphMargin && !_glyphMarginInMargins)
+		{
+			int index = _selectionMarginInMargins ? Math.Max(0, margins.IndexOf(_selectionMarginControl) + 1) : 0;
+			margins.Insert(Math.Min(index, margins.Count), _glyphMargin);
+			_glyphMarginInMargins = true;
+		}
+		else if (!GlyphMargin && _glyphMarginInMargins)
+		{
+			margins.Remove(_glyphMargin);
+			_glyphMarginInMargins = false;
+		}
 	}
 
 	// ---------------------------------------------------------------------
@@ -1537,8 +1874,88 @@ public sealed class EditableCodeView : UserControl
 		var (line, column) = GetCaretPosition();
 		if (_quickInfoPopup.IsOpen)
 			DismissQuickInfo();
+		RefreshCaretHighlights();
+		_editor.TextArea?.TextView?.Redraw();
 		CaretPositionChanged?.Invoke(this, (line, column));
 	}
+
+	private void RefreshCaretHighlights()
+	{
+		_caretWord = null;
+		_relatedKeyword = null;
+		_braceHighlightLines = null;
+		_braceHighlightColumns = null;
+		var doc = _editor?.Document;
+		if (doc is null || doc.TextLength == 0)
+			return;
+		var (line, column) = GetCaretPosition();
+		var docLine = doc.GetLineByNumber(Math.Clamp(line, 1, doc.LineCount));
+		string text = doc.GetText(docLine.Offset, docLine.Length);
+		int index = Math.Clamp(column - 1, 0, text.Length);
+		int wordStart = index;
+		while (wordStart > 0 && IsWordChar(text[wordStart - 1]))
+			wordStart--;
+		int wordEnd = wordStart;
+		while (wordEnd < text.Length && IsWordChar(text[wordEnd]))
+			wordEnd++;
+		if (wordEnd > wordStart && HighlightReferences)
+			_caretWord = text[wordStart..wordEnd];
+		if (wordEnd > wordStart && HighlightRelatedKeywords)
+		{
+			var word = text[wordStart..wordEnd];
+			foreach (var group in RelatedKeywordGroups)
+			{
+				if (group.Contains(word))
+				{
+					_relatedKeyword = word;
+					break;
+				}
+			}
+		}
+		if (BraceMatching)
+		{
+			var lines = new List<string>(doc.LineCount);
+			for (int n = 1; n <= doc.LineCount; n++)
+			{
+				var dl = doc.GetLineByNumber(n);
+				lines.Add(doc.GetText(dl.Offset, dl.Length));
+			}
+			var matcher = BraceMatcher.Build(lines, Language);
+			int zeroBasedColumn = Math.Clamp(column - 1, 0, Math.Max(0, text.Length - 1));
+			if (matcher.TryGetPairAt(line, zeroBasedColumn, out var pair) ||
+				(zeroBasedColumn > 0 && matcher.TryGetPairAt(line, zeroBasedColumn - 1, out pair)))
+			{
+				_braceHighlightLines = new HashSet<int> { pair.Open.Line + 1, pair.Close.Line + 1 };
+				_braceHighlightColumns = new Dictionary<int, List<int>>();
+				void Add(int ln, int col)
+				{
+					if (!_braceHighlightColumns.TryGetValue(ln, out var cols))
+						_braceHighlightColumns[ln] = cols = new List<int>();
+					cols.Add(col);
+				}
+				Add(pair.Open.Line + 1, pair.Open.Column);
+				Add(pair.Close.Line + 1, pair.Close.Column);
+			}
+		}
+	}
+
+	private static readonly string[][] RelatedKeywordGroups =
+	[
+		["return", "yield"],
+		["async", "await"],
+		["try", "catch", "finally"],
+		["if", "else"],
+		["switch", "case", "default"],
+		["do", "while"],
+		["foreach", "for", "while"],
+		["public", "private", "protected", "internal"],
+		["class", "struct", "interface", "record", "enum"],
+		["get", "set", "init", "add", "remove"],
+		["using", "namespace"],
+		["break", "continue"],
+	];
+
+	private static bool IsWordChar(char c) => char.IsLetterOrDigit(c) || c == '_';
 
 	// ---------------------------------------------------------------------
 	// Completion / signature help / quick info
@@ -1561,7 +1978,7 @@ public sealed class EditableCodeView : UserControl
 			return;
 		}
 		_glyphPopupHideTimer.Stop();
-		_glyphPopupText.Text = e.Marker.ToolTip + "\nClick toggles; double-click edits settings; Ctrl+F9 toggles enable/disable";
+		_glyphPopupText.Text = e.Marker.ToolTip + "\n" + Localization.T("Click toggles; double-click edits settings; Ctrl+F9 toggles enable/disable");
 		bool isBookmark = e.Marker.Kind is CodeGlyphKind.BookmarkEnabled or CodeGlyphKind.BookmarkDisabled;
 		foreach (var button in _glyphPopupButtons)
 			button.IsVisible = !isBookmark;
@@ -1611,25 +2028,103 @@ public sealed class EditableCodeView : UserControl
 			}
 		}
 
-		// Ctrl+K, Ctrl+I quick info chord.
-		if (_ctrlKPending && ctrl && !alt && e.Key == Key.I)
+		// Baseline two-key chords: Ctrl+K Ctrl+I (quick info), Ctrl+K Ctrl+P / Ctrl+K P
+		// (parameter info), Ctrl+R Ctrl+W (visible whitespace), Ctrl+E S (visible whitespace)
+		// and Ctrl+E W (word wrap).
+		if (_ctrlKPendingChord)
 		{
-			_ctrlKPending = false;
-			e.Handled = true;
-			_ = TriggerQuickInfoAsync();
-			return;
+			var elapsed = (UtcNowProvider() - _ctrlKChordUtc).TotalSeconds;
+			_ctrlKPendingChord = false;
+			if (elapsed <= ChordTimeoutSeconds && !alt && !shift && (e.KeyModifiers == KeyModifiers.None || e.KeyModifiers == KeyModifiers.Control))
+			{
+				if (e.Key == Key.I)
+				{
+					e.Handled = true;
+					_ = TriggerQuickInfoAsync();
+					return;
+				}
+				if (e.Key == Key.P)
+				{
+					e.Handled = true;
+					_ = TriggerSignatureHelpAsync();
+					return;
+				}
+			}
 		}
-		if (_ctrlKPending && (DateTime.UtcNow - _ctrlKPressedUtc).TotalSeconds > 2)
-			_ctrlKPending = false;
+		if (_pendingChordKey != '\0')
+		{
+			char chord = _pendingChordKey;
+			var elapsed = (UtcNowProvider() - _pendingChordUtc).TotalSeconds;
+			_pendingChordKey = '\0';
+			bool secondModsOk = e.KeyModifiers == KeyModifiers.None || e.KeyModifiers == KeyModifiers.Control;
+			if (elapsed <= ChordTimeoutSeconds && secondModsOk && !alt && !shift)
+			{
+				if (chord == 'R' && e.Key == Key.W)
+				{
+					ToggleVisibleWhitespace();
+					e.Handled = true;
+					return;
+				}
+				if (chord == 'E' && e.Key == Key.W)
+				{
+					ToggleWordWrap();
+					e.Handled = true;
+					return;
+				}
+				if (chord == 'E' && e.Key == Key.S)
+				{
+					ToggleVisibleWhitespace();
+					e.Handled = true;
+					return;
+				}
+			}
+		}
 		if (ctrl && !alt && !shift && e.Key == Key.K)
 		{
-			_ctrlKPending = true;
-			_ctrlKPressedUtc = DateTime.UtcNow;
+			_ctrlKPendingChord = true;
+			_ctrlKChordUtc = UtcNowProvider();
 			e.Handled = true;
 			return;
 		}
-		if (_ctrlKPending)
-			_ctrlKPending = false;
+		if (ctrl && !alt && !shift && e.Key == Key.R)
+		{
+			// Leave the prefix key unhandled so a bare Ctrl+R still reaches window-level
+			// shortcuts when the user does not complete Ctrl+R, Ctrl+W.
+			_pendingChordKey = 'R';
+			_pendingChordUtc = UtcNowProvider();
+			return;
+		}
+		if (ctrl && !alt && !shift && e.Key == Key.E)
+		{
+			// Leave bare Ctrl+E unhandled (window Export fallback) unless Ctrl+E, Ctrl+W/S completes.
+			_pendingChordKey = 'E';
+			_pendingChordUtc = UtcNowProvider();
+			return;
+		}
+		if (ctrl && shift && !alt && e.Key == Key.D8)
+		{
+			ToggleVisibleWhitespace();
+			e.Handled = true;
+			return;
+		}
+		if (alt && !ctrl && !shift && e.Key == Key.Right)
+		{
+			if (CanShowCompletion)
+			{
+				e.Handled = true;
+				_ = TriggerCompletionAsync();
+			}
+			return;
+		}
+		if (ctrl && alt && !shift && e.Key == Key.T)
+		{
+			if (CanShowCompletion)
+			{
+				e.Handled = true;
+				_ = TriggerCompletionAsync();
+			}
+			return;
+		}
 
 		if (ctrl && !alt && e.Key == Key.Space && shift)
 		{
@@ -1672,12 +2167,24 @@ public sealed class EditableCodeView : UserControl
 		{
 			ZoomOut(); e.Handled = true; return;
 		}
+		if (ctrl && !alt && !shift && e.Key is Key.C or Key.X)
+		{
+			if (_editor.SelectionLength == 0)
+			{
+				if (e.Key == Key.C)
+					Copy();
+				else
+					Cut();
+				e.Handled = true;
+				return;
+			}
+		}
 		if (!_completionOpen && !_signatureHelpPopup.IsOpen && !_quickInfoPopup.IsOpen && !IsReadOnly && !_editor.IsReadOnly)
 		{
 			if (HandleEditingCommandKey(e, ctrl, shift, alt))
 				return;
 		}
-		if (ctrl && !alt && !shift && e.Key == Key.I && !_ctrlKPending)
+		if (ctrl && !alt && !shift && e.Key == Key.I)
 		{
 			// Ctrl+I alone also triggers quick info (matches the Edit Code baseline shortcut set).
 			if (CanShowQuickInfo)
@@ -1740,6 +2247,8 @@ public sealed class EditableCodeView : UserControl
 		if (alt && !ctrl && !shift && e.Key == Key.Down) { MoveLinesDown(); e.Handled = true; return true; }
 		if (ctrl && !alt && !shift && e.Key == Key.W) { SelectCurrentWord(); e.Handled = true; return true; }
 		if (ctrl && shift && !alt && e.Key == Key.W) { SelectCurrentWord(); e.Handled = true; return true; }
+		if (ctrl && !alt && !shift && e.Key == Key.OemCloseBrackets) { JumpToMatchingBrace(); e.Handled = true; return true; }
+		if (ctrl && shift && !alt && e.Key == Key.OemCloseBrackets) { SelectToMatchingBrace(); e.Handled = true; return true; }
 		if (ctrl && !alt && !shift && e.Key == Key.U) { ConvertSelectionCase(TextCaseKind.Lower); e.Handled = true; return true; }
 		if (ctrl && shift && !alt && e.Key == Key.U) { ConvertSelectionCase(TextCaseKind.Upper); e.Handled = true; return true; }
 		if (ctrl && !alt && !shift && e.Key == Key.Q) { ConvertSpacesToTabsInSelection(); e.Handled = true; return true; }
@@ -1973,6 +2482,84 @@ public sealed class EditableCodeView : UserControl
 		string newline = doc.Text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
 		int offset = line.Offset + line.Length;
 		ApplyEdit(offset, 0, newline + indent, newline.Length + indent.Length);
+	}
+
+	/// <summary>Moves the caret to the matching brace/bracket/parenthesis (Ctrl+]).</summary>
+	public bool JumpToMatchingBrace()
+	{
+		var doc = EditableDocument;
+		if (doc is null || doc.LineCount == 0)
+			return false;
+		if (!TryGetEditableBracePair(out var pair, out int line, out int braceCol, out bool isOpener))
+			return false;
+		int targetLine;
+		int targetColumn;
+		if (isOpener)
+		{
+			targetLine = pair.Close.Line;
+			targetColumn = pair.Close.Column;
+		}
+		else
+		{
+			targetLine = pair.Open.Line;
+			targetColumn = pair.Open.Column;
+		}
+		var targetDocLine = doc.GetLineByNumber(Math.Clamp(targetLine + 1, 1, doc.LineCount));
+		int offset = Math.Clamp(targetDocLine.Offset + targetColumn, 0, doc.TextLength);
+		_editor.Select(offset, 0);
+		_editor.CaretOffset = offset;
+		_editor.ScrollToLine(targetLine + 1);
+		return true;
+	}
+
+	/// <summary>Selects the whole matching brace pair from the brace at the caret (Ctrl+Shift+]).</summary>
+	public bool SelectToMatchingBrace()
+	{
+		var doc = EditableDocument;
+		if (doc is null || doc.LineCount == 0)
+			return false;
+		if (!TryGetEditableBracePair(out var pair, out int line, out int braceCol, out bool isOpener))
+			return false;
+		var openLine = doc.GetLineByNumber(Math.Clamp(pair.Open.Line + 1, 1, doc.LineCount));
+		var closeLine = doc.GetLineByNumber(Math.Clamp(pair.Close.Line + 1, 1, doc.LineCount));
+		int start = Math.Clamp(openLine.Offset + pair.Open.Column, 0, doc.TextLength);
+		int end = Math.Clamp(closeLine.Offset + pair.Close.Column + 1, start, doc.TextLength);
+		_editor.Select(start, end - start);
+		_editor.CaretOffset = end;
+		_editor.ScrollToLine(pair.Close.Line + 1);
+		return true;
+	}
+
+	private bool TryGetEditableBracePair(out BracePairMatch pair, out int line, out int braceCol, out bool isOpener)
+	{
+		pair = default;
+		line = 0;
+		braceCol = -1;
+		isOpener = false;
+		var doc = EditableDocument;
+		if (doc is null)
+			return false;
+		var lines = new List<string>(doc.LineCount);
+		for (int lineNumber = 1; lineNumber <= doc.LineCount; lineNumber++)
+		{
+			var docLine = doc.GetLineByNumber(lineNumber);
+			lines.Add(doc.GetText(docLine.Offset, docLine.Length));
+		}
+		var matcher = BraceMatcher.Build(lines, Language);
+		line = Math.Clamp(_editor.TextArea.Caret.Line - 1, 0, Math.Max(0, lines.Count - 1));
+		if (lines.Count == 0)
+			return false;
+		string text = lines[line];
+		int caretColumn = Math.Clamp(_editor.TextArea.Caret.Column - 1, 0, text.Length);
+		if (caretColumn < text.Length && matcher.IsBraceAt(line, caretColumn))
+			braceCol = caretColumn;
+		else if (caretColumn > 0 && caretColumn - 1 < text.Length && matcher.IsBraceAt(line, caretColumn - 1))
+			braceCol = caretColumn - 1;
+		if (braceCol < 0 || !matcher.TryGetPairAt(line, braceCol, out pair))
+			return false;
+		char ch = text[braceCol];
+		isOpener = ch is '{' or '[' or '(';
+		return true;
 	}
 
 	public void SelectCurrentWord()
@@ -2841,6 +3428,7 @@ public sealed class EditableCodeView : UserControl
 
 	private void OnEditorLostFocus(object? sender, RoutedEventArgs e)
 	{
+		CancelPendingChords();
 		Dispatcher.UIThread.Post(() =>
 		{
 			if (!_initialized)
@@ -3180,9 +3768,230 @@ public sealed class EditableCodeView : UserControl
 		}
 	}
 
+	private sealed class SelectionMarginControl : AbstractMargin
+	{
+		private const double MarginWidth = 10;
+		private readonly EditableCodeView _owner;
+
+		public SelectionMarginControl(EditableCodeView owner)
+		{
+			_owner = owner;
+		}
+
+		protected override Size MeasureOverride(Size availableSize) => new(MarginWidth, 0);
+
+		public override void Render(DrawingContext drawingContext)
+		{
+			base.Render(drawingContext);
+			var bounds = Bounds;
+			if (bounds.Width <= 0 || bounds.Height <= 0)
+				return;
+			var p = ThemeManager.Current;
+			drawingContext.FillRectangle(new ImmutableSolidColorBrush(p.GutterBackground), new Rect(0, 0, bounds.Width, bounds.Height));
+			drawingContext.DrawLine(new ImmutablePen(new ImmutableSolidColorBrush(p.BorderLight), 1), new Point(bounds.Width - 0.5, 0), new Point(bounds.Width - 0.5, bounds.Height));
+		}
+	}
+
+	private sealed class EditableExtraHighlighter : DocumentColorizingTransformer
+	{
+		private readonly EditableCodeView _owner;
+
+		public EditableExtraHighlighter(EditableCodeView owner) => _owner = owner;
+
+		protected override void ColorizeLine(DocumentLine line)
+		{
+			var doc = _owner._editor.Document;
+			if (doc is null)
+				return;
+			string text = doc.GetText(line.Offset, line.Length);
+			if (line.Length <= 0)
+				return;
+
+			// Compressed rows: small text run height to approximate the baseline compressed lines.
+			bool compress = false;
+			if (text.Length <= 150)
+			{
+				bool blank = string.IsNullOrWhiteSpace(text);
+				bool nonLetter = !text.Any(char.IsLetterOrDigit);
+				compress = (_owner.CompressEmptyOrWhitespaceLines && blank) ||
+					(_owner.CompressNonLetterLines && nonLetter);
+			}
+			if (compress)
+			{
+				double size = Math.Max(4, _owner.EffectiveFontSize * 0.72);
+				ChangeLinePart(line.Offset, line.Offset + line.Length, element => element.TextRunProperties.SetFontRenderingEmSize(size));
+			}
+
+			var p = ThemeManager.Current;
+			var referenceBrush = new ImmutableSolidColorBrush(p.SelectionBackground, 0.45);
+			var relatedBrush = new ImmutableSolidColorBrush(p.CurrentLineBackground, 0.65);
+			var braceBrush = new ImmutableSolidColorBrush(p.Accent, 0.55);
+
+			if (_owner._braceHighlightLines is not null && _owner._braceHighlightLines.Contains(line.LineNumber) &&
+				_owner._braceHighlightColumns is not null &&
+				_owner._braceHighlightColumns.TryGetValue(line.LineNumber, out var braceCols))
+			{
+				foreach (int col in braceCols)
+				{
+					if (col >= 0 && col < line.Length)
+						ChangeLinePart(line.Offset + col, line.Offset + col + 1, element => element.TextRunProperties.SetBackgroundBrush(braceBrush));
+				}
+			}
+
+			string? word = _owner._caretWord;
+			if (!string.IsNullOrEmpty(word) && word!.Length >= 2 && line.Length >= word.Length)
+			{
+				int start = 0;
+				while (start <= line.Length - word.Length)
+				{
+					int idx = text.IndexOf(word, start, StringComparison.Ordinal);
+					if (idx < 0)
+						break;
+					bool leftOk = idx == 0 || !IsWordChar(text[idx - 1]);
+					bool rightOk = idx + word.Length >= text.Length || !IsWordChar(text[idx + word.Length]);
+					if (leftOk && rightOk)
+					{
+						int s = line.Offset + idx;
+						int len = word.Length;
+						ChangeLinePart(s, s + len, element => element.TextRunProperties.SetBackgroundBrush(referenceBrush));
+					}
+					start = idx + Math.Max(1, word.Length);
+				}
+			}
+
+			string? related = _owner._relatedKeyword;
+			if (!string.IsNullOrEmpty(related))
+			{
+				foreach (var group in RelatedKeywordGroups)
+				{
+					if (!group.Contains(related))
+						continue;
+					foreach (var keyword in group)
+					{
+						int start = 0;
+						while (start <= text.Length - keyword.Length)
+						{
+							int idx = text.IndexOf(keyword, start, StringComparison.Ordinal);
+							if (idx < 0)
+								break;
+							bool leftOk = idx == 0 || !IsWordChar(text[idx - 1]);
+							bool rightOk = idx + keyword.Length >= text.Length || !IsWordChar(text[idx + keyword.Length]);
+							if (leftOk && rightOk)
+							{
+								int s = line.Offset + idx;
+								int len = keyword.Length;
+								ChangeLinePart(s, s + len, element => element.TextRunProperties.SetBackgroundBrush(relatedBrush));
+							}
+							start = idx + Math.Max(1, keyword.Length);
+						}
+					}
+					break;
+				}
+			}
+		}
+	}
+
+	private sealed class EditableBlockStructureRenderer : IBackgroundRenderer
+	{
+		private readonly EditableCodeView _owner;
+
+		public EditableBlockStructureRenderer(EditableCodeView owner) => _owner = owner;
+
+		public KnownLayer Layer => KnownLayer.Background;
+
+		public void Draw(TextView textView, DrawingContext drawingContext)
+		{
+			if (textView.VisualLinesValid == false || textView.Document is null)
+				return;
+			var doc = textView.Document;
+			var palette = ThemeManager.Current;
+			var brush = new ImmutableSolidColorBrush(palette.BorderLight, 0.65);
+			double width = textView.Bounds.Width;
+			if (!(width > 0))
+				return;
+
+			if (_owner.WordWrapVisualGlyphs && _owner.WordWrap)
+			{
+				var glyphBrush = new ImmutableSolidColorBrush(palette.TextMuted, 0.8);
+				var lines = textView.VisualLines;
+				for (int i = 0; i + 1 < lines.Count; i++)
+				{
+					if (lines[i].FirstDocumentLine.LineNumber != lines[i + 1].FirstDocumentLine.LineNumber)
+						continue;
+					var vl = lines[i];
+					double y = vl.VisualTop - textView.ScrollOffset.Y + vl.Height - 2;
+					double x = width - 8;
+					drawingContext.DrawLine(new ImmutablePen(glyphBrush, 1.5), new Point(x, y - 5), new Point(x, y));
+					drawingContext.DrawLine(new ImmutablePen(glyphBrush, 1.5), new Point(x, y), new Point(x - 4, y - 4));
+					drawingContext.DrawLine(new ImmutablePen(glyphBrush, 1.5), new Point(x, y), new Point(x + 4, y - 4));
+				}
+			}
+
+			if (!_owner.ShowBlockStructure)
+				return;
+			int kind = Math.Clamp(_owner.BlockStructureLineKind, 0, 4);
+			IPen pen = kind == 0
+				? new ImmutablePen(brush, 1)
+				: new Pen(brush, 1, new DashStyle(new double[] { kind, kind }, 0));
+			int indentSize = Math.Max(1, _owner.IndentationSize);
+			foreach (var vl in textView.VisualLines)
+			{
+				var dl = vl.FirstDocumentLine;
+				if (dl is null || dl.LineNumber > doc.LineCount)
+					continue;
+				string text = doc.GetText(dl.Offset, dl.Length);
+				int columns = 0;
+				foreach (char c in text)
+				{
+					if (c == ' ') columns++;
+					else if (c == '\t') columns += indentSize - (columns % indentSize);
+					else break;
+				}
+				if (columns <= 0)
+					continue;
+				double top = vl.VisualTop - textView.ScrollOffset.Y;
+				double bottom = top + vl.Height;
+				for (int col = indentSize; col <= columns; col += indentSize)
+				{
+					var pos = textView.GetVisualPosition(new TextViewPosition(dl.LineNumber, Math.Min(dl.Length + 1, col + 1)), VisualYPosition.LineMiddle);
+					if (double.IsNaN(pos.X))
+						continue;
+					drawingContext.DrawLine(pen, new Point(pos.X, top), new Point(pos.X, bottom));
+				}
+			}
+		}
+	}
+
+	private sealed class EditableBackgroundRenderer : IBackgroundRenderer
+	{
+		private readonly EditableCodeView _owner;
+
+		public EditableBackgroundRenderer(EditableCodeView owner) => _owner = owner;
+
+		public KnownLayer Layer => KnownLayer.Background;
+
+		public void Draw(TextView textView, DrawingContext drawingContext)
+		{
+			double w = textView.Bounds.Width;
+			double h = textView.Bounds.Height;
+			if (w <= 0 || h <= 0)
+				return;
+			try
+			{
+				BackgroundImageService.Draw(drawingContext, new Rect(0, 0, w, h), BackgroundImageTarget.CodeEditor);
+			}
+			catch
+			{
+				// background image rendering is best effort
+			}
+		}
+	}
+
 	private sealed class EditableLineSeparatorRenderer : IBackgroundRenderer
 	{
 		private readonly EditableCodeView _owner;
+		private string? _cachedText;
+		private HashSet<int> _separatorLines = new();
 
 		public EditableLineSeparatorRenderer(EditableCodeView owner) => _owner = owner;
 
@@ -3192,12 +4001,23 @@ public sealed class EditableCodeView : UserControl
 		{
 			if (!_owner.LineSeparators || textView.VisualLinesValid == false)
 				return;
+			string text = textView.Document?.Text ?? string.Empty;
+			if (!string.Equals(_cachedText, text, StringComparison.Ordinal))
+			{
+				_cachedText = text;
+				_separatorLines = CodeLineSeparators.Compute(text);
+			}
+			if (_separatorLines.Count == 0)
+				return;
 			var pen = new ImmutablePen(_owner._lineSeparatorBrush, 1);
 			double width = textView.Bounds.Width;
 			if (!(width > 0))
 				return;
 			foreach (var line in textView.VisualLines)
 			{
+				int sourceIndex = (line.LastDocumentLine?.LineNumber ?? 0) - 1;
+				if (!_separatorLines.Contains(sourceIndex))
+					continue;
 				double y = line.VisualTop - textView.ScrollOffset.Y + line.Height - 0.5;
 				drawingContext.DrawLine(pen, new Point(0, y), new Point(width, y));
 			}

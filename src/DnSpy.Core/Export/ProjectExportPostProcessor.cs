@@ -32,6 +32,7 @@ internal static class ProjectExportPostProcessor
 
 	public static void Apply(
 		LoadedAssembly assembly,
+		ModuleDef? exportModule,
 		ProjectExportOptions options,
 		string projectDirectory,
 		string projectFile,
@@ -41,14 +42,16 @@ internal static class ProjectExportPostProcessor
 		CancellationToken cancellationToken)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
-		var module = assembly.Module;
+		var module = exportModule ?? assembly.Module;
+		if (options.Language == ProjectExportLanguage.CSharp && (options.Preferences?.ShowTokenAndRvaComments ?? true))
+			InjectCSharpTokenComments(module, projectDirectory);
 		var xml = LoadProject(projectFile);
 		if (xml?.Root is { } root)
 		{
 			var ns = root.Name.Namespace;
 			var language = options.Language;
 			// Designer splitting and resource metadata are computed on C# sources first; the VB
-			// conversion pass below converts every generated .cs file (including .Designer.cs) and
+			// pass below decompiles native VB sources (splitting designer sources in VB syntax) and
 			// rewrites project includes/metadata extensions accordingly.
 			var fileExt = ".cs";
 
@@ -57,8 +60,8 @@ internal static class ProjectExportPostProcessor
 			if (options.DontReferenceStdLib)
 				AddNoStdLib(root, ns);
 
-			ExtractWin32Resources(assembly, projectDirectory, root, ns, options, xml, warnings);
-			CopyAppConfig(assembly, projectDirectory, root, ns, xml);
+			ExtractWin32Resources(assembly, module, projectDirectory, root, ns, options, xml, warnings);
+			CopyAppConfig(assembly, module, projectDirectory, root, ns, xml);
 
 			if (metadata.BamlMappings.Count > 0)
 			{
@@ -296,7 +299,25 @@ internal static class ProjectExportPostProcessor
 		}
 		if (options.Language == ProjectExportLanguage.VisualBasic)
 		{
-			ConvertProjectToVisualBasic(assembly, projectDirectory, projectFile, options, warnings, cancellationToken);
+			ConvertProjectToVisualBasic(assembly, module, projectDirectory, projectFile, options, warnings, cancellationToken);
+		}
+	}
+
+	private static void InjectCSharpTokenComments(ModuleDef module, string projectDirectory)
+	{
+		try
+		{
+			foreach (var file in Directory.EnumerateFiles(projectDirectory, "*.cs", SearchOption.AllDirectories))
+			{
+				var text = File.ReadAllText(file);
+				var injected = DecompilerTokenComments.InjectCSharp(text, module);
+				if (!string.Equals(injected.Text, text, StringComparison.Ordinal))
+					File.WriteAllText(file, injected.Text, new UTF8Encoding(false));
+			}
+		}
+		catch
+		{
+			// Token comments are best effort and must never fail export.
 		}
 	}
 
@@ -390,6 +411,15 @@ internal static class ProjectExportPostProcessor
 				if (import.Attribute("Project")?.Value?.Contains("Microsoft.CSharp.targets", StringComparison.OrdinalIgnoreCase) == true)
 					import.SetAttributeValue("Project", "$(MSBuildToolsPath)\\Microsoft.VisualBasic.targets");
 			}
+			if (!root.Elements(ns + "PropertyGroup").SelectMany(g => g.Elements(ns + "GenerateTargetFrameworkAttribute")).Any())
+				pg.Add(new XElement(ns + "GenerateTargetFrameworkAttribute", "false"));
+			// VB prepends RootNamespace to namespaces that don't already start with it; keep it
+			// empty so decompiled metadata namespaces (including System.* or Global types) match
+			// the original assembly exactly.
+			foreach (var rootNamespaceElement in root.Elements(ns + "PropertyGroup").SelectMany(g => g.Elements(ns + "RootNamespace")))
+				rootNamespaceElement.Value = string.Empty;
+			if (!root.Elements(ns + "PropertyGroup").SelectMany(g => g.Elements(ns + "RootNamespace")).Any())
+				pg.Add(new XElement(ns + "RootNamespace", string.Empty));
 			var existingLang = root.Elements(ns + "PropertyGroup").SelectMany(g => g.Elements(ns + "Language")).FirstOrDefault();
 			if (existingLang is null)
 				pg.Add(new XElement(ns + "Language", "VB"));
@@ -543,10 +573,10 @@ internal static class ProjectExportPostProcessor
 	// Win32 resources / app.config
 	// ---------------------------------------------------------------------
 
-	private static void ExtractWin32Resources(LoadedAssembly assembly, string projectDirectory, XElement root, XNamespace ns,
+	private static void ExtractWin32Resources(LoadedAssembly assembly, ModuleDef module, string projectDirectory, XElement root, XNamespace ns,
 		ProjectExportOptions options, XDocument xml, List<string> warnings)
 	{
-		var resources = assembly.Module.Win32Resources;
+		var resources = module.Win32Resources;
 		if (resources is not null)
 		{
 			var manifest = TryExtractWin32(resources, 24, 1);
@@ -717,9 +747,10 @@ internal static class ProjectExportPostProcessor
 			el.Value = value;
 	}
 
-	private static void CopyAppConfig(LoadedAssembly assembly, string projectDirectory, XElement root, XNamespace ns, XDocument xml)
+	private static void CopyAppConfig(LoadedAssembly assembly, ModuleDef module, string projectDirectory, XElement root, XNamespace ns, XDocument xml)
 	{
-		var configPath = assembly.Path + ".config";
+		var modulePath = module == assembly.Module ? assembly.Path : assembly.GetModulePath(module);
+		var configPath = modulePath + ".config";
 		if (!File.Exists(configPath))
 			return;
 		try
@@ -822,40 +853,96 @@ internal static class ProjectExportPostProcessor
 	// Visual Basic conversion
 	// ---------------------------------------------------------------------
 
-	private static void ConvertProjectToVisualBasic(LoadedAssembly assembly, string projectDirectory, string projectFile, ProjectExportOptions options, List<string> warnings, CancellationToken cancellationToken)
+	private static void ConvertProjectToVisualBasic(LoadedAssembly assembly, ModuleDef module, string projectDirectory, string projectFile, ProjectExportOptions options, List<string> warnings, CancellationToken cancellationToken)
 	{
-		var sourceFiles = Directory.EnumerateFiles(projectDirectory, "*.cs", SearchOption.AllDirectories).ToList();
+		var sourceFiles = Directory.EnumerateFiles(projectDirectory, "*.cs", SearchOption.AllDirectories)
+			.OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
+			.ToList();
+		var sourceSet = new HashSet<string>(sourceFiles, StringComparer.OrdinalIgnoreCase);
+		var decompiler = new DecompilerService();
+		DecompilerService.CopyPreferences(options.Preferences ?? new DecompilerPreferences(), decompiler.Preferences);
+		// Visual Basic has no async-iterator language syntax; match dnSpy's baseline behavior by
+		// emitting the actual state machine so the generated project compiles.
+		decompiler.Preferences.AsyncEnumerator = false;
+
+		// Convert every source in memory first. A failed conversion must not delete the C# source
+		// or leave a placeholder .vb file behind; only commit once all files succeeded.
+		var pendingWrites = new List<(string Path, string Text)>();
+		var pendingDeletes = new List<string>();
+		var failures = new List<string>();
 		foreach (var source in sourceFiles)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
-			string text;
+			var fileName = Path.GetFileName(source);
+			if (fileName.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase))
+			{
+				var mainCandidate = source[..^".Designer.cs".Length] + ".cs";
+				if (sourceSet.Contains(mainCandidate))
+					continue; // converted together with its main source below
+			}
 			try
 			{
-				text = File.ReadAllText(source);
+				var text = File.ReadAllText(source);
+				string? vbText;
+				if (fileName.Equals("AssemblyInfo.cs", StringComparison.OrdinalIgnoreCase))
+				{
+					vbText = decompiler.DecompileAssemblyAttributesVisualBasic(assembly, module, cancellationToken);
+					if (string.IsNullOrWhiteSpace(vbText))
+						vbText = "' Assembly attributes" + Environment.NewLine;
+				}
+				else
+				{
+					var type = FindTopLevelTypeInCSharpSource(module, text);
+					if (type is null)
+						throw new InvalidOperationException("type declaration was not found");
+					var result = decompiler.Decompile(assembly, unchecked((int)type.MDToken.Raw), DecompilerLanguage.VisualBasic, type.Module, cancellationToken);
+					if (!result.Success)
+						throw new InvalidOperationException(result.Error ?? "Visual Basic decompilation failed.");
+					vbText = result.Text;
+					if (fileName.EndsWith(".xaml.cs", StringComparison.OrdinalIgnoreCase))
+					{
+						if (DesignerFileSplitter.TrySplitXamlVb(vbText, type, out var mainText, out var xamlError))
+							vbText = mainText;
+						else if (!string.IsNullOrEmpty(xamlError))
+							throw new InvalidOperationException($"Could not split XAML designer source '{fileName}': {xamlError}");
+					}
+					else if (!fileName.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase))
+					{
+						var designerCs = Path.Combine(Path.GetDirectoryName(source) ?? projectDirectory, Path.GetFileNameWithoutExtension(source) + ".Designer.cs");
+						if (sourceSet.Contains(designerCs))
+						{
+							if (!TrySplitDesignerVb(vbText, type, out var mainVb, out var designerVb, out var splitError))
+								throw new InvalidOperationException(string.IsNullOrEmpty(splitError)
+									? $"Could not split designer source '{fileName}'."
+									: $"Could not split designer source '{fileName}': {splitError}");
+							if (string.IsNullOrEmpty(designerVb))
+								throw new InvalidOperationException($"Could not split designer source '{fileName}': the designer source was empty.");
+							vbText = mainVb;
+							pendingWrites.Add((Path.ChangeExtension(designerCs, ".vb"), designerVb));
+							pendingDeletes.Add(designerCs);
+						}
+					}
+				}
+				if (string.IsNullOrEmpty(vbText))
+					throw new InvalidOperationException("Visual Basic decompilation produced no source.");
+				pendingWrites.Add((Path.ChangeExtension(source, ".vb"), vbText));
+				pendingDeletes.Add(source);
 			}
-			catch (Exception ex)
+			catch (OperationCanceledException)
 			{
-				warnings.Add($"Could not read '{source}' for VB conversion: {ex.Message}");
-				continue;
+				throw;
 			}
-			var result = VisualBasicDecompiler.Convert(assembly, text, cancellationToken: cancellationToken);
-			var vbPath = Path.ChangeExtension(source, ".vb");
-			if (result.Success && result.Text is not null)
+			catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
 			{
-				File.WriteAllText(vbPath, result.Text, new UTF8Encoding(false));
-				File.Delete(source);
-			}
-			else
-			{
-				warnings.Add($"Could not convert '{Path.GetFileName(source)}' to Visual Basic: {result.Error}");
-				File.WriteAllText(vbPath, "' Visual Basic conversion failed: " + (result.Error ?? "unknown error") + Environment.NewLine, new UTF8Encoding(false));
-				File.Delete(source);
+				failures.Add($"Could not decompile '{fileName}' to Visual Basic: {ex.Message}");
 			}
 		}
+		if (failures.Count > 0)
+			throw new InvalidOperationException("Visual Basic export failed: " + string.Join("; ", failures));
 
 		var newProjectFile = Path.ChangeExtension(projectFile, ".vbproj");
-		var xml = LoadProject(projectFile);
-		if (xml?.Root is { } root)
+		var xml = XDocument.Load(projectFile, LoadOptions.None);
+		var root = xml.Root ?? throw new InvalidOperationException($"Project file '{projectFile}' has no root element.");
 		{
 			var ns = root.Name.Namespace;
 			foreach (var item in root.Elements(ns + "ItemGroup").SelectMany(g => g.Elements()).ToList())
@@ -894,44 +981,125 @@ internal static class ProjectExportPostProcessor
 				if (!root.Elements(ns + "PropertyGroup").SelectMany(g => g.Elements(ns + "OptionInfer")).Any())
 					pg.Add(new XElement(ns + "OptionInfer", "On"));
 			}
-			SaveProject(xml, newProjectFile);
 		}
-		else if (File.Exists(projectFile))
+
+		byte[] projectBytes;
+		using (var projectStream = new MemoryStream())
 		{
-			File.Move(projectFile, newProjectFile, overwrite: true);
+			xml.Save(projectStream);
+			projectBytes = projectStream.ToArray();
 		}
+
+		// Commit the converted files and project only after every file converted cleanly.
+		foreach (var (path, text) in pendingWrites)
+		{
+			var dir = Path.GetDirectoryName(path);
+			if (!string.IsNullOrEmpty(dir))
+				Directory.CreateDirectory(dir);
+			File.WriteAllText(path, text, new UTF8Encoding(false));
+		}
+		foreach (var source in pendingDeletes)
+		{
+			if (File.Exists(source))
+				File.Delete(source);
+		}
+		File.WriteAllBytes(newProjectFile, projectBytes);
 		if (File.Exists(projectFile) && !string.Equals(projectFile, newProjectFile, StringComparison.OrdinalIgnoreCase))
 			File.Delete(projectFile);
+	}
+
+	private static TypeDef? FindTopLevelTypeInCSharpSource(ModuleDef module, string csharpSource)
+	{
+		try
+		{
+			var root = (Microsoft.CodeAnalysis.CSharp.Syntax.CompilationUnitSyntax)Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree
+				.ParseText(csharpSource, new Microsoft.CodeAnalysis.CSharp.CSharpParseOptions(Microsoft.CodeAnalysis.CSharp.LanguageVersion.Latest))
+				.GetRoot();
+			foreach (var decl in root.DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.BaseTypeDeclarationSyntax>())
+			{
+				if (decl.Parent is Microsoft.CodeAnalysis.CSharp.Syntax.TypeDeclarationSyntax)
+					continue;
+				var nsParts = new List<string>();
+				for (var node = decl.Parent; node is not null; node = node.Parent)
+				{
+					if (node is Microsoft.CodeAnalysis.CSharp.Syntax.BaseNamespaceDeclarationSyntax nsDecl)
+						nsParts.Add(nsDecl.Name.ToString().Replace("@", string.Empty));
+				}
+				nsParts.Reverse();
+				var ns = string.Join(".", nsParts);
+				var name = decl.Identifier.ValueText;
+				var arity = (decl as Microsoft.CodeAnalysis.CSharp.Syntax.TypeDeclarationSyntax)?.TypeParameterList?.Parameters.Count ?? 0;
+				var metadataName = arity > 0 ? name + "`" + arity : name;
+				var type = module.GetTypes().FirstOrDefault(t =>
+					t.DeclaringType is null &&
+					string.Equals(t.Namespace?.String ?? string.Empty, ns, StringComparison.Ordinal) &&
+					string.Equals(t.Name?.String, metadataName, StringComparison.Ordinal));
+				if (type is not null)
+					return type;
+			}
+			foreach (var decl in root.DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.DelegateDeclarationSyntax>())
+			{
+				if (decl.Parent is Microsoft.CodeAnalysis.CSharp.Syntax.TypeDeclarationSyntax)
+					continue;
+				var nsParts = new List<string>();
+				for (var node = decl.Parent; node is not null; node = node.Parent)
+				{
+					if (node is Microsoft.CodeAnalysis.CSharp.Syntax.BaseNamespaceDeclarationSyntax nsDecl)
+						nsParts.Add(nsDecl.Name.ToString().Replace("@", string.Empty));
+				}
+				nsParts.Reverse();
+				var ns = string.Join(".", nsParts);
+				var name = decl.Identifier.ValueText;
+				var arity = decl.TypeParameterList?.Parameters.Count ?? 0;
+				var metadataName = arity > 0 ? name + "`" + arity : name;
+				var type = module.GetTypes().FirstOrDefault(t =>
+					t.DeclaringType is null &&
+					string.Equals(t.Namespace?.String ?? string.Empty, ns, StringComparison.Ordinal) &&
+					string.Equals(t.Name?.String, metadataName, StringComparison.Ordinal));
+				if (type is not null)
+					return type;
+			}
+		}
+		catch
+		{
+			// Fall through to null; caller reports a warning.
+		}
+		return null;
+	}
+
+	private static bool TrySplitDesignerVb(string vbText, TypeDef type, out string mainVb, out string designerVb, out string? error)
+	{
+		mainVb = vbText;
+		designerVb = string.Empty;
+		error = null;
+		if (ProjectResourceNameCreator.IsWinForm(type))
+			return DesignerFileSplitter.TrySplitWinFormsVb(vbText, type, out mainVb, out designerVb, out error);
+		if (type.BaseType?.FullName == "System.Configuration.ApplicationSettingsBase")
+			return DesignerFileSplitter.TrySplitSettingsVb(vbText, type, out mainVb, out designerVb, out error);
+		if (DesignerFileSplitter.TrySplitWinFormsVb(vbText, type, out mainVb, out designerVb, out error))
+			return true;
+		if (DesignerFileSplitter.TrySplitSettingsVb(vbText, type, out mainVb, out designerVb, out error))
+			return true;
+		return false;
 	}
 
 	/// <summary>Rewrites a Visual Studio solution's project type GUIDs for VB projects.</summary>
 	public static void UpdateSolutionForLanguage(string solutionPath, IReadOnlyList<ExportedModuleProject> modules)
 	{
-		try
+		if (!File.Exists(solutionPath) || Path.GetExtension(solutionPath).Equals(".slnx", StringComparison.OrdinalIgnoreCase))
+			return;
+		var text = File.ReadAllText(solutionPath);
+		foreach (var module in modules.Where(m => m.Language == ProjectExportLanguage.VisualBasic))
 		{
-			if (!File.Exists(solutionPath) || Path.GetExtension(solutionPath).Equals(".slnx", StringComparison.OrdinalIgnoreCase))
-				return;
-			var text = File.ReadAllText(solutionPath);
-			foreach (var module in modules.Where(m => m.Language == ProjectExportLanguage.VisualBasic))
+			var projectFileName = Path.GetFileName(module.ProjectFile);
+			var lines = text.Split('\n');
+			for (var i = 0; i < lines.Length; i++)
 			{
-				var oldLineStart = "Project(\"" + CSharpProjectTypeGuid + "\")";
-				var newLineStart = "Project(\"" + VisualBasicProjectTypeGuid + "\")";
-				var projectFileName = Path.GetFileName(module.ProjectFile);
-				var lines = text.Split('\n');
-				for (var i = 0; i < lines.Length; i++)
-				{
-					if (lines[i].Contains(projectFileName, StringComparison.OrdinalIgnoreCase) && lines[i].Contains(CSharpProjectTypeGuid, StringComparison.OrdinalIgnoreCase))
-						lines[i] = lines[i].Replace(CSharpProjectTypeGuid, VisualBasicProjectTypeGuid, StringComparison.OrdinalIgnoreCase);
-				}
-				text = string.Join('\n', lines);
-				_ = oldLineStart;
-				_ = newLineStart;
+				if (lines[i].Contains(projectFileName, StringComparison.OrdinalIgnoreCase) && lines[i].Contains(CSharpProjectTypeGuid, StringComparison.OrdinalIgnoreCase))
+					lines[i] = lines[i].Replace(CSharpProjectTypeGuid, VisualBasicProjectTypeGuid, StringComparison.OrdinalIgnoreCase);
 			}
-			File.WriteAllText(solutionPath, text, new UTF8Encoding(false));
+			text = string.Join('\n', lines);
 		}
-		catch
-		{
-			// best effort
-		}
+		File.WriteAllText(solutionPath, text, new UTF8Encoding(false));
 	}
 }

@@ -237,9 +237,9 @@ public sealed class BookmarkEntry : ObservableObject
 
     public string TitleText => !string.IsNullOrWhiteSpace(DocumentTitle)
         ? DocumentTitle
-        : (!string.IsNullOrWhiteSpace(DocumentKey) ? DocumentKey : "(document)");
+        : (!string.IsNullOrWhiteSpace(DocumentKey) ? DocumentKey : Localization.T("(document)"));
 
-    public string DisplayName => !string.IsNullOrWhiteSpace(Name) ? Name : $"Bookmark — {TitleText}:{Line}";
+    public string DisplayName => !string.IsNullOrWhiteSpace(Name) ? Name : string.Format(Localization.T("Bookmark — {0}:{1}"), TitleText, Line);
 
     public string LocationText
     {
@@ -490,11 +490,11 @@ public sealed class BookmarkEntry : ObservableObject
             if (Token != 0)
                 sb.Append("  ·  token 0x").Append(Token.ToString("X8"));
             if (_showModuleNames && !string.IsNullOrWhiteSpace(ModuleText))
-                sb.Append("\nModule: ").Append(ModuleText);
+                sb.Append('\n').Append(string.Format(Localization.T("Module: {0}"), ModuleText));
             if (Labels.Count > 0)
-                sb.Append("\nLabels: ").Append(string.Join(", ", Labels));
+                sb.Append('\n').Append(string.Format(Localization.T("Labels: {0}"), string.Join(", ", Labels)));
             if (!Enabled)
-                sb.Append("\nDisabled");
+                sb.Append('\n').Append(Localization.T("Disabled"));
             return sb.ToString();
         }
     }
@@ -649,7 +649,7 @@ public sealed class BookmarkPanelViewModel : ObservableObject
     public bool HasBookmarks => Items.Count > 0;
     public bool IsEmpty => Items.Count == 0;
     public int Count => Items.Count;
-    public string CountText => Items.Count == 1 ? "1 bookmark" : $"{Items.Count:N0} bookmarks";
+    public string CountText => Items.Count == 1 ? Localization.T("1 bookmark") : string.Format(Localization.T("{0:N0} bookmarks"), Items.Count);
 
     public string FilterText
     {
@@ -671,9 +671,9 @@ public sealed class BookmarkPanelViewModel : ObservableObject
     }
 
     public string FilterHelpText =>
-        "Column filters (prefix a term with a column and a space; add ! to invert):\n" +
-        "-n <text>  Name\n-l <text>  Labels\n-o <text>  Location\n-m <text>  Module\n\n" +
-        "Also accepted: n:<text>, l:<text>, o:<text>, m:<text>. Terms without a column match all columns. All terms are ANDed.";
+        Localization.T("Column filters (prefix a term with a column and a space; add ! to invert):\n" +
+            "-n <text>  Name\n-l <text>  Labels\n-o <text>  Location\n-m <text>  Module\n\n" +
+            "Also accepted: n:<text>, l:<text>, o:<text>, m:<text>. Terms without a column match all columns. All terms are ANDed.");
 
     public string FilterStatusText
     {
@@ -681,7 +681,7 @@ public sealed class BookmarkPanelViewModel : ObservableObject
         {
             if (string.IsNullOrWhiteSpace(_filterText))
                 return CountText;
-            return $"{FilteredItems.Count} of {Items.Count} bookmark(s)";
+            return string.Format(Localization.T("{0} of {1} bookmark(s)"), FilteredItems.Count, Items.Count);
         }
     }
 
@@ -691,6 +691,10 @@ public sealed class BookmarkPanelViewModel : ObservableObject
     public string LabelsSortGlyph => SortGlyph("Labels");
     public string LocationSortGlyph => SortGlyph("Location");
     public string ModuleSortGlyph => SortGlyph("Module");
+    public string NameColumnHeader => Localization.T("Name") + " " + NameSortGlyph;
+    public string LabelsColumnHeader => Localization.T("Labels") + " " + LabelsSortGlyph;
+    public string LocationColumnHeader => Localization.T("Location") + " " + LocationSortGlyph;
+    public string ModuleColumnHeader => Localization.T("Module") + " " + ModuleSortGlyph;
 
     public bool ShowTokens { get => _showTokens; set { if (SetProperty(ref _showTokens, value)) ApplyDisplayOptions(); } }
     public bool ShowModuleNames { get => _showModuleNames; set { if (SetProperty(ref _showModuleNames, value)) ApplyDisplayOptions(); } }
@@ -767,6 +771,10 @@ public sealed class BookmarkPanelViewModel : ObservableObject
         OnPropertyChanged(nameof(LabelsSortGlyph));
         OnPropertyChanged(nameof(LocationSortGlyph));
         OnPropertyChanged(nameof(ModuleSortGlyph));
+        OnPropertyChanged(nameof(NameColumnHeader));
+        OnPropertyChanged(nameof(LabelsColumnHeader));
+        OnPropertyChanged(nameof(LocationColumnHeader));
+        OnPropertyChanged(nameof(ModuleColumnHeader));
         RefreshFiltered();
     }
 
@@ -889,11 +897,26 @@ public sealed class BookmarkPanelViewModel : ObservableObject
                     : query.OrderByDescending(key, StringComparer.CurrentCultureIgnoreCase);
             }
             var selected = SelectedItem;
-            var wanted = SelectedItems.ToList();
-            FilteredItems.Clear();
-            foreach (var entry in query)
-                FilteredItems.Add(entry);
-            if (!FilteredItems.Contains(SelectedItems.FirstOrDefault() ?? selected!) && selected is not null && Items.Contains(selected))
+            var result = query.ToList();
+            bool same = result.Count == FilteredItems.Count;
+            if (same)
+            {
+                for (int i = 0; i < result.Count; i++)
+                {
+                    if (!ReferenceEquals(result[i], FilteredItems[i]))
+                    {
+                        same = false;
+                        break;
+                    }
+                }
+            }
+            if (!same)
+            {
+                FilteredItems.Clear();
+                foreach (var entry in result)
+                    FilteredItems.Add(entry);
+            }
+            if (SelectedItem is not null && !FilteredItems.Contains(SelectedItem) && Items.Contains(SelectedItem))
                 SelectedItem = selected;
             OnPropertyChanged(nameof(FilterStatusText));
         }
@@ -1001,6 +1024,61 @@ public sealed class BookmarkPanelViewModel : ObservableObject
     {
         var list = entries.ToList();
         BookmarksSerializer.Export(list.Select(e => e.ToSaved()), path);
+        return list.Count;
+    }
+
+    /// <summary>Tab-separated column copy used by the Bookmarks list Copy command (Ctrl+C/Ctrl+Insert).</summary>
+    public static string FormatClipboardColumns(IEnumerable<BookmarkEntry> entries)
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var entry in entries)
+        {
+            sb.Append(entry.Name).Append('\t')
+                .Append(entry.LabelsDisplay).Append('\t')
+                .Append(entry.LocationText).Append('\t')
+                .Append(entry.ModuleText).Append('\n');
+        }
+        return sb.ToString();
+    }
+
+    public int SetSelectionEnabled(IEnumerable<BookmarkEntry> entries, bool enabled)
+    {
+        var list = entries.Where(e => e is not null && Items.Contains(e)).ToList();
+        if (list.Count == 0)
+            return 0;
+        int changed = 0;
+        BeginResolution();
+        try
+        {
+            foreach (var item in list)
+            {
+                if (item.Enabled != enabled)
+                {
+                    item.Enabled = enabled;
+                    changed++;
+                }
+            }
+            _resolutionChanged |= changed > 0;
+        }
+        finally { EndResolution(); }
+        RefreshFiltered();
+        return changed;
+    }
+
+    public int SetLabelsForEntries(IEnumerable<BookmarkEntry> entries, string? labelsText)
+    {
+        var list = entries.Where(e => e is not null && Items.Contains(e)).ToList();
+        if (list.Count == 0)
+            return 0;
+        BeginResolution();
+        try
+        {
+            foreach (var item in list)
+                item.LabelsText = labelsText ?? "";
+            _resolutionChanged = true;
+        }
+        finally { EndResolution(); }
+        RefreshFiltered();
         return list.Count;
     }
 

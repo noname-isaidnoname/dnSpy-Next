@@ -22,16 +22,45 @@ public sealed class DebuggerExtension : IExtendedDebuggerExtension, IDebuggerPro
 	private static readonly TimeSpan DiagnosticsTimeout = TimeSpan.FromSeconds(10);
 
 	private readonly ConcurrentDictionary<string, SessionState> _sessions = new(StringComparer.Ordinal);
+	private readonly DebuggerConfigurationHub _configurationHub = new();
 
 	public string Id => "DnSpy.Debugger";
 	public string Name => "Debugger & Diagnostics";
 	public string Version => "0.1.0";
 	public string Category => "Debugging";
 
-	public IDapDebuggerService Debugging { get; } = new DapDebuggerService();
+	public IDapDebuggerService Debugging { get; }
 
-	/// <summary>Creates an independent DAP debugger session (one netcoredbg per debuggee for multi-process debugging).</summary>
-	public IDapDebuggerService CreateDebugSession() => new DapDebuggerService();
+	/// <summary>Creates an independent multi-engine debugger session (netcoredbg, CorDebug or Mono soft debugger per debuggee).</summary>
+	public IDapDebuggerService CreateDebugSession() => new MultiEngineDebuggerService(_configurationHub);
+
+	/// <summary>Creates a debug session dedicated to one engine id.</summary>
+	public IDapDebuggerService CreateDebugSession(string engineId)
+	{
+		IDapDebuggerService service;
+		if (string.Equals(engineId, DebugProgramEngines.DotNet, StringComparison.Ordinal))
+			service = new DapDebuggerService();
+		else if (string.Equals(engineId, DebugProgramEngines.Unity, StringComparison.Ordinal) ||
+			string.Equals(engineId, DebugProgramEngines.UnityConnect, StringComparison.Ordinal))
+			service = new MonoDebuggerService();
+		else if (string.Equals(engineId, DebugProgramEngines.DotNetFramework, StringComparison.Ordinal))
+			service = WindowsEngineFactory.CreateFrameworkService();
+		else
+			return new MultiEngineDebuggerService(_configurationHub);
+		AttachConfigurationHub(service);
+		return service;
+	}
+
+	private void AttachConfigurationHub(IDapDebuggerService service)
+	{
+		if (service is IDebuggerConfigurationHubAttacher attacher)
+			attacher.AttachConfigurationHub(_configurationHub);
+	}
+
+	public DebuggerExtension()
+	{
+		Debugging = new MultiEngineDebuggerService(_configurationHub);
+	}
 
 	public string Description =>
 		"Launch .NET and native processes with captured stdout/stderr, explore running processes and .NET detection, " +
@@ -95,16 +124,96 @@ public sealed class DebuggerExtension : IExtendedDebuggerExtension, IDebuggerPro
 		var details = new List<DebuggerProcessDetails>();
 		string architecture = RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant();
 		foreach (var summary in EnumerateProcessesPortable())
-		{
-			string? fileName = null;
-			if (!string.IsNullOrWhiteSpace(summary.CommandLine))
-			{
-				int space = summary.CommandLine!.IndexOf(' ');
-				fileName = space < 0 ? summary.CommandLine : summary.CommandLine[..space];
-			}
-			details.Add(new DebuggerProcessDetails(summary, Title: null, Architecture: architecture, FileName: fileName));
-		}
+			details.Add(CreatePortableProcessDetails(summary, architecture));
 		return details;
+	}
+
+	/// <summary>Inspects a single process portably (Windows module-based managed detection).</summary>
+	internal static DebuggerProcessDetails? TryInspectProcess(int processId)
+	{
+		if (processId <= 0)
+			return null;
+		if (ProcFs.IsAvailable)
+			return ProcFs.EnumerateProcessDetails().FirstOrDefault(d => d.Summary.Id == processId);
+		try
+		{
+			using var process = Process.GetProcessById(processId);
+			string? fileName = null;
+			try { fileName = process.MainModule?.FileName; } catch { }
+			string name = process.ProcessName;
+			string? commandLine = fileName;
+			var moduleNames = TryGetModuleFileNames(process);
+			var classification = DebuggerProcessClassifier.Classify(name, commandLine, moduleNames, fileName);
+			var summary = new ProcessSummary(processId, name, commandLine, classification.IsDotNet);
+			return CreatePortableProcessDetails(summary, RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant(), moduleNames, fileName);
+		}
+		catch
+		{
+			return null;
+		}
+	}
+
+	private static DebuggerProcessDetails CreatePortableProcessDetails(ProcessSummary summary, string architecture,
+		IReadOnlyList<string>? moduleNames = null, string? knownFileName = null)
+	{
+		string? fileName = knownFileName;
+		if (string.IsNullOrWhiteSpace(fileName) && !string.IsNullOrWhiteSpace(summary.CommandLine))
+		{
+			int space = summary.CommandLine!.IndexOf(' ');
+			fileName = space < 0 ? summary.CommandLine : summary.CommandLine[..space];
+		}
+		IReadOnlyList<string> modules = moduleNames ?? Array.Empty<string>();
+		if (moduleNames is null && !OperatingSystem.IsWindows())
+			modules = Array.Empty<string>();
+		if (moduleNames is null)
+		{
+			try
+			{
+				using var process = summary.Id == Environment.ProcessId ? Process.GetCurrentProcess() : Process.GetProcessById(summary.Id);
+				modules = TryGetModuleFileNames(process);
+			}
+			catch
+			{
+				modules = Array.Empty<string>();
+			}
+		}
+		var classification = DebuggerProcessClassifier.Classify(summary.Name, summary.CommandLine, modules, fileName);
+		if (classification.IsDotNet && !summary.IsDotNet)
+			summary = summary with { IsDotNet = true };
+		var (agentAddress, agentPort) = DebuggerProcessClassifier.ParseDebuggerAgent(summary.CommandLine);
+		if (classification.IsUnity && agentPort is null)
+		{
+			agentAddress ??= "127.0.0.1";
+			agentPort = 55555;
+		}
+		return new DebuggerProcessDetails(summary, Title: summary.Name, Architecture: architecture, FileName: fileName)
+		{
+			IsMono = classification.IsMono,
+			IsUnity = classification.IsUnity,
+			DetectedEngineId = classification.EngineId,
+			DebuggerAgentAddress = agentAddress,
+			DebuggerAgentPort = agentPort,
+		};
+	}
+
+	private static IReadOnlyList<string> TryGetModuleFileNames(Process process)
+	{
+		try
+		{
+			var names = new List<string>();
+			foreach (ProcessModule module in process.Modules)
+			{
+				string? file = module.FileName;
+				if (string.IsNullOrWhiteSpace(file))
+					continue;
+				try { names.Add(Path.GetFileName(file)); } catch { }
+			}
+			return names;
+		}
+		catch
+		{
+			return Array.Empty<string>();
+		}
 	}
 
 	private static List<ProcessSummary> EnumerateProcessesPortable()
@@ -126,22 +235,20 @@ public sealed class DebuggerExtension : IExtendedDebuggerExtension, IDebuggerPro
 			{
 				string name = process.ProcessName;
 				string? commandLine = null;
-				bool isDotNet = name.Equals("dotnet", StringComparison.OrdinalIgnoreCase) ||
-					name.Contains("dotnet", StringComparison.OrdinalIgnoreCase);
+				string? fileName = null;
 				try
 				{
-					var fileName = process.MainModule?.FileName;
+					fileName = process.MainModule?.FileName;
 					if (!string.IsNullOrEmpty(fileName))
-					{
 						commandLine = fileName;
-						if (fileName.Contains("dotnet", StringComparison.OrdinalIgnoreCase))
-							isDotNet = true;
-					}
 				}
 				catch
 				{
 					// MainModule can throw for processes owned by other users or protected processes.
 				}
+				var modules = TryGetModuleFileNames(process);
+				var classification = DebuggerProcessClassifier.Classify(name, commandLine, modules, fileName);
+				bool isDotNet = classification.IsDotNet;
 				if (string.IsNullOrEmpty(name))
 					name = $"pid {process.Id}";
 				result.Add(new ProcessSummary(process.Id, name, commandLine, isDotNet));

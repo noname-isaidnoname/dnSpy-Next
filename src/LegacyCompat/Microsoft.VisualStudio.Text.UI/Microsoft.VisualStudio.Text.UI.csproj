@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Microsoft.VisualStudio.Text.UI</AssemblyName>
+    <RootNamespace>Microsoft.VisualStudio</RootNamespace>
+    <AssemblyVersion>15.0.0.0</AssemblyVersion>
+    <FileVersion>15.0.0.0</FileVersion>
+    <Version>15.0.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Microsoft.VisualStudio.CoreUtility/Microsoft.VisualStudio.CoreUtility.csproj" />
+    <ProjectReference Include="../Microsoft.VisualStudio.Text.Data/Microsoft.VisualStudio.Text.Data.csproj" />
+    <ProjectReference Include="../Microsoft.VisualStudio.Text.Logic/Microsoft.VisualStudio.Text.Logic.csproj" />
+  </ItemGroup>
+</Project>

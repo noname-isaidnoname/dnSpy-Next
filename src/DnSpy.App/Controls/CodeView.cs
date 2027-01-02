@@ -255,6 +255,8 @@ public sealed class CodeView : UserControl
 	private double _selectionMarginWidth;
 	private readonly Dictionary<int, IReadOnlyList<UriSpan>> _uriCache = new();
 	private readonly Dictionary<int, IReadOnlyList<HighlightedSpan>> _semanticLineCache = new();
+	private HighlightedDocument? _lineSeparatorsDocument;
+	private HashSet<int> _lineSeparatorLines = new();
 	private Dictionary<int, List<SemanticTokenSpan>>? _semanticByLine;
 	private IReadOnlyList<(int Line, int Start, int Length, bool Related)>? _semanticReferenceCache;
 	private string? _semanticReferenceKey;
@@ -519,11 +521,11 @@ public sealed class CodeView : UserControl
 			buttons.Children.Add(button);
 			_glyphPopupButtons.Add(button);
 		}
-		AddButton("Delete", CodeGlyphAction.Delete);
-		AddButton("Enable", CodeGlyphAction.Enable);
-		AddButton("Disable", CodeGlyphAction.Disable);
-		AddButton("Edit Settings", CodeGlyphAction.EditSettings);
-		AddButton("Tracepoint", CodeGlyphAction.Tracepoint);
+		AddButton(Localization.T("Delete"), CodeGlyphAction.Delete);
+		AddButton(Localization.T("Enable"), CodeGlyphAction.Enable);
+		AddButton(Localization.T("Disable"), CodeGlyphAction.Disable);
+		AddButton(Localization.T("Edit Settings"), CodeGlyphAction.EditSettings);
+		AddButton(Localization.T("Tracepoint"), CodeGlyphAction.Tracepoint);
 		var content = new StackPanel();
 		content.Children.Add(_glyphTooltipText);
 		content.Children.Add(buttons);
@@ -3075,6 +3077,12 @@ public sealed class CodeView : UserControl
 					return true;
 				}
 				break;
+			case Key.W:
+				if (ctrl) {
+					SelectWord(_focusLine, _focusColumn);
+					return true;
+				}
+				break;
 			case Key.G:
 				if (ctrl && !shift) {
 					GoToLineRequested?.Invoke(this, EventArgs.Empty);
@@ -3380,7 +3388,7 @@ public sealed class CodeView : UserControl
 			return;
 		}
 		if (target.Value.IsUrl && TryGetUriAt(pending.Line, pending.Column, out var uriSpan)) {
-			ShowSymbolTooltip(new SymbolTooltipInfo(uriSpan.Text, "URL", null, null, 0, null, 0, "Ctrl+Click to open"), target);
+			ShowSymbolTooltip(new SymbolTooltipInfo(uriSpan.Text, "URL", null, null, 0, null, 0, Localization.T("Ctrl+Click to open")), target);
 			return;
 		}
 		if (SymbolTooltipProvider is null)
@@ -3403,20 +3411,20 @@ public sealed class CodeView : UserControl
 		_tooltipHeaderText.Text = info.Header;
 		string kindLine = info.Kind;
 		if (!string.IsNullOrEmpty(info.ContainingType))
-			kindLine = $"{kindLine} in {info.ContainingType}";
+			kindLine = string.Format(Localization.T("{0} in {1}"), kindLine, info.ContainingType);
 		_tooltipKindText.Text = kindLine;
 		_tooltipKindText.IsVisible = !string.IsNullOrEmpty(kindLine);
 		bool hasFullName = !string.IsNullOrEmpty(info.FullName) && !string.Equals(info.FullName, info.Header, StringComparison.Ordinal);
 		_tooltipFullNameText.Text = hasFullName ? info.FullName : string.Empty;
 		_tooltipFullNameText.IsVisible = hasFullName;
 		bool hasToken = info.Token != 0;
-		_tooltipTokenText.Text = hasToken ? $"Token: 0x{info.Token:X8}" : string.Empty;
+		_tooltipTokenText.Text = hasToken ? string.Format(Localization.T("Token: 0x{0:X8}"), info.Token) : string.Empty;
 		_tooltipTokenText.IsVisible = hasToken;
 		bool hasDeclaration = info.DeclarationLine > 0;
 		_tooltipDeclarationText.Text = hasDeclaration
 			? (string.IsNullOrEmpty(info.DeclarationText)
-				? $"Line {info.DeclarationLine}"
-				: $"Line {info.DeclarationLine}: {info.DeclarationText}")
+				? string.Format(Localization.T("Line {0}"), info.DeclarationLine)
+				: string.Format(Localization.T("Line {0}: {1}"), info.DeclarationLine, info.DeclarationText))
 			: string.Empty;
 		_tooltipDeclarationText.IsVisible = hasDeclaration;
 		bool hasDocumentation = !string.IsNullOrWhiteSpace(info.Documentation);
@@ -4002,9 +4010,9 @@ public sealed class CodeView : UserControl
 		if (_glyphTooltipPopup is null || _glyphTooltipText is null)
 			return;
 		string text = marker.ToolTip;
-		_glyphTooltipText.Text = text + (marker.Kind is CodeGlyphKind.BookmarkEnabled or CodeGlyphKind.BookmarkDisabled
-			? "\nDouble-click to go to bookmark; right-click for bookmark actions"
-			: "\nClick toggles; double-click edits settings; Ctrl+F9 toggles enable/disable");
+		_glyphTooltipText.Text = text + "\n" + (marker.Kind is CodeGlyphKind.BookmarkEnabled or CodeGlyphKind.BookmarkDisabled
+			? Localization.T("Double-click to go to bookmark; right-click for bookmark actions")
+			: Localization.T("Click toggles; double-click edits settings; Ctrl+F9 toggles enable/disable"));
 		foreach (var button in _glyphPopupButtons)
 			button.IsVisible = marker.Kind is not (CodeGlyphKind.BookmarkEnabled or CodeGlyphKind.BookmarkDisabled);
 		_hoveredGlyphLine = marker.Line;
@@ -4617,6 +4625,15 @@ public sealed class CodeView : UserControl
 		}
 	}
 
+	private HashSet<int> GetLineSeparatorLines(HighlightedDocument doc)
+	{
+		if (!ReferenceEquals(_lineSeparatorsDocument, doc)) {
+			_lineSeparatorsDocument = doc;
+			_lineSeparatorLines = CodeLineSeparators.Compute(doc.Lines);
+		}
+		return _lineSeparatorLines;
+	}
+
 	private void RenderWrappedSurface(DrawingContext context, CodeSurface surface, HighlightedDocument doc, IReadOnlyList<string> lines)
 	{
 		var bounds = surface.Bounds;
@@ -4657,6 +4674,7 @@ public sealed class CodeView : UserControl
 		int caretLineIndex = Math.Clamp(_focusLine, 0, lineCount - 1);
 		int caretRowIndex = Math.Clamp(GetFocusRowIndex(), 0, rowCount - 1);
 		double rightEdge = Math.Max(bw, offX + vw);
+		var separatorLines = LineSeparators ? GetLineSeparatorLines(doc) : null;
 
 		bool hasSelection = HasSelection;
 		bool boxSelection = hasSelection && _boxSelection;
@@ -4773,8 +4791,13 @@ public sealed class CodeView : UserControl
 				DrawWrappedRowText(context, row, lineText, spans, rowTextY);
 				if (DisplayUrlsAsHyperlinks)
 					DrawUrlUnderlinesForRow(context, row, rowTextY);
-				if (LineSeparators)
-					context.FillRectangle(_lineSeparatorBrush, new Rect(0, rowTop + rowHeight - 1, bw, 1));
+				if (separatorLines is not null && separatorLines.Contains(row.Line) &&
+					(r + 1 >= rowCount || rows[r + 1].Line != row.Line)) {
+					double sepX = Math.Max(0, _gutterWidth);
+					double sepW = Math.Max(0, bw - sepX);
+					if (sepW > 0)
+						context.FillRectangle(_lineSeparatorBrush, new Rect(sepX, rowTop + rowHeight - 1, sepW, 1));
+				}
 				if (WordWrapVisualGlyphs && r + 1 < rowCount && rows[r + 1].Line == row.Line) {
 					var glyph = new FormattedText("↩", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, _typeface, _fontSize * 0.85, _mutedBrush);
 					double gx = Math.Max(0, bw - glyph.Width - 4);
@@ -4847,7 +4870,7 @@ public sealed class CodeView : UserControl
 			return;
 
 		context.FillRectangle(_codeBgBrush, new Rect(0, 0, bw, bh));
-		try { DnSpy.App.Services.BackgroundImageService.Draw(context, new Rect(0, 0, bw, bh)); } catch { }
+		try { DnSpy.App.Services.BackgroundImageService.Draw(context, new Rect(0, 0, bw, bh), DnSpy.App.Services.BackgroundImageTarget.DocumentViewer); } catch { }
 
 		var doc = Document;
 		var lines = doc?.Lines;

@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.Diagnostics;
 using Avalonia.Threading;
+using DnSpy.App.Services;
 using DnSpy.App.Views;
 using DnSpy.Core;
 using DnSpy.Extensions;
@@ -20,13 +22,15 @@ public enum DiagnosticFilter
 /// <summary>One row in the Edit Code diagnostics list.</summary>
 public sealed class DiagnosticItemViewModel
 {
-    public DiagnosticItemViewModel(CSharpDiagnosticInfo info)
+    private readonly string _fallbackFileName;
+    public DiagnosticItemViewModel(CSharpDiagnosticInfo info, string fallbackFileName = "main.cs")
     {
+        _fallbackFileName = string.IsNullOrWhiteSpace(fallbackFileName) ? "main.cs" : fallbackFileName;
         Severity = info.Severity ?? "";
         Id = info.Id ?? "";
         Message = info.Message ?? "";
         File = info.File ?? "";
-        FullPath = string.IsNullOrWhiteSpace(info.File) ? "main.cs" : info.File;
+        FullPath = string.IsNullOrWhiteSpace(info.File) ? _fallbackFileName : info.File;
         HelpUri = info.HelpUri;
         Line = info.Line;
         Column = info.Column;
@@ -35,20 +39,20 @@ public sealed class DiagnosticItemViewModel
             Severity.Equals("Err", StringComparison.OrdinalIgnoreCase))
         {
             IsError = true;
-            SeverityLabel = "Error";
+            SeverityLabel = Localization.T("Error");
             Glyph = "✕";
         }
         else if (Severity.Equals("Warning", StringComparison.OrdinalIgnoreCase) ||
                  Severity.Equals("Warn", StringComparison.OrdinalIgnoreCase))
         {
             IsWarning = true;
-            SeverityLabel = "Warning";
+            SeverityLabel = Localization.T("Warning");
             Glyph = "▲";
         }
         else
         {
             IsInfo = true;
-            SeverityLabel = string.IsNullOrWhiteSpace(Severity) ? "Info" : Capitalize(Severity);
+            SeverityLabel = string.IsNullOrWhiteSpace(Severity) ? Localization.T("Info") : Capitalize(Severity);
             Glyph = "ℹ";
         }
     }
@@ -75,7 +79,7 @@ public sealed class DiagnosticItemViewModel
         get
         {
             if (string.IsNullOrWhiteSpace(File))
-                return "main.cs";
+                return _fallbackFileName;
             try
             {
                 var name = Path.GetFileName(File);
@@ -111,7 +115,7 @@ public sealed class EditCodeDocumentViewModel : ObservableObject
     public string Name { get; }
     public bool IsMain { get; }
     public bool IsGenerated { get; }
-    public string DisplayName => IsGenerated ? $"{Name} (generated)" : Name;
+    public string DisplayName => IsGenerated ? string.Format(CultureInfo.CurrentCulture, Localization.T("{0} (generated)"), Name) : Name;
     public string OriginalText { get; }
 
     public string Text
@@ -149,6 +153,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     private readonly string? _suggestedName;
     private readonly NewTypeOptions? _newTypeOptions;
     private readonly ICSharpEditorService? _service;
+    private readonly DecompilerLanguage _language;
     private readonly CancellationTokenSource _lifetimeCts = new();
 
     private CSharpSourceDocument? _sourceDocument;
@@ -173,11 +178,11 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     private bool _autoCompileRunning;
     private int _autoCompileRunningGeneration;
 
-    private string _statusText = "Loading…";
+    private string _statusText = Localization.T("Loading…");
     private string _elapsedText = "";
-    private string _summaryText = "0 error(s), 0 warning(s)";
-    private string _caretText = "Ln 1, Col 1";
-    private string _emptyStateText = "Compile to check for errors.";
+    private string _summaryText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} error(s), {1} warning(s)"), 0, 0);
+    private string _caretText = string.Format(CultureInfo.CurrentCulture, Localization.T("Ln {0}, Col {1}"), 1, 1);
+    private string _emptyStateText = Localization.T("Compile to check for errors.");
     private bool _isFindVisible;
     private bool _isReplaceMode;
     private bool _isIncrementalSearchActive;
@@ -188,16 +193,18 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     private bool _findUseRegex;
     private string _findStatus = "";
 
-    public EditCodeWindowViewModel(MainWindowViewModel main, LoadedAssembly assembly, int typeToken, int? memberToken = null, bool addMembersOnly = false, int memberLineOffset = 0)
+    public EditCodeWindowViewModel(MainWindowViewModel main, LoadedAssembly assembly, int typeToken, int? memberToken = null, bool addMembersOnly = false, int memberLineOffset = 0, DecompilerLanguage language = DecompilerLanguage.CSharp)
     {
         _main = main;
         _assembly = assembly;
+        _language = language;
         _typeToken = typeToken;
         _memberToken = memberToken;
         _memberLineOffset = Math.Max(0, memberLineOffset);
         _namespace = "";
         _newTypeOptions = null;
         Mode = addMembersOnly ? EditCodeMode.AddMembers : EditCodeMode.EditType;
+        var langName = LanguageDisplayName;
 
         var typeNode = assembly.FindNodeByToken(typeToken);
         var typeName = typeNode?.MetadataObject is TypeDef typeDef
@@ -208,10 +215,10 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         if (addMembersOnly)
         {
             TypeName = typeName;
-            Title = $"Add Class Members - {typeName} @{typeToken:X8}";
-            ModeDescription = $"Add Class Members — {typeName} (C#)";
-            ModeShortText = "C# · Add Class Members";
-            ModeLogText = "Add Class Members";
+            Title = string.Format(CultureInfo.CurrentCulture, Localization.T("Add Class Members - {0} @{1:X8}"), typeName, typeToken);
+            ModeDescription = string.Format(CultureInfo.CurrentCulture, Localization.T("Add Class Members — {0} ({1})"), typeName, langName);
+            ModeShortText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} · Add Class Members"), langName);
+            ModeLogText = Localization.T("Add Class Members");
         }
         else if (memberToken is { } mt)
         {
@@ -219,40 +226,42 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             var memberDisplay = FormatMemberNodeDisplay(memberNode, mt);
             MemberDisplay = memberDisplay;
             TypeName = typeName;
-            Title = $"Edit Code - {memberDisplay} @{mt:X8}";
-            ModeDescription = $"Edit Method — {typeName}.{memberDisplay} (C#)";
-            ModeShortText = "C# · Edit Method";
-            ModeLogText = "Edit Method";
+            Title = string.Format(CultureInfo.CurrentCulture, Localization.T("Edit Code - {0} @{1:X8}"), memberDisplay, mt);
+            ModeDescription = string.Format(CultureInfo.CurrentCulture, Localization.T("Edit Method — {0}.{1} ({2})"), typeName, memberDisplay, langName);
+            ModeShortText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} · Edit Method"), langName);
+            ModeLogText = Localization.T("Edit Method");
         }
         else
         {
             TypeName = typeName;
-            Title = $"Edit Class - {typeName} @{typeToken:X8}";
-            ModeDescription = $"Edit Class — {typeName} (C#)";
-            ModeShortText = "C# · Edit Class";
-            ModeLogText = "Edit Class";
+            Title = string.Format(CultureInfo.CurrentCulture, Localization.T("Edit Class - {0} @{1:X8}"), typeName, typeToken);
+            ModeDescription = string.Format(CultureInfo.CurrentCulture, Localization.T("Edit Class — {0} ({1})"), typeName, langName);
+            ModeShortText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} · Edit Class"), langName);
+            ModeLogText = Localization.T("Edit Class");
         }
 
-        _service = ResolveService(main);
+        _service = ResolveService(main, language);
         _isLoading = _service is not null;
 
         _main.PropertyChanged += OnMainPropertyChanged;
+        _main.Settings.Changed += OnAppSettingsChanged;
         InitializationTask = InitializeCoreAsync();
     }
 
-    public EditCodeWindowViewModel(MainWindowViewModel main, LoadedAssembly assembly, string @namespace, string? suggestedName = null)
+    public EditCodeWindowViewModel(MainWindowViewModel main, LoadedAssembly assembly, string @namespace, string? suggestedName = null, DecompilerLanguage language = DecompilerLanguage.CSharp)
         : this(main, assembly, new NewTypeOptions
         {
             Namespace = @namespace ?? "",
             Name = suggestedName ?? "NewClass",
-        })
+        }, language)
     {
     }
 
-    public EditCodeWindowViewModel(MainWindowViewModel main, LoadedAssembly assembly, NewTypeOptions options)
+    public EditCodeWindowViewModel(MainWindowViewModel main, LoadedAssembly assembly, NewTypeOptions options, DecompilerLanguage language = DecompilerLanguage.CSharp)
     {
         _main = main;
         _assembly = assembly;
+        _language = language;
         _typeToken = null;
         _memberToken = null;
         _memberLineOffset = 0;
@@ -260,6 +269,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         _namespace = _newTypeOptions.Namespace ?? "";
         _suggestedName = _newTypeOptions.Name;
         Mode = EditCodeMode.AddType;
+        var langName = LanguageDisplayName;
 
         var name = string.IsNullOrWhiteSpace(_newTypeOptions.Name) ? "NewClass" : _newTypeOptions.Name.Trim();
         TypeName = name;
@@ -268,22 +278,24 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         var assemblyName = assembly.Assembly?.Name?.String ?? Path.GetFileNameWithoutExtension(assembly.Path);
         var assemblyVersion = assembly.Assembly?.Version;
         var assemblyDisplay = assemblyVersion is null ? assemblyName : $"{assemblyName} ({assemblyVersion})";
-        Title = $"Add Class - {assemblyDisplay}";
-        ModeDescription = $"Add Class — {fullName} (C#)";
-        ModeShortText = "C# · Add Class";
-        ModeLogText = "Add Class";
+        Title = string.Format(CultureInfo.CurrentCulture, Localization.T("Add Class - {0}"), assemblyDisplay);
+        ModeDescription = string.Format(CultureInfo.CurrentCulture, Localization.T("Add Class — {0} ({1})"), fullName, langName);
+        ModeShortText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} · Add Class"), langName);
+        ModeLogText = Localization.T("Add Class");
 
-        _service = ResolveService(main);
+        _service = ResolveService(main, language);
         _isLoading = _service is not null;
 
         _main.PropertyChanged += OnMainPropertyChanged;
+        _main.Settings.Changed += OnAppSettingsChanged;
         InitializationTask = InitializeCoreAsync();
     }
 
-    public EditCodeWindowViewModel(MainWindowViewModel main, LoadedAssembly assembly, CompilationKind kind)
+    public EditCodeWindowViewModel(MainWindowViewModel main, LoadedAssembly assembly, CompilationKind kind, DecompilerLanguage language = DecompilerLanguage.CSharp)
     {
         _main = main;
         _assembly = assembly;
+        _language = language;
         _typeToken = null;
         _memberToken = null;
         _memberLineOffset = 0;
@@ -291,18 +303,20 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         _suggestedName = null;
         _newTypeOptions = null;
         Mode = kind == CompilationKind.EditAssembly ? EditCodeMode.EditAssembly : EditCodeMode.EditType;
+        var langName = LanguageDisplayName;
         var assemblyName = assembly.Assembly?.Name?.String ?? Path.GetFileNameWithoutExtension(assembly.Path);
         var assemblyVersion = assembly.Assembly?.Version;
         var assemblyDisplay = assemblyVersion is null ? assemblyName : $"{assemblyName} ({assemblyVersion})";
         TypeName = assemblyName;
         MemberDisplay = null;
-        Title = $"Edit Assembly Attributes - {assemblyDisplay}";
-        ModeDescription = $"Edit Assembly Attributes — {assemblyDisplay} (C#)";
-        ModeShortText = "C# · Edit Assembly Attributes";
-        ModeLogText = "Edit Assembly Attributes";
-        _service = ResolveService(main);
+        Title = string.Format(CultureInfo.CurrentCulture, Localization.T("Edit Assembly Attributes - {0}"), assemblyDisplay);
+        ModeDescription = string.Format(CultureInfo.CurrentCulture, Localization.T("Edit Assembly Attributes — {0} ({1})"), assemblyDisplay, langName);
+        ModeShortText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} · Edit Assembly Attributes"), langName);
+        ModeLogText = Localization.T("Edit Assembly Attributes");
+        _service = ResolveService(main, language);
         _isLoading = _service is not null;
         _main.PropertyChanged += OnMainPropertyChanged;
+        _main.Settings.Changed += OnAppSettingsChanged;
         InitializationTask = InitializeCoreAsync();
     }
 
@@ -328,17 +342,31 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         return memberNode?.DisplayName ?? $"0x{token:X8}";
     }
 
-    private static ICSharpEditorService? ResolveService(MainWindowViewModel main)
+    private static ICSharpEditorService? ResolveService(MainWindowViewModel main, DecompilerLanguage language)
     {
         try
         {
-            return main.Extensions.Get<IAsmEditorExtension>()?.CSharpEditor;
+            var ext = main.Extensions.Get<IAsmEditorExtension>();
+            if (language == DecompilerLanguage.VisualBasic)
+            {
+                var vb = ext?.VisualBasicEditor;
+                return vb is null ? null : new VisualBasicEditorAdapter(vb);
+            }
+            return ext?.CSharpEditor;
         }
         catch
         {
             return null;
         }
     }
+
+    public bool IsVisualBasic => _language == DecompilerLanguage.VisualBasic;
+    public DecompilerLanguage Language => _language;
+    public string LanguageDisplayName => IsVisualBasic ? "VB" : "C#";
+    public string LanguageLongName => IsVisualBasic ? "Visual Basic" : "C#";
+    public DnSpy.Core.Text.CodeLanguage EditorCodeLanguage => IsVisualBasic ? DnSpy.Core.Text.CodeLanguage.VisualBasic : DnSpy.Core.Text.CodeLanguage.CSharp;
+    public string SourceFileName => IsVisualBasic ? "main.vb" : "main.cs";
+    public string GeneratedFileName => IsVisualBasic ? "main.g.vb" : "main.g.cs";
 
     public EditCodeMode Mode { get; }
     public LoadedAssembly Assembly => _assembly;
@@ -387,30 +415,51 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     public IReadOnlyList<EditCodeDocumentViewModel> DocumentList => Documents;
     public IReadOnlyList<string> AdditionalReferenceList => AdditionalReferences;
 
-    public string FileName => _selectedDocument?.Name ?? _sourceDocument?.FileName ?? "main.cs";
+    public string FileName => _selectedDocument?.Name ?? _sourceDocument?.FileName ?? SourceFileName;
     public int TargetLine => _sourceDocument?.TargetLine ?? 1;
     public int TargetColumn => _sourceDocument?.TargetColumn ?? 1;
 
-    public string EditorFontFamily => _main.CodeEditorEffectiveFontFamily;
-    public double EditorFontSize => _main.CodeEditorEffectiveFontSize;
-    public bool ShowLineNumbers => _main.CodeEditorShowLineNumbers;
-    public bool WordWrap => _main.CodeEditorWordWrap;
-    public bool HighlightCurrentLine => _main.CodeEditorHighlightCurrentLine;
-    public int TabSize => _main.CodeEditorTabSize;
-    public int IndentationSize => _main.CodeEditorIndentationSize;
-    public bool ConvertTabsToSpaces => _main.CodeEditorConvertTabsToSpaces;
-    public bool AllowScrollBelowDocument => _main.CodeEditorAllowScrollBelowDocument;
-    public bool ShowSpaces => _main.CodeEditorShowSpaces;
-    public bool ShowTabs => _main.CodeEditorShowTabs;
-    public bool ShowEndOfLine => _main.CodeEditorShowEndOfLine;
-    public bool EnableHyperlinks => _main.CodeEditorEnableHyperlinks;
-    public bool MouseWheelZoomEnabled => _main.CodeEditorMouseWheelZoom;
-    public bool ShowZoomControl => _main.CodeEditorShowZoomControl;
-    public bool LineSeparators => _main.CodeEditorLineSeparators;
-    public bool UseVirtualSpace => _main.CodeEditorUseVirtualSpace;
-    public int HorizontalScrollBarVisibility => _main.CodeEditorHorizontalScrollBarVisibility;
-    public int VerticalScrollBarVisibility => _main.CodeEditorVerticalScrollBarVisibility;
+    private AppSettings VbSettings => _main.Settings;
+
+    public string EditorFontFamily => IsVisualBasic
+        ? (string.IsNullOrWhiteSpace(VbSettings.CodeEditorVbFontFamily) ? _main.EditorFontFamily : VbSettings.CodeEditorVbFontFamily)
+        : _main.CodeEditorEffectiveFontFamily;
+    public double EditorFontSize => IsVisualBasic
+        ? (VbSettings.CodeEditorVbFontSize > 0 ? VbSettings.CodeEditorVbFontSize : _main.EditorFontSize)
+        : _main.CodeEditorEffectiveFontSize;
+    public bool ShowLineNumbers => IsVisualBasic ? VbSettings.CodeEditorVbShowLineNumbers : _main.CodeEditorShowLineNumbers;
+    public bool WordWrap => IsVisualBasic ? VbSettings.CodeEditorVbWordWrap : _main.CodeEditorWordWrap;
+    public bool HighlightCurrentLine => IsVisualBasic ? VbSettings.CodeEditorVbHighlightCurrentLine : _main.CodeEditorHighlightCurrentLine;
+    public int TabSize => IsVisualBasic ? VbSettings.CodeEditorVbTabSize : _main.CodeEditorTabSize;
+    public int IndentationSize => IsVisualBasic ? VbSettings.CodeEditorVbIndentationSize : _main.CodeEditorIndentationSize;
+    public bool ConvertTabsToSpaces => IsVisualBasic ? VbSettings.CodeEditorVbConvertTabsToSpaces : _main.CodeEditorConvertTabsToSpaces;
+    public bool AllowScrollBelowDocument => IsVisualBasic ? VbSettings.CodeEditorVbAllowScrollBelowDocument : _main.CodeEditorAllowScrollBelowDocument;
+    public bool ShowSpaces => IsVisualBasic ? VbSettings.CodeEditorVbShowSpaces : _main.CodeEditorShowSpaces;
+    public bool ShowTabs => IsVisualBasic ? VbSettings.CodeEditorVbShowTabs : _main.CodeEditorShowTabs;
+    public bool ShowEndOfLine => IsVisualBasic ? VbSettings.CodeEditorVbShowEndOfLine : _main.CodeEditorShowEndOfLine;
+    public bool EnableHyperlinks => IsVisualBasic ? VbSettings.CodeEditorVbEnableHyperlinks : _main.CodeEditorEnableHyperlinks;
+    public bool MouseWheelZoomEnabled => IsVisualBasic ? VbSettings.CodeEditorVbMouseWheelZoom : _main.CodeEditorMouseWheelZoom;
+    public bool ShowZoomControl => IsVisualBasic ? VbSettings.CodeEditorVbShowZoomControl : _main.CodeEditorShowZoomControl;
+    public bool LineSeparators => IsVisualBasic ? VbSettings.CodeEditorVbLineSeparators : _main.CodeEditorLineSeparators;
+    public bool UseVirtualSpace => IsVisualBasic ? VbSettings.CodeEditorVbUseVirtualSpace : _main.CodeEditorUseVirtualSpace;
+    public int HorizontalScrollBarVisibility => IsVisualBasic ? VbSettings.CodeEditorVbHorizontalScrollBarVisibility : _main.CodeEditorHorizontalScrollBarVisibility;
+    public int VerticalScrollBarVisibility => IsVisualBasic ? VbSettings.CodeEditorVbVerticalScrollBarVisibility : _main.CodeEditorVerticalScrollBarVisibility;
+    public int BlockStructureLineKind => IsVisualBasic ? VbSettings.CodeEditorVbBlockStructureLineKind : _main.CodeEditorBlockStructureLineKind;
+    public bool SelectionMargin => IsVisualBasic ? VbSettings.CodeEditorVbSelectionMargin : _main.CodeEditorSelectionMargin;
+    public bool HighlightReferences => IsVisualBasic ? VbSettings.CodeEditorVbHighlightReferences : _main.CodeEditorHighlightReferences;
+    public bool DisplayUrlsAsHyperlinks => IsVisualBasic ? VbSettings.CodeEditorVbDisplayUrlsAsHyperlinks : _main.CodeEditorDisplayUrlsAsHyperlinks;
+    public bool WordWrapVisualGlyphs => IsVisualBasic ? VbSettings.CodeEditorVbWordWrapVisualGlyphs : _main.CodeEditorWordWrapVisualGlyphs;
+    public bool HighlightRelatedKeywords => IsVisualBasic ? VbSettings.CodeEditorVbHighlightRelatedKeywords : _main.CodeEditorHighlightRelatedKeywords;
+    public bool BraceMatching => IsVisualBasic ? VbSettings.CodeEditorVbBraceMatching : _main.CodeEditorBraceMatching;
+    public bool ShowBlockStructure => IsVisualBasic ? VbSettings.CodeEditorVbShowBlockStructure : _main.CodeEditorShowBlockStructure;
+    public bool CompressEmptyOrWhitespaceLines => IsVisualBasic ? VbSettings.CodeEditorVbCompressEmptyOrWhitespaceLines : _main.CodeEditorCompressEmptyOrWhitespaceLines;
+    public bool CompressNonLetterLines => IsVisualBasic ? VbSettings.CodeEditorVbCompressNonLetterLines : _main.CodeEditorCompressNonLetterLines;
+    public bool MinimumLineSpacing => IsVisualBasic ? VbSettings.CodeEditorVbMinimumLineSpacing : _main.CodeEditorMinimumLineSpacing;
+    public bool GlyphMargin => IsVisualBasic ? VbSettings.CodeEditorVbGlyphMargin : _main.CodeEditorGlyphMargin;
+    public bool CutOrCopyBlankLineIfNoSelection => IsVisualBasic ? VbSettings.CodeEditorVbCutOrCopyBlankLineIfNoSelection : _main.CodeEditorCutOrCopyBlankLineIfNoSelection;
+    public bool ForceClearTypeIfNeeded => IsVisualBasic ? VbSettings.CodeEditorVbForceClearTypeIfNeeded : _main.CodeEditorForceClearTypeIfNeeded;
     public CSharpCompileOptions CompileOptions => CreateCompileOptionsWithReferences();
+    public VisualBasicCompileOptions VisualBasicCompileOptions => CreateVisualBasicCompileOptionsWithReferences();
     public bool AutoCompileEnabled => _main.AutoCompileEnabled;
     public int AutoCompileDelayMilliseconds => _main.AutoCompileDelayMilliseconds;
     public Task AutoCompileTask => _autoCompileTask;
@@ -608,9 +657,9 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     public int WarningCount => AllDiagnostics.Count(d => d.IsWarning);
     public int InfoCount => AllDiagnostics.Count(d => d.IsInfo);
 
-    public string AllFilterLabel => $"All ({ErrorCount + WarningCount})";
-    public string ErrorsFilterLabel => $"Errors ({ErrorCount})";
-    public string WarningsFilterLabel => $"Warnings ({WarningCount})";
+    public string AllFilterLabel => string.Format(CultureInfo.CurrentCulture, Localization.T("All ({0})"), ErrorCount + WarningCount);
+    public string ErrorsFilterLabel => string.Format(CultureInfo.CurrentCulture, Localization.T("Errors ({0})"), ErrorCount);
+    public string WarningsFilterLabel => string.Format(CultureInfo.CurrentCulture, Localization.T("Warnings ({0})"), WarningCount);
 
     public bool HasDiagnostics => Diagnostics.Count > 0;
     public bool IsEmptyVisible => Diagnostics.Count == 0;
@@ -692,15 +741,15 @@ public sealed class EditCodeWindowViewModel : ObservableObject
 
     public void UpdateCaret(int line, int column)
     {
-        CaretText = $"Ln {line}, Col {column}";
+        CaretText = string.Format(CultureInfo.CurrentCulture, Localization.T("Ln {0}, Col {1}"), line, column);
     }
 
     public void NotifyRestored()
     {
         if (!_hasSource)
             return;
-        StatusText = "Restored original code.";
-        _main.StatusMessage = "Restored original C# source.";
+        StatusText = Localization.T("Restored original code.");
+        _main.StatusMessage = string.Format(CultureInfo.CurrentCulture, Localization.T("Restored original {0} source."), LanguageLongName);
         OnPropertyChanged(nameof(IsModified));
     }
 
@@ -733,7 +782,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         var list = diagnostics.ToList();
         if (list.Count == 0)
             return "";
-        const string header = "Severity\tCode\tDescription\tFile\tLine";
+        var header = Localization.T("Severity\tCode\tDescription\tFile\tLine");
         return header + "\n" + string.Join("\n", list.Select(d => FormatDiagnosticTsv(d)));
     }
 
@@ -768,7 +817,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     /// <summary>Shows the platform file picker and adds the selected source files as extra documents.</summary>
     public async Task<int> PickAndAddSourceDocumentsAsync()
     {
-        var files = await _main.Dialogs.PickFilesAsync("Add Source Code");
+        var files = await _main.Dialogs.PickFilesAsync(Localization.T("Add Source Code"));
         return files is null || files.Length == 0 ? 0 : AddSourceDocuments(files);
     }
 
@@ -791,7 +840,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             }
             if (!File.Exists(fullPath))
             {
-                _main.Output.Add($"Assembly reference not found: {fullPath}", OutputLevel.Warning);
+                _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("Assembly reference not found: {0}"), fullPath), OutputLevel.Warning);
                 continue;
             }
             if (AdditionalReferences.Any(r => string.Equals(r, fullPath, StringComparison.OrdinalIgnoreCase)))
@@ -802,8 +851,8 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         if (added > 0)
         {
             OnPropertyChanged(nameof(HasAdditionalReferences));
-            _main.StatusMessage = $"Added {added} assembly reference(s).";
-            _main.Output.Add($"Added {added} assembly reference(s) to C# editor.", OutputLevel.Info);
+            _main.StatusMessage = string.Format(CultureInfo.CurrentCulture, Localization.T("Added {0} assembly reference(s)."), added);
+            _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("Added {0} assembly reference(s) to {1} editor."), added, LanguageDisplayName), OutputLevel.Info);
             ScheduleAutoCompile();
         }
         return added;
@@ -828,7 +877,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             }
             if (!File.Exists(fullPath))
             {
-                _main.Output.Add($"Source file not found: {fullPath}", OutputLevel.Warning);
+                _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("Source file not found: {0}"), fullPath), OutputLevel.Warning);
                 continue;
             }
             string text;
@@ -838,7 +887,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             }
             catch (Exception ex)
             {
-                _main.Output.Add($"Failed to read source file '{fullPath}': {ex.Message}", OutputLevel.Error);
+                _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("Failed to read source file '{0}': {1}"), fullPath, ex.Message), OutputLevel.Error);
                 continue;
             }
             var uniqueName = GetUniqueDocumentName(Path.GetFileName(fullPath));
@@ -848,8 +897,8 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         if (added > 0)
         {
             OnPropertyChanged(nameof(DocumentList));
-            _main.StatusMessage = $"Added {added} source document(s).";
-            _main.Output.Add($"Added {added} source document(s) to C# editor.", OutputLevel.Info);
+            _main.StatusMessage = string.Format(CultureInfo.CurrentCulture, Localization.T("Added {0} source document(s)."), added);
+            _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("Added {0} source document(s) to {1} editor."), added, LanguageDisplayName), OutputLevel.Info);
             ScheduleAutoCompile();
         }
         return added;
@@ -858,7 +907,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     private string GetUniqueDocumentName(string desired)
     {
         if (string.IsNullOrWhiteSpace(desired))
-            desired = "source.cs";
+            desired = IsVisualBasic ? "source.vb" : "source.cs";
         bool Conflicts(string name) => Documents.Any(d => string.Equals(d.Name, name, StringComparison.OrdinalIgnoreCase));
         if (!Conflicts(desired))
             return desired;
@@ -881,29 +930,48 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         return options;
     }
 
+    private VisualBasicCompileOptions CreateVisualBasicCompileOptionsWithReferences()
+    {
+        var options = _main.CreateVisualBasicCompileOptions();
+        if (AdditionalReferences.Count > 0)
+            options = options with { AdditionalReferencePaths = AdditionalReferences.ToList() };
+        return options;
+    }
+
+    private (ICSharpEditorService Service, CSharpCompileOptions Options) CreateServiceRequest()
+    {
+        var service = _service ?? throw new InvalidOperationException("The code editor service is unavailable.");
+        if (service is VisualBasicEditorAdapter vb)
+        {
+            var vbOptions = CreateVisualBasicCompileOptionsWithReferences();
+            return (vb.WithOptions(vbOptions), new CSharpCompileOptions { AdditionalReferencePaths = vbOptions.AdditionalReferencePaths });
+        }
+        return (service, CreateCompileOptionsWithReferences());
+    }
+
     private CSharpSourceDocument CreateMainDocument(string mainText, string? generatedText)
     {
-        var baseline = _sourceDocument ?? new CSharpSourceDocument("main.cs", mainText);
+        var baseline = _sourceDocument ?? new CSharpSourceDocument(SourceFileName, mainText);
         return baseline with
         {
-            FileName = "main.cs",
+            FileName = SourceFileName,
             Text = mainText,
             ContextText = generatedText,
-            ContextFileName = generatedText is null ? null : "main.g.cs",
+            ContextFileName = generatedText is null ? null : GeneratedFileName,
         };
     }
 
     private IReadOnlyList<CSharpSourceDocument> BuildCompileDocuments()
     {
         var main = Documents.FirstOrDefault(d => d.IsMain);
-        var generated = Documents.FirstOrDefault(d => d.IsGenerated && d.Name == "main.g.cs");
+        var generated = Documents.FirstOrDefault(d => d.IsGenerated && d.Name == GeneratedFileName);
         var list = new List<CSharpSourceDocument>
         {
             CreateMainDocument(main?.Text ?? _codeText ?? "", generated?.Text),
         };
         foreach (var doc in Documents)
         {
-            if (doc.IsMain || (doc.IsGenerated && doc.Name == "main.g.cs"))
+            if (doc.IsMain || (doc.IsGenerated && doc.Name == GeneratedFileName))
                 continue;
             list.Add(new CSharpSourceDocument(doc.Name, doc.Text));
         }
@@ -914,17 +982,17 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     {
         var active = _selectedDocument;
         var main = Documents.FirstOrDefault(d => d.IsMain);
-        var generated = Documents.FirstOrDefault(d => d.IsGenerated && d.Name == "main.g.cs");
+        var generated = Documents.FirstOrDefault(d => d.IsGenerated && d.Name == GeneratedFileName);
         var list = new List<CSharpSourceDocument>();
         if (active is not null && active.IsMain)
         {
             list.Add(CreateMainDocument(activeText, generated?.Text));
         }
-        else if (active is not null && active.IsGenerated && active.Name == "main.g.cs")
+        else if (active is not null && active.IsGenerated && active.Name == GeneratedFileName)
         {
-            list.Add(new CSharpSourceDocument("main.g.cs", activeText));
-            var baseline = _sourceDocument ?? new CSharpSourceDocument("main.cs", main?.Text ?? "");
-            list.Add(baseline with { FileName = "main.cs", Text = main?.Text ?? "", ContextText = null, ContextFileName = null });
+            list.Add(new CSharpSourceDocument(GeneratedFileName, activeText));
+            var baseline = _sourceDocument ?? new CSharpSourceDocument(SourceFileName, main?.Text ?? "");
+            list.Add(baseline with { FileName = SourceFileName, Text = main?.Text ?? "", ContextText = null, ContextFileName = null });
         }
         else if (active is not null)
         {
@@ -937,7 +1005,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         }
         foreach (var doc in Documents)
         {
-            if (doc.IsMain || (doc.IsGenerated && doc.Name == "main.g.cs") || ReferenceEquals(doc, active))
+            if (doc.IsMain || (doc.IsGenerated && doc.Name == GeneratedFileName) || ReferenceEquals(doc, active))
                 continue;
             list.Add(new CSharpSourceDocument(doc.Name, doc.Text));
         }
@@ -966,15 +1034,15 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         {
             linked = CancellationTokenSource.CreateLinkedTokenSource(_lifetimeCts.Token, cancellationToken);
             var docs = BuildCompletionDocuments(text ?? "");
-            var options = CreateCompileOptionsWithReferences();
-            var items = await service.GetCompletionsAsync(
+            var request = CreateServiceRequest();
+            var items = await request.Service.GetCompletionsAsync(
                 _assembly,
                 _typeToken ?? 0,
                 docs,
                 line,
                 column,
                 linked.Token,
-                options);
+                request.Options);
             return items ?? Array.Empty<CSharpCompletionItem>();
         }
         catch (OperationCanceledException)
@@ -1008,9 +1076,9 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         {
             linked = CancellationTokenSource.CreateLinkedTokenSource(_lifetimeCts.Token, cancellationToken);
             var docs = BuildCompletionDocuments(text ?? "");
-            var options = CreateCompileOptionsWithReferences();
-            return await service.GetSignatureHelpAsync(
-                _assembly, _typeToken ?? 0, docs, line, column, linked.Token, options);
+            var request = CreateServiceRequest();
+            return await request.Service.GetSignatureHelpAsync(
+                _assembly, _typeToken ?? 0, docs, line, column, linked.Token, request.Options);
         }
         catch (OperationCanceledException)
         {
@@ -1043,9 +1111,9 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         {
             linked = CancellationTokenSource.CreateLinkedTokenSource(_lifetimeCts.Token, cancellationToken);
             var docs = BuildCompletionDocuments(text ?? "");
-            var options = CreateCompileOptionsWithReferences();
-            return await service.GetQuickInfoAsync(
-                _assembly, _typeToken ?? 0, docs, line, column, linked.Token, options);
+            var request = CreateServiceRequest();
+            return await request.Service.GetQuickInfoAsync(
+                _assembly, _typeToken ?? 0, docs, line, column, linked.Token, request.Options);
         }
         catch (OperationCanceledException)
         {
@@ -1072,8 +1140,8 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         {
             try
             {
-                StatusText = $"IntelliSense unavailable: {ex.Message}";
-                _main.Output.Add($"C# IntelliSense failed: {ex.Message}", OutputLevel.Warning);
+                StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("IntelliSense unavailable: {0}"), ex.Message);
+                _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("{0} IntelliSense failed: {1}"), LanguageDisplayName, ex.Message), OutputLevel.Warning);
             }
             catch
             {
@@ -1142,13 +1210,14 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     /// </summary>
     private void StartBackgroundPrewarm(CSharpSourceDocument originalDocument)
     {
-        var service = _service;
-        if (service is null || Mode == EditCodeMode.EditAssembly)
+        if (_service is null || Mode == EditCodeMode.EditAssembly)
             return;
+        var request = CreateServiceRequest();
+        var service = request.Service;
+        var options = request.Options;
         var assembly = _assembly;
         var token = _typeToken ?? 0;
         var docs = BuildCompileDocuments();
-        var options = CreateCompileOptionsWithReferences();
         _ = Task.Run(async () =>
         {
             try
@@ -1167,14 +1236,14 @@ public sealed class EditCodeWindowViewModel : ObservableObject
 
     private void ApplyMissingService()
     {
-        var message = "C# editing is unavailable: the Assembly Editor extension (C# compiler) is not loaded.";
+        var message = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} editing is unavailable: the Assembly Editor extension ({1} compiler) is not loaded."), LanguageLongName, LanguageLongName);
         _isLoading = false;
         _hasCompiled = true;
         _lastCompileSucceeded = false;
         AllDiagnostics.Clear();
         AllDiagnostics.Add(CreateSyntheticError(message));
         RefreshAfterDiagnosticsChanged();
-        StatusText = "C# compiler unavailable — Compile is disabled.";
+        StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} compiler unavailable — Compile is disabled."), LanguageLongName);
         _main.StatusMessage = message;
         _main.Output.Add(message, OutputLevel.Error);
         OnPropertyChanged(nameof(IsLoading));
@@ -1184,7 +1253,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
 
     private void ApplyInitializationError(Exception ex)
     {
-        var message = $"Failed to prepare C# source: {ex.Message}";
+        var message = string.Format(CultureInfo.CurrentCulture, Localization.T("Failed to prepare {0} source: {1}"), LanguageLongName, ex.Message);
         _isLoading = false;
         _hasCompiled = true;
         _lastCompileSucceeded = false;
@@ -1205,11 +1274,11 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         _originalCode = doc.Text ?? "";
         _codeText = _originalCode;
         Documents.Clear();
-        var mainDocument = new EditCodeDocumentViewModel("main.cs", _originalCode, isMain: true);
+        var mainDocument = new EditCodeDocumentViewModel(SourceFileName, _originalCode, isMain: true);
         Documents.Add(mainDocument);
         if (!string.IsNullOrWhiteSpace(doc.ContextText))
         {
-            var contextName = string.IsNullOrWhiteSpace(doc.ContextFileName) ? "main.g.cs" : doc.ContextFileName;
+            var contextName = string.IsNullOrWhiteSpace(doc.ContextFileName) ? GeneratedFileName : doc.ContextFileName;
             Documents.Add(new EditCodeDocumentViewModel(contextName, doc.ContextText!, isGenerated: true));
         }
         _selectedDocument = mainDocument;
@@ -1233,12 +1302,13 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(CanCompile));
         OnPropertyChanged(nameof(CanSwitchDocument));
         OnPropertyChanged(nameof(FileName));
+        OnPropertyChanged(nameof(EditorCodeLanguage));
         OnPropertyChanged(nameof(TargetLine));
         OnPropertyChanged(nameof(TargetColumn));
         RefreshAfterDiagnosticsChanged();
 
-        StatusText = "Ready";
-        _main.StatusMessage = $"{ModeDescription} — press Compile (Ctrl+Enter) to apply changes.";
+        StatusText = Localization.T("Ready");
+        _main.StatusMessage = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} — press Compile (Ctrl+Enter) to apply changes."), ModeDescription);
 
         // Baseline auto-compiles the decompiled code immediately so diagnostics are visible on open.
         if (AutoCompileEnabled)
@@ -1306,10 +1376,11 @@ public sealed class EditCodeWindowViewModel : ObservableObject
 
             IsCompiling = true;
             ElapsedText = "";
-            StatusText = "Compiling…";
+            StatusText = Localization.T("Compiling…");
 
             var docs = BuildCompileDocuments();
-            return (ok: true, docs, token: _typeToken ?? 0, service: (ICSharpEditorService?)_service, options: (CSharpCompileOptions?)CreateCompileOptionsWithReferences());
+            var request = CreateServiceRequest();
+            return (ok: true, docs, token: _typeToken ?? 0, service: (ICSharpEditorService?)request.Service, options: (CSharpCompileOptions?)request.Options);
         });
 
         if (!start.ok || start.service is null)
@@ -1348,7 +1419,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
                 if (_disposed)
                     return;
                 IsCompiling = false;
-                StatusText = "Compile cancelled.";
+                StatusText = Localization.T("Compile cancelled.");
             });
             return false;
         }
@@ -1375,11 +1446,11 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         var diagnostics = result.Diagnostics ?? Array.Empty<CSharpDiagnosticInfo>();
         AllDiagnostics.Clear();
         foreach (var diagnostic in diagnostics)
-            AllDiagnostics.Add(new DiagnosticItemViewModel(diagnostic));
+            AllDiagnostics.Add(new DiagnosticItemViewModel(diagnostic, SourceFileName));
 
         var success = result.Success;
         if (!success && !AllDiagnostics.Any(d => d.IsError))
-            AllDiagnostics.Add(CreateSyntheticError("Compile failed"));
+            AllDiagnostics.Add(CreateSyntheticError(Localization.T("Compile failed")));
 
         _hasCompiled = true;
         _lastCompileSucceeded = success;
@@ -1387,28 +1458,28 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             _filter = DiagnosticFilter.Errors;
 
         RefreshAfterDiagnosticsChanged();
-        ElapsedText = $"Compiled in {elapsed.TotalMilliseconds:0} ms";
+        ElapsedText = string.Format(CultureInfo.CurrentCulture, Localization.T("Compiled in {0:0} ms"), elapsed.TotalMilliseconds);
 
         if (!success)
         {
-            StatusText = $"Compile failed: {ErrorCount} error(s), {WarningCount} warning(s)";
+            StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Compile failed: {0} error(s), {1} warning(s)"), ErrorCount, WarningCount);
             _main.StatusMessage = StatusText;
             _main.Output.Add(
-                $"C# compile failed: {ErrorCount} error(s), {WarningCount} warning(s) ({elapsed.TotalMilliseconds:0} ms)",
+                string.Format(CultureInfo.CurrentCulture, Localization.T("{0} compile failed: {1} error(s), {2} warning(s) ({3:0} ms)"), LanguageLongName, ErrorCount, WarningCount, elapsed.TotalMilliseconds),
                 OutputLevel.Warning);
             OnPropertyChanged(nameof(CanCompile));
             return false;
         }
 
-        StatusText = $"Compiled successfully in {elapsed.TotalMilliseconds:0} ms";
-        _main.Output.Add($"Compiled and applied C# ({ModeLogText}) in {elapsed.TotalMilliseconds:0} ms", OutputLevel.Success);
+        StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Compiled successfully in {0:0} ms"), elapsed.TotalMilliseconds);
+        _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("Compiled and applied {0} ({1}) in {2:0} ms"), LanguageLongName, ModeLogText, elapsed.TotalMilliseconds), OutputLevel.Success);
         try
         {
             await _main.HandleCodeEditAppliedAsync(_assembly, Mode is not (EditCodeMode.AddType or EditCodeMode.EditAssembly) ? (int?)_typeToken : null);
         }
         catch (Exception ex)
         {
-            _main.Output.Add($"C# changes were applied, but refreshing the main window failed: {ex.Message}", OutputLevel.Error);
+            _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("{0} changes were applied, but refreshing the main window failed: {1}"), LanguageLongName, ex.Message), OutputLevel.Error);
         }
         OnPropertyChanged(nameof(CanCompile));
         return true;
@@ -1420,26 +1491,26 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             return;
         IsCompiling = false;
         AllDiagnostics.Clear();
-        AllDiagnostics.Add(CreateSyntheticError($"Compile failed: {ex.Message}"));
+        AllDiagnostics.Add(CreateSyntheticError(string.Format(CultureInfo.CurrentCulture, Localization.T("Compile failed: {0}"), ex.Message)));
         _hasCompiled = true;
         _lastCompileSucceeded = false;
         _filter = DiagnosticFilter.Errors;
         RefreshAfterDiagnosticsChanged();
-        ElapsedText = $"Compiled in {elapsed.TotalMilliseconds:0} ms";
-        StatusText = $"Compile failed: {ErrorCount} error(s), {WarningCount} warning(s)";
+        ElapsedText = string.Format(CultureInfo.CurrentCulture, Localization.T("Compiled in {0:0} ms"), elapsed.TotalMilliseconds);
+        StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Compile failed: {0} error(s), {1} warning(s)"), ErrorCount, WarningCount);
         _main.StatusMessage = StatusText;
-        _main.Output.Add($"C# compile failed: {ex.Message}", OutputLevel.Error);
+        _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("{0} compile failed: {1}"), LanguageLongName, ex.Message), OutputLevel.Error);
         OnPropertyChanged(nameof(CanCompile));
     }
 
     private DiagnosticItemViewModel CreateSyntheticError(string message) =>
         new(new CSharpDiagnosticInfo(
             "Error",
-            "CS0000",
+            IsVisualBasic ? "BC0000" : "CS0000",
             message,
-            _sourceDocument?.FileName ?? "main.cs",
+            _sourceDocument?.FileName ?? SourceFileName,
             1,
-            1));
+            1), SourceFileName);
 
     // ---------------------------------------------------------------------
     // Edits / diagnostics
@@ -1460,7 +1531,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             ElapsedText = "";
             RefreshAfterDiagnosticsChanged();
         }
-        StatusText = IsModified ? "Modified — compile to apply changes." : "Ready";
+        StatusText = IsModified ? Localization.T("Modified — compile to apply changes.") : Localization.T("Ready");
     }
 
     private void RefreshAfterDiagnosticsChanged()
@@ -1500,12 +1571,12 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         if (AllDiagnostics.Count == 0)
         {
             EmptyStateText = _hasCompiled && _lastCompileSucceeded
-                ? "No diagnostics — code compiles cleanly."
-                : "Compile to check for errors.";
+                ? Localization.T("No diagnostics — code compiles cleanly.")
+                : Localization.T("Compile to check for errors.");
         }
         else
         {
-            EmptyStateText = "No diagnostics match the selected filter.";
+            EmptyStateText = Localization.T("No diagnostics match the selected filter.");
         }
 
         OnPropertyChanged(nameof(HasDiagnostics));
@@ -1516,7 +1587,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
 
     private void RaiseCountsAndLabels()
     {
-        SummaryText = $"{ErrorCount} error(s), {WarningCount} warning(s)";
+        SummaryText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} error(s), {1} warning(s)"), ErrorCount, WarningCount);
         OnPropertyChanged(nameof(ErrorCount));
         OnPropertyChanged(nameof(WarningCount));
         OnPropertyChanged(nameof(InfoCount));
@@ -1532,6 +1603,29 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(FilterAll));
         OnPropertyChanged(nameof(FilterErrors));
         OnPropertyChanged(nameof(FilterWarnings));
+    }
+
+    private static readonly string[] VbEditorOptionPropertyNames =
+    [
+        nameof(EditorFontFamily), nameof(EditorFontSize), nameof(ShowLineNumbers), nameof(WordWrap),
+        nameof(HighlightCurrentLine), nameof(TabSize), nameof(IndentationSize), nameof(ConvertTabsToSpaces),
+        nameof(AllowScrollBelowDocument), nameof(ShowSpaces), nameof(ShowTabs), nameof(ShowEndOfLine),
+        nameof(EnableHyperlinks), nameof(MouseWheelZoomEnabled), nameof(ShowZoomControl), nameof(LineSeparators),
+        nameof(UseVirtualSpace), nameof(HorizontalScrollBarVisibility), nameof(VerticalScrollBarVisibility),
+        nameof(BlockStructureLineKind), nameof(SelectionMargin), nameof(HighlightReferences),
+        nameof(DisplayUrlsAsHyperlinks), nameof(WordWrapVisualGlyphs), nameof(HighlightRelatedKeywords),
+        nameof(BraceMatching), nameof(ShowBlockStructure), nameof(CompressEmptyOrWhitespaceLines),
+        nameof(CompressNonLetterLines), nameof(MinimumLineSpacing), nameof(GlyphMargin),
+        nameof(CutOrCopyBlankLineIfNoSelection), nameof(ForceClearTypeIfNeeded),
+    ];
+
+    private void OnAppSettingsChanged(object? sender, EventArgs e)
+    {
+        if (!IsVisualBasic)
+            return;
+        foreach (var propertyName in VbEditorOptionPropertyNames)
+            OnPropertyChanged(propertyName);
+        OnPropertyChanged(nameof(VisualBasicCompileOptions));
     }
 
     private void OnMainPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -1580,6 +1674,34 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             OnPropertyChanged(nameof(HorizontalScrollBarVisibility));
         else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorVerticalScrollBarVisibility))
             OnPropertyChanged(nameof(VerticalScrollBarVisibility));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorBlockStructureLineKind))
+            OnPropertyChanged(nameof(BlockStructureLineKind));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorSelectionMargin))
+            OnPropertyChanged(nameof(SelectionMargin));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorHighlightReferences))
+            OnPropertyChanged(nameof(HighlightReferences));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorDisplayUrlsAsHyperlinks))
+            OnPropertyChanged(nameof(DisplayUrlsAsHyperlinks));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorWordWrapVisualGlyphs))
+            OnPropertyChanged(nameof(WordWrapVisualGlyphs));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorHighlightRelatedKeywords))
+            OnPropertyChanged(nameof(HighlightRelatedKeywords));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorBraceMatching))
+            OnPropertyChanged(nameof(BraceMatching));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorShowBlockStructure))
+            OnPropertyChanged(nameof(ShowBlockStructure));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorCompressEmptyOrWhitespaceLines))
+            OnPropertyChanged(nameof(CompressEmptyOrWhitespaceLines));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorCompressNonLetterLines))
+            OnPropertyChanged(nameof(CompressNonLetterLines));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorMinimumLineSpacing))
+            OnPropertyChanged(nameof(MinimumLineSpacing));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorGlyphMargin))
+            OnPropertyChanged(nameof(GlyphMargin));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorCutOrCopyBlankLineIfNoSelection))
+            OnPropertyChanged(nameof(CutOrCopyBlankLineIfNoSelection));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorForceClearTypeIfNeeded))
+            OnPropertyChanged(nameof(ForceClearTypeIfNeeded));
         else if (e.PropertyName is nameof(MainWindowViewModel.AutoCompileEnabled) or nameof(MainWindowViewModel.AutoCompileDelayMilliseconds))
         {
             OnPropertyChanged(nameof(AutoCompileEnabled));
@@ -1699,10 +1821,11 @@ public sealed class EditCodeWindowViewModel : ObservableObject
                 _autoCompileRunning = true;
                 _autoCompileRunningGeneration = generation;
                 ElapsedText = "";
-                StatusText = "Auto compiling…";
+                StatusText = Localization.T("Auto compiling…");
 
                 var docs = BuildCompileDocuments();
-                return (ok: true, docs, token: _typeToken ?? 0, service: (ICSharpEditorService?)_service, options: (CSharpCompileOptions?)CreateCompileOptionsWithReferences());
+                var request = CreateServiceRequest();
+                return (ok: true, docs, token: _typeToken ?? 0, service: (ICSharpEditorService?)request.Service, options: (CSharpCompileOptions?)request.Options);
             });
             if (!start.ok || start.service is null)
                 return;
@@ -1760,12 +1883,12 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             return;
         SelectedDiagnostic = null;
         AllDiagnostics.Clear();
-        AllDiagnostics.Add(CreateSyntheticError($"Compile failed: {ex.Message}"));
+        AllDiagnostics.Add(CreateSyntheticError(string.Format(CultureInfo.CurrentCulture, Localization.T("Compile failed: {0}"), ex.Message)));
         _hasCompiled = true;
         _lastCompileSucceeded = false;
         RefreshAfterDiagnosticsChanged();
-        ElapsedText = $"Auto compiled in {elapsed.TotalMilliseconds:0} ms";
-        StatusText = $"Auto compile failed: {ErrorCount} error(s), {WarningCount} warning(s)";
+        ElapsedText = string.Format(CultureInfo.CurrentCulture, Localization.T("Auto compiled in {0:0} ms"), elapsed.TotalMilliseconds);
+        StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Auto compile failed: {0} error(s), {1} warning(s)"), ErrorCount, WarningCount);
     }
 
     private void EndAutoCompileWithResult(int generation, CSharpCompileResult result, TimeSpan elapsed)
@@ -1777,17 +1900,17 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         var diagnostics = result.Diagnostics ?? Array.Empty<CSharpDiagnosticInfo>();
         AllDiagnostics.Clear();
         foreach (var diagnostic in diagnostics)
-            AllDiagnostics.Add(new DiagnosticItemViewModel(diagnostic));
+            AllDiagnostics.Add(new DiagnosticItemViewModel(diagnostic, SourceFileName));
         var success = result.Success;
         if (!success && !AllDiagnostics.Any(d => d.IsError))
-            AllDiagnostics.Add(CreateSyntheticError("Compile failed"));
+            AllDiagnostics.Add(CreateSyntheticError(Localization.T("Compile failed")));
         _hasCompiled = true;
         _lastCompileSucceeded = success;
         RefreshAfterDiagnosticsChanged();
-        ElapsedText = $"Auto compiled in {elapsed.TotalMilliseconds:0} ms";
+        ElapsedText = string.Format(CultureInfo.CurrentCulture, Localization.T("Auto compiled in {0:0} ms"), elapsed.TotalMilliseconds);
         StatusText = success
-            ? $"Auto compile: no diagnostics ({elapsed.TotalMilliseconds:0} ms)"
-            : $"Auto compile: {ErrorCount} error(s), {WarningCount} warning(s)";
+            ? string.Format(CultureInfo.CurrentCulture, Localization.T("Auto compile: no diagnostics ({0:0} ms)"), elapsed.TotalMilliseconds)
+            : string.Format(CultureInfo.CurrentCulture, Localization.T("Auto compile: {0} error(s), {1} warning(s)"), ErrorCount, WarningCount);
         _main.StatusMessage = StatusText;
     }
 
@@ -1797,6 +1920,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             return;
         _disposed = true;
         _main.PropertyChanged -= OnMainPropertyChanged;
+        _main.Settings.Changed -= OnAppSettingsChanged;
         CancelAutoCompile();
         try
         {

@@ -3,16 +3,16 @@
         x:Class="DnSpy.App.Views.GoToTokenDialog"
         Width="460" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner"
-        Title="Go to MD Token"
+        Title="{DynamicResource Loc_GoToToken_Title}"
         Background="{DynamicResource PanelBackgroundBrush}"
         ShowInTaskbar="False">
     <Grid RowDefinitions="Auto,Auto,Auto">
         <Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="16,12"
                 BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
-            <TextBlock Text="Go to MD Token" FontSize="14" FontWeight="SemiBold" />
+            <TextBlock Text="{DynamicResource Loc_GoToToken_Title}" FontSize="14" FontWeight="SemiBold" />
         </Border>
         <StackPanel Grid.Row="1" Margin="18,14" Spacing="7">
-            <TextBlock Text="Metadata token (hex or decimal, e.g. 0x06000021):"
+            <TextBlock Text="{DynamicResource Loc_Recreated_3421}"
                        Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
             <Border x:Name="InputBorder" CornerRadius="3" BorderThickness="0" Padding="0">
                 <TextBox x:Name="InputBox" MinHeight="30" PlaceholderText="0x06000021"
@@ -26,8 +26,8 @@
         <Border Grid.Row="2" Padding="16,10" Background="{DynamicResource PanelBackgroundBrush}"
                 BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                <Button Classes="secondary" Content="Cancel" IsCancel="True" Click="Cancel_Click" MinWidth="84" />
-                <Button x:Name="OkButton" Classes="accent" Content="OK" IsDefault="True" Click="Ok_Click" MinWidth="84" />
+                <Button Classes="secondary" Content="{DynamicResource Loc_DecompileCancelButton}" IsCancel="True" Click="Cancel_Click" MinWidth="84" />
+                <Button x:Name="OkButton" Classes="accent" Content="{DynamicResource Loc_Recreated_0849}" IsDefault="True" Click="Ok_Click" MinWidth="84" />
             </StackPanel>
         </Border>
     </Grid>

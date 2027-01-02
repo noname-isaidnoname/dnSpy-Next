@@ -53,7 +53,7 @@ instead.
   its own `--automate` scripts. Screenshots of a single window via its automation do not include WPF
   popups/menus; capture the X root (`import -window root`) with xdotool if a baseline menu is needed.
 
-### 5. IL editing and native ILAsm (12/19/2026 12:05 PM)
+### 5. IL editing and native ILAsm (12/31/2026 10:41 PM)
 * `runtime.linux-x64.Microsoft.NETCore.ILAsm` 11.0.1 contains the native `ilasm` at
   `runtimes/linux-x64/native/ilasm`; `runtime.win-x64.Microsoft.NETCore.ILAsm` 11.0.1 contains
   `ilasm.exe` at `runtimes/win-x64/native/ilasm.exe` (linux/win arm64 variants exist with the
@@ -70,20 +70,26 @@ instead.
   fields, methods, custom attributes). `ilasm` may print a warning about "undeclared extern assembly
   System.Runtime" when `.assembly extern` appears after `.assembly`; it still resolves and exits 0.
 * Editable IL document titles are `<ModuleName>.il`; saving assembles the whole module, writes
-  `<assembly>.bak`, atomically swaps the file, reloads the workspace and keeps the backup path in
-  Output. If the reload fails, the backup is restored.
+  `<assembly>.bak` when the assembly file exists, atomically swaps the file, reloads without
+  prompting (the editable IL document is intentionally still dirty during reload; prompting routes
+  back into `SaveAssemblyIlAsync` and overwrites the backup), and keeps the backup path in Output.
+  If reload fails, the backup is restored (or a newly written file deleted), the live assembly and
+  all documents/tabs stay loaded, and the editable IL document remains dirty for correction.
 
-### 6. In-memory edits must feed every PE consumer (12/19/2026 02:05 PM)
+### 6. In-memory edits must feed every PE consumer (12/31/2026 10:41 PM)
 * dnlib renames/edit merge mutate the live module, while `CSharpDecompiler`/`PEFile`/`PEReader`
   normally read the file path and show stale names. `LoadedAssembly.GetInMemoryModuleBytes()`
   serializes the edited module (`Module.Write` with `MetadataFlags.PreserveAll`) and caches it;
   `DecompilerService`, `ProjectExporter` and `MetadataService` use
   `new PEFile(path, new MemoryStream(bytes), PEStreamOptions.PrefetchEntireImage)`.
-* `HasInMemoryEdits` is separate from `IsDirty`: `SaveAs` to a different path clears `IsDirty` but
-  keeps `HasInMemoryEdits=true` because the loaded module (at its original path) is still edited.
-  Saving over the original path clears both.
+* `HasInMemoryEdits` is separate from `IsDirty` while editing, but a successful save clears both:
+  `LoadedAssembly.MarkSaved(path)` adopts the written path (including a different Save As/Hex path
+  and newly created in-memory assemblies), updates module locations and the workspace path index,
+  and refreshes path-dependent state. Keeping `IsDirty=false` with `HasInMemoryEdits=true` after a
+  save made Save/Reload/CloseMissingFiles disagree with the old path, so no operation leaves that
+  split state after a successful write.
 
-### 7. Roslyn C# editing and dnlib merge invariants (12/19/2026 03:20 PM)
+### 7. Roslyn C# editing and dnlib merge invariants (01/01/2027 12:56 AM)
 * Newly added TypeDefs/MethodDefs in dnlib need nonzero row IDs before serialized/decompiled
   (`UpdateRowId`); missing row IDs produced `0x02000000`/`0x06000000` tokens and CSharpDecompiler
   failed with "definitions contains null element" even though a saved DLL could look valid.
@@ -104,6 +110,10 @@ instead.
   metadata row holes are compacted so `PreserveAll` serialization never produces
   `dummy_ptr.{guid}`/`dummy` types. Cross-module references to deleted members are left as-is;
   deleted `MemberRef` rows are metadata-valid but unresolved.
+* `CSharpEditorMergeEngine` replaces a merged type's/method's declarative security with the
+  compiled module's `DeclSecurity` declarations (clearing declarations removed in source) and
+  recomputes the `HasSecurity` flag from declarations plus `SuppressUnmanagedCodeSecurityAttribute`,
+  matching baseline `ModuleImporter`; sanitize pass also drops declarations referencing deleted types.
 * `AsmEditorExtension` registers `asm-rename`, `asm-save`, `asm-il-roundtrip`, `asm-csharp-edit`;
   tests asserting the exact list live in `AsmEditorExtensionTests`.
 
@@ -386,7 +396,9 @@ instead.
 * Baseline dnSpy runs under Wine/Xvfb from a temp symlink copy of the baseline checkout's Windows
   publish directory (the directory pointed at by `DNSPY_BASELINE_DIR` in `.env`); remove
   `Example1.Extension.x.*` and `Example2.Extension.x.*` from that copy before capturing screenshots.
-  Likewise remove `DnSpy.Extension.Examples.*` from any rebuild output copy used for UI captures.
+  Normal development builds still include `DnSpy.Extension.Examples.*` for the test suites;
+  remove it from any dev output copy used for UI captures. Published artifacts and release
+  archives exclude it automatically.
   Leaving the example extensions loaded adds the Extension menu, toolbar `Item #2` combo, and green
   tree colorizer, which contaminates visual comparisons.
 * Baseline's green `Types:` document appears when double-clicking the assembly root and is the
@@ -546,8 +558,8 @@ instead.
   `RuntimeAssemblyPickerDialog` (Open from GAC/runtime), `OpenListDialog` (saved assembly lists)
   and `StringReferencesDialog` (Find String References in Module). Save Code (`Ctrl+S` for
   decompiled/resource docs via `MainWindowViewModel` shell commands) and Save All (`Ctrl+Shift+S`
-  when dirty docs exist; otherwise Save Assembly As fallback) are wired. Tab groups support up to
-  six horizontal/vertical split groups (`MainWindowViewModel.TabGroups.cs`): `TabGroups` owns
+  when dirty docs exist; otherwise Save Assembly As fallback) are wired. Tab groups support any number of
+  horizontal/vertical split groups (`MainWindowViewModel.TabGroups.cs`): `TabGroups` owns
   `TabGroupViewModel` instances with independent documents, active document, back/forward stacks
   and tab histories; the document grid is rebuilt dynamically for the current group count. Window
   and tab context menus create/move/close/merge groups, and pointer dragging reorders tabs within
@@ -591,8 +603,8 @@ instead.
 * REPL settings cover language (C#/VB), font, word wrap, line numbers, highlight current line,
   tab/indent size, convert-tabs, mouse-wheel zoom and zoom in `AppSettings` and the Settings
   dialog; the C# Interactive and Visual Basic Interactive pages bind `Repl*` and `ReplVb*` fields,
-  and `MainWindowViewModel.ApplySettings` reapplies the selected language's values. Settings pages cover Hex Editor Default/Debugger
-  Memory, Background Image, Disassembler (syntax selector + live preview wired to
+  and `MainWindowViewModel.ApplySettings` reapplies the selected language's values. Settings pages cover Hex Editor Default (General,
+  `hexeditor.default`)/Scroll Bars/Advanced/Debugger Memory, Background Image, Disassembler (syntax selector + live preview wired to
   `Core/DisassemblerSettings`), per-language Code Editor (default/C#/VB) with
   General/ScrollBars/Tabs/Advanced, Text Viewer, Output, REPL, Debugger (incl. output logger),
   MCP (in-app host enable/host/port/log), BAML, Bookmarks, Assembler Explorer, Extensions and
@@ -617,12 +629,11 @@ instead.
   through `EmitCalliAsInvocationExpression` (`CSharpEmitCalliAsInvocationExpression`).
 * Visual Basic decompilation uses `DecompilerLanguage.VisualBasic` and the native AST printer
   (`VisualBasicAstPrinter`, Core): it decompiles to the C# AST once and prints VB directly,
-  preserving `' Token: ...` comments/token-line mapping. Per-member fallback to
-  `VisualBasicDecompiler`/CodeConverter applies only for constructs the printer rejects
-  (custom events, operator overloads, unsafe/pointer/`stackalloc`/`sizeof`, `goto case/default`,
-  switch expressions in expression position, `await using`, iterator local functions, complex
-  throw expressions); failed member conversion emits an error comment rather than replacing the
-  whole document. `DecompilerLanguageUi`/`SelectedLanguageIndex` map C#=0, IL=1, VB=2, Mixed=3;
+  preserving `' Token: ...` comments/token-line mapping. There is no C#-text conversion fallback:
+  custom events, operator overloads, pattern matching, switch expressions, throw expressions,
+  `await using`, async foreach, iterator local functions, `goto case/default`, `sizeof`,
+  `stackalloc` and unsafe constructs are all printed natively (with VB-specific lowering where VB
+  lacks a matching syntax). `DecompilerLanguageUi`/`SelectedLanguageIndex` map C#=0, IL=1, VB=2, Mixed=3;
   Explorer context menu, View → Language and View expose VB and Mixed `IL with C#`; and
   `VisualBasic`/`VB` profile language values normalize to the same language.
 
@@ -658,7 +669,7 @@ instead.
   buttons (Delete/Enable/Disable/Edit Settings/Tracepoint) and editable-IL glyph margins
   (`EditableGlyphMargin` in `EditableCodeView`) are implemented.
 
-### 29. Panels parity, Export to Project and Save Module wiring (12/20/2026 03:40 AM)
+### 29. Panels parity, Export to Project and Save Module wiring (12/31/2026 11:05 PM)
 * Search uses `AssemblySearchService.SearchAdvanced` (`AdvancedSearchOptions`/`AdvancedSearchResult`):
   baseline target kinds, locations (All/Selected/Same folder/Selected type), match-any-term,
   `/pattern/` implicit regex, resource text/name scanning, framework filtering
@@ -690,8 +701,17 @@ instead.
   creation, BAML→XAML via an injectable callback. `ExportToProjectDialog`/`ExportToProjectViewModel`
   are shown non-modally from `MainWindow` (`ActiveExportToProjectDialog`); `ExportWithDialogAsync`
   raises `ExportToProjectDialogRequested` when a dialog host is attached and falls back to the old
-  folder-picker export otherwise. Automation: `export-dialog [directory]`, `export-dialog-run`,
-  `export-dialog-close`.
+  folder-picker export otherwise. The view model receives the workspace `DecompilerPreferences`
+  and thread count (the dialog's Export builds `ProjectExportOptions` with both), starts from the
+  workspace C#/VB language and persists its project version in
+  `AppSettings.ExportToProjectVersion`. Automation: `export-dialog [directory]`,
+  `export-dialog-run`, `export-dialog-close`.
+* Visual Basic project conversion is transactional: all C# sources and the project XML are
+  converted in memory first; any conversion or designer-split failure throws and is reported as an
+  export error (CLI exit 1) with no placeholder `.vb` and no deleted C# sources. On success the
+  `.vbproj`, `.vb` sources and removed `.cs` files are committed together. CLI and UI exports use
+  the same canonical project tree under `<output>/<assembly>/`; the single-module CLI path keeps
+  that tree only and reports `ProjectExportResult.Files.Count` from the actual files on disk.
 * Save Module uses `ModuleSaveOptions` (real dnlib fields only: `MetadataFlags`, heap order,
   `MetadataHeaderOptions`, `TablesHeapOptions`, `Cor20HeaderOptions`, `PEHeadersOptions`,
   `ModuleKind`, `ShareMethodBodies`, checksum/MVID section, PDB state, mixed mode for non-IL-only
@@ -921,9 +941,8 @@ instead.
   on the first open of a fresh editor. Headless tests that check sharing keep both editors open
   at once; `RefreshSemanticTokens` runs semantic classification on a worker with a generation
   check so Roslyn setup does not starve explorer/search UI tests under parallel shards.
-* First VisualBasic decompilation through ICSharpCode.CodeConverter costs several seconds of cold
-  Roslyn/MEF setup and can exceed a 10-second test wait under shard load; `VisualBasicAppTests`
-  waits up to 30 seconds.
+* Visual Basic decompilation uses native `VisualBasicAstPrinter` with no
+  `ICSharpCode.CodeConverter` dependency; there is no cold Roslyn/MEF conversion setup.
 
 ### 41. Roslyn completion simple items use the typed prefix span (12/22/2026 05:40 PM)
 * Roslyn `CompletionItem.Span` can point outside the typed prefix (including an empty-prefix
@@ -932,11 +951,10 @@ instead.
   `CompletionService.GetChangeAsync`. Add-using complex edits are skipped so the manual provider
   keeps the empty-prefix `ReplaceStart == caret` invariant.
 
-### 42. Native VB AST printer boundaries (12/22/2026 06:55 PM)
+### 42. Native VB AST printer boundaries (12/22/2026 06:55 PM; updated 12/30/2026 03:57 PM)
 * `DecompilerService` decompiles a VB token/module to the C# syntax tree once and prints VB directly
-  through `VisualBasicAstPrinter`; `VisualBasicDecompiler`/CodeConverter is only a per-member
-  fallback when the printer throws `VisualBasicPrinterUnsupportedException`. Do not reintroduce a
-  whole-document text-conversion fallback.
+  through `VisualBasicAstPrinter`; `VisualBasicDecompiler` only parses token comment lines and
+  there is no CodeConverter or whole-document text-conversion fallback. Do not reintroduce one.
 * ICSharpCode.Decompiler 11.x AST declaration symbols expose metadata tokens through
   `IEntity.MetadataToken`; `VisualBasicAstPrinter` maps those to dnlib `IMemberDef` for
   `' Token:` comments. VB attributes must immediately precede the declaration, so emit token
@@ -1087,3 +1105,417 @@ instead.
   asserting; checking immediately after the terminated wait is a race under loaded CI runners.
   `DapDebuggerParityTests`, `DapDebuggerTests` and `ExtendedDebuggerLiveTests` use
   `WaitUntilAsync`/`WaitForOutputAsync` helpers for this.
+
+### 54. Resource saves are node-scoped, not container-scoped (12/30/2026 02:21 PM)
+* Baseline dnSpy never maps a selected `.resources` element save to its parent resource: element
+  `GetSerializedData`/deserialized data is the element payload (serialized image extracts image
+  bytes, ImageListStreamer extracts wrapper `Data`, BAML decompiles to XAML), sorted through
+  `ResourceOperations`; only raw container saves write the full `.resources` bytes and only
+  deserialized container saves enumerate child elements. Keep that split in both Core and the
+  explorer commands to avoid silently saving the wrong scope.
+* `CodeDocumentViewModel.IsModified` follows `HexDocument.DirtyChanged`; without that hook a hex
+  edit is dirty in `HexDocument` but `SaveAll`/DocumentSaver never see it.
+
+### 55. TearHost synchronous VM setup must pump the dispatcher (12/30/2026 02:21 PM)
+* Calling `MainWindowViewModel.OpenAssemblyAsync(...).GetAwaiter().GetResult()` inside a TearHost
+  request deadlocks because the async continuation posts to the Avalonia dispatcher captured on the
+  host thread. Use a `Wait(Task)` helper that loops `Dispatcher.UIThread.RunJobs()` + short sleep
+  before `GetAwaiter().GetResult()`; direct `Task.Wait`/blocking getters hang the host request.
+
+### 56. Classic dnSpy XML schema and .x.dll extension contracts (12/30/2026 04:29 PM)
+* The real `dnSpy.xml` schema is `<settings><section _="GUID" Attr="value"><section _="Name">`,
+  not `<section guid="..."><attribute ...>`; values escape control characters as `©XXXX`, old
+  `File` entries store document types as GUIDs (`file`, `gac`, `refasm`; omitted means file),
+  and old settings pages call `RecreateSection`, which replaces every attribute in that GUID section.
+* Classic `.x.dll` extensions reference `dnSpy.Contracts.*` plus `System.ComponentModel.Composition`
+  and are loaded by `LegacyExtensionHost` in an isolated `AssemblyLoadContext` sharing the
+  `src/LegacyCompat` contract shims from the default context. `ExtensionRegistry` checks metadata
+  assembly references and skips `*.x.dll` files that reference `dnSpy.Contracts*`; otherwise the
+  native loader logs partial type-load failures for files the compatibility host handles. Old
+  extensions also keep `.dntheme` files in `<app>/Themes` and `%APPDATA%/dnSpy/Themes`;
+  embedded classic `.xaml`/`.g.resources` `.baml` visuals load through `WpfXamlCompatLoader` into
+  the programmatic WPF shim and are adapted by `LegacyUiObjectAdapter` (code-built WPF visuals and
+  `MergedResourceDictionaries` resource dictionaries remain supported only within that shim).
+* Windows JIT `--jdinfo` is a bare hexadecimal address (the baseline prepends `0x`), while
+  classic GAC directory versions/public-key tokens come from the directory name
+  (`Name/Version_Culture_PublicKeyToken`) rather than the file's assembly metadata; use
+  `GacCatalog` for GAC/FileLists lookups and inject a registry store (`WindowsShellIntegrationService`)
+  for cross-platform tests.
+
+### 57. Detaching DocumentArea re-instantiates CodeDocumentView (12/30/2026 05:46 PM)
+* Calling `MainAreaGrid.Children.Clear()` (or otherwise detaching `DocumentArea` from the visual
+  tree) before re-adding it makes the ContentControl inside the tab-group DataTemplate recreate its
+  `CodeDocumentView`; test/automation variables that captured the old view become stale and
+  `TopLevel.GetTopLevel(view)` returns null (so `CodeDocumentView.Main` is null and status looks
+  unchanged). Tool-window layout changes must remove only non-document children from
+  `MainAreaGrid` and keep `DocumentArea` attached in place.
+* `MoveToolWindowContentToPool` must skip controls already parked in the pool; reparenting an
+  already-pooled control on every layout refresh also detaches live views unnecessarily.
+
+### 58. Avalonia KeyGesture cannot represent multi-key chords (12/30/2026 05:46 PM)
+* Avalonia `KeyGesture` is sealed and parses only one key plus modifiers, so baseline chords such as
+  `Ctrl+E, Ctrl+W` cannot be assigned directly. The app represents them with `ChordMenuHeader`, a
+  `StackPanel` whose `ToString()` returns the plain chord label so existing header lookups and
+  visual rendering both work; do not replace it with `KeyGesture.Parse`.
+
+### 59. dnlib flag types are static classes, not enums (12/30/2026 06:00 PM)
+* dnlib attribute definitions such as `dnlib.DotNet.TypeAttributes`, `MethodAttributes` and
+  `MethodImplAttributes` are static classes containing public `const` fields, not enums.
+  Calling `Enum.GetNames()`/`Enum.Parse()` on them throws and aborts hex metadata field catalog
+  construction (the surrounding metadata-map catch can silently drop all fields). Enumerate
+  public static literal fields with `GetRawConstantValue()` (which also works for real enums)
+  and filter to single-bit flags; System.Reflection enum names collide with dnlib names, so use
+  aliases/qualified type names inside the catalog.
+
+### 60. Avalonia InputGesture cannot parse chord syntax (12/30/2026 06:00 PM)
+* Avalonia 12's `KeyGesture` parser expects a single gesture; chord strings such as
+  `InputGesture="Ctrl+E, Ctrl+F"` or `"Ctrl+K, Ctrl+8"` throw `ArgumentException` inside
+  XAML population and prevent `CodeDocumentView` from constructing. Keep the visual menu labels
+  in resource text/ToolTips and implement multi-key chords in the view's key handler instead of
+  putting comma-separated gestures in AXAML.
+
+### 61. TearHost copies every RID Skia runtime (12/30/2026 06:00 PM)
+* `tests/DnSpy.App.TearHost` has no RID filter, so `dotnet build` copies all SkiaSharp native
+  assets (win-x86/x64/arm64, macOS, Linux musl/arm/bionic, ~300 MB) into its `bin`. On a
+  machine where `/tmp` is a shared tmpfs this can fill the filesystem and fail the build with
+  `MSB3021 No space left on device`. If that happens, delete unused runtime folders only inside
+  your own worktree's `tests/DnSpy.App.TearHost/bin/Debug/net11.0/runtimes` (keep
+  `linux-x64`), or clean your own `bin`/`obj`; do not remove sibling worktrees.
+
+### 62. Visual Basic syntax gaps in C# AST printing (01/01/2027 01:24 AM)
+* VB has no async iterator syntax, so `Async Iterator Function` parses but fails compilation
+  (BC36936); project export and VB edit-source decompilation (`VisualBasicEditorService`) disable
+  `AsyncEnumerator` and emit the state machine so VB compiles, while the live decompiler printer
+  lowers async foreach to `GetAsyncEnumerator` / `MoveNextAsync` and lowers async using to
+  `DisposeAsync` (Await is forbidden inside VB Finally: BC36943, so async-foreach dispose uses
+  `.AsTask().GetAwaiter().GetResult()`).
+* C# object initializers with a collection member (`New T(...) { Prop = x, Items = { ... } }`) are
+  lowered by `VisualBasicAstPrinter` to a temporary plus statements. Simple named properties stay
+  in the VB `With { .Prop = x }` initializer so init-only properties are legal (BC37311 otherwise);
+  only collection `Add` calls become statements.
+* VB cannot represent compiler-generated names containing angle brackets even as bracketed
+  identifiers; `EscapeIdentifier` sanitizes invalid characters consistently so declarations and
+  references still match. Real explicit-interface implementations need distinct method names plus
+  `Implements Interface.Member`; implicit interface clauses belong only on public members.
+* VB requires `Is`/`IsNot` for reference comparisons under Option Strict On, `RaiseEvent` for event
+  invocation, `Catch ex As Exception` (object catch types become Exception), and nested C#
+  assignment expressions (`num = (state = -1)`) must be lowered to statements. VB `Group By`
+  queries do not yield an `IGrouping` with a `.Key` member, so C# group/continuation queries are
+  printed as `System.Linq.Enumerable.GroupBy(...).OrderByDescending(...)`; extension methods need
+  `Imports System.Runtime.CompilerServices` for `<Extension>` to compile.
+* VB project export uses native per-type decompilation (plus VB syntax splitting for designer
+  files). Single-type decompilation emits the type's `Namespace ... End Namespace` wrapper,
+  because the project's `RootNamespace` cannot be relied on for all namespaces: VB prepends it to
+  namespaces that do not already start with it (for example a decompiled
+  `Namespace System.Windows.Forms` would become `SampleNs.System.Windows.Forms`). VB projects also
+  set `RootNamespace` empty, `GenerateTargetFrameworkAttribute=false` (because `AssemblyInfo.vb`
+  already carries the attribute), and must be verified with a real `dotnet build` of the exported
+  `.vbproj`.
+
+### 63. CLI legacy options and startup cost (12/30/2026 06:06 PM)
+* `dnspy-cli` accepts the legacy dnSpy.Console generated decompiler flags alongside
+  `--option key=value`; bool flags generate `--no-*`/`--dont-*` variants, IL-only flags such as
+  `--bytes`/`--pdb-info` expand to two `DecompilerPreferences` properties, and
+  `--option member-order=mpeft` maps `t/f/e/p/m` to nested/field/event/property/method order.
+* `Program.Run` initializes `CliExtensions.GetHost()` lazily: doing it for every command loads all
+  extension assemblies on decompile/export startup (several seconds cold) and made the CLI Tear
+  model miss Tear's 10 s host-call timeout. Commands that need extensions (`analyze`, `export` BAML,
+  `mcp`) request them on demand.
+### 64. Background image top-left hidden behind CodeView gutter (12/30/2026 06:20 PM)
+* `CodeView` paints its gutter/left margin over the left edge of the code surface and `HexView`
+  paints rows over the surface. A tiny top-left background image (for example 16x16) can be completely
+  covered, making a rendered-frame test look identical to the no-background baseline even though
+  `BackgroundImageService.Draw` works. Render tests should use a Fill profile or a visible placement
+  or sample pixels beyond the gutter; reset `BackgroundImageService` before capturing a baseline so a
+  previous profile does not leak into it.
+* `BackgroundImageService.TryLoadPreviewImage` and `Draw` share the same loader; use a real PNG
+  (not a transparent window capture) when checking rendered background pixels.
+
+### 65. AvaloniaEdit/XAML bindings need StyledProperty; Controls.axaml overrides window fonts (12/30/2026 06:20 PM)
+* Avalonia XAML compiled bindings reject plain CLR properties (`AVLN3000`); add
+  `AvaloniaProperty.Register`/`StyledProperty` on controls such as `ReplEditorView` and handle changes
+  in `OnPropertyChanged` rather than binding auto-properties.
+* `Styles/Controls.axaml` is included after the app styles and sets `Window` `FontFamily`/`FontSize`.
+  If those setters use literal values, `ThemeManager.ApplyUiFont` resources never reach windows; keep
+  the `Window` style on `{DynamicResource UiFontFamily}`/`{DynamicResource UiFontSize}`.
+* AvaloniaEdit has no public `TextView.LineHeightFactor` to map the baseline minimum-line-spacing
+  option; apply visible padding/row metrics instead of trying to set that internal property.
+
+
+### 66. Signature conventions, function pointers and generic call pops (12/30/2026 07:43 PM)
+* dnlib `CallingConvention` low values are a nibble enum, not independent flags;
+  `StdCall | VarArg` evaluates to `LocalSig`. A vararg sentinel is carried by
+  `ParamsAfterSentinel`; only set `VarArg` when no other convention bits are set instead of OR-ing
+  it on top of `StdCall`/etc.
+* `TypeNameParserContext.SplitAssemblyQualifier` must track `( )` nesting as well as `< >` and
+  `[ ]`; otherwise explicit `fnptr[...](void, int, ...)` is truncated at the first parameter comma.
+  Array shapes with sizes but no explicit lower bounds leave `ArraySig.LowerBounds` empty.
+* `IlMethodEditor.EditTypeSpec` on a plain `TypeDef`/`TypeRef` signature must reuse the existing
+  clone row by full name/resolution scope. A freshly parsed corlib `TypeRefUser` added with
+  `UpdateRowId` gets an unreferenced token that dnlib drops on write, so validation fails unless the
+  row is parked or preferably resolved to the existing row.
+* `RemoveInstructionsAndAddPops` must resolve `TypeSpec` generic arguments and `MethodSpec` generic
+  method arguments before reading a call's return type. Otherwise a call to a generic method such
+  as `Interlocked.CompareExchange<T>` pushes a `!!0` default local into a non-generic method,
+  creating validation errors and an unresolvable `TypeSpec` token.
+* Signature/token editors swap `assembly.Module` to a newly loaded clone. An `IlMethodBodyModel`
+  loaded before the swap still points its `SourceModule` at the disposed old module, so
+  `IlMethodEditor.Validate` cannot resolve tokens created in the new module until
+  `IlInstructionsViewModel.RecomputeValidation` reattaches `_body.SourceModule = _assembly.Module`.
+* Debugger/App tests that resolve the repository root or source paths from `AppContext.BaseDirectory`
+  must run with the test output physically under the worktree: redirecting `bin` via symlink to a
+  shared build directory makes `FindRepoRoot`/PDB source-path lookups miss `samples/*/Program.cs`.
+  Also keep redirected `TMPDIR` paths short: Unix-domain socket paths are limited to 108 characters,
+  so `SingleInstanceServiceTests` fails if `TMPDIR` points to a long `/home/...` directory.
+
+### 67. Metadata editor view-model derived state order (12/30/2026 07:43 PM)
+* `MetadataEditorViewModel` runs `Restore`/method-choice population in its constructor before
+  `MainWindow` assigns `Workspace`; the `Workspace` setter must rebuild `DeclarationChoices` and
+  remap existing override rows, or external workspace override targets never appear in the
+  dialog's declaration list.
+* `ErrorMessage` prefers an operation error from a failed `Apply` over the live validation error;
+  `Revalidate` must clear that operation error whenever fields change, otherwise fixing an invalid
+  value leaves the stale `Apply` error and `CanSave=false`.
+* Moving/adding/removing metadata parameter rows must renumber `ParameterRowViewModel.Sequence` in
+  row order. Edit-method rows load explicit sequences, while new rows have no sequence; after a
+  move the core assigns the new row `i+1`, colliding with the loaded row's old sequence and
+  throwing `Duplicate parameter sequence 1`.
+* `tests/DnSpy.App.Tests`/Tear hosts write build artifacts under `/tmp`; when `/tmp` is a small
+  tmpfs shared with other worktrees, redirect `TMPDIR` (and bun caches) to a directory on the
+  large disk before building/testing.
+
+### 68. CorDebug Windows compile check and debugger Tear determinism (12/30/2026 09:54 PM)
+* The Windows-only `CorDebugDebuggerService` uses ClrDebug, whose package reference is conditioned
+  on `DnSpyTargetsWindows`. Compile-check it from Linux with
+  `dotnet build src/Extensions/DnSpy.Extension.Debugger/DnSpy.Extension.Debugger.csproj -p:DnSpyTargetsWindows=true`;
+  passing only `-p:DefineConstants=WINDOWS` does not restore ClrDebug. ICorDebug callbacks run on
+  the CLR debugger thread; schedule engine work onto the dedicated MTA dispatcher and resume
+  through the dedicated continue pump rather than from the dispatcher (see trap 55).
+* `DebuggerWindowViewModel` assigns a fresh GUID as a fallback process-row id, so Tear snapshots
+  must expose deterministic indices/ids (`p0`, `p1`, ...) rather than those GUIDs; random ids
+  diverge in `--twice` replays.
+* `DapDebuggerService` tests resolve the sample source through `AppContext.BaseDirectory`; when
+  test `bin` symlinks live outside the repo, copy the sample DLL/PDB built from that tree (for
+  example `/home/.../.build-debugger/samples/...`) so PDB source paths match the source file the
+  test sets breakpoints in, otherwise live launch tests time out waiting for a breakpoint stop.
+
+
+### 69. Debugger engine callback pumps and symbol-load timing (12/30/2026 09:54 PM)
+* `Mono.Debugger.Soft.VirtualMachine.GetNextEventSet()` only waits on the local queue; holding
+  the service `_vmLock` around it deadlocks every inspection call while stopped. Mono also
+  indexes a newly loaded assembly's source symbols only after the `AssemblyLoad` event set is
+  resumed, so bind its pending breakpoints after `vm.Resume()` (and flush deferred assembly binds
+  on the next Continue). Setting a variable requires a VM-bound `PrimitiveValue` created from the
+  frame's `VirtualMachine`; synthetic evaluator literals with a null VM throw `VMMismatchException`,
+  and arguments must use `StackFrame.SetValue(ParameterInfoMirror, ...)` rather than the locals scope.
+* ICorDebug `Continue` blocks while the debuggee runs; never call it on the engine dispatcher
+  thread that processes callbacks. Use a dedicated pump thread signaled by the dispatcher. Every
+  managed callback stops the process until `Continue` is called: unhandled callback kinds
+  (`CreateAppDomain`, class/assembly events, GC notifications, etc.) must auto-continue through
+  `CorDebugManagedCallback.OnAnyEvent`, otherwise the process silently stalls at the first one.
+* When constructing `ClrDebug.CorDebug` from a raw `ICorDebug` interface, call `Initialize()`
+  before `SetManagedHandler`, and resolve the desktop CLR explicitly (`v4.0.30319`) instead of
+  `RuntimeEnvironment.GetSystemVersion()`, which returns a CoreCLR version string on .NET 11.
+  Suspend active breakpoints around `ICorDebugEval` FuncEval calls so a breakpoint inside the
+  evaluated method does not block `EvalComplete`. Wine 11 with a `winetricks dotnet48` prefix runs
+  the published `win-x64` probe against a real .NET Framework 4.8 CLR and exposes these paths.
+
+### 70. Tool-window group order needs explicit persistence and item renumbering (12/30/2026 10:17 PM)
+* `SavedToolWindowState.GroupIndex` alone stores per-side group membership, while restore builds
+  groups from `ToolWindowItem.Order`; moving groups changes group `Order` but not item `Order`, so
+  saving and restarting reorders groups by stale item positions. Persist `GroupOrder` and renumber
+  item `Order` after group create/move/show/hide (and after restore) so saved item order matches
+  the visible group order.
+* `RebuildToolWindowGroupsFromItems` clears `ToolWindowGroups`; reset `ActiveToolWindowGroup` to
+  null first or a restore with no visible group on the previously active side leaves a stale
+  group reference, and a later `ShowToolWindow` attaches items to a group absent from the
+  collection.
+
+### 71. Multi-key chord prefixes need expiry, focus/document clearing and modifier checks (12/30/2026 10:17 PM)
+* Track a timestamp for every two-key chord prefix (Ctrl+K/Ctrl+R/Ctrl+E) and ignore/clear it when
+  the second key arrives after the two-second window; otherwise an arbitrarily later plain key
+  (w/8/U/F/N/S) completes the chord and is swallowed.
+* Clear chord state on focus loss and document switches, and require the second key to have no
+  Alt/Shift modifiers (for example Ctrl+E then Ctrl+Alt+S must run Save Selection, not chord
+  Select Structure). Expose an injectable `UtcNowProvider` so tests advance time deterministically.
+* Editable-code Ctrl+R/Ctrl+E prefixes stay unhandled so bare window Reload/Export shortcuts still
+  work when no chord completes; completed chords consume the second key only.
+
+### 72. Every document close path needs the async DocumentSaver prompt (12/30/2026 10:17 PM)
+* Menu commands and context-menu handlers that call sync VM loops (`CloseDocument`,
+  `CloseAllTabsEverywhereButThis`, `CloseAllTabGroupsButThis`, `WindowsDialog.TryCloseSelected`)
+  bypass Save/Don't Save/Cancel prompts. Route all of them through async `DocumentSaver` /
+  `Close*Async` methods and make the commands `AsyncRelayCommand`; a single prompt for all target
+  documents keeps Cancel atomic.
+* Resource settings dialog Reset buttons must recreate the opening snapshot stored in the view
+  model, not construct a fresh VM from already-mutated current row/options state.
+
+### 73. Classic WPF shim and programmatic UI adapter (12/30/2026 11:55 PM)
+* `src/LegacyCompat/PresentationFramework` is a lightweight programmatic control/model shim named
+  `PresentationFramework`; `LegacyAssemblyLoadContext` maps `PresentationFramework`, `PresentationCore`
+  and `WindowsBase` to it. It supports code-built controls (TextBox/Button/CheckBox/ComboBox/ListBox/
+  StackPanel/Grid/etc.) through `LegacyUiObjectAdapter`, and `WpfXamlCompatLoader` implements a
+  real `Application.LoadComponent` path for embedded `.xaml` and BAML (`.g.resources`) controls,
+  `{Binding}` paths, event handlers, named fields/`FindName`, window dialogs and MessageBox. This
+  covers common classic extension UI constructs; unsupported XAML elements/properties emit visible
+  warnings instead of claiming full WPF parity.
+* In the shim, `UIElementCollection.Add/Insert(object?)` must call `base.Add`/`base.Insert`; calling
+  `Add(ui)` recursively resolves to the same overload and stack-overflows when a classic extension
+  builds a panel in code.
+* Fixtures compiled at test time against the classic contracts must reference
+  `PresentationFramework.dll` explicitly (the contract `IMessageBoxService`/`ToolWindowContent`
+  signatures expose shim `Window`/`IInputElement` types); add
+  `typeof(System.Windows.Controls.StackPanel).Assembly.Location` to Roslyn fixture references in both
+  App tests and App TearHost.
+
+### 74. LineSeparators are member-boundary rules, not per-line borders (12/31/2026 06:06 PM)
+* Baseline dnSpy's `LineSeparators` option draws horizontal rules only at decompiler member/
+section boundaries (after the using/Imports block, between non-grouped declarations, with
+consecutive fields grouped) using token-comment/indentation metadata; it is not a border under
+every text line. Drawing a rule after every visual row makes the whole code view look spaced
+out/highlighted. `CodeLineSeparators` computes the boundary line set from `// Token:`/`' Token:`
+comments and the leading using block, and `CodeView`/`EditableCodeView`/`ReplEditorView`
+render separators only at those rows (code area, not over the gutter); current-line highlight
+stays restricted to the clicked/caret line.
+
+### 75. Avalonia IPlatformSettings cannot be faked, use theme override hook (12/31/2026 11:41 PM)
+* `IPlatformSettings` is marked not-implementable by user code, so headless tests cannot replace
+  `Application.Current.PlatformSettings` with a fake high-contrast source. `ThemeManager` exposes
+  `SetSystemHighContrast(bool?)` (null resumes reading PlatformSettings) and subscribes to
+  `ColorValuesChanged`; tests simulate runtime OS changes through the setter, and
+  `ApplyConfiguredTheme(savedTheme, showAllThemes)` centralizes OS-high-contrast precedence.
+* Classic `.dntheme` themes store many semantically-foreground UI colors (tab text, checkbox text,
+  toolbar submenu backgrounds) in the `bg` attribute of old BrushColorInfo keys, and syntax colors
+  inherit `text` -> `defaulttext` when omitted. `LegacyThemeColorTable` resolves the old
+  ColorInfos defaults, `SystemColors.*` (Avalonia's `Color.TryParse` rejects them) and named/hex
+  colors; `ThemeManager.CurrentThemeId` must not be persisted while OS high contrast is forced —
+  use `ConfiguredThemeId` so the saved explicit preference survives.
+
+### 76. Shared assets race for Windows-targeted compile checks (01/01/2027 12:00 AM)
+* Building `DnSpy.Extension.Debugger` with `-p:DnSpyTargetsWindows=true` restores the
+  Windows-only ClrDebug package into the shared `obj/project.assets.json`; a concurrent normal
+  Linux build overwrites that asset file, so the next `--no-restore` Windows build reports every
+  ClrDebug type as missing. Run the Windows restore+build in one invocation without
+  `--no-restore`, or use an isolated intermediate path; rebuild the Linux target afterwards.
+* CorDebug callbacks must not double-stop: both legacy `OnException` and `OnException2` are hooked,
+  so `StopExecution` sets `_stopped` before raising and `ContinueAfterCallback` refuses to resume
+  while stopped; guard each exception callback with `_stopped` so a second callback for the same
+  event never raises another stop or silently resumes.
+
+### 77. Debugger Tear model random actions and shared disassembler store (01/01/2027 01:07 AM)
+* Tear explores action subsets/steps randomly, so model reply assertions for stateful debugger
+  actions must guard preconditions that depend on earlier actions (module-breakpoint rename only
+  when breakpoints existed before, object-ID actions only while stopped, Reload All Method Bodies
+  only when the capability is present); otherwise a valid no-op action fails the model instead of
+  a regression. Read `w.state.before` (or snapshot fields) instead of assuming action order.
+* `DisassemblerSettingsStore` is process-wide static state shared across Tear trials and tests;
+  `DebuggerTearHost.Reset` must reset it (and tests should restore it in `finally`) or a prior
+  trial's Gas/hidden-column settings leak into the next trial's disassembly expectations.
+* `DebuggerWindowViewModel` owns the Modules pane's `ModulesDialogViewModel` instance; construct
+  it with `subscribe: true` (or forward service module events itself) so module events update the
+  pane's row list even before the pane is first shown, otherwise a later pane open shows stale
+  modules.
+
+### 78. Programmatic dock size changes must rebuild layout before close capture (01/01/2027 01:17 AM)
+* `MainWindowViewModel.SetToolWindowSideSize` changes the persisted side width; if it does not raise
+  `ToolWindowLayoutChanged`, the live window keeps the old Grid column/row bounds and
+  `MainWindow.SaveWindowGeometry` -> `CaptureToolDockSizesFromLayout` overwrites the new width with
+  the stale bounds on save/reload. View-side capture from `CaptureToolDockSizesFromLayout` passes
+  `notifyLayout: false` to avoid recursive rebuilds while other callers rebuild the dock layout.
+* Tear working copies of `DnSpy.App.TearHost` need the rebuilt `dnSpy.dll` copied/updated (or the
+  TearHost rebuilt) after a `--no-dependencies` App build; otherwise Tear keeps running the old App
+  binary. Keep search Tear models on a narrow target kind (e.g. Types); all-kinds searches over
+  loaded DnSpy.Core can exceed TearHost's 10s request timeout.
+
+### 79. dnlib PDB and marshal-presence APIs have platform/bit traps (01/01/2027 01:38 AM)
+* dnlib reads Windows PDB files on Linux (`ModuleCreationOptions.PdbFileOrData` with the
+  `Microsoft C/C++ MSF 7.00\r\n` magic sets `PdbState.PdbFileKind == WindowsPDB` and exposes
+  documents/sequence points), but writing Windows PDB symbols throws
+  `ModuleWriterException: Could not create a PDB symbol writer. A Windows OS might be required.`
+  Detect the magic for merge, create a portable `PdbState` when the target has none, and on
+  non-Windows skip `WritePdb` for WindowsPDB targets with a durable warning. `ModuleDef.PdbState` is
+  read-only; use `CreatePdbState`/`SetPdbState` and `PdbState.Add(doc)` (Documents is IEnumerable).
+* In dnlib 4.5 `FieldDef.HasFieldMarshal`/`ParamDef.HasFieldMarshal` are explicit metadata/parameter
+  attribute bits, not a test for whether `MarshalType` is present. Gate marshal copying on
+  `MarshalType is not null` (`HasMarshalType`), otherwise unmarshaled descriptors are silently
+  dropped during type cloning/merging.
+
+### 80. Classic .x.dll facades and contract metadata must match old identities (01/02/2027 02:18 AM)
+* Returning the `PresentationFramework` assembly from `LegacyAssemblyLoadContext.Load` for a request for
+  `PresentationCore`, `WindowsBase` or `System.Xaml` fails old extensions with type-load errors.
+  Provide facade assemblies with the requested simple name and version 11.0.0.0 whose
+  `TypeForwardedTo` attributes point at the public types in the shared `PresentationFramework` shim;
+  the same applies to the `System.Windows.Forms` facade used by classic contracts/dialogs.
+* Old contract fields declared `static readonly` (`MenuConstants.GUIDOBJ_*`,
+  `AppToolWindowConstants.DEFAULT_CONTENT_ORDER_*`) must be non-literal fields: old binaries load
+  them with `ldsfld` and throw `MissingFieldException` if the shim declares `const`. Match old type
+  kinds too (`GuidObject`, `CaretPosition`, `EditorOptionKey<T>` are value types; `TagSpan<T>` is a
+  class; `RuntimeAssemblyResolverResult` is a struct).
+
+### 81. Classic BAML resources carry a length prefix and dot-normalized keys (01/02/2027 02:18 AM)
+* WPF compiled `.g.resources` BAML streams start with a 4-byte length (0x0C) followed by UTF-16
+  `MSBAML`, not ASCII `MSBAML`; detect that prefix before feeding the stream to `BamlDecompiler`
+  (otherwise XML parsing sees control characters). `Application.LoadComponent` URIs use
+  `;component/path.xaml` while the manifest resource is `path.baml` or a dot-normalized key in
+  `<Assembly>.g.resources`; normalize both forms when locating resources.
+
+### 82. TearHost settings dialogs need explicit open state and fresh extension providers (01/02/2027 02:18 AM)
+* Avalonia `Window.Close` does not reliably make `IsVisible` false in headless TearHost; relying on
+  `IsVisible` double-closes the window or skips reopening and can spin `Dispatcher.UIThread.RunJobs`.
+  Track an explicit `_settingsDialogOpen` flag and clear it after Save/Cancel/Shutdown.
+* Reusing a `MainWindowViewModel` to build a second `SettingsDialog` fails to add extension pages
+  because classic/native providers cache Avalonia controls that still have a logical parent from the
+  closed dialog. Call `vm.Extensions.Discover()` (or create a fresh VM) before constructing the next
+  dialog so provider/control instances are recreated; clear the event log after discovery when
+  resetting a Tear trial.
+
+### 83. TearHost legacy fixture compilation and model steps must stay bounded (01/02/2027 04:01 AM)
+* Compiling the Roslyn classic-extension fixture in every TearHost process costs ~5s and concurrent
+  trials exceed the 10s request timeout; cache the built `.x.dll` in a hash-named temp directory
+  guarded by a named `Mutex`, copy it into each process's private extension directory, and reset only
+  the profile/log between opens.
+* Keep the heavy settings-lifecycle model's `maxSteps` small (4) and fast-path repeated opens while a
+  dialog is already open; 80-run Tear batches otherwise spend minutes recompiling/recreating dialogs.
+* The real classic-extension model's cold process startup plus VM/dialog realization is ~3.5s standalone
+  and exceeds Tear's 10s host-call timeout when parallel models saturate the CPU; `open` calls the
+  lightweight `legacyRealPrime` op (VM creation only) so the first timed step only creates/shows its
+  dialog or window while `open` absorbs the cold shell work. `scripts/run-tear-models.sh` and the
+  full Tear package scripts keep `TEAR_CALL_TIMEOUT_MS`/`TEAR_OPEN_TIMEOUT_MS` at 30s because four
+  concurrent Avalonia TearHosts can still stall a reset/show step past 10s.
+
+### 84. WPF shim static initialization must avoid recursive collection factories (01/02/2027 02:18 AM)
+* `ResourceDictionary.MergedDictionaries { get; } = new ResourceDictionary()` recursively constructs
+  itself during `Application.Current` static initialization and stack-overflows the test process;
+  initialize `MergedDictionaries` as `Collection<ResourceDictionary>`. Keep WPF shim property types
+  binary-compatible when adding collections (for example `ItemCollection.Add` returns `int`).
+
+### 85. Real classic Example1/Example2 exports include ambiguous context commands (01/02/2027 02:24 AM)
+* Old `Example1.Extension.x.dll` exports several `MenuItemBase` classes with the same header
+  (`Command #1`, dynamic `Copy token ...`): a tree-view context command (`TVCtxMenuCommand`, whose
+  `CreateContext` returns null when the explorer selection is empty, so `Execute` no-ops) and a
+  main-menu command (`ExtensionCommand1`). Tests selecting a classic command by `Title` alone can
+  pick the context command and see no `MsgBox` call; resolve the command id from
+  `ExtensionMenuItems` (`Extension/Command #1`) or filter by the type/command id.
+* Real old `Example2` `ModuleChildNode.Decompile` calls `Thread.Sleep(2000)` and writes tooltip
+  reference data (`StringInfoReference`); the legacy host prints decompiler output as plain text,
+  so assertions should check the produced text/comment rather than the reference payload text
+  (`The real secret is actually 42 not 1234` does not appear in the document).
+
+### 86. Parallel Tear models must use process-scoped temp working dirs (01/02/2027 03:26 AM)
+* Tear runs model files concurrently, and each model gets its own TearHost process. Fixed paths such as
+  `Path.Combine(Path.GetTempPath(), "dnspy-tear-sr")` are shared by `save-resources` and
+  `resources-baml-merge`; one host deletes/recreates the directory while the other saves or resets,
+  producing flaky duplicate-resource errors and missing temp save files. Include
+  `Environment.ProcessId` in every TearHost working/profile directory name.
+
+### 87. .NET 11 framework WindowsBase conflicts with LegacyCompat facade (01/02/2027 05:58 AM)
+* .NET 11's `Microsoft.NETCore.App.Ref` ships a `WindowsBase` 4.0.0.0 reference assembly while
+  `src/LegacyCompat/WindowsBase` builds the classic-extension facade with version 11.0.0.0. Projects
+  consuming that facade (`DnSpy.App` directly, and `DnSpy.App.Tests`/`DnSpy.App.TearHost` through
+  it) get MSB3243 during RAR unless the framework reference is removed. `Directory.Build.targets`
+  drops the framework `WindowsBase` `Reference` before `ResolveAssemblyReferences` for those
+  consumers; keep the facade's simple name/version because classic extensions bind it (trap 80).
+* Ported Mono.Debugger.Soft files in `src/Extensions/DnSpy.Extension.Debugger/MonoDebug/` keep CRLF
+  line endings. `.gitattributes` sets `whitespace=cr-at-eol` for them so `git diff --check` treats
+  CR as part of the line ending instead of trailing whitespace; avoid normalizing whole CRLF files
+  just to silence that check.

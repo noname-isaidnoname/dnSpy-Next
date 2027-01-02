@@ -306,6 +306,33 @@ public sealed class BookmarksTests
 	}
 
 	[AvaloniaFact]
+	public async Task PlainF2InEditableCodeViewNavigatesToNextBookmarkInsteadOfRename()
+	{
+		using var s = new Session();
+		var vm = s.Vm;
+		var assembly = await s.LoadSampleAsync();
+		var docA = await s.OpenTypeAsync(assembly, "DnSpy.SampleLibrary.TaskBoard");
+		int line = FindDocumentLine(docA.Text, "BuildReportAsync(");
+		Assert.True(vm.ToggleBookmarkAt(docA, line, 1));
+		var bookmark = Assert.Single(vm.Bookmarks.Items);
+
+		// Open an editable IL document in the main window so the focused control is the
+		// EditableCodeView text editor; plain F2 must still navigate to the next bookmark.
+		var editable = await vm.OpenAssemblyIlEditorAsync(assembly);
+		Assert.NotNull(editable);
+		Assert.True(editable!.IsEditableIl);
+		ForceRender(s.Window);
+		var editableView = s.Window.GetVisualDescendants().OfType<EditableCodeView>()
+			.FirstOrDefault(v => ReferenceEquals(v.DataContext, editable) || v.IsEffectivelyVisible);
+		Assert.NotNull(editableView);
+		editableView!.FocusEditor();
+		ForceRender(s.Window);
+		s.Window.KeyPress(Key.F2, RawInputModifiers.None, PhysicalKey.F2, null);
+		await WaitUntilAsync(() => ReferenceEquals(vm.ActiveDocument, docA) && docA.CaretLine == bookmark.Line,
+			"Plain F2 in the editable code view did not navigate to the next bookmark.");
+	}
+
+	[AvaloniaFact]
 	public async Task GlyphMargin_RendersBookmarkMarker_AndClickDoubleClickBehave()
 	{
 		using var s = new Session();

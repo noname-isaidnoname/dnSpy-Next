@@ -18,11 +18,14 @@ public partial class DebugProgramDialog : Window
 
 	public DebugProgramDialog(DebugProgramDialogViewModel viewModel, IFileDialogService? dialogs = null)
 	{
+		Localization.EnsureResources();
 		InitializeComponent();
 		ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
 		_dialogs = dialogs;
 		DataContext = ViewModel;
 		BreakAtCombo.ItemsSource = DebugProgramDialogViewModel.BreakAtKinds;
+		if (MonoBreakAtCombo is not null)
+			MonoBreakAtCombo.ItemsSource = DebugProgramDialogViewModel.BreakAtKinds;
 	}
 
 	public DebugProgramDialogViewModel ViewModel { get; }
@@ -62,9 +65,25 @@ public partial class DebugProgramDialog : Window
 		try
 		{
 			string? suggested = Directory.Exists(ViewModel.WorkingDirectory) ? ViewModel.WorkingDirectory : null;
-			var folder = await _dialogs.PickFolderAsync("Working Directory", suggested);
+			var folder = await _dialogs.PickFolderAsync(Localization.T("Working Directory"), suggested);
 			if (!string.IsNullOrWhiteSpace(folder))
 				ViewModel.WorkingDirectory = folder!;
+		}
+		catch
+		{
+			// Picker failures leave the current path untouched.
+		}
+	}
+
+	private async void BrowseMono_Click(object? sender, RoutedEventArgs e)
+	{
+		if (_dialogs is null)
+			return;
+		try
+		{
+			var files = await _dialogs.OpenAssembliesAsync();
+			if (files is { Length: > 0 } && !string.IsNullOrWhiteSpace(files[0]))
+				ViewModel.MonoExecutablePath = files[0];
 		}
 		catch
 		{

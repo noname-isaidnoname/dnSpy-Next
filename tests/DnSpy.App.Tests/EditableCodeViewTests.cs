@@ -4,6 +4,8 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
@@ -116,6 +118,103 @@ public sealed class EditableCodeViewTests
         var colors = GetLineColors(editor, lineNumber);
         Assert.NotEmpty(colors);
         Assert.All(colors, color => Assert.Equal(expected, color));
+    }
+
+    private static void KeyPress(Window window, Key key, RawInputModifiers modifiers = RawInputModifiers.None) =>
+        window.KeyPress(key, modifiers, PhysicalKey.None, null);
+
+    [AvaloniaFact]
+    public void MultiKeyChords_Expire_CancelOnFocusLossAndDocumentSwitch_AndDoNotSwallowLaterKeys()
+    {
+        ThemeManager.Apply(ThemeKind.Dark);
+        var now = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var view = new EditableCodeView
+        {
+            Width = 700,
+            Height = 300,
+            Text = "class C { }",
+            Language = CodeLanguage.CSharp,
+            UtcNowProvider = () => now,
+        };
+        var other = new Button { Content = "Other" };
+        var panel = new StackPanel();
+        panel.Children.Add(view);
+        panel.Children.Add(other);
+        var window = new Window { Width = 760, Height = 460, Content = panel };
+        window.Show();
+        try
+        {
+            ForceRender(window);
+            view.FocusEditor();
+            Dispatcher.UIThread.RunJobs();
+
+            bool? bareCtrlRHandled = null;
+            bool? bareCtrlEHandled = null;
+            window.AddHandler(InputElement.KeyDownEvent, (_, e) =>
+            {
+                if (e.Key == Key.R && e.KeyModifiers == KeyModifiers.Control)
+                    bareCtrlRHandled = e.Handled;
+                if (e.Key == Key.E && e.KeyModifiers == KeyModifiers.Control)
+                    bareCtrlEHandled = e.Handled;
+            }, RoutingStrategies.Bubble, handledEventsToo: true);
+
+            KeyPress(window, Key.R, RawInputModifiers.Control);
+            Assert.True(view.IsWaitingForChord);
+            Assert.False(bareCtrlRHandled ?? true, "Bare Ctrl+R prefix was consumed by the editor.");
+            KeyPress(window, Key.W, RawInputModifiers.Control);
+            Assert.True(view.ShowWhitespace);
+            Assert.False(view.IsWaitingForChord);
+            view.ShowWhitespace = false;
+
+            // Expired Ctrl+R followed by plain w must not toggle whitespace or swallow the key.
+            now = now.AddSeconds(4);
+            KeyPress(window, Key.R, RawInputModifiers.Control);
+            Assert.True(view.IsWaitingForChord);
+            now = now.AddSeconds(3);
+            view.CaretOffset = view.Text!.Length;
+            KeyPress(window, Key.W, RawInputModifiers.None);
+            Assert.False(view.ShowWhitespace);
+            Assert.False(view.IsWaitingForChord);
+            window.KeyTextInput("w");
+            Dispatcher.UIThread.RunJobs();
+            Assert.EndsWith("w", view.Text!, StringComparison.Ordinal);
+
+            // Expired Ctrl+E followed by plain w/s must not toggle word wrap or whitespace.
+            now = now.AddSeconds(1);
+            KeyPress(window, Key.E, RawInputModifiers.Control);
+            Assert.True(view.IsWaitingForChord);
+            Assert.False(bareCtrlEHandled ?? true, "Bare Ctrl+E prefix was consumed by the editor.");
+            now = now.AddSeconds(3);
+            KeyPress(window, Key.W, RawInputModifiers.None);
+            Assert.False(view.WordWrap);
+            Assert.False(view.IsWaitingForChord);
+            now = now.AddSeconds(1);
+            KeyPress(window, Key.E, RawInputModifiers.Control);
+            now = now.AddSeconds(3);
+            KeyPress(window, Key.S, RawInputModifiers.None);
+            Assert.False(view.ShowWhitespace);
+            Assert.False(view.IsWaitingForChord);
+
+            // Focus loss clears pending chords.
+            now = now.AddSeconds(1);
+            KeyPress(window, Key.K, RawInputModifiers.Control);
+            Assert.True(view.IsWaitingForChord);
+            other.Focus();
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(view.IsWaitingForChord);
+
+            // Document switch (programmatic Text change) clears pending chords.
+            view.FocusEditor();
+            Dispatcher.UIThread.RunJobs();
+            KeyPress(window, Key.R, RawInputModifiers.Control);
+            Assert.True(view.IsWaitingForChord);
+            view.Text = "class D { }";
+            Assert.False(view.IsWaitingForChord);
+        }
+        finally
+        {
+            CloseWindow(window);
+        }
     }
 
     [AvaloniaFact]

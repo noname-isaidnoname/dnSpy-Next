@@ -216,7 +216,7 @@ These behaviors were verified empirically against the vendored netcoredbg 3.2.0-
   advertises no `gotoTargets`/`goto`, Edit and Continue, `freezeThread`/`thawThread` or
   `readMemory`/`disassemble`; those operations stay capability-gated and report unsupported.
   Other platforms need `NETCOREDBG_PATH` pointing at a compatible build.
-- Edit and Continue is available through the patched Linux netcoredbg build for single-file method-body edits; data breakpoints and unwind-to-frame are not available.
+- Edit and Continue and Reload All Method Bodies are available through the patched Linux netcoredbg build for single-file method-body edits; unwind-to-frame is capability-gated by engine/adapter support; data breakpoints are not available.
 - Netcoredbg's stopped events do not include `hitBreakpointIds`; the service derives matched hit
   breakpoints from the top stack frame (matching source path and line).
 - Tracepoint and hit-count fallbacks rely on the client-side stop resolution path; when an adapter

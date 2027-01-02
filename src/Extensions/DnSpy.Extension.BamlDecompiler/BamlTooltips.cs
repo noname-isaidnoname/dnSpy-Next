@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using dnlib.DotNet;
 using DnSpy.Core;
 using DnSpy.Extension.BamlDecompiler.Baml;
 
@@ -13,7 +14,10 @@ public sealed partial class BamlDecompilerExtension
 	/// Builds reference spans (string/assembly/record/resource/type/attribute) for rendered BAML
 	/// XAML or disassembly text, using the existing document viewer tooltip infrastructure.
 	/// </summary>
-	public IReadOnlyList<BamlTooltipReference> GetTooltipReferences(LoadedAssembly? assembly, byte[] bamlBytes, string? renderedText, bool disassemble, CancellationToken cancellationToken = default)
+	public IReadOnlyList<BamlTooltipReference> GetTooltipReferences(LoadedAssembly? assembly, byte[] bamlBytes, string? renderedText, bool disassemble, CancellationToken cancellationToken = default) =>
+		GetTooltipReferencesForModule(assembly, assembly?.Module, bamlBytes, renderedText, disassemble, cancellationToken);
+
+	public IReadOnlyList<BamlTooltipReference> GetTooltipReferencesForModule(LoadedAssembly? assembly, ModuleDef? module, byte[] bamlBytes, string? renderedText, bool disassemble, CancellationToken cancellationToken = default)
 	{
 		if (bamlBytes is null || bamlBytes.Length == 0 || string.IsNullOrEmpty(renderedText))
 			return Array.Empty<BamlTooltipReference>();
@@ -27,6 +31,15 @@ public sealed partial class BamlDecompilerExtension
 		}
 		catch {
 			return Array.Empty<BamlTooltipReference>();
+		}
+
+		if (disassemble)
+		{
+			// The disassembler records exact reference spans (record names, resolved type /
+			// attribute / assembly / string / resource IDs and string values) while emitting text.
+			var built = BamlDisassembler.Build(document, module ?? assembly?.Module);
+			if (string.Equals(built.Text, renderedText, StringComparison.Ordinal) && built.References.Count > 0)
+				return built.References;
 		}
 
 		var tokens = new List<(string Token, string Kind, string Text)>();

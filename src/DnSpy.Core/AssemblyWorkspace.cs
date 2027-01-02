@@ -18,6 +18,12 @@ public sealed class AssemblyWorkspace : IDisposable
 
     public DecompilerService Decompiler { get; } = new();
     public MetadataService Metadata { get; } = new();
+    /// <summary>Enables classic .NET Framework/Mono GAC lookup in the workspace assembly resolver.</summary>
+    public bool UseClassicGac
+    {
+        get => _resolver.UseClassicGac;
+        set => _resolver.UseClassicGac = value;
+    }
     public IReadOnlyList<string> SearchDirectories { get; private set; } = [];
 
     public event EventHandler<LoadedAssembly>? AssemblyLoaded;
@@ -42,105 +48,208 @@ public sealed class AssemblyWorkspace : IDisposable
             if (_byPath.TryGetValue(fullPath, out var existing))
                 return existing;
 
-            var searchDirectories = new List<string>();
-            void AddDirectory(string? directory)
+            var loaded = LoadAssemblyModulesLocked(fullPath, options);
+            var assembly = new LoadedAssembly(fullPath, loaded.Modules, loaded.Paths, _resolver, loaded.SearchDirectories)
             {
-                if (string.IsNullOrWhiteSpace(directory))
-                    return;
-                try
-                {
-                    var full = Path.GetFullPath(directory);
-                    if (Directory.Exists(full) && !searchDirectories.Contains(full, StringComparer.OrdinalIgnoreCase))
-                        searchDirectories.Add(full);
-                }
-                catch
-                {
-                    // ignore invalid search directory
-                }
-            }
-
-            AddDirectory(Path.GetDirectoryName(fullPath));
-            foreach (var dir in options.SearchDirectories)
-                AddDirectory(dir);
-            foreach (var loaded in _assemblies)
-                AddDirectory(loaded.Directory);
-            AddDirectory(Path.GetDirectoryName(typeof(object).Assembly.Location));
-
-            foreach (var dir in searchDirectories)
-                _resolver.AddSearchDirectory(dir);
-
-            var creationOptions = new ModuleCreationOptions
-            {
-                Context = new ModuleContext(_resolver),
-                TryToLoadPdbFromDisk = options.LoadSymbols,
+                LoadedWithMemoryMappedIO = options.UseMemoryMappedIO,
+                PathChangedHandler = OnAssemblyPathChanged,
             };
-            ModuleDefMD module;
-            try
-            {
-                module = ModuleDefMD.Load(fullPath, creationOptions);
-            }
-            catch (Exception ex)
-            {
-                throw new InvalidDataException($"Could not load '{fullPath}' as a .NET module: {ex.Message}", ex);
-            }
-
-            var loadedModules = new List<ModuleDefMD> { module };
-            var loadedPaths = new List<string> { fullPath };
-            // Multi-module assemblies list sibling netmodules in the manifest File table.
-            try
-            {
-                if (module is ModuleDefMD md && md.Metadata?.TablesStream is { } tables)
-                {
-                    var manifestAssembly = module.Assembly;
-                    var manifestDirectory = Path.GetDirectoryName(fullPath) ?? ".";
-                    for (uint rid = 1; rid <= tables.FileTable.Rows; rid++)
-                    {
-                        FileDef? fileDef = null;
-                        try { fileDef = md.ResolveFile(rid); }
-                        catch { fileDef = null; }
-                        var fileName = fileDef?.Name?.String;
-                        if (string.IsNullOrWhiteSpace(fileName))
-                            continue;
-                        if (fileDef is not null && fileDef.ContainsNoMetadata)
-                            continue;
-                        var normalized = fileName!.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
-                        var extraPath = Path.IsPathRooted(normalized) ? normalized : Path.Combine(manifestDirectory, normalized);
-                        if (!File.Exists(extraPath))
-                            continue;
-                        if (string.Equals(Path.GetFullPath(extraPath), fullPath, StringComparison.OrdinalIgnoreCase))
-                            continue;
-                        try
-                        {
-                            var extra = ModuleDefMD.Load(extraPath, creationOptions);
-                            if (extra.Assembly is not null || extra.Kind != ModuleKind.NetModule)
-                            {
-                                extra.Dispose();
-                                continue;
-                            }
-                            if (manifestAssembly is not null && !manifestAssembly.Modules.Contains(extra))
-                                manifestAssembly.Modules.Add(extra);
-                            loadedModules.Add(extra);
-                            loadedPaths.Add(Path.GetFullPath(extraPath));
-                        }
-                        catch
-                        {
-                            // Ignore File table entries that are not loadable .NET modules (for
-                            // example native data files referenced by linked resources).
-                        }
-                    }
-                }
-            }
-            catch
-            {
-                // Best-effort File table autoload; the manifest module is still usable.
-            }
-            var assembly = new LoadedAssembly(fullPath, loadedModules, loadedPaths, _resolver, searchDirectories);
             _assemblies.Add(assembly);
             _byPath[fullPath] = assembly;
-            SearchDirectories = searchDirectories;
+            SearchDirectories = loaded.SearchDirectories;
             AssemblyLoaded?.Invoke(this, assembly);
             return assembly;
         }
+    }
+
+    private sealed record LoadedModuleSet(List<ModuleDefMD> Modules, List<string> Paths, List<string> SearchDirectories);
+
+    private LoadedModuleSet LoadAssemblyModulesLocked(string fullPath, AssemblyLoadOptions options)
+    {
+        var searchDirectories = new List<string>();
+        void AddDirectory(string? directory)
+        {
+            if (string.IsNullOrWhiteSpace(directory))
+                return;
+            try
+            {
+                var full = Path.GetFullPath(directory);
+                if (Directory.Exists(full) && !searchDirectories.Contains(full, StringComparer.OrdinalIgnoreCase))
+                    searchDirectories.Add(full);
+            }
+            catch
+            {
+                // ignore invalid search directory
+            }
+        }
+
+        AddDirectory(Path.GetDirectoryName(fullPath));
+        foreach (var dir in options.SearchDirectories)
+            AddDirectory(dir);
+        foreach (var loadedAssembly in _assemblies)
+            AddDirectory(loadedAssembly.Directory);
+        AddDirectory(Path.GetDirectoryName(typeof(object).Assembly.Location));
+
+        foreach (var dir in searchDirectories)
+            _resolver.AddSearchDirectory(dir);
+
+        var creationOptions = new ModuleCreationOptions
+        {
+            Context = new ModuleContext(_resolver),
+            TryToLoadPdbFromDisk = options.LoadSymbols,
+        };
+        ModuleDefMD module;
+        try
+        {
+            module = LoadModuleFromPath(fullPath, creationOptions, options.UseMemoryMappedIO);
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidDataException($"Could not load '{fullPath}' as a .NET module: {ex.Message}", ex);
+        }
+
+        var loadedModules = new List<ModuleDefMD> { module };
+        var loadedPaths = new List<string> { fullPath };
+        // Multi-module assemblies list sibling netmodules in the manifest File table.
+        try
+        {
+            if (module is ModuleDefMD md && md.Metadata?.TablesStream is { } tables)
+            {
+                var manifestAssembly = module.Assembly;
+                var manifestDirectory = Path.GetDirectoryName(fullPath) ?? ".";
+                for (uint rid = 1; rid <= tables.FileTable.Rows; rid++)
+                {
+                    FileDef? fileDef = null;
+                    try { fileDef = md.ResolveFile(rid); }
+                    catch { fileDef = null; }
+                    var fileName = fileDef?.Name?.String;
+                    if (string.IsNullOrWhiteSpace(fileName))
+                        continue;
+                    if (fileDef is not null && fileDef.ContainsNoMetadata)
+                        continue;
+                    var normalized = fileName!.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+                    var extraPath = Path.IsPathRooted(normalized) ? normalized : Path.Combine(manifestDirectory, normalized);
+                    if (!File.Exists(extraPath))
+                        continue;
+                    if (string.Equals(Path.GetFullPath(extraPath), fullPath, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    try
+                    {
+                        var extra = LoadModuleFromPath(extraPath, creationOptions, options.UseMemoryMappedIO);
+                        if (extra.Assembly is not null || extra.Kind != ModuleKind.NetModule)
+                        {
+                            extra.Dispose();
+                            continue;
+                        }
+                        if (manifestAssembly is not null && !manifestAssembly.Modules.Contains(extra))
+                            manifestAssembly.Modules.Add(extra);
+                        loadedModules.Add(extra);
+                        loadedPaths.Add(Path.GetFullPath(extraPath));
+                    }
+                    catch
+                    {
+                        // Ignore File table entries that are not loadable .NET modules (for
+                        // example native data files referenced by linked resources).
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Best-effort File table autoload; the manifest module is still usable.
+        }
+        return new LoadedModuleSet(loadedModules, loadedPaths, searchDirectories);
+    }
+
+    /// <summary>
+    /// Atomically replaces a loaded assembly with a fresh module loaded from its current path.
+    /// The old assembly stays untouched (and its documents remain valid) if loading the replacement
+    /// fails. On success the caller owns disposing the returned previous assembly after closing its
+    /// documents.
+    /// </summary>
+    public LoadedAssembly ReloadAssembly(LoadedAssembly assembly, AssemblyLoadOptions? options = null)
+    {
+        if (assembly is null)
+            throw new ArgumentNullException(nameof(assembly));
+        var fullPath = Path.GetFullPath(assembly.Path);
+        if (!File.Exists(fullPath))
+            throw new FileNotFoundException($"Assembly file not found: {fullPath}", fullPath);
+        options ??= new AssemblyLoadOptions();
+        lock (_lock)
+        {
+            var index = _assemblies.IndexOf(assembly);
+            if (index < 0)
+                throw new InvalidOperationException("The assembly is not loaded in this workspace.");
+            var oldModules = assembly.Modules.ToArray();
+            foreach (var oldModule in oldModules)
+                _resolver.Remove(oldModule);
+            LoadedModuleSet loaded;
+            try
+            {
+                loaded = LoadAssemblyModulesLocked(fullPath, options);
+            }
+            catch
+            {
+                foreach (var oldModule in oldModules)
+                    _resolver.AddToCache(oldModule);
+                throw;
+            }
+            LoadedAssembly replacement;
+            try
+            {
+                replacement = new LoadedAssembly(fullPath, loaded.Modules, loaded.Paths, _resolver, loaded.SearchDirectories)
+                {
+                    LoadedWithMemoryMappedIO = options.UseMemoryMappedIO,
+                    PathChangedHandler = OnAssemblyPathChanged,
+                };
+            }
+            catch
+            {
+                foreach (var loadedModule in loaded.Modules)
+                {
+                    _resolver.Remove(loadedModule);
+                    loadedModule.Dispose();
+                }
+                foreach (var oldModule in oldModules)
+                    _resolver.AddToCache(oldModule);
+                throw;
+            }
+            _assemblies[index] = replacement;
+            _byPath[fullPath] = replacement;
+            SearchDirectories = loaded.SearchDirectories;
+            AssemblyUnloaded?.Invoke(this, assembly);
+            AssemblyLoaded?.Invoke(this, replacement);
+            return replacement;
+        }
+    }
+
+    private void OnAssemblyPathChanged(LoadedAssembly assembly, string oldPath, string newPath)
+    {
+        lock (_lock)
+        {
+            if (_byPath.TryGetValue(oldPath, out var existing) && ReferenceEquals(existing, assembly))
+                _byPath.Remove(oldPath);
+            _byPath[newPath] = assembly;
+            var directory = Path.GetDirectoryName(newPath);
+            if (!string.IsNullOrWhiteSpace(directory) && Directory.Exists(directory))
+            {
+                var fullDirectory = Path.GetFullPath(directory);
+                _resolver.AddSearchDirectory(fullDirectory);
+                if (!SearchDirectories.Contains(fullDirectory, StringComparer.OrdinalIgnoreCase))
+                    SearchDirectories = SearchDirectories.Append(fullDirectory).ToArray();
+            }
+        }
+    }
+
+    private static ModuleDefMD LoadModuleFromPath(string path, ModuleCreationOptions creationOptions, bool useMemoryMappedIO)
+    {
+        if (useMemoryMappedIO)
+            return ModuleDefMD.Load(path, creationOptions);
+        var bytes = File.ReadAllBytes(path);
+        // Pass the original filename so module resolution and PDB lookup keep working when the
+        // file was loaded into memory instead of memory-mapped.
+        var peImage = new dnlib.PE.PEImage(bytes, path, dnlib.PE.ImageLayout.File, verify: true);
+        return ModuleDefMD.Load(peImage, creationOptions);
     }
 
     /// <summary>
@@ -204,6 +313,87 @@ public sealed class AssemblyWorkspace : IDisposable
         return fullPath;
     }
 
+    /// <summary>
+    /// Loads a module from a process-memory image (used by the Debugger Modules window
+    /// "Open Module from Memory" action). The module is backed by the serialized image bytes and
+    /// gets a virtual path derived from <paramref name="displayPath"/> so it can be browsed,
+    /// decompiled and saved without touching the original file on disk.
+    /// </summary>
+    public LoadedAssembly LoadAssemblyFromMemory(byte[] image, string displayPath)
+    {
+        if (image is null || image.Length == 0)
+            throw new ArgumentException("Module image bytes are required.", nameof(image));
+        string baseName = string.IsNullOrWhiteSpace(displayPath) ? "memory-module.dll" : Path.GetFileName(displayPath);
+        string directory = "";
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(displayPath))
+                directory = Path.GetDirectoryName(Path.GetFullPath(displayPath)) ?? "";
+        }
+        catch
+        {
+            directory = "";
+        }
+        ModuleDefMD module;
+        try
+        {
+            module = ModuleDefMD.Load(image, new ModuleCreationOptions
+            {
+                Context = new ModuleContext(_resolver),
+                TryToLoadPdbFromDisk = false,
+            });
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidDataException($"Could not load module image '{baseName}' from memory: {ex.Message}", ex);
+        }
+        lock (_lock)
+        {
+            string candidate = string.IsNullOrWhiteSpace(directory) ? baseName : Path.Combine(directory, baseName);
+            candidate = Path.GetFullPath(candidate);
+            if (_byPath.ContainsKey(candidate))
+            {
+                string nameOnly = Path.GetFileNameWithoutExtension(baseName);
+                string ext = Path.GetExtension(baseName);
+                int n = 1;
+                do
+                {
+                    string tagged = nameOnly + " (memory " + n.ToString() + ")" + ext;
+                    candidate = Path.GetFullPath(string.IsNullOrWhiteSpace(directory) ? tagged : Path.Combine(directory, tagged));
+                    n++;
+                } while (_byPath.ContainsKey(candidate));
+            }
+            var searchDirectories = new List<string>();
+            void AddDirectory(string? dir)
+            {
+                if (string.IsNullOrWhiteSpace(dir))
+                    return;
+                try
+                {
+                    var full = Path.GetFullPath(dir);
+                    if (Directory.Exists(full) && !searchDirectories.Contains(full, StringComparer.OrdinalIgnoreCase))
+                        searchDirectories.Add(full);
+                }
+                catch
+                {
+                }
+            }
+            AddDirectory(Path.GetDirectoryName(candidate));
+            foreach (var dir in SearchDirectories)
+                AddDirectory(dir);
+            var assembly = new LoadedAssembly(candidate, module, _resolver, searchDirectories)
+            {
+                PathChangedHandler = OnAssemblyPathChanged,
+            };
+            assembly.InitializeCreatedInMemoryImage(image);
+            _assemblies.Add(assembly);
+            _byPath[candidate] = assembly;
+            SearchDirectories = searchDirectories;
+            AssemblyLoaded?.Invoke(this, assembly);
+            return assembly;
+        }
+    }
+
     private LoadedAssembly FinishCreateModule(string simpleName, string fullPath, byte[] image, bool netModule)
     {
         ModuleDefMD module;
@@ -255,7 +445,10 @@ public sealed class AssemblyWorkspace : IDisposable
             foreach (var dir in searchDirectories)
                 _resolver.AddSearchDirectory(dir);
 
-            var assembly = new LoadedAssembly(fullPath, module, _resolver, searchDirectories);
+            var assembly = new LoadedAssembly(fullPath, module, _resolver, searchDirectories)
+            {
+                PathChangedHandler = OnAssemblyPathChanged,
+            };
             assembly.InitializeCreatedInMemoryImage(image);
             _assemblies.Add(assembly);
             _byPath[fullPath] = assembly;
@@ -317,7 +510,8 @@ public sealed class AssemblyWorkspace : IDisposable
         {
             if (!_assemblies.Remove(assembly))
                 return false;
-            _byPath.Remove(assembly.Path);
+            if (_byPath.TryGetValue(assembly.Path, out var mapped) && ReferenceEquals(mapped, assembly))
+                _byPath.Remove(assembly.Path);
             AssemblyUnloaded?.Invoke(this, assembly);
             assembly.Dispose();
             return true;
@@ -370,5 +564,9 @@ public sealed class AssemblyWorkspace : IDisposable
     /// <summary>Finds a node by metadata token across all loaded assemblies.</summary>
     public AssemblyTreeNode? FindNodeByToken(LoadedAssembly assembly, int token) => assembly.FindNodeByToken(token);
 
-    public void Dispose() => Clear();
+    public void Dispose()
+    {
+        Clear();
+        _resolver.DisposeCachedModules();
+    }
 }

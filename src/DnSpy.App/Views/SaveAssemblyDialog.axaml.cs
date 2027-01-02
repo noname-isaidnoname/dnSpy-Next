@@ -1,3 +1,4 @@
+using DnSpy.App.Services;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using DnSpy.App.ViewModels;
@@ -21,14 +22,14 @@ public partial class SaveAssemblyDialog : Window
     {
         _vm = vm;
         _assembly = assembly;
-        Title = $"Save Assembly As — {assembly.Name}";
+        Title = string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Save Assembly As — {0}"), assembly.Name);
         SubtitleText.Text = $"{assembly.DisplayName} — {assembly.FileName}";
         PathBox.Text = assembly.Path;
         var changes = new List<string>();
         if (assembly.IsDirty || assembly.HasInMemoryEdits)
-            changes.Add("in-memory edits present");
+            changes.Add(Localization.T("in-memory edits present"));
         if (changes.Count == 0)
-            changes.Add("no pending changes (saves a copy of the loaded module)");
+            changes.Add(Localization.T("no pending changes (saves a copy of the loaded module)"));
         InfoText.Text = $"{assembly.Path}  ·  {string.Join(", ", changes)}";
         Opened += (_, _) =>
         {
@@ -46,7 +47,7 @@ public partial class SaveAssemblyDialog : Window
     {
         if (_vm is null || _assembly is null)
             return;
-        var picked = await _vm.Dialogs.PickSaveFileAsync("Save Assembly As", _assembly.FileName, _assembly.IsExe ? ".exe" : ".dll");
+        var picked = await _vm.Dialogs.PickSaveFileAsync(Localization.T("Save Assembly As"), _assembly.FileName, _assembly.IsExe ? ".exe" : ".dll");
         if (!string.IsNullOrWhiteSpace(picked))
             PathBox.Text = picked;
     }
@@ -67,7 +68,7 @@ public partial class SaveAssemblyDialog : Window
         var text = (PathBox.Text ?? "").Trim();
         if (text.Length == 0)
         {
-            ShowError("Enter a target file path.");
+            ShowError(Localization.T("Enter a target file path."));
             return false;
         }
         string fullPath;
@@ -77,12 +78,12 @@ public partial class SaveAssemblyDialog : Window
         }
         catch (Exception ex)
         {
-            ShowError($"Invalid path: {ex.Message}");
+            ShowError(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Invalid path: {0}"), ex.Message));
             return false;
         }
         if (Directory.Exists(fullPath))
         {
-            ShowError("The target path is a directory. Enter a file name.");
+            ShowError(Localization.T("The target path is a directory. Enter a file name."));
             return false;
         }
         _saving = true;
@@ -98,7 +99,7 @@ public partial class SaveAssemblyDialog : Window
                 }
                 catch (Exception ex)
                 {
-                    ShowError($"Could not create backup: {ex.Message}");
+                    ShowError(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Could not create backup: {0}"), ex.Message));
                     return false;
                 }
             }

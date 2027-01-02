@@ -69,6 +69,155 @@ internal static class ArgParsing
 	}
 }
 
+/// <summary>
+/// Parses the dnSpy.Console-style generated decompiler options (for example
+/// <c>--no-async</c>, <c>--tokens</c>, <c>--member-order mpeft</c>, <c>--bytes</c>) and maps
+/// them onto <see cref="DecompilerPreferences"/> properties alongside <c>--option key=value</c>.
+/// </summary>
+internal static class LegacyDecompilerOptions
+{
+	private static readonly Dictionary<string, string> CSharpBoolFlags = new(StringComparer.Ordinal)
+	{
+		["anon-methods"] = nameof(DecompilerPreferences.AnonymousMethods),
+		["expr-trees"] = nameof(DecompilerPreferences.ExpressionTrees),
+		["yield"] = nameof(DecompilerPreferences.YieldReturn),
+		["async"] = nameof(DecompilerPreferences.AsyncAwait),
+		["auto-props"] = nameof(DecompilerPreferences.AutomaticProperties),
+		["auto-events"] = nameof(DecompilerPreferences.AutomaticEvents),
+		["using-stmt"] = nameof(DecompilerPreferences.UsingStatement),
+		["foreach-stmt"] = nameof(DecompilerPreferences.ForEachStatement),
+		["lock-stmt"] = nameof(DecompilerPreferences.LockStatement),
+		["switch-string"] = nameof(DecompilerPreferences.SwitchStatementOnString),
+		["using-decl"] = nameof(DecompilerPreferences.UsingDeclarations),
+		["query-expr"] = nameof(DecompilerPreferences.QueryExpressions),
+		["ambig-full-names"] = nameof(DecompilerPreferences.FullyQualifyAmbiguousTypeNames),
+		["full-names"] = nameof(DecompilerPreferences.FullyQualifyAllTypes),
+		["use-debug-syms"] = nameof(DecompilerPreferences.UseDebugSymbols),
+		["obj-inits"] = nameof(DecompilerPreferences.ObjectOrCollectionInitializers),
+		["xml-doc"] = nameof(DecompilerPreferences.ShowXmlDocumentation),
+		["remove-emtpy-ctors"] = nameof(DecompilerPreferences.RemoveEmptyDefaultConstructors),
+		["remove-empty-ctors"] = nameof(DecompilerPreferences.RemoveEmptyDefaultConstructors),
+		["inc-dec"] = nameof(DecompilerPreferences.IntroduceIncrementAndDecrement),
+		["make-assign-expr"] = nameof(DecompilerPreferences.MakeAssignmentExpressions),
+		["always-create-ex-var"] = nameof(DecompilerPreferences.AlwaysGenerateExceptionVariableForCatchBlocksUnlessTypeIsObject),
+		["tokens"] = nameof(DecompilerPreferences.ShowTokenAndRvaComments),
+		["sort-members"] = nameof(DecompilerPreferences.SortMembers),
+		["show-all"] = nameof(DecompilerPreferences.ForceShowAllMembers),
+		["system-first"] = nameof(DecompilerPreferences.SortSystemUsingStatementsFirst),
+		["sort-custom-attrs"] = nameof(DecompilerPreferences.SortCustomAttributes),
+		["src-order"] = nameof(DecompilerPreferences.UseSourceCodeOrder),
+		["field-initializers"] = nameof(DecompilerPreferences.AllowFieldInitializers),
+		["one-ca-per-line"] = nameof(DecompilerPreferences.OneCustomAttributePerLine),
+		["internal-modifier-type"] = nameof(DecompilerPreferences.TypeAddInternalModifier),
+		["private-modifier-member"] = nameof(DecompilerPreferences.MemberAddPrivateModifier),
+		["remove-new-delegate-class"] = nameof(DecompilerPreferences.RemoveNewDelegateClass),
+		["hex"] = nameof(DecompilerPreferences.HexadecimalNumbers),
+		["emit-calli-as-invoke"] = nameof(DecompilerPreferences.EmitCalliAsInvocationExpression),
+		["insert-parentheses-for-readability"] = nameof(DecompilerPreferences.InsertParenthesesForReadability),
+	};
+
+	private static readonly Dictionary<string, string> IlBoolFlags = new(StringComparer.Ordinal)
+	{
+		["comments"] = nameof(DecompilerPreferences.ILShowILComments),
+		["xml-doc"] = nameof(DecompilerPreferences.ILShowXmlDocumentation),
+		["tokens"] = nameof(DecompilerPreferences.ILShowTokenAndRvaComments),
+		["sort-members"] = nameof(DecompilerPreferences.ILSortMembers),
+		["hex"] = nameof(DecompilerPreferences.ILHexadecimalNumbers),
+	};
+
+	private static readonly HashSet<string> ValueFlags = new(StringComparer.Ordinal)
+	{
+		"member-order",
+		"max-array-elems",
+		"max-string-length",
+	};
+
+	private static bool IsKnownBoolFlag(string name) =>
+		CSharpBoolFlags.ContainsKey(name) || IlBoolFlags.ContainsKey(name) || name == "bytes" || name == "pdb-info";
+
+	public static bool TryParseArgument(string[] args, ref int index, string optionName, string? inlineValue, out (string Name, string Value) parsed)
+	{
+		parsed = default;
+		if (!optionName.StartsWith("--", StringComparison.Ordinal))
+			return false;
+		var raw = optionName[2..];
+		var value = "true";
+		var name = raw;
+		if (raw.StartsWith("no-", StringComparison.Ordinal) && IsKnownBoolFlag(raw[3..]))
+		{
+			name = raw[3..];
+			value = "false";
+		}
+		else if (raw.StartsWith("dont-", StringComparison.Ordinal) && IsKnownBoolFlag(raw[5..]))
+		{
+			name = raw[5..];
+			value = "false";
+		}
+		if (IsKnownBoolFlag(name))
+		{
+			if (inlineValue is not null)
+				throw new CliUsageException($"Option '{optionName}' does not take a value.");
+			parsed = (name, value);
+			return true;
+		}
+		if (ValueFlags.Contains(name))
+		{
+			var text = inlineValue;
+			if (text is null)
+			{
+				if (index + 1 >= args.Length)
+					throw new CliUsageException($"Option '{optionName}' requires a value.");
+				text = args[++index];
+			}
+			parsed = (name, text);
+			return true;
+		}
+		return false;
+	}
+
+	public static void Resolve(DecompilerLanguage language, IEnumerable<(string Name, string Value)> legacyOptions, List<(string Key, string Value)> options)
+	{
+		var isIl = language == DecompilerLanguage.IL;
+		foreach (var (name, value) in legacyOptions)
+		{
+			if (name == "member-order")
+			{
+				if (isIl)
+					throw new CliUsageException("Unknown option '--member-order' for IL.");
+				options.Add(("member-order", value));
+				continue;
+			}
+			if (name is "max-array-elems" or "max-string-length")
+			{
+				if (isIl && name == "max-array-elems")
+					throw new CliUsageException("Unknown option '--max-array-elems' for IL.");
+				if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
+					throw new CliUsageException($"Invalid value '{value}' for option '--{name}'.");
+				options.Add((isIl ? nameof(DecompilerPreferences.ILMaxStringLength) : name == "max-array-elems"
+					? nameof(DecompilerPreferences.MaxArrayElements)
+					: nameof(DecompilerPreferences.MaxStringLength), value));
+				continue;
+			}
+			if (isIl && name == "bytes")
+			{
+				options.Add((nameof(DecompilerPreferences.ILShowInstructionBytes), value));
+				options.Add((nameof(DecompilerPreferences.ILShowRawRVAOffsetAndBytes), value));
+				continue;
+			}
+			if (isIl && name == "pdb-info")
+			{
+				options.Add((nameof(DecompilerPreferences.ILShowLineNumbersAndFilenames), value));
+				options.Add((nameof(DecompilerPreferences.ILShowSequencePoints), value));
+				continue;
+			}
+			var map = isIl ? IlBoolFlags : CSharpBoolFlags;
+			if (!map.TryGetValue(name, out var propertyName))
+				throw new CliUsageException($"Unknown option '--{name}' for {language}.");
+			options.Add((propertyName, value));
+		}
+	}
+}
+
 internal static class Commands
 {
 	private static readonly JsonSerializerOptions JsonOptions = new()
@@ -295,6 +444,7 @@ internal static class Commands
 		var userGacPaths = new List<string>();
 		var gacFiles = new List<string>();
 		var decompilerOptions = new List<(string Key, string Value)>();
+		var legacyOptions = new List<(string Name, string Value)>();
 		string? typeTarget = null;
 		string? methodTarget = null;
 		string? fieldTarget = null;
@@ -385,11 +535,48 @@ internal static class Commands
 					case "--no-color":
 					case "-r":
 					case "--recursive":
+					case "--sdk-project":
+					case "--no-sln":
+					case "--slnx":
+					case "--no-resources":
+					case "--no-resx":
+					case "--no-baml":
+					case "--no-stdlib":
 						ArgParsing.RejectInlineValue(name, inline);
 						break;
-					case "--threads":
-						_ = ArgParsing.RequireValue(args, ref i, name, inline);
+					case "--sln-name":
+					{
+						var slnName = ArgParsing.RequireValue(args, ref i, name, inline);
+						if (Path.IsPathRooted(slnName))
+							throw new CliUsageException($"Invalid solution name '{slnName}': must be relative.");
 						break;
+					}
+					case "--vs":
+					{
+						var text = ArgParsing.RequireValue(args, ref i, name, inline);
+						if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var vs) ||
+							vs is not (2005 or 2008 or 2010 or 2012 or 2013 or 2015 or 2017 or 2019 or 2022))
+							throw new CliUsageException($"Invalid Visual Studio version '{text}': expected 2005..2022.");
+						break;
+					}
+					case "--project-guid":
+					{
+						var text = ArgParsing.RequireValue(args, ref i, name, inline);
+						if (!Guid.TryParse(text, out _))
+							throw new CliUsageException($"Invalid project GUID '{text}'.");
+						break;
+					}
+					case "--output-dir":
+						// Baseline global export flag; accepted and ignored for member decompilation.
+						ArgParsing.RequireValue(args, ref i, name, inline);
+						break;
+					case "--threads":
+					{
+						var text = ArgParsing.RequireValue(args, ref i, name, inline);
+						if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
+							throw new CliUsageException($"Invalid --threads value '{text}'.");
+						break;
+					}
 					case "--option":
 					{
 						var text = ArgParsing.RequireValue(args, ref i, name, inline);
@@ -400,6 +587,11 @@ internal static class Commands
 						break;
 					}
 					default:
+						if (LegacyDecompilerOptions.TryParseArgument(args, ref i, name, inline, out var legacy))
+						{
+							legacyOptions.Add(legacy);
+							break;
+						}
 						throw new CliUsageException($"Unknown option '{name}' for '{commandName}'.");
 				}
 				continue;
@@ -412,6 +604,7 @@ internal static class Commands
 			language = ParseLanguage(languageText, allowIl: true);
 			commandName = language switch { DecompilerLanguage.IL => "il", _ => "decompile" };
 		}
+		LegacyDecompilerOptions.Resolve(language, legacyOptions, decompilerOptions);
 
 		var targetCount = (typeTarget is not null ? 1 : 0) + (methodTarget is not null ? 1 : 0) +
 			(fieldTarget is not null ? 1 : 0) + (propertyTarget is not null ? 1 : 0) + (eventTarget is not null ? 1 : 0) +
@@ -431,13 +624,13 @@ internal static class Commands
 				searchDirs.Add(Path.GetFullPath(dir));
 		AddDotNetSearchDirectories(searchDirs);
 
-		using var workspace = new AssemblyWorkspace();
+		using var workspace = new AssemblyWorkspace { UseClassicGac = useGac };
 		workspace.Decompiler.Preferences.ILShowMetadataTokens = true;
 		ApplyDecompilerOptions(workspace.Decompiler.Preferences, decompilerOptions);
 		if (spaces > 0)
-		{
-			// The Core decompiler has fixed tab indentation; --spaces is accepted for baseline parity.
-		}
+			workspace.Decompiler.Preferences.IndentationString = new string(' ', spaces);
+		else if (spaces == 0)
+			workspace.Decompiler.Preferences.IndentationString = "\t";
 
 		LoadedAssembly assembly;
 		if (positionals.Count == 1)
@@ -761,6 +954,7 @@ internal static class Commands
 		var userGacPaths = new List<string>();
 		var gacFiles = new List<string>();
 		var decompilerOptions = new List<(string Key, string Value)>();
+		var legacyOptions = new List<(string Name, string Value)>();
 		string? outputDirectory = null;
 		string? slnName = "solution.sln";
 		string? languageText = null;
@@ -905,6 +1099,11 @@ internal static class Commands
 						break;
 					}
 					default:
+						if (LegacyDecompilerOptions.TryParseArgument(args, ref i, name, inline, out var legacy))
+						{
+							legacyOptions.Add(legacy);
+							break;
+						}
 						throw new CliUsageException($"Unknown option '{name}' for 'export'.");
 				}
 				continue;
@@ -912,12 +1111,17 @@ internal static class Commands
 			positionals.Add(arg);
 		}
 
+		var exportLanguage = ProjectExportLanguage.CSharp;
+		var decompilerLanguage = DecompilerLanguage.CSharp;
 		if (languageText is not null)
 		{
 			var lang = ParseLanguage(languageText, allowIl: true);
-			if (lang != DecompilerLanguage.CSharp)
-				throw new CliUsageException("Project export supports C# projects only; use --lang csharp.");
+			if (lang == DecompilerLanguage.IL)
+				throw new CliUsageException("Project export does not support IL language.");
+			exportLanguage = lang == DecompilerLanguage.VisualBasic ? ProjectExportLanguage.VisualBasic : ProjectExportLanguage.CSharp;
+			decompilerLanguage = lang;
 		}
+		LegacyDecompilerOptions.Resolve(decompilerLanguage, legacyOptions, decompilerOptions);
 		if (string.IsNullOrWhiteSpace(outputDirectory))
 			throw new CliUsageException("'export' requires -o <directory>.");
 		if (positionals.Count == 0 && gacFiles.Count == 0)
@@ -929,8 +1133,12 @@ internal static class Commands
 				searchDirs.Add(Path.GetFullPath(dir));
 		AddDotNetSearchDirectories(searchDirs);
 
-		using var workspace = new AssemblyWorkspace();
+		using var workspace = new AssemblyWorkspace { UseClassicGac = useGac };
 		ApplyDecompilerOptions(workspace.Decompiler.Preferences, decompilerOptions);
+		if (spaces > 0)
+			workspace.Decompiler.Preferences.IndentationString = new string(' ', spaces);
+		else if (spaces == 0)
+			workspace.Decompiler.Preferences.IndentationString = "\t";
 		var assemblies = new List<LoadedAssembly>();
 		var seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		foreach (var input in positionals)
@@ -961,19 +1169,20 @@ internal static class Commands
 		if (assemblies.Count == 0)
 			throw new CliOperationException("No .NET assemblies were found in the given inputs.");
 
-		IBamlDecompilerExtension? baml = null;
-		try { baml = CliExtensions.Get<IBamlDecompilerExtension>(); } catch { }
-		baml ??= new DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension();
 		ProjectExportBamlDecompiler? bamlCallback = null;
-		if (!noBaml)
+		if (!noBaml && !noResources)
 		{
+			IBamlDecompilerExtension? baml = null;
+			try { baml = CliExtensions.Get<IBamlDecompilerExtension>(); } catch { }
+			baml ??= new DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension();
+			var bamlDecompiler = baml;
 			bamlCallback = (assembly, resourceName, entryName, bytes, ct) =>
 			{
 				try
 				{
-					var result = baml.DecompileBytes(bytes, assembly, ct);
+					var result = bamlDecompiler.DecompileBytes(bytes, assembly, ct);
 					if (result.Success && !string.IsNullOrEmpty(result.Xaml))
-						return ProjectExportBamlResult.Ok(result.Xaml, baml.ReferencedAssemblies);
+						return ProjectExportBamlResult.Ok(result.Xaml, bamlDecompiler.ReferencedAssemblies);
 					return ProjectExportBamlResult.Fail(result.Error ?? "BAML decompilation failed.");
 				}
 				catch (Exception ex)
@@ -1000,8 +1209,12 @@ internal static class Commands
 			DecompileXaml = !noBaml,
 			BamlDecompiler = bamlCallback,
 			ProjectGuid = projectGuid,
+			UserGacPaths = userGacPaths.ToList(),
 			DontReferenceStdLib = !addCorlibRef,
 			IncludeDebugInfo = true,
+			Language = exportLanguage,
+			Preferences = workspace.Decompiler.Preferences,
+			NumberOfThreads = threads,
 		};
 
 		var exporter = new ProjectExporter();
@@ -1023,31 +1236,6 @@ internal static class Commands
 			throw new CliOperationException($"Export failed: {ex.Message}");
 		}
 
-		// Keep the single-module layout in the output directory root (baseline CLI behavior) while
-		// still exporting through ProjectExportOptions.
-		if (assemblies.Count == 1 && result.ProjectFiles.Count == 1)
-		{
-			try
-			{
-				var rootDir = Path.GetFullPath(outputDirectory);
-				var nestedDir = Path.GetDirectoryName(result.ProjectFiles[0]);
-				if (!string.IsNullOrEmpty(nestedDir) && !string.Equals(Path.GetFullPath(nestedDir), rootDir, StringComparison.OrdinalIgnoreCase))
-				{
-					foreach (var file in Directory.EnumerateFiles(nestedDir, "*", SearchOption.AllDirectories))
-					{
-						var relative = Path.GetRelativePath(nestedDir, file);
-						var destination = Path.Combine(rootDir, relative);
-						var destDir = Path.GetDirectoryName(destination);
-						if (!string.IsNullOrEmpty(destDir))
-							Directory.CreateDirectory(destDir);
-						if (!File.Exists(destination))
-							File.Copy(file, destination);
-					}
-				}
-			}
-			catch { }
-		}
-
 		foreach (var warning in result.Warnings)
 			Console.Error.WriteLine($"warning: {warning}");
 		if (result.Errors.Count > 0)
@@ -1060,16 +1248,7 @@ internal static class Commands
 		var names = string.Join(", ", assemblies.Select(a => a.Name));
 		Console.WriteLine($"Exported {names} to {result.ProjectDirectory} ({result.Files.Count} files)");
 		foreach (var project in result.ProjectFiles)
-		{
-			var shown = project;
-			if (assemblies.Count == 1)
-			{
-				var candidate = Path.Combine(Path.GetFullPath(outputDirectory), Path.GetFileName(project));
-				if (File.Exists(candidate))
-					shown = candidate;
-			}
-			Console.WriteLine($"Project: {shown}");
-		}
+			Console.WriteLine($"Project: {project}");
 		if (!string.IsNullOrEmpty(result.SolutionFile))
 			Console.WriteLine($"Solution: {result.SolutionFile}");
 		return 0;
@@ -1087,11 +1266,23 @@ internal static class Commands
 
 	private static DecompilerLanguage ParseLanguage(string text, bool allowIl)
 	{
+		if (Guid.TryParse((text ?? "").Trim(), out var guid))
+		{
+			if (guid == new Guid("F5A318D4-4B2A-48D2-AE33-F4D2B1EFF4B0") ||
+				guid == new Guid("4162DADA-67C3-4DE4-A5F3-6552C8353ECE"))
+				return DecompilerLanguage.CSharp;
+			if (guid == new Guid("B6849618-8239-4FBB-8DFF-D45EB023C193") ||
+				guid == new Guid("BBA40092-76B2-4184-8E81-0F1E3ED14E72"))
+				return DecompilerLanguage.VisualBasic;
+			if (allowIl && (guid == new Guid("9EF276FD-3293-42A4-B48A-1D6A69086B3D") ||
+				guid == new Guid("A4F35508-691F-4BD0-B74D-D5D5D1D0E8E6")))
+				return DecompilerLanguage.IL;
+		}
 		var lang = (text ?? "").Trim().ToLowerInvariant();
 		return lang switch
 		{
 			"csharp" or "cs" or "c#" => DecompilerLanguage.CSharp,
-			"vb" or "visualbasic" or "visualbasic.net" or "vb.net" => DecompilerLanguage.VisualBasic,
+			"vb" or "visual basic" or "visualbasic" or "visualbasic.net" or "vb.net" => DecompilerLanguage.VisualBasic,
 			"il" when allowIl => DecompilerLanguage.IL,
 			"il" => throw new CliUsageException("Project export does not support IL language."),
 			_ => throw new CliUsageException($"Unknown language '{text}': expected csharp, vb or il."),
@@ -1134,58 +1325,138 @@ internal static class Commands
 			return Path.GetFullPath(parsedName);
 		var simpleName = parsedName;
 		var comma = simpleName.IndexOf(',');
+		var versionPart = "";
 		if (comma >= 0)
+		{
+			foreach (var part in parsedName[(comma + 1)..].Split(',', StringSplitOptions.TrimEntries))
+			{
+				if (part.StartsWith("Version=", StringComparison.OrdinalIgnoreCase))
+					versionPart = part["Version=".Length..].Trim();
+			}
 			simpleName = simpleName[..comma].Trim();
+		}
 		if (simpleName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || simpleName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
 			simpleName = Path.GetFileNameWithoutExtension(simpleName);
 		var candidates = new List<string>();
-		if (simpleName is "mscorlib" or "System.Runtime" or "System.Private.CoreLib" or "netstandard")
+		// --no-gac skips system GAC roots but still honors explicit --user-gac directories.
+		var gacPath = ClassicGacCatalog.FindInGac(parsedName, searchDirs, includeSystemRoots: useGac);
+		if (gacPath is not null)
+			candidates.Add(gacPath);
+		var isMscorlib = simpleName.Equals("mscorlib", StringComparison.OrdinalIgnoreCase);
+		if (simpleName.Equals("System.Runtime", StringComparison.OrdinalIgnoreCase) ||
+			simpleName.Equals("System.Private.CoreLib", StringComparison.OrdinalIgnoreCase) ||
+			simpleName.Equals("netstandard", StringComparison.OrdinalIgnoreCase))
 		{
 			var core = typeof(object).Assembly.Location;
 			if (!string.IsNullOrEmpty(core) && File.Exists(core))
 				candidates.Add(core);
 		}
-		foreach (var dir in searchDirs)
+		else if (isMscorlib && string.IsNullOrEmpty(versionPart))
 		{
-			foreach (var ext in new[] { ".dll", ".exe" })
-			{
-				try
-				{
-					var candidate = Path.Combine(dir, simpleName + ext);
-					if (File.Exists(candidate))
-						candidates.Add(Path.GetFullPath(candidate));
-				}
-				catch { }
-			}
+			// Simple-name mscorlib keeps the modern CoreLib alias; versioned classic .NET Framework
+			// requests (mscorlib, Version=4.0.0.0) resolve to a classic GAC assembly instead.
+			var core = typeof(object).Assembly.Location;
+			if (!string.IsNullOrEmpty(core) && File.Exists(core))
+				candidates.Add(core);
 		}
-		// Runtime assemblies are valid resolution targets on Linux (there is no GAC).
-		try
+		var classicMscorlibRequest = isMscorlib && !string.IsNullOrEmpty(versionPart);
+		if (!classicMscorlibRequest)
 		{
-			var runtimeDir = Path.GetDirectoryName(typeof(object).Assembly.Location);
-			if (!string.IsNullOrEmpty(runtimeDir))
+			void AddFlatCandidates(string dir)
 			{
 				foreach (var ext in new[] { ".dll", ".exe" })
 				{
-					var candidate = Path.Combine(runtimeDir, simpleName + ext);
-					if (File.Exists(candidate))
-						candidates.Add(Path.GetFullPath(candidate));
+					try
+					{
+						var candidate = Path.Combine(dir, simpleName + ext);
+						if (File.Exists(candidate) && AssemblyFileMatchesSpec(candidate, parsedName))
+							candidates.Add(Path.GetFullPath(candidate));
+					}
+					catch { }
 				}
 			}
-		}
-		catch { }
-		try
-		{
-			var sharedDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
-			if (Directory.Exists(sharedDir))
+			foreach (var dir in searchDirs)
+				AddFlatCandidates(dir);
+			// Runtime assemblies are valid resolution targets on Linux (there is no GAC).
+			try
 			{
-				// Do not scan the entire NuGet cache; only use explicit paths/search dirs.
+				var runtimeDir = Path.GetDirectoryName(typeof(object).Assembly.Location);
+				if (!string.IsNullOrEmpty(runtimeDir))
+					AddFlatCandidates(runtimeDir);
 			}
+			catch { }
 		}
-		catch { }
 		var match = candidates.Distinct(StringComparer.OrdinalIgnoreCase).FirstOrDefault();
 		if (match is null)
 			throw new CliOperationException($"Could not resolve GAC file '{spec}'" + (useGac ? "." : " (GAC disabled; pass --asm-path/--user-gac)."));
 		return match;
+	}
+
+	private static bool AssemblyFileMatchesSpec(string candidate, string spec)
+	{
+		var parts = spec.Split(',', StringSplitOptions.TrimEntries);
+		var simpleName = parts.Length > 0 ? parts[0] : "";
+		if (simpleName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || simpleName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+			simpleName = Path.GetFileNameWithoutExtension(simpleName);
+		string? version = null;
+		string? culture = null;
+		var hasPublicKeyToken = false;
+		string? publicKeyToken = null;
+		foreach (var part in parts.Skip(1))
+		{
+			var eq = part.IndexOf('=');
+			if (eq <= 0)
+				continue;
+			var key = part[..eq].Trim();
+			var value = part[(eq + 1)..].Trim();
+			if (key.Equals("Version", StringComparison.OrdinalIgnoreCase))
+				version = value;
+			else if (key.Equals("Culture", StringComparison.OrdinalIgnoreCase))
+				culture = value.Equals("neutral", StringComparison.OrdinalIgnoreCase) ? "" : value;
+			else if (key.Equals("PublicKeyToken", StringComparison.OrdinalIgnoreCase))
+			{
+				hasPublicKeyToken = true;
+				publicKeyToken = value.Equals("null", StringComparison.OrdinalIgnoreCase) ? "" : value.ToLowerInvariant();
+			}
+		}
+		try
+		{
+			var name = System.Reflection.AssemblyName.GetAssemblyName(candidate);
+			if (!string.Equals(name.Name, simpleName, StringComparison.OrdinalIgnoreCase))
+				return false;
+			if (!string.IsNullOrEmpty(version))
+			{
+				if (name.Version is null || !Version.TryParse(version, out var requested))
+					return false;
+				var actual = name.Version;
+				var same = actual.Major == requested.Major && actual.Minor == requested.Minor &&
+					actual.Build == requested.Build && actual.Revision == requested.Revision;
+				var sameMajor = actual.Major == requested.Major;
+				var frameworkRedirect = requested.Major < 4 && actual.Major >= 4;
+				if (!same && !sameMajor && !frameworkRedirect)
+					return false;
+			}
+			if (culture is not null)
+			{
+				var actualCulture = string.IsNullOrWhiteSpace(name.CultureName) || name.CultureName.Equals("neutral", StringComparison.OrdinalIgnoreCase)
+					? ""
+					: name.CultureName;
+				if (!string.Equals(actualCulture, culture, StringComparison.OrdinalIgnoreCase))
+					return false;
+			}
+			if (hasPublicKeyToken)
+			{
+				var bytes = name.GetPublicKeyToken();
+				var token = bytes is { Length: > 0 } ? Convert.ToHexString(bytes).ToLowerInvariant() : "";
+				if (!string.Equals(token, publicKeyToken, StringComparison.OrdinalIgnoreCase))
+					return false;
+			}
+			return true;
+		}
+		catch
+		{
+			return false;
+		}
 	}
 
 	private static IEnumerable<string> EnumerateInputFiles(string input, bool recursive)
@@ -1235,6 +1506,27 @@ internal static class Commands
 		foreach (var (key, value) in options)
 		{
 			var normalized = new string(key.Where(c => c != '-' && c != '_' && !char.IsWhiteSpace(c)).ToArray());
+			if (string.Equals(normalized, "memberorder", StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(normalized, "decompilationorder", StringComparison.OrdinalIgnoreCase))
+			{
+				var order = new int[5];
+				if (value.Length != 5)
+					throw new CliUsageException($"Invalid member order '{value}': expected 5 characters from t, f, e, p, m.");
+				for (var i = 0; i < 5; i++)
+				{
+					order[i] = char.ToLowerInvariant(value[i]) switch
+					{
+						't' => 0,
+						'f' => 1,
+						'e' => 2,
+						'p' => 3,
+						'm' => 4,
+						_ => throw new CliUsageException($"Invalid member order '{value}': expected 5 characters from t, f, e, p, m."),
+					};
+				}
+				preferences.SetDecompilationOrder(order);
+				continue;
+			}
 			var property = typeof(DecompilerPreferences).GetProperties(BindingFlags.Public | BindingFlags.Instance)
 				.FirstOrDefault(p => string.Equals(p.Name, normalized, StringComparison.OrdinalIgnoreCase));
 			if (property is null || !property.CanWrite)

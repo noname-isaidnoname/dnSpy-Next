@@ -14,8 +14,14 @@ namespace DnSpy.Extension.Debugger;
 /// </summary>
 public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtendedDebuggerService, IDapModuleDebuggerService,
 	IDapFunctionBreakpointService, IDapHitCountResetService, IDapExpressionDebuggerService, IDapModuleLoadEventService,
-	IDapThreadFreezeService
+	IDapThreadFreezeService, IDapMemoryWriteService, IDapEvaluatorLanguageService, IDapAttachRequestService,
+	IDapModuleBreakpointService, IDapReloadAllMethodBodiesService, IDebuggerConfigurationTarget, IDebuggerConfigurationHubAttacher
 {
+	private DebuggerConfigurationHub? _hub;
+	private readonly List<DapModuleBreakpointSpec> _moduleBreakpoints = new();
+	private readonly List<DapFunctionBreakpointSpec> _moduleFunctionBreakpoints = new();
+	private readonly Dictionary<string, string> _pauseOnLoadFunctionNames = new(StringComparer.Ordinal);
+	private string? _pendingModuleLoadPauseText;
 	private static readonly Regex TraceExpressionRegex = new(@"\{([^{}]+)\}", RegexOptions.Compiled);
 	private const string StateRunning = "Running";
 	private const string StateStopped = "Stopped";
@@ -56,7 +62,13 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 	private string? _dapDisassembleAdapterError;
 	private bool _gotoTargetsUnsupported;
 	private string? _gotoTargetsAdapterError;
+	private bool _dapWriteMemoryUnsupported;
+	private string? _dapWriteMemoryAdapterError;
 	private readonly object _memoryGate = new();
+	private int _moduleLoadOrder;
+	private bool _propertyEvalAndFunctionCalls = true;
+	private bool _useStringConversionFunction = true;
+	private string _evaluatorLanguage = "C#";
 
 	private DapClient? _client;
 	private bool _sessionConfigured;
@@ -427,6 +439,30 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			}
 		}
 
+		_propertyEvalAndFunctionCalls = request.PropertyEvalAndFunctionCalls;
+		_useStringConversionFunction = request.UseStringConversionFunction;
+		_evaluatorLanguage = string.IsNullOrWhiteSpace(request.EvaluatorLanguage) ? "C#" : request.EvaluatorLanguage;
+		// JIT optimization suppression / async flags are applied through the .NET runtime environment.
+		if (launchEnvironment.Count > 0 || request.SuppressJitOptimizationProgramModules || request.SuppressJitOptimizationSystemModules)
+		{
+			// keep existing user variables; only add defaults when suppressing optimizations.
+		}
+		if (request.SuppressJitOptimizationProgramModules || request.SuppressJitOptimizationSystemModules)
+		{
+			if (!launchEnvironment.ContainsKey("DOTNET_TieredCompilation"))
+				launchEnvironment["DOTNET_TieredCompilation"] = "0";
+			if (!launchEnvironment.ContainsKey("COMPlus_TieredCompilation"))
+				launchEnvironment["COMPlus_TieredCompilation"] = "0";
+		}
+		if (request.SuppressJitOptimizationProgramModules)
+		{
+			if (!launchEnvironment.ContainsKey("DOTNET_ReadyToRun"))
+				launchEnvironment["DOTNET_ReadyToRun"] = "0";
+			if (!launchEnvironment.ContainsKey("COMPlus_ReadyToRun"))
+				launchEnvironment["COMPlus_ReadyToRun"] = "0";
+		}
+		if (request.BreakAt == DapBreakAtKind.CreateProcess && !launchEnvironment.ContainsKey("DOTNET_EnableDiagnostics"))
+			launchEnvironment["DNSPY_BREAK_AT_CREATEPROCESS"] = "1";
 		await _operationLock.WaitAsync(cancellationToken).ConfigureAwait(false);
 		try
 		{
@@ -435,6 +471,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			var client = new DapClient(netCoreDbgPath, new[] { "--interpreter=vscode" }, null,
 				adapterEnvironment.Count == 0 ? null : adapterEnvironment);
 			var processTcs = ResetForNewSession(client, fullProgramPath, initialPid: 0, isAttach: false);
+			PrepareModuleBreakpointsForLaunch(fullProgramPath);
 			try
 			{
 				await InitializeClientAsync(client, initializeTimeout, cancellationToken).ConfigureAwait(false);
@@ -446,7 +483,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 					["program"] = launchProgram,
 					["args"] = launchArgs,
 					["cwd"] = resolvedWorkingDirectory,
-					["stopAtEntry"] = request.EffectiveStopAtEntry,
+					["stopAtEntry"] = request.EffectiveStopAtEntry || request.BreakAt == DapBreakAtKind.CreateProcess,
 					["justMyCode"] = request.JustMyCode,
 					["enableStepFiltering"] = true,
 					// Patched netcoredbg enables EnC/hot-reload and injects ncdbhook.dll into the
@@ -515,11 +552,16 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		}
 	}
 
-	public async Task<DebugSessionInfo> AttachAsync(int processId, CancellationToken cancellationToken = default)
+	public Task<DebugSessionInfo> AttachAsync(int processId, CancellationToken cancellationToken = default) =>
+		AttachAsync(new DebuggerAttachRequest(processId, DebugProgramEngines.DotNet), cancellationToken);
+
+	public async Task<DebugSessionInfo> AttachAsync(DebuggerAttachRequest attachRequest, CancellationToken cancellationToken = default)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
+		ArgumentNullException.ThrowIfNull(attachRequest);
+		int processId = attachRequest.ProcessId;
 		if (processId <= 0)
-			throw new ArgumentOutOfRangeException(nameof(processId), "A positive process id is required to attach.");
+			throw new ArgumentOutOfRangeException(nameof(attachRequest), "A positive process id is required to attach.");
 
 		string targetPath = $"process:{processId}";
 		try
@@ -641,7 +683,10 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			_hitCounts.Clear();
 			_functionHitCounts.Clear();
 			_whenChangedValues.Clear();
+			_moduleFunctionBreakpoints.Clear();
+			_pauseOnLoadFunctionNames.Clear();
 			_adapterCapabilities = new DebuggerAdapterCapabilities();
+			_moduleLoadOrder = 0;
 			ResetMemoryServicesLocked();
 		}
 		RaiseModulesChanged();
@@ -661,6 +706,9 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		_dapDisassembleAdapterError = null;
 		_gotoTargetsUnsupported = false;
 		_gotoTargetsAdapterError = null;
+		_dapWriteMemoryUnsupported = false;
+		_dapWriteMemoryAdapterError = null;
+		_pendingModuleLoadPauseText = null;
 	}
 
 	private async Task InitializeClientAsync(DapClient client, CancellationToken cancellationToken) =>
@@ -759,7 +807,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 	{
 		List<DapFunctionBreakpointSpec> pending;
 		lock (_gate)
-			pending = _pendingFunctionBreakpoints.ToList();
+			pending = GetCombinedFunctionBreakpointsLocked();
 		if (pending.Count == 0)
 			return;
 		var enabled = pending.Where(p => p.Enabled).ToList();
@@ -991,6 +1039,17 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		IReadOnlyList<DapBreakpointSpec> breakpoints,
 		CancellationToken cancellationToken = default)
 	{
+		var result = await SetBreakpointSpecsLocalAsync(filePath, breakpoints, cancellationToken).ConfigureAwait(false);
+		if (_hub is not null)
+			await _hub.PublishCodeBreakpointsAsync(this, filePath, breakpoints ?? Array.Empty<DapBreakpointSpec>(), cancellationToken).ConfigureAwait(false);
+		return result;
+	}
+
+	private async Task<IReadOnlyList<DebugBreakpointInfo>> SetBreakpointSpecsLocalAsync(
+		string filePath,
+		IReadOnlyList<DapBreakpointSpec> breakpoints,
+		CancellationToken cancellationToken = default)
+	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
 		if (string.IsNullOrWhiteSpace(filePath))
 			throw new ArgumentException("A source file path is required to set breakpoints.", nameof(filePath));
@@ -1109,6 +1168,15 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		DapExceptionSettings settings,
 		CancellationToken cancellationToken = default)
 	{
+		await SetExceptionBreakpointsLocalAsync(settings, cancellationToken).ConfigureAwait(false);
+		if (_hub is not null)
+			await _hub.PublishExceptionSettingsAsync(this, settings, cancellationToken).ConfigureAwait(false);
+	}
+
+	private async Task SetExceptionBreakpointsLocalAsync(
+		DapExceptionSettings settings,
+		CancellationToken cancellationToken = default)
+	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
 		ArgumentNullException.ThrowIfNull(settings);
 		var normalized = new DapExceptionSettings(
@@ -1169,6 +1237,16 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		IReadOnlyList<DapFunctionBreakpointSpec> breakpoints,
 		CancellationToken cancellationToken = default)
 	{
+		var result = await SetFunctionBreakpointsLocalAsync(breakpoints, cancellationToken).ConfigureAwait(false);
+		if (_hub is not null)
+			await _hub.PublishFunctionBreakpointsAsync(this, breakpoints ?? Array.Empty<DapFunctionBreakpointSpec>(), cancellationToken).ConfigureAwait(false);
+		return result;
+	}
+
+	private async Task<IReadOnlyList<DebugBreakpointInfo>> SetFunctionBreakpointsLocalAsync(
+		IReadOnlyList<DapFunctionBreakpointSpec> breakpoints,
+		CancellationToken cancellationToken = default)
+	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
 		ArgumentNullException.ThrowIfNull(breakpoints);
 		var normalized = new List<DapFunctionBreakpointSpec>(breakpoints.Count);
@@ -1210,13 +1288,145 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 				if (liveSession)
 					client = _client;
 			}
-			var enabled = normalized.Where(spec => spec.Enabled).ToList();
+			var userEnabled = normalized.Where(spec => spec.Enabled).ToList();
+			List<DapFunctionBreakpointSpec> combinedEnabled;
+			lock (_gate)
+				combinedEnabled = GetCombinedFunctionBreakpointsLocked().Where(spec => spec.Enabled).ToList();
 			if (!liveSession || client is null)
 			{
-				return enabled
+				return userEnabled
 					.Select(spec => new DebugBreakpointInfo(0, string.Empty, 0, false, $"Pending: function '{spec.Name}' binds when a matching module loads."))
 					.ToList();
 			}
+			var arguments = new Dictionary<string, object?>
+			{
+				["breakpoints"] = combinedEnabled.Select(p =>
+				{
+					var item = new Dictionary<string, object?> { ["name"] = NormalizeFunctionBreakpointName(p.Name) };
+					if (!string.IsNullOrWhiteSpace(p.Condition))
+						item["condition"] = p.Condition!;
+					if (!string.IsNullOrWhiteSpace(p.HitCondition))
+						item["hitCondition"] = p.HitCondition!;
+					return item;
+				}).ToList(),
+			};
+			var response = await client.SendRequestAsync("setFunctionBreakpoints", arguments, DefaultRequestTimeout, cancellationToken).ConfigureAwait(false);
+			if (!response.Success)
+				throw new InvalidOperationException($"DAP 'setFunctionBreakpoints' failed: {response.Message ?? "unknown error"}");
+			var parsed = ParseFunctionBreakpoints(response.Body, combinedEnabled);
+			lock (_gate)
+			{
+				_functionSpecsById.Clear();
+				for (int i = 0; i < parsed.Count; i++)
+				{
+					var bp = parsed[i];
+					if (bp.Id > 0)
+					{
+						_breakpointsById[bp.Id] = bp;
+						if (i < combinedEnabled.Count)
+							_functionSpecsById[bp.Id] = combinedEnabled[i];
+					}
+				}
+			}
+			return parsed.Take(userEnabled.Count).ToList();
+		}
+		finally
+		{
+			_operationLock.Release();
+		}
+	}
+
+	public async Task SetModuleBreakpointsAsync(IReadOnlyList<DapModuleBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		await SetModuleBreakpointsLocalAsync(breakpoints).ConfigureAwait(false);
+		if (_hub is not null)
+			await _hub.PublishModuleBreakpointsAsync(this, breakpoints ?? Array.Empty<DapModuleBreakpointSpec>(), cancellationToken).ConfigureAwait(false);
+	}
+
+	private Task SetModuleBreakpointsLocalAsync(IReadOnlyList<DapModuleBreakpointSpec> breakpoints)
+	{
+		lock (_gate)
+		{
+			_moduleBreakpoints.Clear();
+			if (breakpoints is not null)
+				_moduleBreakpoints.AddRange(breakpoints.Where(b => b is not null));
+			RecomputeModuleFunctionBreakpointsLocked();
+		}
+		_ = Task.Run(() => SendCombinedFunctionBreakpointsAsync(CancellationToken.None));
+		return Task.CompletedTask;
+	}
+
+	private void PrepareModuleBreakpointsForLaunch(string fullProgramPath)
+	{
+		string fileName = Path.GetFileName(fullProgramPath);
+		lock (_gate)
+		{
+			var seen = new HashSet<string>(_moduleFunctionBreakpoints.Select(p => NormalizeFunctionBreakpointName(p.Name)), StringComparer.Ordinal);
+			foreach (var spec in _moduleBreakpoints)
+			{
+				if (!DapModuleBreakpointMatcher.Matches(spec, fileName, fullProgramPath))
+					continue;
+				string? explicitName = spec.Kind == DapModuleBreakpointKind.FunctionBreakpoint ? spec.FunctionName : null;
+				foreach (string name in DebuggerModuleEntryResolver.ResolveFunctionNames(fullProgramPath, explicitName))
+				{
+					if (string.IsNullOrWhiteSpace(name))
+						continue;
+					string normalized = NormalizeFunctionBreakpointName(name);
+					if (spec.Kind == DapModuleBreakpointKind.PauseOnLoad && explicitName is null)
+						_pauseOnLoadFunctionNames[normalized] = fileName;
+					if (seen.Add(normalized))
+						_moduleFunctionBreakpoints.Add(new DapFunctionBreakpointSpec(name, Enabled: true));
+				}
+			}
+		}
+	}
+
+	private void RecomputeModuleFunctionBreakpointsLocked()
+	{
+		_moduleFunctionBreakpoints.Clear();
+		_pauseOnLoadFunctionNames.Clear();
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var module in _modules.Values.ToList())
+		{
+			foreach (var spec in _moduleBreakpoints)
+			{
+				if (!DapModuleBreakpointMatcher.Matches(spec, module.Name, module.Path, module))
+					continue;
+				string? explicitName = spec.Kind == DapModuleBreakpointKind.FunctionBreakpoint ? spec.FunctionName : null;
+				foreach (string name in DebuggerModuleEntryResolver.ResolveFunctionNames(module.Path, explicitName))
+				{
+					if (string.IsNullOrWhiteSpace(name))
+						continue;
+					string normalized = NormalizeFunctionBreakpointName(name);
+					if (spec.Kind == DapModuleBreakpointKind.PauseOnLoad && explicitName is null)
+						_pauseOnLoadFunctionNames[normalized] = module.Name;
+					if (seen.Add(normalized))
+						_moduleFunctionBreakpoints.Add(new DapFunctionBreakpointSpec(name, Enabled: true));
+				}
+			}
+		}
+	}
+
+	private async Task SendCombinedFunctionBreakpointsAsync(CancellationToken cancellationToken)
+	{
+		DapClient? client;
+		List<DapFunctionBreakpointSpec> combined;
+		bool live;
+		lock (_gate)
+		{
+			client = _client;
+			live = _sessionConfigured && _currentSession is not null && _currentSession.State != StateExited &&
+				client is not null && !client.HasExited;
+			combined = GetCombinedFunctionBreakpointsLocked();
+		}
+		if (!live || client is null)
+			return;
+		var enabled = combined.Where(p => p.Enabled).ToList();
+		if (enabled.Count == 0)
+			return;
+		try
+		{
 			var arguments = new Dictionary<string, object?>
 			{
 				["breakpoints"] = enabled.Select(p =>
@@ -1231,11 +1441,10 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			};
 			var response = await client.SendRequestAsync("setFunctionBreakpoints", arguments, DefaultRequestTimeout, cancellationToken).ConfigureAwait(false);
 			if (!response.Success)
-				throw new InvalidOperationException($"DAP 'setFunctionBreakpoints' failed: {response.Message ?? "unknown error"}");
+				return;
 			var parsed = ParseFunctionBreakpoints(response.Body, enabled);
 			lock (_gate)
 			{
-				_functionSpecsById.Clear();
 				for (int i = 0; i < parsed.Count; i++)
 				{
 					var bp = parsed[i];
@@ -1247,12 +1456,104 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 					}
 				}
 			}
-			return parsed;
 		}
-		finally
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
-			_operationLock.Release();
 		}
+		catch (Exception ex)
+		{
+			EmitOutput($"Module function breakpoint refresh failed: {ex.Message}\n", DebugOutputCategory.Debugger);
+		}
+	}
+
+	private void OnModuleLoadedForModuleBreakpoints(DapClient client, DebuggerModuleInfo module)
+	{
+		List<DapModuleBreakpointSpec> matched;
+		lock (_gate)
+		{
+			matched = _moduleBreakpoints
+				.Where(s => DapModuleBreakpointMatcher.Matches(s, module.Name, module.Path, module))
+				.OrderBy(s => s.Order)
+				.ToList();
+			if (matched.Count == 0)
+				return;
+			RecomputeModuleFunctionBreakpointsLocked();
+		}
+		_ = Task.Run(async () =>
+		{
+			try
+			{
+				await SendCombinedFunctionBreakpointsAsync(CancellationToken.None).ConfigureAwait(false);
+				if (!matched.Any(s => s.Kind == DapModuleBreakpointKind.PauseOnLoad))
+					return;
+				bool hasEntryFunctions = DebuggerModuleEntryResolver.ResolveFunctionNames(module.Path).Count > 0;
+				if (hasEntryFunctions)
+					return;
+				bool stopped;
+				lock (_gate)
+					stopped = _isStopped;
+				if (stopped)
+					return;
+				lock (_gate)
+					_pendingModuleLoadPauseText = "Module loaded: " + module.Name;
+				await client.SendRequestAsync("pause", new Dictionary<string, object?>(), ControlRequestTimeout, CancellationToken.None).ConfigureAwait(false);
+			}
+			catch (Exception ex)
+			{
+				EmitOutput($"Module pause request failed for {module.Name}: {ex.Message}\n", DebugOutputCategory.Debugger);
+				lock (_gate)
+					_pendingModuleLoadPauseText = null;
+			}
+		});
+	}
+
+	public async Task<DebugEngineOperationResult> ReloadAllMethodBodiesAsync(string? modulePath = null, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		if (!AdapterCapabilities.SupportsReloadAllMethodBodies)
+			return new DebugEngineOperationResult(false, false, "Reload All Method Bodies is not supported by the active debug adapter.");
+		DapClient? client;
+		bool live;
+		lock (_gate)
+		{
+			client = _client;
+			live = _sessionConfigured && _currentSession is not null && _currentSession.State != StateExited &&
+				client is not null && !client.HasExited;
+		}
+		if (!live || client is null)
+			return new DebugEngineOperationResult(false, true, "No active debug session.");
+		try
+		{
+			// Re-resolve every loaded module's symbols/method data by re-sending all line/function
+			// breakpoints and exception breakpoints; netcoredbg rebuilds its module/IL breakpoint
+			// bindings from the current runtime metadata, which is the adapter-level equivalent of
+			// reloading all method bodies.
+			await ApplyPendingBreakpointsAsync(client, cancellationToken).ConfigureAwait(false);
+			await ApplyPendingExceptionBreakpointsAsync(client, cancellationToken).ConfigureAwait(false);
+			return new DebugEngineOperationResult(true, true, null);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			throw;
+		}
+		catch (Exception ex)
+		{
+			return new DebugEngineOperationResult(false, true, ex.Message);
+		}
+	}
+
+	private List<DapFunctionBreakpointSpec> GetCombinedFunctionBreakpointsLocked()
+	{
+		var result = new List<DapFunctionBreakpointSpec>(_pendingFunctionBreakpoints);
+		var seen = new HashSet<string>(result.Select(p => NormalizeFunctionBreakpointName(p.Name)), StringComparer.Ordinal);
+		foreach (var spec in _moduleFunctionBreakpoints)
+		{
+			string normalized = NormalizeFunctionBreakpointName(spec.Name);
+			if (normalized.Length == 0 || !seen.Add(normalized))
+				continue;
+			result.Add(spec);
+		}
+		return result;
 	}
 
 	private static string NormalizeFunctionBreakpointName(string? name)
@@ -1285,6 +1586,49 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 				result.Add(new DebugBreakpointInfo(0, spec.Name, 0, false, null));
 		}
 		return result;
+	}
+
+	public Task ApplyCodeBreakpointsFromHubAsync(string filePath, IReadOnlyList<DapBreakpointSpec> breakpoints, CancellationToken cancellationToken = default) =>
+		SetBreakpointSpecsLocalAsync(filePath, breakpoints, cancellationToken);
+
+	public Task ApplyFunctionBreakpointsFromHubAsync(IReadOnlyList<DapFunctionBreakpointSpec> breakpoints, CancellationToken cancellationToken = default) =>
+		SetFunctionBreakpointsLocalAsync(breakpoints, cancellationToken);
+
+	public Task ApplyModuleBreakpointsFromHubAsync(IReadOnlyList<DapModuleBreakpointSpec> breakpoints, CancellationToken cancellationToken = default) =>
+		SetModuleBreakpointsLocalAsync(breakpoints);
+
+	public Task ApplyExceptionSettingsFromHubAsync(DapExceptionSettings settings, CancellationToken cancellationToken = default) =>
+		SetExceptionBreakpointsLocalAsync(settings, cancellationToken);
+
+	public void ImportConfigurationSnapshot(DebuggerConfigurationSnapshot snapshot)
+	{
+		ArgumentNullException.ThrowIfNull(snapshot);
+		lock (_gate)
+		{
+			_pendingBreakpoints.Clear();
+			foreach (var set in snapshot.CodeBreakpoints)
+			{
+				string fullPath = set.FilePath;
+				try { fullPath = Path.GetFullPath(fullPath); } catch { }
+				_pendingBreakpoints[fullPath] = set.Breakpoints.ToList();
+			}
+			_pendingFunctionBreakpoints.Clear();
+			_pendingFunctionBreakpoints.AddRange(snapshot.FunctionBreakpoints);
+			_moduleBreakpoints.Clear();
+			_moduleBreakpoints.AddRange(snapshot.ModuleBreakpoints);
+			if (snapshot.ExceptionSettings is not null)
+				_pendingExceptionSettings = snapshot.ExceptionSettings;
+			RecomputeModuleFunctionBreakpointsLocked();
+		}
+	}
+
+	public void AttachConfigurationHub(DebuggerConfigurationHub hub)
+	{
+		ArgumentNullException.ThrowIfNull(hub);
+		if (_hub is not null)
+			_hub.Unregister(this);
+		_hub = hub;
+		hub.Register(this);
 	}
 
 	public void ResetHitCount(string? filePath = null, int? line = null) => ResetHitCounts(filePath, line);
@@ -1535,17 +1879,74 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 	{
 		var body = await SendCheckedAsync(client, "threads", null, DefaultRequestTimeout, cancellationToken).ConfigureAwait(false);
 		var result = new List<DebugThreadInfo>();
+		ClrMdMemoryService? clrMd = null;
+		int pid = GetMemoryProcessId();
+		if (pid > 0)
+		{
+			try { clrMd = GetOrAttachClrMdMemory(pid, out _); } catch { clrMd = null; }
+		}
+		var clrThreads = clrMd?.GetThreadInfos() ?? Array.Empty<ClrMdThreadInfo>();
+		var byOsId = new Dictionary<int, ClrMdThreadInfo>();
+		foreach (var ct in clrThreads)
+			byOsId[ct.OsThreadId] = ct;
 		if (TryGetProperty(body, "threads", out var threads) && threads.ValueKind == JsonValueKind.Array)
 		{
 			foreach (var thread in threads.EnumerateArray())
 			{
 				int id = GetInt32(thread, "id", 0);
 				string name = GetString(thread, "name") ?? string.Empty;
-				if (id != 0)
-					result.Add(new DebugThreadInfo(id, name));
+				if (id == 0)
+					continue;
+				int? managedId = TryGetInt32(thread, "managedId") ?? TryGetInt32(thread, "managedThreadId");
+				string? category = GetString(thread, "category");
+				string? state = GetString(thread, "state");
+				string? location = GetString(thread, "location");
+				int? processId = TryGetInt32(thread, "processId");
+				string? appDomain = GetString(thread, "appDomain");
+				int? priority = TryGetInt32(thread, "priority");
+				ulong? affinity = TryGetUInt64(thread, "affinityMask");
+				int? suspended = TryGetInt32(thread, "suspendedCount");
+				string? kind = GetString(thread, "kind");
+				if (byOsId.TryGetValue(id, out var ct))
+				{
+					managedId ??= ct.ManagedThreadId;
+					state ??= ct.State;
+					location ??= ct.Location;
+					kind ??= ct.Category;
+				}
+				category ??= kind;
+				if (string.IsNullOrWhiteSpace(category))
+				{
+					if (id == _lastStoppedThreadId)
+						kind = "Main";
+					else if (name.Contains("TP", StringComparison.OrdinalIgnoreCase) || name.Contains("ThreadPool", StringComparison.OrdinalIgnoreCase))
+						kind = "ThreadPool";
+					else if (name.Contains("Main", StringComparison.OrdinalIgnoreCase))
+						kind = "Main";
+					else if (name.Contains("Finalizer", StringComparison.OrdinalIgnoreCase))
+						kind = "Finalizer";
+					else if (name.Contains("GC", StringComparison.OrdinalIgnoreCase))
+						kind = "GC";
+					else
+						kind = "Worker";
+					category = kind;
+				}
+				result.Add(new DebugThreadInfo(id, name, managedId, category, state, location, GetProcessName(pid, _currentSession?.FilePath), pid > 0 ? pid : null, appDomain, priority, affinity, suspended, kind));
 			}
 		}
+		await Task.CompletedTask.ConfigureAwait(false);
 		return result;
+	}
+
+	private static int? TryGetInt32(JsonElement element, string name)
+	{
+		if (!TryGetProperty(element, name, out var value))
+			return null;
+		if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number))
+			return number;
+		if (value.ValueKind == JsonValueKind.String && int.TryParse(value.GetString(), out int parsed))
+			return parsed;
+		return null;
 	}
 
 	public async Task<IReadOnlyList<DebugStackFrameInfo>> GetStackTraceAsync(int threadId, CancellationToken cancellationToken = default)
@@ -1594,6 +1995,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			}
 			bool optimized = TryGetProperty(frame, "optimized", out var optimizedElement) && optimizedElement.ValueKind == JsonValueKind.True;
 			string? instructionPointerReference = null;
+			ulong? instructionPointer = null;
 			if (TryGetProperty(frame, "instructionPointerReference", out var ipElement))
 			{
 				instructionPointerReference = ipElement.ValueKind switch
@@ -1602,8 +2004,31 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 					JsonValueKind.Number => ipElement.ToString(),
 					_ => null,
 				};
+				if (!string.IsNullOrWhiteSpace(instructionPointerReference))
+				{
+					string ipText = instructionPointerReference!.Trim();
+					if (ipText.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+						ipText = ipText[2..];
+					if (ulong.TryParse(ipText, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out ulong ipValue))
+						instructionPointer = ipValue;
+				}
 			}
-			result.Add(new DebugStackFrameInfo(id, name, sourcePath, line, column, moduleName, optimized, instructionPointerReference, moduleId));
+			int? functionOffset = null;
+			foreach (string offsetName in new[] { "offset", "functionOffset", "ilOffset" })
+			{
+				if (TryGetProperty(frame, offsetName, out var offsetElement) && offsetElement.ValueKind == JsonValueKind.Number && offsetElement.TryGetInt32(out int offsetValue))
+				{
+					functionOffset = offsetValue;
+					break;
+				}
+				if (TryGetProperty(frame, offsetName, out offsetElement) && offsetElement.ValueKind == JsonValueKind.String &&
+					int.TryParse(offsetElement.GetString(), out int parsedOffset))
+				{
+					functionOffset = parsedOffset;
+					break;
+				}
+			}
+			result.Add(new DebugStackFrameInfo(id, name, sourcePath, line, column, moduleName, optimized, instructionPointerReference, moduleId, functionOffset, instructionPointer));
 		}
 		return result;
 	}
@@ -1662,6 +2087,9 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 
 	public async Task<DebugEvaluateResult> EvaluateAsync(int frameId, string expression, CancellationToken cancellationToken = default)
 	{
+		string? policyError = DebuggerExpressionPolicy.Validate(expression, _propertyEvalAndFunctionCalls, _useStringConversionFunction);
+		if (policyError is not null)
+			return new DebugEvaluateResult(false, null, null, 0, policyError);
 		ObjectDisposedException.ThrowIf(_disposed, this);
 		if (string.IsNullOrWhiteSpace(expression))
 			return new DebugEvaluateResult(false, null, null, 0, "An expression is required.");
@@ -2080,10 +2508,87 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		return ulong.TryParse(value, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out address);
 	}
 
+	public IReadOnlyList<string> EvaluatorLanguages { get; } = new[] { "C#", "Visual Basic" };
+
+	public async Task<DebugEvaluateResult> EvaluateInLanguageAsync(int frameId, string expression, string language, CancellationToken cancellationToken = default)
+	{
+		if (string.Equals(language, "Visual Basic", StringComparison.OrdinalIgnoreCase))
+		{
+			if (!VisualBasicExpressionTranslator.TryTranslate(expression, out string csharp, out string? error))
+				return new DebugEvaluateResult(false, null, null, 0, error ?? "Invalid Visual Basic expression.");
+			return await EvaluateAsync(frameId, csharp, cancellationToken).ConfigureAwait(false);
+		}
+		return await EvaluateAsync(frameId, expression, cancellationToken).ConfigureAwait(false);
+	}
+
+	public async Task<DebugMemoryWriteResult> WriteMemoryAsync(ulong address, byte[] bytes, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		if (bytes is null)
+			return new DebugMemoryWriteResult(false, address, 0, "No bytes to write.", Source: "DAP writeMemory");
+		if (bytes.Length == 0)
+			return new DebugMemoryWriteResult(true, address, 0, null, Source: "DAP writeMemory");
+		DapClient? client;
+		lock (_gate) client = _client;
+		string? adapterError = null;
+		bool skipDap;
+		lock (_gate)
+		{
+			skipDap = _dapWriteMemoryUnsupported;
+			if (skipDap)
+				adapterError = _dapWriteMemoryAdapterError;
+		}
+		if (client is not null && !client.HasExited && !skipDap)
+		{
+			try
+			{
+				var response = await client.SendRequestAsync(
+					"writeMemory",
+					new Dictionary<string, object?>
+					{
+						["memoryReference"] = "0x" + address.ToString("X", System.Globalization.CultureInfo.InvariantCulture),
+						["offset"] = 0,
+						["data"] = Convert.ToBase64String(bytes),
+					},
+					DefaultRequestTimeout,
+					cancellationToken).ConfigureAwait(false);
+				if (response.Success)
+				{
+					int written = TryGetInt32(response.Body, "bytesWritten") ?? bytes.Length;
+					return new DebugMemoryWriteResult(true, address, written, null, Source: "DAP writeMemory");
+				}
+				adapterError = ExtractErrorMessage(response, "writeMemory failed.");
+				lock (_gate)
+				{
+					_dapWriteMemoryAdapterError = adapterError;
+					if (IsNotImplementedMessage(adapterError) || !_adapterCapabilities.SupportsWriteMemoryRequest)
+						_dapWriteMemoryUnsupported = true;
+				}
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				throw;
+			}
+			catch (Exception ex)
+			{
+				adapterError = string.IsNullOrWhiteSpace(ex.Message) ? ex.GetType().Name : ex.Message;
+			}
+		}
+		int pid = GetMemoryProcessId();
+		var fallback = ProcessMemoryAccess.Write(pid, address, bytes);
+		if (fallback.Success)
+			return fallback;
+		string error = adapterError is not null
+			? $"DAP writeMemory failed ({adapterError}); OS memory write failed: {fallback.Error}"
+			: fallback.Error ?? "Memory write failed.";
+		return new DebugMemoryWriteResult(false, address, 0, error, Unsupported: true, Source: fallback.Source);
+	}
+
 	public void Dispose()
 	{
 		if (_disposed)
 			return;
+		_hub?.Unregister(this);
 		try
 		{
 			_operationLock.Wait();
@@ -2148,7 +2653,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 				HandleProcessEvent(client, body);
 				break;
 			case "module":
-				HandleModuleEvent(body);
+				HandleModuleEvent(client, body);
 				break;
 			case "breakpoint":
 				HandleBreakpointEvent(body);
@@ -2203,7 +2708,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			RaiseSessionChanged(updated);
 	}
 
-	private void HandleModuleEvent(JsonElement body)
+	private void HandleModuleEvent(DapClient client, JsonElement body)
 	{
 		if (!TryGetProperty(body, "module", out var module) || module.ValueKind != JsonValueKind.Object)
 			return;
@@ -2217,6 +2722,11 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		bool? isOptimized = GetBool(module, "isOptimized");
 		bool? isUserCode = GetBool(module, "isUserCode");
 		string? version = GetString(module, "version");
+		ulong? address = TryGetUInt64(module, "address") ?? TryGetUInt64(module, "baseAddress");
+		ulong? size = TryGetUInt64(module, "size") ?? TryGetUInt64(module, "imageSize");
+		bool? isDynamic = GetBool(module, "isDynamic");
+		string? appDomain = GetString(module, "appDomainName") ?? GetString(module, "appDomain");
+		string? processName = GetString(module, "processName");
 		string? displayName = name;
 		bool modulesChanged = false;
 		bool removed = string.Equals(reason, "remove", StringComparison.OrdinalIgnoreCase);
@@ -2240,6 +2750,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 				_modules.TryGetValue(id, out var existing);
 				string finalName = !string.IsNullOrWhiteSpace(name) ? name! : existing?.Name ?? id;
 				string finalPath = path ?? existing?.Path ?? string.Empty;
+				int loadOrder = existing?.LoadOrder ?? ++_moduleLoadOrder;
 				var updated = new DebuggerModuleInfo(
 					id,
 					finalName,
@@ -2247,12 +2758,21 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 					symbolStatus ?? existing?.SymbolStatus,
 					isOptimized ?? existing?.IsOptimized,
 					isUserCode ?? existing?.IsUserCode,
-					version ?? existing?.Version);
+					version ?? existing?.Version,
+					address ?? existing?.Address,
+					size ?? existing?.Size,
+					isDynamic ?? existing?.IsDynamic,
+					null,
+					loadOrder,
+					appDomain ?? existing?.AppDomainName,
+					processName ?? existing?.ProcessName,
+					GetMemoryProcessId());
 				if (existing is null || !string.Equals(existing.Name, updated.Name, StringComparison.Ordinal) ||
 					!string.Equals(existing.Path, updated.Path, StringComparison.Ordinal) ||
 					!string.Equals(existing.SymbolStatus, updated.SymbolStatus, StringComparison.Ordinal) ||
 					existing.IsOptimized != updated.IsOptimized || existing.IsUserCode != updated.IsUserCode ||
-					!string.Equals(existing.Version, updated.Version, StringComparison.Ordinal))
+					!string.Equals(existing.Version, updated.Version, StringComparison.Ordinal) ||
+					existing.Address != updated.Address || existing.Size != updated.Size)
 				{
 					_modules[id] = updated;
 					modulesChanged = true;
@@ -2262,13 +2782,14 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			}
 		}
 		if (removed)
-			EmitOutput($"Module unloaded: {displayName ?? id}\n", DebugOutputCategory.Module);
+			EmitOutput($"Module unloaded: {displayName ?? id}\n", DebugOutputCategory.ModuleUnload);
 		else if (!string.IsNullOrWhiteSpace(name) && isLoadEvent)
-			EmitOutput($"Module loaded: {name}\n", DebugOutputCategory.Module);
+			EmitOutput($"Module loaded: {name}\n", DebugOutputCategory.ModuleLoad);
 		if (modulesChanged)
 			RaiseModulesChanged();
 		if (loadedModule is not null)
 		{
+			OnModuleLoadedForModuleBreakpoints(client, loadedModule);
 			var handlers = ModuleLoaded;
 			if (handlers is not null && !_disposed)
 			{
@@ -2344,7 +2865,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			return;
 		if (string.Equals(reason, "exited", StringComparison.OrdinalIgnoreCase))
 		{
-			EmitOutput($"Thread {threadId} exited.\n", DebugOutputCategory.Thread);
+			EmitOutput($"Thread {threadId} exited.\n", DebugOutputCategory.ThreadExit);
 			return;
 		}
 		lock (_gate)
@@ -2359,6 +2880,25 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		string reason = GetString(body, "reason") ?? string.Empty;
 		int threadId = GetInt32(body, "threadId", 0);
 		string? text = GetString(body, "text") ?? GetString(body, "description");
+		if (string.Equals(reason, "pause", StringComparison.OrdinalIgnoreCase))
+		{
+			string? modulePauseText;
+			lock (_gate)
+			{
+				modulePauseText = _pendingModuleLoadPauseText;
+				_pendingModuleLoadPauseText = null;
+			}
+			if (!string.IsNullOrWhiteSpace(modulePauseText))
+			{
+				reason = "module load";
+				text = modulePauseText;
+			}
+		}
+		else
+		{
+			lock (_gate)
+				_pendingModuleLoadPauseText = null;
+		}
 		var hitIds = new List<int>();
 		if (TryGetProperty(body, "hitBreakpointIds", out var idsElement) && idsElement.ValueKind == JsonValueKind.Array)
 		{
@@ -2410,6 +2950,27 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 
 		if (updatedSession is not null)
 			RaiseSessionChanged(updatedSession);
+
+		if (string.Equals(reason, "breakpoint", StringComparison.OrdinalIgnoreCase) && hitBreakpoints.Count > 0)
+		{
+			string? pauseModule = null;
+			lock (_gate)
+			{
+				foreach (var bp in hitBreakpoints)
+				{
+					if (_pauseOnLoadFunctionNames.TryGetValue(NormalizeFunctionBreakpointName(bp.FilePath), out string? moduleName))
+					{
+						pauseModule = moduleName;
+						break;
+					}
+				}
+			}
+			if (pauseModule is not null)
+			{
+				reason = "module load";
+				text = "Module loaded: " + pauseModule;
+			}
+		}
 
 		var stopEvent = new DebugStopEvent(reason, threadId, text, hitBreakpoints.Count > 0 ? hitBreakpoints : null);
 		if (hitBreakpoints.Count == 0 &&
@@ -2506,7 +3067,11 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 							if (spec is not null && spec.ConditionKind == DapBreakpointConditionKind.WhenChanged &&
 								!string.IsNullOrWhiteSpace(spec.Condition))
 							{
-								var evaluation = await EvaluateExpressionRawAsync(client, top.Id, spec.Condition!).ConfigureAwait(false);
+								string conditionExpression = spec.Condition!;
+								if (string.Equals(_evaluatorLanguage, "Visual Basic", StringComparison.OrdinalIgnoreCase) &&
+									VisualBasicExpressionTranslator.TryTranslate(conditionExpression, out string conditionCSharp, out _))
+									conditionExpression = conditionCSharp;
+								var evaluation = await EvaluateExpressionRawAsync(client, top.Id, conditionExpression).ConfigureAwait(false);
 								if (!evaluation.Success)
 								{
 									EmitOutput($"Breakpoint condition error: {evaluation.Error}\n", DebugOutputCategory.Debugger);
@@ -2543,7 +3108,27 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 
 						if (normalMatches.Count > 0)
 						{
-							finalEvent = stopEvent with { HitBreakpoints = normalMatches };
+							string? pauseOnLoadModule = null;
+							lock (_gate)
+							{
+								foreach (var match in normalMatches)
+								{
+									string normalized = NormalizeFunctionBreakpointName(match.FilePath);
+									if (_pauseOnLoadFunctionNames.TryGetValue(normalized, out string? moduleName))
+									{
+										pauseOnLoadModule = moduleName;
+										break;
+									}
+								}
+							}
+							finalEvent = pauseOnLoadModule is not null
+								? stopEvent with
+								{
+									Reason = "module load",
+									Text = "Module loaded: " + pauseOnLoadModule,
+									HitBreakpoints = normalMatches,
+								}
+								: stopEvent with { HitBreakpoints = normalMatches };
 						}
 						else
 						{
@@ -2701,21 +3286,16 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			bool unhandled = (stopText ?? "").Contains("unhandled", StringComparison.OrdinalIgnoreCase) ||
 				(string.Equals(stopEvent.Reason, "exception", StringComparison.OrdinalIgnoreCase) &&
 				 stopText is not null && stopText.Contains("Unhandled", StringComparison.OrdinalIgnoreCase));
-			if (settings.IgnoreUnhandledExceptions && unhandled)
-				suppress = true;
-			if (!suppress && !string.IsNullOrWhiteSpace(exceptionType) && settings.Conditions is { Count: > 0 })
+			bool shouldBreak = DapExceptionSettingsMatcher.ShouldBreak(settings, exceptionType, unhandled, exceptionModule);
+			if (!shouldBreak && !unhandled)
 			{
-				var spec = settings.Conditions.FirstOrDefault(c =>
-					string.Equals(c.ExceptionType, exceptionType, StringComparison.Ordinal));
-				if (spec is not null && spec.Conditions.Count > 0)
-				{
-					bool matched = EvaluateExceptionConditions(spec.Conditions, exceptionModule, exceptionType);
-					if (!matched)
-					{
-						EmitOutput($"Exception {exceptionType} ignored by its module condition(s).\n", DebugOutputCategory.Exception);
-						suppress = true;
-					}
-				}
+				if (!string.IsNullOrWhiteSpace(exceptionType))
+					EmitOutput($"Exception {exceptionType} ignored by its filter/module condition(s).\n", DebugOutputCategory.Exception);
+				suppress = true;
+			}
+			else if (!shouldBreak && unhandled)
+			{
+				suppress = true;
 			}
 		}
 		if (suppress)
@@ -2925,7 +3505,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		string exitText = exitCode is { } exitValue
 			? $"Process exited with code {exitValue}.\n"
 			: "Process exited.\n";
-		EmitOutput(exitText, DebugOutputCategory.Process);
+		EmitOutput(exitText, DebugOutputCategory.ProcessExit);
 		if (stateChanged && updated is not null)
 			RaiseSessionChanged(updated);
 		MaybeRaiseTerminated();
@@ -3071,6 +3651,10 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			SupportsUnwindToFrame = GetFlag("supportsUnwindToFrame"),
 			SupportsFreezeThread = GetFlag("supportsFreezeThread") || GetFlag("supportsFreezeThreads") || GetFlag("supportsThreadFreeze"),
 			SupportsThawThread = GetFlag("supportsThawThread") || GetFlag("supportsThawThreads") || GetFlag("supportsThreadThaw"),
+		};
+		capabilities = capabilities with
+		{
+			SupportsReloadAllMethodBodies = capabilities.SupportsEditAndContinue || capabilities.SupportsGotoTargetsRequest,
 		};
 		lock (_gate)
 			_adapterCapabilities = capabilities;
@@ -4144,7 +4728,28 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		return false;
 	}
 
-	private static bool? GetBool(JsonElement element, string name)
+		private static ulong? TryGetUInt64(JsonElement element, string name)
+	{
+		if (!TryGetProperty(element, name, out var value))
+			return null;
+		if (value.ValueKind == JsonValueKind.Number && value.TryGetUInt64(out ulong number))
+			return number;
+		if (value.ValueKind == JsonValueKind.String)
+		{
+			string? text = value.GetString();
+			if (!string.IsNullOrWhiteSpace(text))
+			{
+				string t = text!.Trim();
+				if (t.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+					t = t[2..];
+				if (ulong.TryParse(t, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out ulong hex))
+					return hex;
+			}
+		}
+		return null;
+	}
+
+private static bool? GetBool(JsonElement element, string name)
 	{
 		if (!TryGetProperty(element, name, out var value))
 			return null;

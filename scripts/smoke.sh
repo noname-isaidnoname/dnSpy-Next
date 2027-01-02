@@ -48,7 +48,7 @@ grep -q "Fields Accessed (5)" "$TMP/analyze.txt"
 echo "==> CLI: export + dotnet build of the exported project"
 "${CLI[@]}" export "$SAMPLE" -o "$TMP/exported" | tee "$TMP/export.txt"
 grep -q "Exported DnSpy.SampleLibrary" "$TMP/export.txt"
-dotnet build "$TMP/exported/DnSpy.SampleLibrary.csproj" -v:q --nologo | tail -3
+dotnet build "$TMP/exported/DnSpy.SampleLibrary/DnSpy.SampleLibrary.csproj" -v:q --nologo | tail -3
 
 echo "==> UI: launching real app + Roslyn C# editing/IL/dialog automation under Xvfb"
 rm -rf /tmp/dnspy-next-smoke

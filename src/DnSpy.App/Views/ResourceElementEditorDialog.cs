@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 
 namespace DnSpy.App.Views;
@@ -40,7 +41,7 @@ public sealed class ResourceElementEditorDialog : Window
 	{
 		_vm = viewModel;
 		_apply = apply;
-		Title = string.IsNullOrEmpty(_vm.ExistingResourceName) ? "Create Resource Elements" : "Edit Resource Elements";
+		Title = Localization.T(string.IsNullOrEmpty(_vm.ExistingResourceName) ? "Create Resource Elements" : "Edit Resource Elements");
 		Width = 860;
 		Height = 620;
 		MinWidth = 640;
@@ -60,19 +61,19 @@ public sealed class ResourceElementEditorDialog : Window
 			SelectedIndex = (int)Core.ResourceElementType.String,
 			Width = 150,
 		};
-		var addButton = new Button { Content = "Add Element" };
+		var addButton = new Button { Content = Localization.T("Add Element") };
 		addButton.Click += (_, _) => {
 			var type = (Core.ResourceElementType)Math.Clamp(_addTypeCombo.SelectedIndex, 0, _vm.TypeNames.Count - 1);
 			_vm.AddElement(type);
 			RefreshList();
 		};
-		var deleteButton = new Button { Content = "Delete" };
+		var deleteButton = new Button { Content = Localization.T("Delete") };
 		deleteButton.Click += (_, _) => {
 			_vm.DeleteSelected();
 			RefreshList();
 		};
 
-		_nameBox = new TextBox { PlaceholderText = "Element name" };
+		_nameBox = new TextBox { PlaceholderText = Localization.T("Element name") };
 		_typeCombo = new ComboBox { ItemsSource = _vm.TypeNames, HorizontalAlignment = HorizontalAlignment.Stretch };
 		_valueBox = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 80 };
 		_dataBox = new TextBox
@@ -80,21 +81,21 @@ public sealed class ResourceElementEditorDialog : Window
 			AcceptsReturn = true,
 			TextWrapping = TextWrapping.Wrap,
 			Height = 90,
-			PlaceholderText = "Hex bytes (e.g. 89 50 4E 47...)",
+			PlaceholderText = Localization.T("Hex bytes (e.g. 89 50 4E 47...)"),
 		};
 		ScrollViewer.SetVerticalScrollBarVisibility(_dataBox, ScrollBarVisibility.Auto);
 		ScrollViewer.SetHorizontalScrollBarVisibility(_dataBox, ScrollBarVisibility.Disabled);
-		_serializedTypeBox = new TextBox { PlaceholderText = "Assembly-qualified serialized type name" };
+		_serializedTypeBox = new TextBox { PlaceholderText = Localization.T("Assembly-qualified serialized type name") };
 		_formatCombo = new ComboBox { ItemsSource = _vm.SerializationFormatNames, HorizontalAlignment = HorizontalAlignment.Stretch };
 		_imagePreview = new Image { Height = 120, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left };
 		_imageListFrameList = new ListBox { Height = 60, MinWidth = 180 };
 		_imageListFrameList.SelectionChanged += (_, _) => RefreshImageListFramePreview();
 		_imageListFramePreview = new Image { Height = 60, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left };
-		var replaceFrameButton = new Button { Content = "Replace Frame…" };
+		var replaceFrameButton = new Button { Content = Localization.T("Replace Frame…") };
 		replaceFrameButton.Click += async (_, _) => await PickImageListFrameAsync(replace: true, add: false);
-		var addFrameButton = new Button { Content = "Add Frame…" };
+		var addFrameButton = new Button { Content = Localization.T("Add Frame…") };
 		addFrameButton.Click += async (_, _) => await PickImageListFrameAsync(replace: false, add: true);
-		var removeFrameButton = new Button { Content = "Remove Frame" };
+		var removeFrameButton = new Button { Content = Localization.T("Remove Frame") };
 		removeFrameButton.Click += (_, _) => {
 			if (_vm.SelectedElement is null || _imageListFrameList.SelectedIndex < 0)
 				return;
@@ -109,16 +110,16 @@ public sealed class ResourceElementEditorDialog : Window
 		imageListPreviewRow.Children.Add(_imageListFrameList);
 		imageListPreviewRow.Children.Add(_imageListFramePreview);
 		_imageListPanel = new StackPanel { Spacing = 4, IsVisible = false };
-		_imageListPanel.Children.Add(new TextBlock { Text = "ImageList frames" });
+		_imageListPanel.Children.Add(new TextBlock { Text = Localization.T("ImageList frames") });
 		_imageListPanel.Children.Add(imageListButtons);
 		_imageListPanel.Children.Add(imageListPreviewRow);
 		_readOnlyText = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Orange, IsVisible = false };
 		_errorText = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.OrangeRed };
 		_resourceNameText = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
 
-		var pickImageButton = new Button { Content = "Pick Image File…" };
+		var pickImageButton = new Button { Content = Localization.T("Pick Image File…") };
 		pickImageButton.Click += async (_, _) => await PickFileAsync(imagesOnly: true);
-		var pickDataButton = new Button { Content = "Pick File…" };
+		var pickDataButton = new Button { Content = Localization.T("Pick File…") };
 		pickDataButton.Click += async (_, _) => await PickFileAsync(imagesOnly: false);
 
 		_nameBox.TextChanged += (_, _) => UpdateSelected(r => r.Name = _nameBox.Text ?? string.Empty);
@@ -140,17 +141,17 @@ public sealed class ResourceElementEditorDialog : Window
 
 		var form = new StackPanel { Spacing = 6, Margin = new Thickness(12, 0, 0, 0) };
 		form.Children.Add(_resourceNameText);
-		form.Children.Add(new TextBlock { Text = "Name" });
+		form.Children.Add(new TextBlock { Text = Localization.T("Name") });
 		form.Children.Add(_nameBox);
-		form.Children.Add(new TextBlock { Text = "Type" });
+		form.Children.Add(new TextBlock { Text = Localization.T("Type") });
 		form.Children.Add(_typeCombo);
-		form.Children.Add(new TextBlock { Text = "Value / String" });
+		form.Children.Add(new TextBlock { Text = Localization.T("Value / String") });
 		form.Children.Add(_valueBox);
-		form.Children.Add(new TextBlock { Text = "Serialized type name" });
+		form.Children.Add(new TextBlock { Text = Localization.T("Serialized type name") });
 		form.Children.Add(_serializedTypeBox);
-		form.Children.Add(new TextBlock { Text = "Serialization format" });
+		form.Children.Add(new TextBlock { Text = Localization.T("Serialization format") });
 		form.Children.Add(_formatCombo);
-		form.Children.Add(new TextBlock { Text = "Data (hex)" });
+		form.Children.Add(new TextBlock { Text = Localization.T("Data (hex)") });
 		form.Children.Add(_dataBox);
 		var pickRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
 		pickRow.Children.Add(pickImageButton);
@@ -172,9 +173,9 @@ public sealed class ResourceElementEditorDialog : Window
 		Grid.SetColumn(formScroll, 1);
 		content.Children.Add(formScroll);
 
-		_saveButton = new Button { Content = "Save", IsDefault = true, MinWidth = 84, IsEnabled = !_vm.IsRawFallback };
+		_saveButton = new Button { Content = Localization.T("Save"), IsDefault = true, MinWidth = 84, IsEnabled = !_vm.IsRawFallback };
 		_saveButton.Click += async (_, _) => await ApplyAsync();
-		var cancelButton = new Button { Content = "Cancel", IsCancel = true, MinWidth = 84 };
+		var cancelButton = new Button { Content = Localization.T("Cancel"), IsCancel = true, MinWidth = 84 };
 		cancelButton.Click += (_, _) => Close();
 		var footer = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(12, 0, 12, 10) };
 		footer.Children.Add(_saveButton);
@@ -189,7 +190,7 @@ public sealed class ResourceElementEditorDialog : Window
 		if (_vm.IsRawFallback)
 		{
 			_readOnlyText.IsVisible = true;
-			_readOnlyText.Text = "Raw bytes fallback: " + (_vm.RawFallbackReason ?? "The resource is not a valid .resources container.") +
+			_readOnlyText.Text = string.Format(Localization.T("Raw bytes fallback: {0}"), _vm.RawFallbackReason ?? Localization.T("The resource is not a valid .resources container.")) +
 				Environment.NewLine + _vm.RawFallbackHex;
 		}
 		RefreshList();
@@ -217,7 +218,7 @@ public sealed class ResourceElementEditorDialog : Window
 			}
 			if (!applied)
 			{
-				_errorText.Text = _vm.Error ?? "Save failed.";
+				_errorText.Text = _vm.Error ?? Localization.T("Save failed.");
 				return false;
 			}
 			Accepted = true;
@@ -227,7 +228,7 @@ public sealed class ResourceElementEditorDialog : Window
 		var result = await Task.Run(_vm.Save);
 		if (!result.Success)
 		{
-			_errorText.Text = result.Error ?? _vm.Error ?? "Save failed.";
+			_errorText.Text = result.Error ?? _vm.Error ?? Localization.T("Save failed.");
 			return false;
 		}
 		Accepted = true;
@@ -242,7 +243,7 @@ public sealed class ResourceElementEditorDialog : Window
 		{
 			_list.ItemsSource = _vm.Elements;
 			_list.SelectedItem = _vm.SelectedElement;
-			_resourceNameText.Text = "Resource: " + _vm.ResourceName;
+			_resourceNameText.Text = string.Format(Localization.T("Resource: {0}"), _vm.ResourceName);
 		}
 		finally
 		{
@@ -318,7 +319,7 @@ public sealed class ResourceElementEditorDialog : Window
 			var frames = row.ImageListFrames;
 			var labels = new List<string>(frames.Count);
 			for (int i = 0; i < frames.Count; i++)
-				labels.Add($"Frame {i} ({frames[i].Width}×{frames[i].Height})");
+				labels.Add(string.Format(Localization.T("Frame {0} ({1}×{2})"), i, frames[i].Width, frames[i].Height));
 			_imageListFrameList.ItemsSource = labels;
 			if (labels.Count > 0)
 				_imageListFrameList.SelectedIndex = Math.Clamp(selected < 0 ? 0 : selected, 0, labels.Count - 1);
@@ -351,7 +352,7 @@ public sealed class ResourceElementEditorDialog : Window
 		var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
 		{
 			AllowMultiple = false,
-			Title = replace ? "Replace ImageList Frame" : "Add ImageList Frame",
+			Title = Localization.T(replace ? "Replace ImageList Frame" : "Add ImageList Frame"),
 			FileTypeFilter = new[] { FilePickerFileTypes.ImageAll },
 		});
 		var path = files.Count > 0 ? files[0].TryGetLocalPath() : null;
@@ -382,7 +383,7 @@ public sealed class ResourceElementEditorDialog : Window
 		var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
 		{
 			AllowMultiple = false,
-			Title = imagesOnly ? "Pick Image" : "Pick File",
+			Title = Localization.T(imagesOnly ? "Pick Image" : "Pick File"),
 			FileTypeFilter = imagesOnly ? new[] { FilePickerFileTypes.ImageAll } : null,
 		});
 		var path = files.Count > 0 ? files[0].TryGetLocalPath() : null;

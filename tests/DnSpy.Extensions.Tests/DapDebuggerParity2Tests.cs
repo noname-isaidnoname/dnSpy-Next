@@ -201,11 +201,14 @@ public sealed class DapDebuggerParity2Tests
 		Assert.True(dotNet.IsAvailable);
 		Assert.Equal(DebugProgramEngines.DotNet, dotNet.Id);
 		var framework = DebugProgramEngines.Find(DebugProgramEngines.DotNetFramework);
-		Assert.False(framework.IsAvailable);
-		Assert.Contains("Windows", framework.UnavailableReason);
-		Assert.Contains("unavailable", framework.ComboLabel);
-		Assert.False(DebugProgramEngines.Find(DebugProgramEngines.Unity).IsAvailable);
-		Assert.False(DebugProgramEngines.Find(DebugProgramEngines.UnityConnect).IsAvailable);
+		Assert.True(framework.IsAvailable);
+		Assert.Null(framework.UnavailableReason);
+		Assert.Equal(".NET Framework", framework.ComboLabel);
+		Assert.True(DebugProgramEngines.Find(DebugProgramEngines.Unity).IsAvailable);
+		Assert.True(DebugProgramEngines.Find(DebugProgramEngines.UnityConnect).IsAvailable);
+		Assert.True(DebugProgramEngines.IsKnown(DebugProgramEngines.Unity));
+		Assert.True(DebugProgramEngines.IsMonoEngine(DebugProgramEngines.Unity));
+		Assert.True(DebugProgramEngines.IsConnectEngine(DebugProgramEngines.UnityConnect));
 		Assert.True(DebugProgramEngines.Find("does-not-exist").IsAvailable);
 		Assert.Equal(DebugProgramEngines.DotNet, DebugProgramEngines.Find("does-not-exist").Id);
 
@@ -398,5 +401,25 @@ public sealed class DapDebuggerParity2Tests
 		Assert.Contains(service.Modules, m => m.Name.StartsWith("System.", StringComparison.Ordinal));
 		await service.TerminateAsync();
 		Assert.Empty(service.Modules);
+	}
+
+	[Fact]
+	public async Task ModuleBreakpoint_PauseOnLoad_BreaksBeforeEntry_AndReloadAllMethodBodiesWorks()
+	{
+		if (!OperatingSystem.IsLinux())
+			return;
+		using var service = new DapDebuggerService();
+		await service.SetModuleBreakpointsAsync(new[]
+		{
+			new DapModuleBreakpointSpec("DnSpy.SampleConsole.dll", Kind: DapModuleBreakpointKind.PauseOnLoad),
+		});
+		var stop = await WaitForStoppedAsync(service, () => service.LaunchAsync(new DapLaunchRequest(
+			SampleAssemblyPath, WorkingDirectory: Path.GetDirectoryName(SampleAssemblyPath))));
+		Assert.Equal("module load", stop.Reason);
+		Assert.Contains("DnSpy.SampleConsole.dll", stop.Text ?? "", StringComparison.Ordinal);
+		Assert.True(service.AdapterCapabilities.SupportsReloadAllMethodBodies);
+		var reload = await service.ReloadAllMethodBodiesAsync();
+		Assert.True(reload.Success, reload.Error);
+		await service.TerminateAsync();
 	}
 }

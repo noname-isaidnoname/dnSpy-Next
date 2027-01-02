@@ -146,9 +146,9 @@ public sealed class BreakpointItemViewModel : ObservableObject
 	public string ConditionText => string.IsNullOrWhiteSpace(_condition) ? "—" : _condition! + ConditionKindText;
 	public string HitCountValueText => string.IsNullOrWhiteSpace(_hitCondition) ? "—" : _hitCondition!;
 	public string FilterText => string.IsNullOrWhiteSpace(_filter) ? "—" : _filter!;
-	public string WhenHitText => string.IsNullOrWhiteSpace(_logMessage) ? "—" : (_continueOnHit ? $"Log: {_logMessage}" : $"Log (break): {_logMessage}");
+	public string WhenHitText => string.IsNullOrWhiteSpace(_logMessage) ? "—" : (_continueOnHit ? string.Format(CultureInfo.CurrentCulture, Localization.T("Log: {0}"), _logMessage) : string.Format(CultureInfo.CurrentCulture, Localization.T("Log (break): {0}"), _logMessage));
 	public string ModuleText => string.IsNullOrWhiteSpace(_moduleName) ? "—" : _moduleName!;
-	public string NameText => _isFunctionBreakpoint ? (_functionName.Length > 0 ? _functionName : "(function)") : FileName + ":" + Line;
+	public string NameText => _isFunctionBreakpoint ? (_functionName.Length > 0 ? _functionName : Localization.T("(function)")) : FileName + ":" + Line;
 
 	public int Id
 	{
@@ -337,9 +337,9 @@ public sealed class BreakpointItemViewModel : ObservableObject
 	}
 
 	public string IdText => _id > 0 ? $"#{_id}" : "";
-	public string FileName => IsFunctionBreakpoint ? (string.IsNullOrWhiteSpace(_functionName) ? "(function)" : _functionName) : GetFileNameSafe(_filePath);
+	public string FileName => IsFunctionBreakpoint ? (string.IsNullOrWhiteSpace(_functionName) ? Localization.T("(function)") : _functionName) : GetFileNameSafe(_filePath);
 	public string LocationText => IsFunctionBreakpoint ? FileName : $"{FileName}:{Line}";
-	public string StatusText => !Enabled ? "Disabled" : IsPending ? "Pending" : Verified ? "Verified" : "Unverified";
+	public string StatusText => !Enabled ? Localization.T("Disabled") : IsPending ? Localization.T("Pending") : Verified ? Localization.T("Verified") : Localization.T("Unverified");
 	public bool IsDisabled => !Enabled;
 	public bool IsUnverified => Enabled && !IsPending && !Verified;
 	public bool IsVerified => Enabled && !IsPending && Verified;
@@ -352,7 +352,7 @@ public sealed class BreakpointItemViewModel : ObservableObject
 	public bool HasFilter => !string.IsNullOrWhiteSpace(_filter);
 	public bool IsTracepoint => HasLogMessage;
 	public bool HasOptions => HasCondition || HasHitCondition || HasLogMessage || HasFilter;
-	public string ConditionKindText => ConditionKind == DapBreakpointConditionKind.WhenChanged ? " (when changed)" : "";
+	public string ConditionKindText => ConditionKind == DapBreakpointConditionKind.WhenChanged ? Localization.T(" (when changed)") : "";
 
 	public string OptionsText
 	{
@@ -360,13 +360,13 @@ public sealed class BreakpointItemViewModel : ObservableObject
 		{
 			var parts = new List<string>(4);
 			if (HasCondition)
-				parts.Add($"Condition{ConditionKindText}: {_condition}");
+				parts.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("Condition{0}: {1}"), ConditionKindText, _condition));
 			if (HasHitCondition)
-				parts.Add($"Hit count: {_hitCondition}");
+				parts.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("Hit count: {0}"), _hitCondition));
 			if (HasFilter)
-				parts.Add($"Filter: {_filter}");
+				parts.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("Filter: {0}"), _filter));
 			if (HasLogMessage)
-				parts.Add(ContinueOnHit ? $"Log: {_logMessage}" : $"Log (break): {_logMessage}");
+				parts.Add(ContinueOnHit ? string.Format(CultureInfo.CurrentCulture, Localization.T("Log: {0}"), _logMessage) : string.Format(CultureInfo.CurrentCulture, Localization.T("Log (break): {0}"), _logMessage));
 			return string.Join(" · ", parts);
 		}
 	}
@@ -376,12 +376,12 @@ public sealed class BreakpointItemViewModel : ObservableObject
 		get
 		{
 			if (!Enabled)
-				return "Disabled — not sent to the debugger";
+				return Localization.T("Disabled — not sent to the debugger");
 			if (!string.IsNullOrWhiteSpace(_message))
 				return _message!;
 			if (IsPending)
-				return Verified ? "Pending — binds when the session starts" : "Pending — not yet bound";
-			return Verified ? "Bound" : "Unverified";
+				return Verified ? Localization.T("Pending — binds when the session starts") : Localization.T("Pending — not yet bound");
+			return Verified ? Localization.T("Bound") : Localization.T("Unverified");
 		}
 	}
 
@@ -390,10 +390,10 @@ public sealed class BreakpointItemViewModel : ObservableObject
 		get
 		{
 			if (!Enabled)
-				return "Disabled";
+				return Localization.T("Disabled");
 			if (IsPending)
-				return "Pending";
-			return Verified ? "Bound" : "Unverified";
+				return Localization.T("Pending");
+			return Verified ? Localization.T("Bound") : Localization.T("Unverified");
 		}
 	}
 
@@ -405,13 +405,13 @@ public sealed class BreakpointItemViewModel : ObservableObject
 			builder.Append(IsFunctionBreakpoint ? _functionName : _filePath + ":" + Line.ToString(System.Globalization.CultureInfo.InvariantCulture));
 			builder.Append('\n').Append(StatusText).Append(": ").Append(DetailText);
 			if (IsTemporary)
-				builder.Append("\nTemporary (Run To Cursor); removed when execution stops.");
+				builder.Append(Localization.T("\nTemporary (Run To Cursor); removed when execution stops."));
 			if (HasOptions)
 				builder.Append('\n').Append(OptionsText);
 			if (!string.IsNullOrWhiteSpace(_labels))
-				builder.Append("\nLabels: ").Append(_labels);
+				builder.Append(Localization.T("\nLabels: ")).Append(_labels);
 			if (_hitCount > 0)
-				builder.Append("\nHits: ").Append(_hitCount.ToString(System.Globalization.CultureInfo.InvariantCulture));
+				builder.Append(Localization.T("\nHits: ")).Append(_hitCount.ToString(System.Globalization.CultureInfo.InvariantCulture));
 			return builder.ToString();
 		}
 	}
@@ -421,6 +421,20 @@ public sealed class BreakpointItemViewModel : ObservableObject
 
 	public DapFunctionBreakpointSpec ToFunctionSpec() =>
 		new(FunctionName, Enabled, Condition, HitCondition, Labels);
+
+	public SavedDebugBreakpoint? ToSaved()
+	{
+		if (IsFunctionBreakpoint)
+		{
+			var fn = ToFunctionSpec();
+			if (string.IsNullOrWhiteSpace(fn.Name))
+				return null;
+			return SavedDebugBreakpoint.FromFunction(fn);
+		}
+		if (string.IsNullOrWhiteSpace(_filePath) || _line <= 0)
+			return null;
+		return SavedDebugBreakpoint.FromSpec(_filePath, _line, ToSpec());
+	}
 
 	public void ApplySpec(DapBreakpointSpec spec)
 	{
@@ -514,7 +528,7 @@ public sealed class BreakpointItemViewModel : ObservableObject
 	private static string GetFileNameSafe(string path)
 	{
 		if (string.IsNullOrWhiteSpace(path))
-			return "(unknown)";
+			return Localization.T("(unknown)");
 		try
 		{
 			var name = Path.GetFileName(path);
@@ -537,10 +551,52 @@ public sealed class ThreadItemViewModel : ObservableObject
 	{
 		Id = info.Id;
 		Name = info.Name ?? "";
+		ManagedThreadId = info.ManagedThreadId;
+		Category = string.IsNullOrWhiteSpace(info.Category) ? Localization.T("Unknown") : info.Category!;
+		ThreadKind = info.ThreadKind ?? Category;
+		State = info.State ?? "";
+		Location = info.Location ?? "";
+		ProcessName = info.ProcessName ?? "";
+		ProcessId = info.ProcessId;
+		AppDomain = info.AppDomain ?? "";
+		Priority = info.Priority;
+		AffinityMask = info.AffinityMask;
+		SuspendedCount = info.SuspendedCount;
 	}
 
 	public int Id { get; }
 	public string Name { get; }
+	public int? ManagedThreadId { get; }
+	public string Category { get; }
+	public string ThreadKind { get; }
+	public string State { get; }
+	public string Location { get; }
+	public string ProcessName { get; }
+	public int? ProcessId { get; }
+	public string AppDomain { get; }
+	public int? Priority { get; }
+	public ulong? AffinityMask { get; }
+	public int? SuspendedCount { get; }
+
+	public string ManagedIdText => ManagedThreadId is { } m ? m.ToString(System.Globalization.CultureInfo.InvariantCulture) : "—";
+	public string StateText => string.IsNullOrWhiteSpace(State) ? "—" : State;
+	public string LocationText => string.IsNullOrWhiteSpace(Location) ? "—" : Location;
+	public string ProcessText => string.IsNullOrWhiteSpace(ProcessName) && ProcessId is null
+		? "—"
+		: ProcessId is { } pid ? $"{ProcessName} ({pid})" : ProcessName;
+	public string AppDomainText => string.IsNullOrWhiteSpace(AppDomain) ? "—" : AppDomain;
+	public string PriorityText => Priority switch
+	{
+		-2 => Localization.T("Lowest"),
+		-1 => Localization.T("BelowNormal"),
+		0 => Localization.T("Normal"),
+		1 => Localization.T("AboveNormal"),
+		2 => Localization.T("Highest"),
+		_ => Priority is { } p ? p.ToString(System.Globalization.CultureInfo.InvariantCulture) : "—",
+	};
+	public string AffinityMaskText => AffinityMask is { } mask && mask != 0 ? "0x" + mask.ToString("X") : "—";
+	public string SuspendedCountText => SuspendedCount is { } s ? s.ToString(System.Globalization.CultureInfo.InvariantCulture) : "—";
+
 	public bool IsFrozen
 	{
 		get => _isFrozen;
@@ -567,21 +623,55 @@ public sealed class ThreadItemViewModel : ObservableObject
 		}
 	}
 	public string EffectiveName => string.IsNullOrWhiteSpace(_alias) ? Name : _alias;
+
+	public string[] SearchValues => new[]
+	{
+		Id.ToString(System.Globalization.CultureInfo.InvariantCulture),
+		ManagedThreadId?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "",
+		Category,
+		EffectiveName,
+		Location,
+		PriorityText,
+		AffinityMaskText,
+		SuspendedCountText,
+		ProcessText,
+		AppDomainText,
+		State,
+	};
+
+	public bool Matches(string? filter) =>
+		DebuggerColumnSearch.Matches(filter, SearchValues, new[] { "i", "m", "cat", "n", "o", "pri", "a", "sc", "p", "ad", "s" });
+
 	public string DisplayText
 	{
 		get
 		{
-			string frozen = _isFrozen ? "[frozen] " : "";
+			string frozen = _isFrozen ? Localization.T("[frozen] ") : "";
 			string name = EffectiveName;
+			string head;
 			if (string.IsNullOrWhiteSpace(name))
-				return string.IsNullOrWhiteSpace(_alias) ? $"{frozen}Thread {Id}" : $"{frozen}#{Id}  {_alias} ({Name})";
-			return string.IsNullOrWhiteSpace(_alias) || string.Equals(_alias, Name, StringComparison.Ordinal)
-				? $"{frozen}#{Id}  {name}"
-				: $"{frozen}#{Id}  {_alias} ({Name})";
+				head = string.IsNullOrWhiteSpace(_alias) ? string.Format(CultureInfo.CurrentCulture, Localization.T("{0}Thread {1}"), frozen, Id) : string.Format(CultureInfo.CurrentCulture, Localization.T("{0}#{1}  {2} ({3})"), frozen, Id, _alias, Name);
+			else
+				head = string.IsNullOrWhiteSpace(_alias) || string.Equals(_alias, Name, StringComparison.Ordinal)
+					? string.Format(CultureInfo.CurrentCulture, Localization.T("{0}#{1}  {2}"), frozen, Id, name)
+					: string.Format(CultureInfo.CurrentCulture, Localization.T("{0}#{1}  {2} ({3})"), frozen, Id, _alias, Name);
+			string extra = $"[{Category}]";
+			if (!string.IsNullOrWhiteSpace(State))
+				extra += " " + State;
+			if (!string.IsNullOrWhiteSpace(Location))
+				extra += " — " + Location;
+			return head + "  " + extra;
 		}
 	}
-	public string ToolTipText => $"Thread {Id}: {Name}" + (string.IsNullOrWhiteSpace(_alias) ? "" : $" (alias: {_alias})") + (_isFrozen ? " (frozen)" : "");
-	public string CopyText => DisplayText;
+	public string ToolTipText =>
+		string.Format(CultureInfo.CurrentCulture, Localization.T("Thread {0}: {1} (managed {2}, {3})"), Id, Name, ManagedIdText, Category) +
+		(string.IsNullOrWhiteSpace(_alias) ? "" : string.Format(CultureInfo.CurrentCulture, Localization.T(" (alias: {0})"), _alias)) +
+		(string.IsNullOrWhiteSpace(State) ? "" : string.Format(CultureInfo.CurrentCulture, Localization.T("\nState: {0}"), State)) +
+		(string.IsNullOrWhiteSpace(Location) ? "" : string.Format(CultureInfo.CurrentCulture, Localization.T("\nLocation: {0}"), Location)) +
+		(string.IsNullOrWhiteSpace(AppDomain) ? "" : string.Format(CultureInfo.CurrentCulture, Localization.T("\nAppDomain: {0}"), AppDomain)) +
+		(string.IsNullOrWhiteSpace(ProcessText) ? "" : string.Format(CultureInfo.CurrentCulture, Localization.T("\nProcess: {0}"), ProcessText)) +
+		(_isFrozen ? Localization.T("\n(frozen)") : "");
+	public string CopyText => DisplayText + "\t" + ManagedIdText + "\t" + Category + "\t" + Name + "\t" + LocationText + "\t" + StateText + "\t" + ProcessText;
 }
 
 /// <summary>One row in the call stack list with token-mapped metadata and configurable display.</summary>
@@ -604,15 +694,26 @@ public sealed class StackFrameItemViewModel : ObservableObject
 
 	public DebugStackFrameInfo Frame { get; }
 	public int Id => Frame.Id;
-	public string FunctionName => string.IsNullOrWhiteSpace(Frame.FunctionName) ? "(unknown)" : Frame.FunctionName;
+	public string FunctionName => string.IsNullOrWhiteSpace(Frame.FunctionName) ? Localization.T("(unknown)") : Frame.FunctionName;
 	public string? SourcePath => Frame.SourcePath;
 	public int Line => Frame.Line;
 	public int Column => Frame.Column;
-	public string FileDisplay => string.IsNullOrWhiteSpace(SourcePath) ? "(no source)" : GetFileNameSafe(SourcePath!);
+	public string FileDisplay => string.IsNullOrWhiteSpace(SourcePath) ? Localization.T("(no source)") : GetFileNameSafe(SourcePath!);
 	public string ModuleName => Frame.ModuleName ?? "";
-	public string ModuleDisplay => string.IsNullOrWhiteSpace(Frame.ModuleName) ? "(unknown module)" : Frame.ModuleName;
+	public string ModuleDisplay => string.IsNullOrWhiteSpace(Frame.ModuleName) ? Localization.T("(unknown module)") : Frame.ModuleName;
 	public string DisplayText => _displayFormatter?.Invoke(this) ?? $"{FunctionName} — {FileDisplay}:{Line} [{ModuleDisplay}]";
 	public string LocationText => $"{FileDisplay}:{Line}";
+	public int? FunctionOffset => Frame.FunctionOffset;
+	public ulong? InstructionPointer => Frame.InstructionPointer;
+	public string OffsetText
+	{
+		get
+		{
+			if (FunctionOffset is not { } offset)
+				return "";
+			return offset.ToString("X", System.Globalization.CultureInfo.InvariantCulture);
+		}
+	}
 	public string DeclaringType => _declaringType;
 	public string Namespace => _namespace;
 	public string ReturnType => _returnType;
@@ -748,6 +849,7 @@ public sealed class VariableNodeViewModel : ObservableObject
 	private bool _isLoaded;
 	private bool _isLoading;
 	private bool _isChanged;
+	private uint? _objectId;
 	private string _value = "";
 	private string _type = "";
 
@@ -759,7 +861,7 @@ public sealed class VariableNodeViewModel : ObservableObject
 	}
 
 	public VariableNodeViewModel(DebugScopeInfo scope)
-		: this(string.IsNullOrWhiteSpace(scope.Name) ? "Scope" : scope.Name, isScope: true, isPlaceholder: false)
+		: this(string.IsNullOrWhiteSpace(scope.Name) ? Localization.T("Scope") : scope.Name, isScope: true, isPlaceholder: false)
 	{
 		VariablesReference = scope.VariablesReference;
 		HasChildren = scope.VariablesReference > 0;
@@ -767,7 +869,7 @@ public sealed class VariableNodeViewModel : ObservableObject
 		_isExpanded = true;
 		_isLoaded = true;
 		if (HasChildren)
-			Children.Add(CreatePlaceholder("(loading…)"));
+			Children.Add(CreatePlaceholder(Localization.T("(loading…)")));
 	}
 
 	public VariableNodeViewModel(DebugVariableInfo variable, Func<VariableNodeViewModel, Task>? loadChildren)
@@ -781,7 +883,7 @@ public sealed class VariableNodeViewModel : ObservableObject
 		int parentVariablesReference,
 		string? expressionPath,
 		Func<string, string, string>? valueFormatter = null)
-		: this(string.IsNullOrWhiteSpace(variable.Name) ? "(unnamed)" : variable.Name, isScope: false, isPlaceholder: false)
+		: this(string.IsNullOrWhiteSpace(variable.Name) ? Localization.T("(unnamed)") : variable.Name, isScope: false, isPlaceholder: false)
 	{
 		_value = variable.Value ?? "";
 		_type = variable.Type ?? "";
@@ -793,7 +895,7 @@ public sealed class VariableNodeViewModel : ObservableObject
 		ExpressionPath = string.IsNullOrWhiteSpace(expressionPath) ? Name : expressionPath!;
 		_loadChildren = loadChildren;
 		if (HasChildren)
-			Children.Add(CreatePlaceholder("(expand to load)"));
+			Children.Add(CreatePlaceholder(Localization.T("(expand to load)")));
 	}
 
 	public string Name { get; }
@@ -811,6 +913,22 @@ public sealed class VariableNodeViewModel : ObservableObject
 	{
 		get => _isChanged;
 		set => SetProperty(ref _isChanged, value);
+	}
+
+	public uint? ObjectId => _objectId;
+	public bool HasObjectId => _objectId is not null;
+	public string ObjectIdText => _objectId is { } id ? " {$" + id.ToString(CultureInfo.InvariantCulture) + "}" : "";
+
+	internal void SetObjectId(uint? id)
+	{
+		if (_objectId == id)
+			return;
+		_objectId = id;
+		OnPropertyChanged(nameof(ObjectId));
+		OnPropertyChanged(nameof(HasObjectId));
+		OnPropertyChanged(nameof(ObjectIdText));
+		OnPropertyChanged(nameof(DisplayText));
+		OnPropertyChanged(nameof(ToolTipText));
 	}
 
 	public int VariablesReference { get; }
@@ -855,7 +973,7 @@ public sealed class VariableNodeViewModel : ObservableObject
 			if (IsPlaceholder)
 				return Name;
 			string value = DisplayValue;
-			return Type.Length == 0 ? $"{Name} = {value}" : $"{Name} = {value} : {Type}";
+			return (Type.Length == 0 ? $"{Name} = {value}" : $"{Name} = {value} : {Type}") + ObjectIdText;
 		}
 	}
 
@@ -866,7 +984,7 @@ public sealed class VariableNodeViewModel : ObservableObject
 			if (IsScope)
 				return Name;
 			string value = DisplayValue;
-			return Type.Length == 0 ? $"{Name} = {value}" : $"{Name} = {value} : {Type}";
+			return (Type.Length == 0 ? $"{Name} = {value}" : $"{Name} = {value} : {Type}") + ObjectIdText;
 		}
 	}
 
@@ -933,14 +1051,14 @@ public sealed class VariableNodeViewModel : ObservableObject
 		foreach (var child in children)
 			Children.Add(child);
 		if (Children.Count == 0)
-			Children.Add(CreatePlaceholder("(no child values)"));
+			Children.Add(CreatePlaceholder(Localization.T("(no child values)")));
 		_isLoaded = true;
 	}
 
 	internal void SetChildrenError(string message)
 	{
 		Children.Clear();
-		Children.Add(CreatePlaceholder(string.IsNullOrWhiteSpace(message) ? "(unavailable)" : $"({message})"));
+		Children.Add(CreatePlaceholder(string.IsNullOrWhiteSpace(message) ? Localization.T("(unavailable)") : $"({message})"));
 		_isLoaded = true;
 	}
 
@@ -954,6 +1072,7 @@ public sealed class WatchItemViewModel : ObservableObject
 	private string _result = "";
 	private string _type = "";
 	private string? _error;
+	private string? _memoryReference;
 	private bool _isError;
 	private bool _isDerived;
 	private string? _note;
@@ -996,7 +1115,7 @@ public sealed class WatchItemViewModel : ObservableObject
 		}
 	}
 
-	public string ExpressionDisplay => IsDerived ? $"{Expression} (derived{(_note is null ? "" : ": " + _note)})" : Expression;
+	public string ExpressionDisplay => IsDerived ? string.Format(CultureInfo.CurrentCulture, Localization.T("{0} (derived{1})"), Expression, _note is null ? "" : ": " + _note) : Expression;
 
 	public string Result
 	{
@@ -1041,9 +1160,20 @@ public sealed class WatchItemViewModel : ObservableObject
 	}
 
 	public bool IsSuccess => !_isError;
+	public string? MemoryReference
+	{
+		get => _memoryReference;
+		private set
+		{
+			if (SetProperty(ref _memoryReference, value))
+				OnPropertyChanged(nameof(CanShowInMemory));
+		}
+	}
+	public bool CanShowInMemory =>
+		!IsError && DebuggerWindowViewModel.TryParseAddress(MemoryReference, out ulong address) && address != 0;
 	public Func<string, string, string>? ResultFormatter { get; set; }
 	public string ResultText => IsError
-		? (string.IsNullOrWhiteSpace(_error) ? "Evaluation failed." : _error!)
+		? (string.IsNullOrWhiteSpace(_error) ? Localization.T("Evaluation failed.") : _error!)
 		: (ResultFormatter is null ? DebuggerWindowViewModel.FormatResultValue(Result, Type) : ResultFormatter(Result, Type));
 
 	internal void NotifyResultFormattingChanged() => OnPropertyChanged(nameof(ResultText));
@@ -1056,7 +1186,9 @@ public sealed class WatchItemViewModel : ObservableObject
 		Result = result.Result ?? "";
 		Type = result.Type ?? "";
 		Error = result.Error;
+		MemoryReference = string.IsNullOrWhiteSpace(result.MemoryReference) ? null : result.MemoryReference;
 		OnPropertyChanged(nameof(ResultText));
+		OnPropertyChanged(nameof(CanShowInMemory));
 	}
 }
 
@@ -1069,7 +1201,7 @@ public sealed class MemoryModuleItemViewModel
 	}
 
 	public DebugModuleRangeInfo Module { get; }
-	public string Name => string.IsNullOrWhiteSpace(Module.Name) ? "(unnamed module)" : Module.Name;
+	public string Name => string.IsNullOrWhiteSpace(Module.Name) ? Localization.T("(unnamed module)") : Module.Name;
 	public string AddressText => $"0x{Module.BaseAddress:X}";
 	public ulong BaseAddress => Module.BaseAddress;
 	public ulong Size => Module.Size;
@@ -1077,48 +1209,56 @@ public sealed class MemoryModuleItemViewModel
 	public string DisplayText => $"{AddressText}  {SizeText}  {Name}";
 }
 
-/// <summary>One row in the Disassembly pane (native instruction or managed IL line).</summary>
+/// <summary>One rendered row in the Disassembly pane (instruction, label or basic-block blank line).</summary>
 public sealed class DisassemblyLineViewModel
 {
-	public DisassemblyLineViewModel(DebugDisassemblyInstruction instruction)
+	public DisassemblyLineViewModel(DisassemblyRow row)
 	{
-		AddressText = $"0x{instruction.Address:X}";
-		BytesText = FormatBytes(instruction.Bytes);
-		InstructionText = instruction.Instruction ?? "";
-		SymbolText = !string.IsNullOrWhiteSpace(instruction.Symbol)
-			? instruction.Symbol!
-			: instruction.Location ?? "";
+		ArgumentNullException.ThrowIfNull(row);
+		Kind = row.Kind;
+		LabelText = row.LabelText ?? "";
+		AddressText = row.AddressText ?? "";
+		BytesText = row.BytesText ?? "";
+		InstructionText = row.Kind == DisassemblyRowKind.Label
+			? (string.IsNullOrEmpty(row.DisplayText) ? row.LabelText ?? "" : row.DisplayText)
+			: row.InstructionText ?? "";
+		SymbolText = row.Kind == DisassemblyRowKind.Instruction ? row.SymbolText ?? "" : "";
+		DisplayText = row.DisplayText ?? "";
+		ShowAddress = row.Kind != DisassemblyRowKind.Blank && row.ShowAddressColumn && AddressText.Length > 0;
+		ShowBytes = row.Kind != DisassemblyRowKind.Blank && row.ShowBytesColumn && BytesText.Length > 0;
+	}
+
+	public DisassemblyLineViewModel(DebugDisassemblyInstruction instruction)
+		: this(BuildRow(instruction))
+	{
 	}
 
 	public DisassemblyLineViewModel(string managedIlLine)
+		: this(new DisassemblyRow(DisassemblyRowKind.Instruction, "", "", managedIlLine ?? "", "", "", managedIlLine ?? "", false, false))
 	{
-		AddressText = "";
-		BytesText = "";
-		InstructionText = managedIlLine ?? "";
-		SymbolText = "";
 	}
 
+	private static DisassemblyRow BuildRow(DebugDisassemblyInstruction instruction)
+	{
+		var input = new DisassemblyInput(instruction.Address, instruction.Instruction ?? "", instruction.Bytes, instruction.Symbol, instruction.Location);
+		var rows = DisassemblyPresentation.Build(new[] { input }, DisassemblerSettingsStore.Current);
+		return rows.Count > 0
+			? rows[^1]
+			: new DisassemblyRow(DisassemblyRowKind.Instruction, $"0x{instruction.Address:X}", "", instruction.Instruction ?? "", "", "", instruction.Instruction ?? "", true, true);
+	}
+
+	public DisassemblyRowKind Kind { get; }
+	public bool IsInstructionRow => Kind == DisassemblyRowKind.Instruction;
+	public bool IsLabelRow => Kind == DisassemblyRowKind.Label;
+	public bool IsBlankRow => Kind == DisassemblyRowKind.Blank;
 	public string AddressText { get; }
 	public string BytesText { get; }
 	public string InstructionText { get; }
 	public string SymbolText { get; }
-	public string DisplayText => string.IsNullOrEmpty(AddressText)
-		? InstructionText
-		: $"{AddressText}  {BytesText,-24}  {InstructionText}";
-
-	private static string FormatBytes(byte[]? bytes)
-	{
-		if (bytes is null || bytes.Length == 0)
-			return "";
-		var builder = new System.Text.StringBuilder(bytes.Length * 3);
-		for (int i = 0; i < bytes.Length; i++)
-		{
-			if (i > 0)
-				builder.Append(' ');
-			builder.Append(bytes[i].ToString("X2", CultureInfo.InvariantCulture));
-		}
-		return builder.ToString();
-	}
+	public string LabelText { get; }
+	public bool ShowAddress { get; }
+	public bool ShowBytes { get; }
+	public string DisplayText { get; }
 }
 
 /// <summary>One debuggee process/session row in the Processes pane (one netcoredbg per target).</summary>
@@ -1142,6 +1282,7 @@ public sealed class DebugProcessSessionViewModel : ObservableObject
 
 	public IDapDebuggerService Service { get; }
 	public string Id { get; }
+	internal MemoryProcessState MemoryState { get; } = new();
 	internal DebugSessionInfo? LastSession { get; set; }
 	internal DebugStopEvent? LastStopEvent { get; set; }
 	public IAdvancedDapDebuggerService? Advanced => Service as IAdvancedDapDebuggerService;
@@ -1163,7 +1304,7 @@ public sealed class DebugProcessSessionViewModel : ObservableObject
 		get
 		{
 			if (string.IsNullOrWhiteSpace(_filePath))
-				return "process";
+				return Localization.T("process");
 			if (_filePath.StartsWith("process:", StringComparison.Ordinal))
 				return _filePath;
 			try
@@ -1206,6 +1347,9 @@ public sealed class DebugProcessSessionViewModel : ObservableObject
 				OnPropertyChanged(nameof(DisplayText));
 				OnPropertyChanged(nameof(CanContinue));
 				OnPropertyChanged(nameof(CanPause));
+				OnPropertyChanged(nameof(CanStep));
+				OnPropertyChanged(nameof(CanDetach));
+				OnPropertyChanged(nameof(CanTerminate));
 			}
 		}
 	}
@@ -1239,14 +1383,17 @@ public sealed class DebugProcessSessionViewModel : ObservableObject
 	public bool IsExited => _viewState == DebuggerViewState.Exited;
 	public bool CanContinue => IsPaused;
 	public bool CanPause => IsRunning && Service.CurrentSession is not null;
+	public bool CanStep => IsPaused;
+	public bool CanDetach => !IsExited && Advanced is not null && Service.CurrentSession is not null;
+	public bool CanTerminate => !IsExited && Service.CurrentSession is not null;
 
 	public string StateText => _viewState switch
 	{
-		DebuggerViewState.Launching => "Launching",
-		DebuggerViewState.Running => "Running",
-		DebuggerViewState.Paused => string.IsNullOrWhiteSpace(_pauseReason) ? "Paused" : $"Paused ({_pauseReason})",
-		DebuggerViewState.Exited => _exitCode is { } code ? $"Exited ({code})" : "Exited",
-		_ => "Not debugging",
+		DebuggerViewState.Launching => Localization.T("Launching"),
+		DebuggerViewState.Running => Localization.T("Running"),
+		DebuggerViewState.Paused => string.IsNullOrWhiteSpace(_pauseReason) ? Localization.T("Paused") : string.Format(CultureInfo.CurrentCulture, Localization.T("Paused ({0})"), _pauseReason),
+		DebuggerViewState.Exited => _exitCode is { } code ? string.Format(CultureInfo.CurrentCulture, Localization.T("Exited ({0})"), code) : Localization.T("Exited"),
+		_ => Localization.T("Not debugging"),
 	};
 
 	public string ProcessInfo => _processId > 0 ? $"PID {_processId} · {ProcessName}{(string.IsNullOrWhiteSpace(_filePath) || _filePath.StartsWith("process:", StringComparison.Ordinal) ? "" : " · " + Path.GetFileName(_filePath))}" : ProcessName;
@@ -1260,6 +1407,8 @@ public sealed class StaticFieldItemViewModel : ObservableObject
 	private string _type = "";
 	private string? _error;
 
+	public Func<string, string, string>? ValueFormatter { get; init; }
+
 	public StaticFieldItemViewModel(string typeName, string fieldName, string expression)
 	{
 		TypeName = typeName;
@@ -1270,12 +1419,25 @@ public sealed class StaticFieldItemViewModel : ObservableObject
 	public string TypeName { get; }
 	public string FieldName { get; }
 	public string Expression { get; }
+	public string? FieldTypeName { get; init; }
+	public bool IsLiteral { get; init; }
 	public string DisplayName => Expression;
 	public string Value => _value;
 	public string Type => _type;
 	public string? Error => _error;
 	public bool IsError => !string.IsNullOrWhiteSpace(_error);
-	public string ResultText => IsError ? _error! : (string.IsNullOrWhiteSpace(_type) ? _value : $"{_value} : {_type}");
+	public string ResultText
+	{
+		get
+		{
+			if (IsError)
+				return _error!;
+			string value = ValueFormatter is null ? _value : ValueFormatter(_value, _type);
+			return string.IsNullOrWhiteSpace(_type) ? value : $"{value} : {_type}";
+		}
+	}
+
+	internal void NotifyFormattingChanged() => OnPropertyChanged(nameof(ResultText));
 
 	public void Update(string? value, string? type)
 	{
@@ -1308,7 +1470,11 @@ public sealed record DebugCallStackDisplayOptions(
 	bool ShowNamespace = true,
 	bool ShowReturnType = true,
 	bool ShowTokens = true,
-	bool ShowIntrinsicKeywords = true);
+	bool ShowIntrinsicKeywords = true,
+	bool ShowFunctionOffset = true,
+	bool UseHexadecimal = true,
+	bool UseDigitSeparators = false,
+	string Language = "C#");
 
 /// <summary>
 /// View model behind the interactive DAP debugger window. Wraps <see cref="IDapDebuggerService"/>
@@ -1323,8 +1489,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	private IDapExtendedDebuggerService? _extendedService;
 	private readonly IFullDebuggerExtension? _extension;
 	private readonly IExtendedDebuggerExtension? _extendedExtension;
-	private readonly DebuggerWindowOptions _options;
+	private DebuggerWindowOptions _options;
 	private DebuggerSettingsOptions _debuggerSettings;
+	private bool _lastStopAtEntryDefault;
 	private readonly bool _applySettingsBehavior;
 	private readonly IMultiProcessDebuggerExtension? _multiProcessExtension;
 	private readonly bool _allowNewSessions;
@@ -1363,6 +1530,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	private bool _showStaticFieldsPane = true;
 	private bool _showEvaluatePane = true;
 	private bool _showOutputPane = true;
+	private bool _showModulesPane;
+	private ModulesDialogViewModel? _modulesViewModel;
+	private IDapModuleDebuggerService? _modulesService;
 	private DebugCallStackDisplayOptions _callStackDisplayOptions = new();
 	private int _pendingStepKind; // 0 none, 1 over, 2 into, 3 out
 	private int _autoStepLoops;
@@ -1372,12 +1542,27 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	private string _autosStatus = "";
 	private bool _suppressPersist;
 	private readonly Dictionary<string, string> _previousVariableValues = new(StringComparer.Ordinal);
+	private readonly Dictionary<uint, DebugObjectIdEntry> _objectIds = new();
+	private uint _nextObjectId = 1;
+	private sealed class DebugObjectIdEntry
+	{
+		public required uint Id { get; init; }
+		public required string Expression { get; init; }
+		public required string Path { get; init; }
+		public string Type { get; set; } = "";
+		public string? Value { get; set; }
+		public string? MemoryReference { get; init; }
+		public int VariablesReference { get; init; }
+		public int FrameId { get; init; }
+		public IDapDebuggerService? Service { get; init; }
+	}
 	private readonly List<(string Text, DebugOutputCategory Category)> _outputEntries = new();
 	private readonly CancellationTokenSource _lifetimeCts = new();
 	private readonly DispatcherTimer _elapsedTimer;
 	private readonly Stopwatch _elapsedStopwatch = new();
 	private readonly HashSet<string> _trackedBreakpointFiles = new(PathComparer);
 	private readonly HashSet<string> _dirtyBreakpointFiles = new(PathComparer);
+	private readonly Dictionary<string, bool> _deprecatedMemberCache = new(StringComparer.Ordinal);
 
 	private readonly AsyncRelayCommand _continueCommand;
 	private readonly AsyncRelayCommand _pauseCommand;
@@ -1405,6 +1590,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	private readonly AsyncRelayCommand _setNextStatementCommand;
 	private readonly AsyncRelayCommand _unwindToFrameCommand;
 	private readonly AsyncRelayCommand _editAndContinueCommand;
+	private readonly AsyncRelayCommand _reloadAllMethodBodiesCommand;
+	private readonly AsyncRelayCommand _makeObjectIdCommand;
+	private readonly AsyncRelayCommand _deleteObjectIdCommand;
 	private readonly RelayCommand _memoryShowInMemoryCommand;
 
 	private readonly AsyncRelayCommand _continueAllCommand;
@@ -1447,34 +1635,53 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	private bool _showThreadEvents = true;
 	private bool _showProcessEvents = true;
 	private bool _showExceptionEvents = true;
+	private bool _showModuleLoadEvents = true;
+	private bool _showModuleUnloadEvents = true;
+	private bool _showStepFilteringMessages = true;
+	private bool _showMdaMessages = true;
+	private bool _showProcessExitEvents = true;
+	private bool _showThreadExitEvents = true;
 
 	private string _evaluateExpression = "";
 	private string _evaluateResultText = "";
 	private bool _isEvaluateError;
 	private bool _hasEvaluateResult;
+	private string? _evaluateRawValue;
+	private string? _evaluateRawType;
+	private bool _evaluateRawSuccess;
 
 	private string _currentStatus = "";
 	private bool _statusIsError;
 	private string _elapsedText = "00:00";
-	private string _processInfoText = "No process";
+	private string _processInfoText = Localization.T("No process");
 	private string _outputText = "";
 
 	private bool _showMemoryPane;
 	private bool _showDisassemblyPane;
-	private string _memoryAddressText = "";
-	private string _memoryReadCountText = "256";
-	private HexDocument? _memoryDocument;
-	private string _memoryStatusText = "";
-	private string _memoryErrorText = "";
-	private string _memorySourceText = "";
+	private readonly ObservableCollection<MemoryBufferViewModel> _memoryWindows = new();
+	private readonly Dictionary<DebugProcessSessionViewModel, MemoryProcessState> _memoryStates = new();
+	private int _activeMemoryIndex;
+	private string _memoryFindText = "";
+	private string _memorySearchStatus = "";
 	private string _memoryModulesStatusText = "";
 	private MemoryModuleItemViewModel? _selectedMemoryModule;
+	private readonly RelayCommand _memorySelectWindowCommand;
+	private readonly RelayCommand _memoryFindNextCommand;
+	private readonly RelayCommand _memoryFindPreviousCommand;
 	private string _disassemblyAddressText = "";
 	private string _disassemblySourceText = "";
 	private string _disassemblyStatusText = "";
 	private bool _disassemblyIsError;
 	private bool _disassemblyIsManagedIL;
 	private bool _disassemblyFollowFrame = true;
+	private bool _disassemblyShowAddressColumn = true;
+	private bool _disassemblyShowBytesColumn = true;
+	private bool _disassemblyIsNative;
+	private ulong _lastDisassemblyAddress;
+	private int _lastDisassemblyInstructionCount = 48;
+	private IReadOnlyList<DisassemblyInput>? _lastDisassemblyInputs;
+	private string? _lastDisassemblyManagedIlText;
+	private int _disassemblySettingsRefreshGeneration;
 
 	private BreakpointItemViewModel? _selectedBreakpoint;
 	private ThreadItemViewModel? _selectedThread;
@@ -1492,13 +1699,21 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	{
 		_main = main ?? throw new ArgumentNullException(nameof(main));
 		_options = options ?? new DebuggerWindowOptions();
+		_lastStopAtEntryDefault = _options.StopAtEntryDefault;
+		for (int i = 1; i <= 4; i++)
+			_memoryWindows.Add(new MemoryBufferViewModel(i));
+		_memoryWindows[0].IsActive = true;
+		_main.PropertyChanged += OnMainWindowPropertyChanged;
+		ConfigureHexBackgroundFromSettings();
 		var explicitSettings = settings ?? _options.Settings;
 		_debuggerSettings = explicitSettings ?? DebuggerSettingsOptions.Default;
 		_applySettingsBehavior = explicitSettings is not null;
+		_selectedEvaluatorLanguage = string.IsNullOrWhiteSpace(_debuggerSettings.EvaluatorLanguage) ? "C#" : _debuggerSettings.EvaluatorLanguage;
 		_extension = debuggerExtension ?? main.Extensions?.Get<IFullDebuggerExtension>();
 		_service = debuggingService ?? _extension?.Debugging;
 		_advancedService = _service as IAdvancedDapDebuggerService;
 		_extendedService = _service as IDapExtendedDebuggerService;
+		EnsureModulesViewModel();
 
 		_multiProcessExtension = debuggingService is null ? _extension as IMultiProcessDebuggerExtension : null;
 		_allowNewSessions = _multiProcessExtension is not null;
@@ -1512,6 +1727,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		_showThreadEvents = categories.ShowThreadEvents;
 		_showProcessEvents = categories.ShowProcessEvents;
 		_showExceptionEvents = categories.ShowExceptionEvents;
+		_showModuleLoadEvents = categories.ShowModuleLoadEvents;
+		_showModuleUnloadEvents = categories.ShowModuleUnloadEvents;
+		_showStepFilteringMessages = categories.ShowStepFilteringMessages;
+		_showMdaMessages = categories.ShowMdaMessages;
+		_showProcessExitEvents = categories.ShowProcessExitEvents;
+		_showThreadExitEvents = categories.ShowThreadExitEvents;
 		_watchLists = new[]
 		{
 			new ObservableCollection<WatchItemViewModel>(),
@@ -1532,6 +1753,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				_showThreadEvents = s.DebuggerOutputShowThreadEvents;
 				_showProcessEvents = s.DebuggerOutputShowProcessEvents;
 				_showExceptionEvents = s.DebuggerOutputShowExceptionEvents;
+				_showModuleLoadEvents = s.DebuggerOutputShowModuleLoadEvents;
+				_showModuleUnloadEvents = s.DebuggerOutputShowModuleUnloadEvents;
+				_showStepFilteringMessages = s.DebuggerOutputShowStepFilteringMessages;
+				_showMdaMessages = s.DebuggerOutputShowMdaMessages;
+				_showProcessExitEvents = s.DebuggerOutputShowProcessExitEvents;
+				_showThreadExitEvents = s.DebuggerOutputShowThreadExitEvents;
 			}
 		}
 
@@ -1622,11 +1849,21 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		_startWithoutDebuggingCommand = new AsyncRelayCommand(() => StartWithoutDebuggingFromUiAsync(), () => CanStartWithoutDebugging);
 		_memoryGoCommand = new AsyncRelayCommand(() => ReadMemoryFromAddressBoxAsync(), () => CanUseMemoryPanes);
 		_memoryRefreshModulesCommand = new AsyncRelayCommand(() => RefreshMemoryModulesAsync(), () => CanUseMemoryPanes);
+		_memorySelectWindowCommand = new RelayCommand(p =>
+		{
+			if (p is int i) ActiveMemoryIndex = i;
+			else if (p is string text && int.TryParse(text, out int parsed)) ActiveMemoryIndex = parsed - 1;
+		});
+		_memoryFindNextCommand = new RelayCommand(() => FindMemoryNext(forward: true), () => ActiveMemoryWindow.HasDocument && !string.IsNullOrWhiteSpace(MemoryFindText));
+		_memoryFindPreviousCommand = new RelayCommand(() => FindMemoryNext(forward: false), () => ActiveMemoryWindow.HasDocument && !string.IsNullOrWhiteSpace(MemoryFindText));
 		_disassemblyGoCommand = new AsyncRelayCommand(() => DisassembleFromAddressBoxAsync(), () => CanUseMemoryPanes);
 		_disassemblyFrameCommand = new AsyncRelayCommand(() => ShowDisassemblyForCurrentFrameAsync(), () => CanUseMemoryPanes);
 		_setNextStatementCommand = new AsyncRelayCommand(() => SetNextStatementAtSelectedFrameAsync(), () => CanSetNextStatement);
 		_unwindToFrameCommand = new AsyncRelayCommand(() => UnwindToSelectedFrameAsync(), () => CanUnwindToFrame);
 		_editAndContinueCommand = new AsyncRelayCommand(() => ApplyEditAndContinueAsync(), () => CanEditAndContinue);
+		_reloadAllMethodBodiesCommand = new AsyncRelayCommand(() => ReloadAllMethodBodiesAsync(), () => CanReloadAllMethodBodies);
+		_makeObjectIdCommand = new AsyncRelayCommand(() => MakeObjectIdAsync(SelectedVariable), () => CanMakeObjectId(SelectedVariable));
+		_deleteObjectIdCommand = new AsyncRelayCommand(() => DeleteObjectIdAsync(SelectedVariable), () => CanDeleteObjectId(SelectedVariable));
 		_memoryShowInMemoryCommand = new RelayCommand(p => { if (p is VariableNodeViewModel node) _ = ShowInMemoryAsync(node); }, p => p is VariableNodeViewModel node && CanShowInMemory(node));
 
 		_continueAllCommand = new AsyncRelayCommand(() => ContinueAllAsync(), () => _processes.Any(p => p.CanContinue));
@@ -1638,10 +1875,10 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		LoadPersistedState();
 		_moduleBreakpoints.Changed += OnModuleBreakpointsChanged;
 
-		DebugProgramOptionsCache.OptionsStored += OnProgramOptionsStored;
+		DisassemblerSettingsStore.Changed += OnDisassemblerSettingsChanged;
 		_currentStatus = _service is null
-			? "Debugger service is not available. Ensure the debugger extension is loaded."
-			: "Ready. Set breakpoints and launch a program (or attach to a process).";
+			? Localization.T("Debugger service is not available. Ensure the debugger extension is loaded.")
+			: Localization.T("Ready. Set breakpoints and launch a program (or attach to a process).");
 		_statusIsError = _service is null;
 		_ = ApplyExceptionSettingsAsync();
 	}
@@ -1656,6 +1893,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		_processCollection.Add(entry);
 		OnPropertyChanged(nameof(ProcessCountText));
 		OnPropertyChanged(nameof(HasProcesses));
+		OnPropertyChanged(nameof(IsProcessesEmpty));
 		RaiseProcessCommandStates();
 	}
 
@@ -1684,7 +1922,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 	}
 
-	private DebugProcessSessionViewModel EnsureProcessForNewSession(string filePath, int processId)
+	private DebugProcessSessionViewModel EnsureProcessForNewSession(string filePath, int processId, string? engineId = null)
 	{
 		bool reuseCurrent = _activeProcess is not null && !_allowNewSessions;
 		if (_activeProcess is not null && _allowNewSessions && _activeProcess.LastSession is null &&
@@ -1719,7 +1957,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		else if (_allowNewSessions && _multiProcessExtension is not null)
 		{
-			service = _multiProcessExtension.CreateDebugSession();
+			service = !string.IsNullOrWhiteSpace(engineId)
+				? _multiProcessExtension.CreateDebugSession(engineId!)
+				: _multiProcessExtension.CreateDebugSession();
 		}
 		if (service is null)
 		{
@@ -1727,7 +1967,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			if (_activeProcess is null)
 			{
 				if (_service is null)
-					throw new InvalidOperationException("Debugger service is not available.");
+					throw new InvalidOperationException(Localization.T("Debugger service is not available."));
 				var single = new DebugProcessSessionViewModel(_service, Guid.NewGuid().ToString("N"), filePath, processId);
 				AddProcessEntry(single);
 				AttachServiceEvents(single);
@@ -1759,18 +1999,22 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		_switchingProcess = true;
 		try
 		{
+			if (_activeProcess is not null && !ReferenceEquals(_activeProcess, entry))
+				SaveMemoryStateForProcess(_activeProcess);
 			foreach (var process in _processes)
 				process.IsActive = ReferenceEquals(process, entry);
 			_activeProcess = entry;
 			_service = entry.Service;
 			_advancedService = _service as IAdvancedDapDebuggerService;
 			_extendedService = _service as IDapExtendedDebuggerService;
+			EnsureModulesViewModel();
 			_viewState = entry.ViewState;
 			_pauseReason = entry.PauseReason;
 			_exitCode = entry.ExitCode;
 			_lastSession = entry.LastSession;
 			UpdateProcessInfo(entry.LastSession, entry.IsExited);
 			ClearInspection(clearThreads: true);
+			LoadMemoryStateForProcess(entry);
 			RaiseStateProperties();
 			OnPropertyChanged(nameof(ActiveProcess));
 			OnPropertyChanged(nameof(SelectedProcess));
@@ -1899,7 +2143,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			{
 				entry.ViewState = DebuggerViewState.Paused;
 			}
-			else if (string.Equals(session.State, "Running", StringComparison.OrdinalIgnoreCase))
+			else if (string.Equals(session.State, Localization.T("Running"), StringComparison.OrdinalIgnoreCase))
 			{
 				if (entry.ViewState != DebuggerViewState.Paused)
 					entry.ViewState = DebuggerViewState.Running;
@@ -1976,23 +2220,13 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	{
 		if (string.IsNullOrEmpty(text))
 			return;
-		bool mirror = category switch
-		{
-			DebugOutputCategory.ProgramStdout => _showProgramStdout,
-			DebugOutputCategory.ProgramStderr => _showProgramStderr,
-			DebugOutputCategory.Debugger => _showDebuggerMessages,
-			DebugOutputCategory.Module => _showModuleEvents,
-			DebugOutputCategory.Thread => _showThreadEvents,
-			DebugOutputCategory.Process => _showProcessEvents,
-			DebugOutputCategory.Exception => _showExceptionEvents,
-			_ => true,
-		};
+		bool mirror = IsOutputCategoryVisible(category);
 		if (!mirror)
 			return;
 		try
 		{
 			if (_main.DebuggerLogSessionOutput)
-				_main.Output.Add("[debug] " + text.TrimEnd(), OutputLevel.Info, "Debugger");
+				_main.Output.Add("[debug] " + text.TrimEnd(), OutputLevel.Info, Localization.T("Debugger"));
 		}
 		catch
 		{
@@ -2030,7 +2264,11 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				settings.DebuggerCallStackShowNamespace,
 				settings.DebuggerCallStackShowReturnType,
 				settings.DebuggerCallStackShowTokens,
-				settings.DebuggerCallStackShowIntrinsicKeywords);
+				settings.DebuggerCallStackShowIntrinsicKeywords,
+				settings.DebuggerCallStackShowFunctionOffset,
+				settings.DebuggerUseHexadecimal,
+				settings.DebuggerUseDigitSeparators,
+				settings.DebuggerCallStackLanguage);
 
 			ExceptionSettings.LoadSavedSettings(settings.DebuggerExceptionSettings, settings.DebuggerBreakOnAllExceptions);
 			ExceptionSettings.IgnoreUnhandledExceptions = settings.DebuggerIgnoreUnhandledExceptions;
@@ -2038,7 +2276,6 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			LoadWatchLists(settings);
 			_moduleBreakpoints.LoadSaved(settings.DebuggerModuleBreakpoints);
 			LoadBreakpointsFromSettings(settings.DebuggerBreakpoints);
-			LoadProgramOptionsCache(settings);
 			RebuildVisibleBreakpoints();
 		}
 		finally
@@ -2168,7 +2405,18 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		var (items, breakAll) = ExceptionSettings.ExportSavedSettings();
 		settings.DebuggerExceptionSettings = items;
 		settings.DebuggerBreakOnAllExceptions = breakAll;
+		settings.DebuggerIgnoreUnhandledExceptions = ExceptionSettings.IgnoreUnhandledExceptions;
 		SaveSettingsSafe();
+	}
+
+	private void PersistModuleBreakpoints()
+	{
+		var settings = _main.SettingsService?.Current;
+		if (settings is null)
+			return;
+		settings.DebuggerModuleBreakpoints = _moduleBreakpoints.ExportSaved();
+		SaveSettingsSafe();
+		_ = SyncModuleBreakpointsToAllAsync();
 	}
 
 	private void OnModuleBreakpointsChanged(object? sender, EventArgs e)
@@ -2180,78 +2428,33 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			return;
 		settings.DebuggerModuleBreakpoints = _moduleBreakpoints.ExportSaved();
 		SaveSettingsSafe();
+		_ = SyncModuleBreakpointsToAllAsync();
 	}
 
-	private void LoadProgramOptionsCache(AppSettings settings)
+	private async Task SyncModuleBreakpointsAsync(IDapDebuggerService? service)
 	{
-		var entries = new List<KeyValuePair<string, DebugProgramCachedOptions>>();
-		foreach (var saved in settings.DebuggerProgramOptions ?? new List<SavedDebugProgramOptions>())
+		if (_disposed || service is not IDapModuleBreakpointService moduleService)
+			return;
+		try
 		{
-			if (saved is null || string.IsNullOrWhiteSpace(saved.ProgramPath))
-				continue;
-			Dictionary<string, string>? env = null;
-			if (!string.IsNullOrWhiteSpace(saved.EnvironmentVariables))
-			{
-				var parsed = EnvironmentStringParser.Parse(saved.EnvironmentVariables);
-				if (parsed.Success && parsed.Variables.Count > 0)
-				{
-					env = new Dictionary<string, string>(StringComparer.Ordinal);
-					foreach (var pair in parsed.Variables)
-						env[pair.Key] = pair.Value;
-				}
-			}
-			entries.Add(new KeyValuePair<string, DebugProgramCachedOptions>(
-				saved.ProgramPath,
-				new DebugProgramCachedOptions(
-					saved.Arguments,
-					saved.WorkingDirectory,
-					env,
-					Enum.IsDefined(typeof(DapBreakAtKind), saved.BreakAt) ? (DapBreakAtKind)saved.BreakAt : DapBreakAtKind.DontBreak,
-					saved.RuntimeVersion,
-					saved.EngineId ?? DebugProgramEngines.DotNet,
-					saved.UseHost,
-					saved.HostPath,
-					saved.HostArguments,
-					saved.ConnectionTimeoutSeconds)));
+			await moduleService.SetModuleBreakpointsAsync(_moduleBreakpoints.GetSpecs(), _lifetimeCts.Token).ConfigureAwait(true);
 		}
-		if (entries.Count > 0)
-			DebugProgramOptionsCache.Load(entries);
+		catch (OperationCanceledException)
+		{
+		}
+		catch (Exception ex)
+		{
+			AppendDebugLine($"Module breakpoint sync failed: {ex.Message}");
+		}
 	}
 
-	private void OnProgramOptionsStored(string programPath, DebugProgramCachedOptions options)
+	private async Task SyncModuleBreakpointsToAllAsync()
 	{
-		if (_suppressPersist || _loadingPersistedState)
-			return;
-		var settings = _main.SettingsService?.Current;
-		if (settings is null)
-			return;
-		string envText = "";
-		if (options.EnvironmentVariables is { Count: > 0 })
-		{
-			var parsed = new EnvironmentVariablesViewModel();
-			parsed.Load(options.EnvironmentVariables);
-			envText = parsed.EnvironmentString;
-		}
-		var list = settings.DebuggerProgramOptions ?? new List<SavedDebugProgramOptions>();
-		list.RemoveAll(o => string.Equals(NormalizePath(o.ProgramPath), NormalizePath(programPath), StringComparison.Ordinal));
-		list.Add(new SavedDebugProgramOptions
-		{
-			ProgramPath = programPath,
-			Arguments = options.Arguments,
-			WorkingDirectory = options.WorkingDirectory,
-			EnvironmentVariables = envText,
-			BreakAt = (int)options.BreakAt,
-			RuntimeVersion = options.RuntimeVersion,
-			EngineId = options.EngineId,
-			UseHost = options.UseHost,
-			HostPath = options.HostPath,
-			HostArguments = options.HostArguments,
-			ConnectionTimeoutSeconds = options.ConnectionTimeoutSeconds,
-		});
-		if (list.Count > 200)
-			list = list.Skip(list.Count - 200).ToList();
-		settings.DebuggerProgramOptions = list;
-		SaveSettingsSafe();
+		var services = _processes.Select(p => p.Service).ToList();
+		if (_service is not null)
+			services.Add(_service);
+		foreach (var service in services.Distinct())
+			await SyncModuleBreakpointsAsync(service).ConfigureAwait(true);
 	}
 
 	private static string NormalizePath(string? path)
@@ -2276,11 +2479,13 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	public IAdvancedDapDebuggerService? AdvancedDebugging => _advancedService;
 	public IDapModuleDebuggerService? ModuleDebugging => _service as IDapModuleDebuggerService;
 	public bool IsServiceAvailable => _service is not null;
-	public string ServiceStatusText => _service is null ? "Debugger extension unavailable" : "DAP debugger ready";
+	public string ServiceStatusText => _service is null ? Localization.T("Debugger extension unavailable") : Localization.T("Debugger ready");
 	public DebuggerWindowOptions Options => _options;
 	public DebuggerSettingsOptions Settings => _debuggerSettings;
 	public bool IsSettingsBehaviorActive => _applySettingsBehavior;
-	public DebugProgramOptionsCache DebugProgramOptionsCache { get; } = new();
+	public bool SyntaxHighlight => _debuggerSettings.SyntaxHighlight;
+	public bool HideDeprecatedError => _debuggerSettings.HideDeprecatedError;
+	public DebugProgramOptionsCache DebugProgramOptionsCache => _main.DebuggerProgramOptionsCache;
 	public ExceptionSettingsViewModel ExceptionSettings { get; }
 	public EnvironmentVariablesViewModel LaunchEnvironment { get; }
 	public ObservableCollection<string> RecentPrograms { get; } = new();
@@ -2288,7 +2493,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	public ObservableCollection<DebugProcessSessionViewModel> Processes => _processCollection;
 	public bool HasProcesses => _processCollection.Count > 0;
 	public bool IsProcessesEmpty => _processCollection.Count == 0;
-	public string ProcessCountText => _processCollection.Count == 1 ? "1 process" : $"{_processCollection.Count} processes";
+	public string ProcessCountText => _processCollection.Count == 1 ? Localization.T("1 process") : string.Format(CultureInfo.CurrentCulture, Localization.T("{0} processes"), _processCollection.Count);
 	public event EventHandler<string>? CopyTextRequested;
 	public event EventHandler? BreakpointsChanged;
 	public event EventHandler? FocusRequested;
@@ -2303,28 +2508,56 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	public ICommand RefreshAutosCommand => _refreshAutosCommand;
 	public ICommand RefreshStaticFieldsCommand => _refreshStaticFieldsCommand;
 	public ICommand RefreshCommand => new AsyncRelayCommand(() => RefreshInspectionAsync());
-	public IReadOnlyList<string> EvaluatorLanguages => _service is null ? Array.Empty<string>() : new[] { "C#" };
-	public bool ShowLanguageMenu => EvaluatorLanguages.Count > 0;
+	public IReadOnlyList<string> EvaluatorLanguages { get; } = new[] { "C#", "Visual Basic" };
+	public bool ShowLanguageMenu => true;
 	public string SelectedEvaluatorLanguage
 	{
 		get => _selectedEvaluatorLanguage;
-		set => SetProperty(ref _selectedEvaluatorLanguage, string.IsNullOrWhiteSpace(value) ? "C#" : value!);
+		set
+		{
+			string normalized = string.Equals(value, "Visual Basic", StringComparison.OrdinalIgnoreCase) || string.Equals(value, "VB", StringComparison.OrdinalIgnoreCase)
+				? "Visual Basic"
+				: "C#";
+			bool languageChanged = SetProperty(ref _selectedEvaluatorLanguage, normalized);
+			var settings = _main.SettingsService?.Current;
+			string runtime = string.IsNullOrWhiteSpace(settings?.DebuggerRuntimeSelection)
+				? (string.IsNullOrWhiteSpace(_debuggerSettings.RuntimeLanguage) ? ".NET" : _debuggerSettings.RuntimeLanguage)
+				: settings!.DebuggerRuntimeSelection;
+			_debuggerSettings = _debuggerSettings with { EvaluatorLanguage = normalized, RuntimeLanguage = runtime };
+			if (settings is not null)
+			{
+				settings.DebuggerRuntimeLanguages[runtime] = normalized;
+				if (string.Equals(runtime, ".NET", StringComparison.Ordinal) ||
+					string.Equals(runtime, settings.DebuggerRuntimeSelection, StringComparison.Ordinal) ||
+					string.IsNullOrWhiteSpace(settings.DebuggerRuntimeSelection))
+					settings.DebuggerEvaluatorLanguage = normalized;
+				SaveSettingsSafe();
+			}
+			if (languageChanged)
+			{
+				OnPropertyChanged(nameof(EvaluatorLanguageIsCSharp));
+				OnPropertyChanged(nameof(EvaluatorLanguageIsVisualBasic));
+			}
+		}
 	}
+	public bool EvaluatorLanguageIsCSharp => string.Equals(_selectedEvaluatorLanguage, "C#", StringComparison.OrdinalIgnoreCase);
+	public bool EvaluatorLanguageIsVisualBasic => string.Equals(_selectedEvaluatorLanguage, "Visual Basic", StringComparison.OrdinalIgnoreCase);
 	public bool CanFreezeThreads => _advancedService?.AdapterCapabilities.SupportsFreezeThread == true;
 	public bool CanThawThreads => _advancedService?.AdapterCapabilities.SupportsThawThread == true;
-	public bool CanShowInMemoryCore => _advancedService?.AdapterCapabilities.SupportsReadMemoryRequest == true && _service is IDapExtendedDebuggerService;
-	public bool CanShowInMemorySelected => CanShowInMemory(_selectedVariable) && (CanShowInMemoryCore || _extendedService is not null);
-	public string ShowInMemoryNote => CanShowInMemoryCore
-		? "Show in Memory reads process memory using DAP readMemory (adapter advertises supportsReadMemoryRequest)."
-		: _extendedService is not null
-			? "Show in Memory reads process memory through the ClrMD fallback (adapter does not advertise supportsReadMemoryRequest)."
-			: "Show in Memory is unavailable: the debugger service does not expose memory reads.";
+	public bool CanShowInMemoryCore => _service is IDapExtendedDebuggerService &&
+		(_advancedService?.AdapterCapabilities.SupportsReadMemoryRequest == true || _extendedService is not null);
+	public bool CanShowInMemorySelected => CanShowInMemory(_selectedVariable) && CanShowInMemoryCore;
+	public string ShowInMemoryNote => _service is not IDapExtendedDebuggerService
+		? Localization.T("Show in Memory is unavailable: the debugger service does not expose memory reads.")
+		: _advancedService?.AdapterCapabilities.SupportsReadMemoryRequest == true
+			? Localization.T("Show in Memory reads process memory using DAP readMemory (adapter advertises supportsReadMemoryRequest).")
+			: Localization.T("Show in Memory reads process memory through the ClrMD/process-memory fallback (adapter does not advertise supportsReadMemoryRequest).");
 	public DebugMemoryReadResult? LastMemoryRead => _lastMemoryRead;
 	public string LastMemoryText => _lastMemoryText;
 	public bool CanEditWatchResult => _advancedService?.AdapterCapabilities.SupportsSetExpression == true;
 	public string EditWatchResultNote => CanEditWatchResult
-		? "Edit watch result via DAP setExpression (adapter advertises supportsSetExpression)."
-		: "Editing a watch result is unavailable: the adapter does not advertise DAP supportsSetExpression.";
+		? Localization.T("Edit watch result via DAP setExpression (adapter advertises supportsSetExpression).")
+		: Localization.T("Editing a watch result is unavailable: the adapter does not advertise DAP supportsSetExpression.");
 
 	public ICommand ContinueCommand => _continueCommand;
 	public ICommand PauseCommand => _pauseCommand;
@@ -2353,6 +2586,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	public ICommand SetNextStatementCommand => _setNextStatementCommand;
 	public ICommand UnwindToFrameCommand => _unwindToFrameCommand;
 	public ICommand EditAndContinueCommand => _editAndContinueCommand;
+	public ICommand ReloadAllMethodBodiesCommand => _reloadAllMethodBodiesCommand;
+	public ICommand MakeObjectIdCommand => _makeObjectIdCommand;
+	public ICommand DeleteObjectIdCommand => _deleteObjectIdCommand;
 
 	// ---------------------------------------------------------------------
 	// Extended debugger panes: process memory, native disassembly, engine ops
@@ -2363,15 +2599,17 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	public bool SupportsSetNextStatement => _advancedService?.AdapterCapabilities.SupportsGotoTargetsRequest == true;
 	public bool SupportsUnwindToFrame => _advancedService?.AdapterCapabilities.SupportsUnwindToFrame == true;
 	public bool SupportsEditAndContinue => _advancedService?.AdapterCapabilities.SupportsEditAndContinue == true;
+	public bool SupportsReloadAllMethodBodies => _advancedService?.AdapterCapabilities.SupportsReloadAllMethodBodies == true && _service is IDapReloadAllMethodBodiesService;
+	public bool CanReloadAllMethodBodies => SupportsReloadAllMethodBodies && _viewState is DebuggerViewState.Paused or DebuggerViewState.Running;
 	public string SetNextStatementSupportText => SupportsSetNextStatement
-		? "Set Next Statement uses DAP gotoTargets + goto (adapter advertises supportsGotoTargetsRequest)."
-		: "Set Next Statement is not supported by the current debug adapter: DAP supportsGotoTargetsRequest is false; netcoredbg returns E_NOTIMPL (0x80004001) for gotoTargets/goto. No temporary-breakpoint simulation is used.";
+		? Localization.T("Set Next Statement uses DAP gotoTargets + goto (adapter advertises supportsGotoTargetsRequest).")
+		: Localization.T("Set Next Statement is not supported by the current debug engine (it does not advertise DAP gotoTargets/goto and has no native set-IP implementation). No temporary-breakpoint simulation is used.");
 	public string UnwindToFrameSupportText => SupportsUnwindToFrame
-		? "Unwind to Frame uses the adapter's unwindToFrame operation."
-		: "Unwind to Frame is not supported by the netcoredbg adapter (DAP has no unwind-to-frame request).";
+		? Localization.T("Unwind to Frame uses the adapter's unwindToFrame operation.")
+		: Localization.T("Unwind to Frame is not supported by the current debug engine (DAP has no unwind-to-frame request and the engine does not expose a native unwind).");
 	public string EditAndContinueSupportText => SupportsEditAndContinue
-		? "Edit and Continue generates a real Roslyn metadata/IL/PDB delta and sends it through the patched netcoredbg applyDeltas request (ICorDebugModule2::ApplyChanges)."
-		: "Edit and Continue is not supported by the current debug adapter (it does not advertise supportsEditAndContinue / applyDeltas).";
+		? Localization.T("Edit and Continue generates a real Roslyn metadata/IL/PDB delta and applies it through the active engine's edit-and-continue implementation.")
+		: Localization.T("Edit and Continue is not supported by the current debug engine (it does not advertise supportsEditAndContinue / applyDeltas and has no native EnC implementation).");
 
 	public bool ShowMemoryPane
 	{
@@ -2399,59 +2637,243 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 
 	public bool ShowAnyExtendedPane => ShowMemoryPane || ShowDisassemblyPane;
 
+	public ObservableCollection<MemoryBufferViewModel> MemoryWindows => _memoryWindows;
+	public MemoryBufferViewModel ActiveMemoryWindow => _memoryWindows[Math.Clamp(_activeMemoryIndex, 0, _memoryWindows.Count - 1)];
+	public string ActiveMemoryTitle => ActiveMemoryWindow.Title;
+
+	public int ActiveMemoryIndex
+	{
+		get => _activeMemoryIndex;
+		set
+		{
+			int clamped = Math.Clamp(value, 0, Math.Max(0, _memoryWindows.Count - 1));
+			if (!SetProperty(ref _activeMemoryIndex, clamped))
+				return;
+			for (int i = 0; i < _memoryWindows.Count; i++)
+				_memoryWindows[i].IsActive = i == clamped;
+			_activeProcess?.MemoryState.ActiveIndex = clamped;
+			RaiseActiveMemoryPropertiesChanged();
+		}
+	}
+
+	private void RaiseActiveMemoryPropertiesChanged()
+	{
+		OnPropertyChanged(nameof(ActiveMemoryWindow));
+		OnPropertyChanged(nameof(ActiveMemoryTitle));
+		OnPropertyChanged(nameof(MemoryAddressText));
+		OnPropertyChanged(nameof(MemoryReadCountText));
+		OnPropertyChanged(nameof(MemoryDocument));
+		OnPropertyChanged(nameof(HasMemoryDocument));
+		OnPropertyChanged(nameof(IsMemoryEmpty));
+		OnPropertyChanged(nameof(MemoryStatusText));
+		OnPropertyChanged(nameof(MemoryErrorText));
+		OnPropertyChanged(nameof(HasMemoryError));
+		OnPropertyChanged(nameof(MemorySourceText));
+		OnPropertyChanged(nameof(MemoryIsLocalOnly));
+	}
+
 	public string MemoryAddressText
 	{
-		get => _memoryAddressText;
-		set => SetProperty(ref _memoryAddressText, value ?? "");
+		get => ActiveMemoryWindow.AddressText;
+		set
+		{
+			if (!string.Equals(ActiveMemoryWindow.AddressText, value ?? "", StringComparison.Ordinal))
+			{
+				ActiveMemoryWindow.AddressText = value ?? "";
+				OnPropertyChanged();
+			}
+		}
 	}
 
 	public string MemoryReadCountText
 	{
-		get => _memoryReadCountText;
-		set => SetProperty(ref _memoryReadCountText, value ?? "");
+		get => ActiveMemoryWindow.ReadCountText;
+		set
+		{
+			if (!string.Equals(ActiveMemoryWindow.ReadCountText, value ?? "", StringComparison.Ordinal))
+			{
+				ActiveMemoryWindow.ReadCountText = value ?? "";
+				OnPropertyChanged();
+			}
+		}
 	}
 
 	public HexDocument? MemoryDocument
 	{
-		get => _memoryDocument;
+		get => ActiveMemoryWindow.Document;
 		private set
 		{
-			var old = _memoryDocument;
-			if (!SetProperty(ref _memoryDocument, value))
-				return;
-			old?.Dispose();
-			OnPropertyChanged(nameof(HasMemoryDocument));
-			OnPropertyChanged(nameof(IsMemoryEmpty));
+			SetMemoryDocument(ActiveMemoryWindow, value);
 		}
 	}
 
-	public bool HasMemoryDocument => _memoryDocument is not null && _memoryDocument.ByteCount > 0;
-	public bool IsMemoryEmpty => !HasMemoryDocument;
+	private void SetMemoryDocument(MemoryBufferViewModel buffer, HexDocument? document)
+	{
+		var old = buffer.Document;
+		if (ReferenceEquals(old, document))
+			return;
+		if (old is not null && buffer.Tag is EventHandler<HexDocumentEditedEventArgs> oldHandler)
+			old.Edited -= oldHandler;
+		buffer.Document = document;
+		buffer.Tag = null;
+		if (document is not null)
+		{
+			document.IsReadOnly = false;
+			EventHandler<HexDocumentEditedEventArgs> handler = (_, args) =>
+			{
+				if (ReferenceEquals(buffer.Document, document))
+					_ = OnMemoryBufferEditedAsync(buffer, args);
+			};
+			document.Edited += handler;
+			buffer.Tag = handler;
+		}
+		OnPropertyChanged(nameof(MemoryDocument));
+		OnPropertyChanged(nameof(HasMemoryDocument));
+		OnPropertyChanged(nameof(IsMemoryEmpty));
+		OnPropertyChanged(nameof(MemoryIsLocalOnly));
+	}
+
+	private void OnMemoryBufferEdited(MemoryBufferViewModel buffer, HexDocumentEditedEventArgs args)
+	{
+	}
+
+	private async Task OnMemoryBufferEditedAsync(MemoryBufferViewModel buffer, HexDocumentEditedEventArgs args)
+	{
+		if (_disposed || buffer.Document is null)
+			return;
+		if (buffer.BaseAddress == 0 || args.PreviousData.Length != args.NewData.Length || args.NewData.Length == 0)
+		{
+			buffer.IsLocalOnly = true;
+			buffer.StatusText = args.PreviousData.Length == args.NewData.Length
+				? Localization.T("Edited local buffer only (no live base address).")
+				: Localization.T("Edited local buffer (length changed; live write not possible).");
+			if (ReferenceEquals(buffer, ActiveMemoryWindow))
+			{
+				OnPropertyChanged(nameof(MemoryStatusText));
+				OnPropertyChanged(nameof(MemoryIsLocalOnly));
+			}
+			return;
+		}
+		var writer = _service as IDapMemoryWriteService;
+		if (writer is null)
+		{
+			buffer.IsLocalOnly = true;
+			buffer.StatusText = Localization.T("Edited local memory buffer; the active debug engine has no memory write support.");
+			return;
+		}
+		ulong writeAddress = buffer.BaseAddress + (ulong)args.Offset;
+		try
+		{
+			var result = await writer.WriteMemoryAsync(writeAddress, args.NewData, _lifetimeCts.Token).ConfigureAwait(true);
+			if (_disposed)
+				return;
+			if (result.Success)
+			{
+				buffer.IsLocalOnly = false;
+				buffer.StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Wrote {0} byte(s) at 0x{1:X} to the debuggee ({2})."), result.Count, writeAddress, result.Source);
+			}
+			else
+			{
+				buffer.IsLocalOnly = true;
+				buffer.StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Edited local buffer; live memory write failed: {0}"), result.Error);
+			}
+		}
+		catch (OperationCanceledException)
+		{
+		}
+		catch (Exception ex)
+		{
+			if (!_disposed)
+			{
+				buffer.IsLocalOnly = true;
+				buffer.StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Edited local buffer; live memory write failed: {0}"), ex.Message);
+			}
+		}
+		if (ReferenceEquals(buffer, ActiveMemoryWindow))
+		{
+			OnPropertyChanged(nameof(MemoryStatusText));
+			OnPropertyChanged(nameof(MemoryIsLocalOnly));
+		}
+	}
+
+	public bool HasMemoryDocument => ActiveMemoryWindow.HasDocument;
+	public bool IsMemoryEmpty => !ActiveMemoryWindow.HasDocument;
+	public bool MemoryIsLocalOnly => ActiveMemoryWindow.IsLocalOnly;
 
 	public string MemoryStatusText
 	{
-		get => _memoryStatusText;
-		private set => SetProperty(ref _memoryStatusText, value ?? "");
+		get => ActiveMemoryWindow.StatusText;
+		private set
+		{
+			if (!string.Equals(ActiveMemoryWindow.StatusText, value ?? "", StringComparison.Ordinal))
+			{
+				ActiveMemoryWindow.StatusText = value ?? "";
+				OnPropertyChanged();
+			}
+		}
 	}
 
 	public string MemoryErrorText
 	{
-		get => _memoryErrorText;
+		get => ActiveMemoryWindow.ErrorText;
 		private set
 		{
-			if (!SetProperty(ref _memoryErrorText, value ?? ""))
-				return;
-			OnPropertyChanged(nameof(HasMemoryError));
+			if (!string.Equals(ActiveMemoryWindow.ErrorText, value ?? "", StringComparison.Ordinal))
+			{
+				ActiveMemoryWindow.ErrorText = value ?? "";
+				OnPropertyChanged();
+				OnPropertyChanged(nameof(HasMemoryError));
+			}
 		}
 	}
 
-	public bool HasMemoryError => !string.IsNullOrEmpty(_memoryErrorText);
+	public bool HasMemoryError => ActiveMemoryWindow.HasError;
 
 	public string MemorySourceText
 	{
-		get => _memorySourceText;
-		private set => SetProperty(ref _memorySourceText, value ?? "");
+		get => ActiveMemoryWindow.SourceText;
+		private set
+		{
+			if (!string.Equals(ActiveMemoryWindow.SourceText, value ?? "", StringComparison.Ordinal))
+			{
+				ActiveMemoryWindow.SourceText = value ?? "";
+				OnPropertyChanged();
+			}
+		}
 	}
+
+	public event EventHandler<long>? MemorySearchMatchRequested;
+	public int MemorySearchMatchLength { get; private set; }
+
+	public string MemoryFindText
+	{
+		get => _memoryFindText;
+		set
+		{
+			if (SetProperty(ref _memoryFindText, value ?? ""))
+			{
+				_memoryFindNextCommand.RaiseCanExecuteChanged();
+				_memoryFindPreviousCommand.RaiseCanExecuteChanged();
+			}
+		}
+	}
+
+	public string MemorySearchStatus
+	{
+		get => _memorySearchStatus;
+		private set => SetProperty(ref _memorySearchStatus, value ?? "");
+	}
+
+	public int MemoryBytesPerRow => _main.SettingsService?.Current.DebuggerMemoryBytesPerRow ?? _main.DebuggerMemoryBytesPerRow;
+	public bool MemoryShowAscii => _main.SettingsService?.Current.DebuggerMemoryShowAscii ?? _main.DebuggerMemoryShowAscii;
+	public bool MemoryLowerCaseHex => _main.SettingsService?.Current.DebuggerMemoryLowerCaseHex ?? _main.DebuggerMemoryLowerCaseHex;
+	public string MemoryFontFamily => _main.SettingsService?.Current.DebuggerMemoryFontFamily ?? _main.DebuggerMemoryFontFamily;
+	public double MemoryFontSize => _main.SettingsService?.Current.DebuggerMemoryFontSize ?? _main.DebuggerMemoryFontSize;
+	public int MemoryGroupSize => _main.SettingsService?.Current.DebuggerMemoryGroupSize ?? _main.DebuggerMemoryGroupSize;
+
+	public ICommand MemorySelectWindowCommand => _memorySelectWindowCommand;
+	public ICommand MemoryFindNextCommand => _memoryFindNextCommand;
+	public ICommand MemoryFindPreviousCommand => _memoryFindPreviousCommand;
 
 	public ObservableCollection<MemoryModuleItemViewModel> MemoryModules { get; } = new();
 
@@ -2510,24 +2932,137 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 	}
 	public string DisassemblyManagedILNote => DisassemblyIsManagedIL
-		? "IL (managed) — managed IL disassembly, not native machine code."
+		? Localization.T("IL (managed) — managed IL disassembly, not native machine code.")
 		: "";
 	public ObservableCollection<DisassemblyLineViewModel> DisassemblyLines { get; } = new();
+	public bool DisassemblyShowAddressColumn => _disassemblyShowAddressColumn;
+	public bool DisassemblyShowBytesColumn => _disassemblyShowBytesColumn;
 	public bool IsDisassemblyEmpty => DisassemblyLines.Count == 0;
 	public bool HasDisassemblyLines => DisassemblyLines.Count > 0;
-	public string DisassemblyCountText => DisassemblyLines.Count == 1 ? "1 line" : $"{DisassemblyLines.Count} lines";
+	public string DisassemblyCountText => DisassemblyLines.Count == 1 ? Localization.T("1 line") : string.Format(CultureInfo.CurrentCulture, Localization.T("{0} lines"), DisassemblyLines.Count);
 
 	public bool CanShowInMemory(VariableNodeViewModel? node) =>
 		node is { IsScope: false, IsPlaceholder: false } &&
 		TryParseAddress(node.MemoryReference, out ulong address) && address != 0;
 
+	public bool CanMakeObjectIdForSelected => CanMakeObjectId(_selectedVariable);
+	public bool CanDeleteObjectIdForSelected => CanDeleteObjectId(_selectedVariable);
+	public int ObjectIdCount => _objectIds.Count;
+	public bool HasObjectIds => _objectIds.Count > 0;
+
+	public bool CanMakeObjectId(VariableNodeViewModel? node) =>
+		node is { IsScope: false, IsPlaceholder: false } &&
+		node.ObjectId is null &&
+		_viewState == DebuggerViewState.Paused && _selectedFrame is not null &&
+		(node.VariablesReference > 0 || !IsPrimitiveObjectIdType(node.Type));
+
+	public bool CanDeleteObjectId(VariableNodeViewModel? node) =>
+		node is { IsScope: false, IsPlaceholder: false } &&
+		node.ObjectId is { } id && _objectIds.ContainsKey(id);
+
+	private static bool IsPrimitiveObjectIdType(string? type)
+	{
+		if (string.IsNullOrWhiteSpace(type))
+			return true;
+		string t = type!.Trim();
+		if (t.StartsWith("System.", StringComparison.Ordinal))
+			t = t["System.".Length..];
+		return t is "bool" or "Boolean" or "byte" or "Byte" or "sbyte" or "SByte" or "char" or "Char" or
+			"short" or "Int16" or "ushort" or "UInt16" or "int" or "Int32" or "uint" or "UInt32" or
+			"long" or "Int64" or "ulong" or "UInt64" or "float" or "Single" or "double" or "Double" or
+			"decimal" or "Decimal" or "IntPtr" or "UIntPtr" or "nint" or "nuint" or "void" or "Void";
+	}
+
+	/// <summary>Creates a baseline-style object ID ($1, $2, ...) for a variable value.</summary>
+	public Task<bool> MakeObjectIdAsync(VariableNodeViewModel? node)
+	{
+		if (_disposed || !CanMakeObjectId(node) || _selectedFrame is not { } frame)
+			return Task.FromResult(false);
+		uint id = _nextObjectId++;
+		string path = string.IsNullOrWhiteSpace(node!.ExpressionPath) ? node.Name : node.ExpressionPath;
+		_objectIds[id] = new DebugObjectIdEntry
+		{
+			Id = id,
+			Expression = path,
+			Path = path,
+			Type = node.Type,
+			Value = node.Value,
+			MemoryReference = node.MemoryReference,
+			VariablesReference = node.VariablesReference,
+			FrameId = frame.Id,
+			Service = _service,
+		};
+		foreach (var candidate in FlattenVariables(RootVariables))
+		{
+			if (string.Equals(candidate.ExpressionPath, path, StringComparison.Ordinal) &&
+				string.Equals(candidate.Type, node.Type, StringComparison.Ordinal) &&
+				!ReferenceEquals(candidate, node))
+				candidate.SetObjectId(id);
+		}
+		node.SetObjectId(id);
+		OnPropertyChanged(nameof(ObjectIdCount));
+		OnPropertyChanged(nameof(HasObjectIds));
+		OnPropertyChanged(nameof(CanMakeObjectIdForSelected));
+		OnPropertyChanged(nameof(CanDeleteObjectIdForSelected));
+		_makeObjectIdCommand?.RaiseCanExecuteChanged();
+		_deleteObjectIdCommand?.RaiseCanExecuteChanged();
+		SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Created object ID ${0} for {1}."), id, node.Name));
+		AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Created object ID ${0} for {1}."), id, node.Name));
+		return Task.FromResult(true);
+	}
+
+	public Task<bool> DeleteObjectIdAsync(VariableNodeViewModel? node)
+	{
+		if (_disposed || !CanDeleteObjectId(node))
+			return Task.FromResult(false);
+		uint id = node!.ObjectId!.Value;
+		_objectIds.Remove(id);
+		foreach (var candidate in FlattenVariables(RootVariables))
+		{
+			if (candidate.ObjectId == id)
+				candidate.SetObjectId(null);
+		}
+		node.SetObjectId(null);
+		OnPropertyChanged(nameof(ObjectIdCount));
+		OnPropertyChanged(nameof(HasObjectIds));
+		OnPropertyChanged(nameof(CanMakeObjectIdForSelected));
+		OnPropertyChanged(nameof(CanDeleteObjectIdForSelected));
+		_makeObjectIdCommand?.RaiseCanExecuteChanged();
+		_deleteObjectIdCommand?.RaiseCanExecuteChanged();
+		SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Deleted object ID ${0}."), id));
+		AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Deleted object ID ${0}."), id));
+		return Task.FromResult(true);
+	}
+
+	private void ApplyObjectIdToNode(VariableNodeViewModel node)
+	{
+		if (_objectIds.Count == 0 || _selectedFrame is not { } frame)
+			return;
+		foreach (var entry in _objectIds.Values)
+		{
+			if (entry.FrameId != frame.Id)
+				continue;
+			if (string.Equals(entry.Path, node.ExpressionPath, StringComparison.Ordinal) &&
+				string.Equals(entry.Type, node.Type, StringComparison.Ordinal))
+			{
+				entry.Value = node.Value;
+				entry.Type = node.Type;
+				node.SetObjectId(entry.Id);
+				return;
+			}
+		}
+	}
+
 	public bool CanShowSelectedVariableInMemory => CanShowInMemory(_selectedVariable);
 
-	public bool CanSetNextStatement => _extendedService is not null && _viewState == DebuggerViewState.Paused &&
+	public bool CanSetNextStatement => SupportsSetNextStatement && _extendedService is not null && _viewState == DebuggerViewState.Paused &&
 		_selectedFrame is not null && _selectedThread is not null && !string.IsNullOrWhiteSpace(_selectedFrame.SourcePath) && _selectedFrame.Line > 0;
-	public bool CanUnwindToFrame => _extendedService is not null && _viewState == DebuggerViewState.Paused &&
+	public bool CanUnwindToFrame => SupportsUnwindToFrame && _extendedService is not null && _viewState == DebuggerViewState.Paused &&
 		_selectedFrame is not null && _selectedThread is not null;
-	public bool CanEditAndContinue => _extendedService is not null && _viewState is DebuggerViewState.Paused or DebuggerViewState.Running;
+	public bool CanEditAndContinue => SupportsEditAndContinue && _extendedService is not null && _viewState is DebuggerViewState.Paused or DebuggerViewState.Running;
+	public string ReloadAllMethodBodiesSupportText => SupportsReloadAllMethodBodies
+		? Localization.T("Reload All Method Bodies reloads all method bodies for the active module (or all loaded modules).")
+		: Localization.T("Reload All Method Bodies is not supported by the current debug engine/session.");
 
 	public static bool TryParseAddress(string? text, out ulong address)
 	{
@@ -2556,7 +3091,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	{
 		string message = string.IsNullOrWhiteSpace(error) ? fallback : error!;
 		if (!string.IsNullOrWhiteSpace(adapterError) && !message.Contains(adapterError!, StringComparison.Ordinal))
-			message += $" (adapter error: {adapterError})";
+			message += string.Format(CultureInfo.CurrentCulture, Localization.T(" (adapter error: {0})"), adapterError);
 		return message;
 	}
 
@@ -2588,12 +3123,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	{
 		if (!TryParseAddress(MemoryAddressText, out ulong address))
 		{
-			SetMemoryError("Enter a valid hexadecimal memory address (for example 0x7f... or 7ff...).");
+			SetMemoryError(Localization.T("Enter a valid hexadecimal memory address (for example 0x7f... or 7ff...)."));
 			return false;
 		}
 		if (!TryParseByteCount(MemoryReadCountText, out int count))
 		{
-			SetMemoryError("Enter a positive byte count (decimal, or 0x-prefixed hex).");
+			SetMemoryError(Localization.T("Enter a positive byte count (decimal, or 0x-prefixed hex)."));
 			return false;
 		}
 		return await ReadMemoryAsync(address, count).ConfigureAwait(true);
@@ -2606,18 +3141,18 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		var service = _extendedService;
 		if (service is null)
 		{
-			string err = "Memory reading is unavailable: the debugger service does not implement IDapExtendedDebuggerService.";
+			string err = Localization.T("Memory reading is unavailable: the debugger service does not implement IDapExtendedDebuggerService.");
 			SetMemoryError(err);
 			return false;
 		}
 		if (address == 0)
 		{
-			SetMemoryError("Address 0x0 is not readable.");
+			SetMemoryError(Localization.T("Address 0x0 is not readable."));
 			return false;
 		}
 		count = Math.Clamp(count, 1, 1024 * 1024);
 		MemoryAddressText = "0x" + address.ToString("X", CultureInfo.InvariantCulture);
-		MemoryStatusText = $"Reading {count} byte(s) at 0x{address:X}…";
+		MemoryStatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Reading {0} byte(s) at 0x{1:X}…"), count, address);
 		try
 		{
 			var result = await service.ReadMemoryAsync(address, count, _lifetimeCts.Token).ConfigureAwait(true);
@@ -2626,21 +3161,24 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			if (!result.Success)
 			{
 				string err = FormatExtendedError(
-					$"Reading memory at 0x{address:X} failed.",
+					string.Format(CultureInfo.CurrentCulture, Localization.T("Reading memory at 0x{0:X} failed."), address),
 					result.Error,
 					result.AdapterError);
 				SetMemoryError(err);
 				return false;
 			}
 			MemoryErrorText = "";
-			string source = result.Source ?? "Process memory";
+			string source = result.Source ?? Localization.T("Process memory");
 			if (!string.IsNullOrWhiteSpace(result.AdapterError))
-				MemorySourceText = $"{source} (fallback; DAP readMemory error: {result.AdapterError})";
+				MemorySourceText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} (fallback; DAP readMemory error: {1})"), source, result.AdapterError);
 			else
 				MemorySourceText = source;
-			MemoryDocument = HexDocument.FromBytes(result.Bytes, $"Memory 0x{address:X}");
-			MemoryStatusText = $"Read {result.Count} byte(s) at 0x{address:X} from {source}.";
-			SetStatus($"Memory: read {result.Count} byte(s) at 0x{address:X} via {source}.");
+			var buffer = ActiveMemoryWindow;
+			buffer.BaseAddress = address;
+			buffer.IsLocalOnly = false;
+			SetMemoryDocument(buffer, HexDocument.FromBytes(result.Bytes, string.Format(CultureInfo.CurrentCulture, Localization.T("Memory 0x{0:X}"), address)));
+			MemoryStatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Read {0} byte(s) at 0x{1:X} from {2}."), result.Count, address, source);
+			SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Memory: read {0} byte(s) at 0x{1:X} via {2}."), result.Count, address, source));
 			AppendDebugLine($"Read {result.Count} byte(s) at 0x{address:X} via {source}" +
 				(string.IsNullOrWhiteSpace(result.AdapterError) ? "" : $" (DAP readMemory error: {result.AdapterError})"));
 			return true;
@@ -2652,7 +3190,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		catch (Exception ex)
 		{
 			if (!_disposed)
-				SetMemoryError($"Reading memory at 0x{address:X} failed: {ex.Message}");
+				SetMemoryError(string.Format(CultureInfo.CurrentCulture, Localization.T("Reading memory at 0x{0:X} failed: {1}"), address, ex.Message));
 			return false;
 		}
 	}
@@ -2664,7 +3202,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		var service = _extendedService;
 		if (service is null)
 		{
-			string err = "Module ranges are unavailable: the debugger service does not implement IDapExtendedDebuggerService.";
+			string err = Localization.T("Module ranges are unavailable: the debugger service does not implement IDapExtendedDebuggerService.");
 			MemoryModulesStatusText = err;
 			SetStatus(err, isError: true);
 			return false;
@@ -2676,8 +3214,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				return false;
 			if (!result.Success)
 			{
-				MemoryModulesStatusText = result.Error ?? "Could not read module ranges.";
-				SetStatus($"Module ranges: {MemoryModulesStatusText}", isError: true);
+				MemoryModulesStatusText = result.Error ?? Localization.T("Could not read module ranges.");
+				SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Module ranges: {0}"), MemoryModulesStatusText), isError: true);
 				AppendDebugLine($"Module ranges failed: {MemoryModulesStatusText}");
 				return false;
 			}
@@ -2685,8 +3223,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			foreach (var module in result.Modules.OrderBy(m => m.BaseAddress))
 				MemoryModules.Add(new MemoryModuleItemViewModel(module));
 			MemoryModulesStatusText = MemoryModules.Count == 1
-				? "1 module range (ClrMD read-only attach)"
-				: $"{MemoryModules.Count} module ranges (ClrMD read-only attach)";
+				? Localization.T("1 module range (ClrMD read-only attach)")
+				: string.Format(CultureInfo.CurrentCulture, Localization.T("{0} module ranges (ClrMD read-only attach)"), MemoryModules.Count);
 			return true;
 		}
 		catch (OperationCanceledException)
@@ -2697,11 +3235,24 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		{
 			if (!_disposed)
 			{
-				MemoryModulesStatusText = $"Module ranges failed: {ex.Message}";
-				SetStatus($"Module ranges: {ex.Message}", isError: true);
+				MemoryModulesStatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Module ranges failed: {0}"), ex.Message);
+				SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Module ranges: {0}"), ex.Message), isError: true);
 			}
 			return false;
 		}
+	}
+
+	public async Task<bool> ShowWatchInMemoryAsync(WatchItemViewModel? watch)
+	{
+		if (_disposed || watch is null)
+			return false;
+		if (!watch.CanShowInMemory || !TryParseAddress(watch.MemoryReference, out ulong address))
+		{
+			SetStatusForUi(Localization.T("Show in Memory is unavailable for this watch: the result has no memory address (DAP memoryReference)."), isError: true);
+			return false;
+		}
+		ShowMemoryPane = true;
+		return await ShowMemoryWindowAsync(0, address, 256, watch.Expression).ConfigureAwait(true);
 	}
 
 	public async Task<bool> ShowInMemoryAsync(VariableNodeViewModel? node)
@@ -2710,7 +3261,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			return false;
 		if (!CanShowInMemory(node))
 		{
-			string err = $"Show in Memory is unavailable for '{node.Name}': the variable has no memory address (DAP memoryReference).";
+			string err = string.Format(CultureInfo.CurrentCulture, Localization.T("Show in Memory is unavailable for '{0}': the variable has no memory address (DAP memoryReference)."), node.Name);
 			SetMemoryError(err);
 			return false;
 		}
@@ -2723,11 +3274,349 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		return await ReadMemoryAsync(address, count).ConfigureAwait(true);
 	}
 
+	public async Task<bool> ShowMemoryWindowAsync(int windowIndex, ulong address, int byteCount = 256, string? description = null)
+	{
+		if (_disposed)
+			return false;
+		ShowMemoryPane = true;
+		ActiveMemoryIndex = Math.Clamp(windowIndex, 0, 3);
+		var buffer = ActiveMemoryWindow;
+		buffer.Description = description;
+		buffer.AddressText = "0x" + address.ToString("X", CultureInfo.InvariantCulture);
+		buffer.ReadCountText = Math.Max(1, byteCount).ToString(CultureInfo.InvariantCulture);
+		OnPropertyChanged(nameof(MemoryAddressText));
+		OnPropertyChanged(nameof(MemoryReadCountText));
+		return await ReadMemoryAsync(address, Math.Max(1, byteCount)).ConfigureAwait(true);
+	}
+
+	/// <summary>Shows a module's base address in one of the four Memory windows.</summary>
+	public Task<bool> ShowInModuleMemoryAsync(ulong address, string? moduleName = null, int? windowIndex = null, int byteCount = 256) =>
+		ShowMemoryWindowAsync(windowIndex ?? _activeMemoryIndex, address, byteCount, moduleName is null ? null : string.Format(CultureInfo.CurrentCulture, Localization.T("Module {0}"), moduleName));
+
+	public async Task<bool> ShowInMemoryInWindowAsync(VariableNodeViewModel? node, int windowIndex)
+	{
+		if (_disposed || node is null || !CanShowInMemory(node))
+			return false;
+		TryParseAddress(node.MemoryReference, out ulong address);
+		TryParseByteCount(MemoryReadCountText, out int count);
+		if (count <= 0)
+			count = 256;
+		return await ShowMemoryWindowAsync(windowIndex, address, count, node.Name).ConfigureAwait(true);
+	}
+
+	public long FindMemoryNext(bool forward = true)
+	{
+		var document = ActiveMemoryWindow.Document;
+		if (document is null)
+			return -1;
+		byte[]? pattern = ParseMemorySearchPattern(MemoryFindText);
+		if (pattern is null || pattern.Length == 0)
+		{
+			MemorySearchStatus = Localization.T("Enter hexadecimal bytes (for example 4D 5A) or text to find.");
+			return -1;
+		}
+		long start = forward
+			? (ActiveMemoryWindow.LastSearchOffset >= 0 ? ActiveMemoryWindow.LastSearchOffset + 1 : 0)
+			: (ActiveMemoryWindow.LastSearchOffset >= 0 ? ActiveMemoryWindow.LastSearchOffset - 1 : document.ByteCount - 1);
+		long found = document.Find(pattern, start, forward, wrap: true);
+		if (found < 0 && ActiveMemoryWindow.LastSearchOffset >= 0)
+			found = document.Find(pattern, forward ? 0 : document.ByteCount - 1, forward, wrap: false);
+		if (found < 0)
+		{
+			MemorySearchStatus = string.Format(CultureInfo.CurrentCulture, Localization.T("Pattern not found in {0}."), ActiveMemoryWindow.Title);
+			return -1;
+		}
+		ActiveMemoryWindow.LastSearchOffset = found;
+		MemorySearchMatchLength = pattern.Length;
+		MemorySearchStatus = string.Format(CultureInfo.CurrentCulture, Localization.T("Found at offset 0x{0:X} (address 0x{1:X})."), found, ActiveMemoryWindow.BaseAddress + (ulong)found);
+		MemorySearchMatchRequested?.Invoke(this, found);
+		return found;
+	}
+
+	private static byte[]? ParseMemorySearchPattern(string? text)
+	{
+		if (string.IsNullOrWhiteSpace(text))
+			return null;
+		string value = text!.Trim();
+		// Try hex byte list first: "4D 5A", "0x4d 0x5a", "4d5a".
+		string compact = value.Replace("0x", "", StringComparison.OrdinalIgnoreCase).Replace(" ", "").Replace(",", "").Replace("-", "");
+		if (compact.Length > 0 && compact.Length % 2 == 0 && compact.All(Uri.IsHexDigit))
+		{
+			try
+			{
+				var bytes = new byte[compact.Length / 2];
+				for (int i = 0; i < bytes.Length; i++)
+					bytes[i] = Convert.ToByte(compact.Substring(i * 2, 2), 16);
+				return bytes;
+			}
+			catch
+			{
+			}
+		}
+		return System.Text.Encoding.UTF8.GetBytes(text);
+	}
+
+	public async Task<bool> SaveMemoryToFileAsync(string path)
+	{
+		var document = ActiveMemoryWindow.Document;
+		if (document is null || string.IsNullOrWhiteSpace(path))
+			return false;
+		try
+		{
+			await File.WriteAllBytesAsync(path, document.Bytes).ConfigureAwait(true);
+			document.Path = Path.GetFullPath(path);
+			document.Title = Path.GetFileName(path);
+			MemoryStatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Saved {0} byte(s) to {1}."), document.ByteCount, path);
+			return true;
+		}
+		catch (Exception ex)
+		{
+			MemoryStatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Save failed: {0}"), ex.Message);
+			return false;
+		}
+	}
+
+	private void SaveMemoryStateForProcess(DebugProcessSessionViewModel? process)
+	{
+		if (process is null)
+			return;
+		var state = process.MemoryState;
+		state.ActiveIndex = _activeMemoryIndex;
+		for (int i = 0; i < _memoryWindows.Count && i < state.Buffers.Length; i++)
+		{
+			var buffer = _memoryWindows[i];
+			byte[]? bytes = null;
+			try { bytes = buffer.Document?.Bytes; } catch { }
+			state.Buffers[i] = new MemoryBufferSnapshot
+			{
+				AddressText = buffer.AddressText,
+				ReadCountText = buffer.ReadCountText,
+				Bytes = bytes is null ? null : (byte[])bytes.Clone(),
+				BaseAddress = buffer.BaseAddress,
+				StatusText = buffer.StatusText,
+				ErrorText = buffer.ErrorText,
+				SourceText = buffer.SourceText,
+				IsLocalOnly = buffer.IsLocalOnly,
+			};
+		}
+		state.Initialized = true;
+	}
+
+	private void LoadMemoryStateForProcess(DebugProcessSessionViewModel entry)
+	{
+		var state = entry.MemoryState;
+		if (!state.Initialized)
+		{
+			state.ActiveIndex = 0;
+			state.Initialized = true;
+			foreach (var buffer in _memoryWindows)
+			{
+				buffer.AddressText = "";
+				buffer.ReadCountText = "256";
+				buffer.BaseAddress = 0;
+				buffer.StatusText = "";
+				buffer.ErrorText = "";
+				buffer.SourceText = "";
+				buffer.IsLocalOnly = false;
+				SetMemoryDocument(buffer, null);
+			}
+			_activeMemoryIndex = 0;
+			for (int i = 0; i < _memoryWindows.Count; i++)
+				_memoryWindows[i].IsActive = i == 0;
+			RaiseActiveMemoryPropertiesChanged();
+			return;
+		}
+		_activeMemoryIndex = Math.Clamp(state.ActiveIndex, 0, 3);
+		for (int i = 0; i < _memoryWindows.Count && i < state.Buffers.Length; i++)
+		{
+			var buffer = _memoryWindows[i];
+			var snapshot = state.Buffers[i];
+			buffer.AddressText = snapshot?.AddressText ?? "";
+			buffer.ReadCountText = snapshot?.ReadCountText ?? "256";
+			buffer.BaseAddress = snapshot?.BaseAddress ?? 0;
+			buffer.StatusText = snapshot?.StatusText ?? "";
+			buffer.ErrorText = snapshot?.ErrorText ?? "";
+			buffer.SourceText = snapshot?.SourceText ?? "";
+			buffer.IsLocalOnly = snapshot?.IsLocalOnly ?? false;
+			buffer.LastSearchOffset = -1;
+			HexDocument? document = null;
+			if (snapshot?.Bytes is { Length: > 0 } bytes)
+				document = HexDocument.FromBytes((byte[])bytes.Clone(), string.Format(CultureInfo.CurrentCulture, Localization.T("Memory 0x{0:X}"), buffer.BaseAddress));
+			SetMemoryDocument(buffer, document);
+			buffer.IsActive = i == _activeMemoryIndex;
+		}
+		RaiseActiveMemoryPropertiesChanged();
+	}
+
+	private void ConfigureHexBackgroundFromSettings()
+	{
+		var settings = _main.SettingsService?.Current;
+		if (settings is null)
+			return;
+		BackgroundImageService.Configure(settings);
+	}
+
+	private void OnMainWindowPropertyChanged(object? sender, PropertyChangedEventArgs e)
+	{
+		switch (e.PropertyName)
+		{
+			case nameof(MainWindowViewModel.DebuggerMemoryBytesPerRow):
+			case nameof(MainWindowViewModel.DebuggerMemoryShowAscii):
+			case nameof(MainWindowViewModel.DebuggerMemoryLowerCaseHex):
+			case nameof(MainWindowViewModel.DebuggerMemoryFontFamily):
+			case nameof(MainWindowViewModel.DebuggerMemoryFontSize):
+			case nameof(MainWindowViewModel.DebuggerMemoryGroupSize):
+				OnPropertyChanged(nameof(MemoryBytesPerRow));
+				OnPropertyChanged(nameof(MemoryShowAscii));
+				OnPropertyChanged(nameof(MemoryLowerCaseHex));
+				OnPropertyChanged(nameof(MemoryFontFamily));
+				OnPropertyChanged(nameof(MemoryFontSize));
+				OnPropertyChanged(nameof(MemoryGroupSize));
+				ConfigureHexBackgroundFromSettings();
+				break;
+			case nameof(MainWindowViewModel.DebuggerWindowOptions):
+				ApplyDebuggerOptions(_main.DebuggerWindowOptions);
+				break;
+		}
+	}
+
+	/// <summary>
+	/// Applies changed debugger settings to this open window live (value formatting, call stack
+	/// display, evaluator language, output categories, exception handling, memory background).
+	/// Launch-time engine flags are stored for the next session launch.
+	/// </summary>
+	public void ApplyDebuggerOptions(DebuggerWindowOptions options)
+	{
+		if (_disposed || options is null)
+			return;
+		_options = options;
+		var next = options.Settings;
+		if (next is null)
+			return;
+		bool previousSuppress = _suppressPersist;
+		_suppressPersist = true;
+		try
+		{
+			string normalizedLanguage = NormalizeEvaluatorLanguage(next.EvaluatorLanguage);
+			_debuggerSettings = next with
+			{
+				EvaluatorLanguage = normalizedLanguage,
+				RuntimeLanguage = string.IsNullOrWhiteSpace(next.RuntimeLanguage)
+					? (string.IsNullOrWhiteSpace(_main.SettingsService?.Current.DebuggerRuntimeSelection) ? ".NET" : _main.SettingsService!.Current.DebuggerRuntimeSelection)
+					: next.RuntimeLanguage,
+			};
+
+			if (_stopAtEntry == _lastStopAtEntryDefault && _lastStopAtEntryDefault != options.StopAtEntryDefault)
+			{
+				_stopAtEntry = options.StopAtEntryDefault;
+				OnPropertyChanged(nameof(StopAtEntry));
+			}
+			_lastStopAtEntryDefault = options.StopAtEntryDefault;
+
+			if (!string.Equals(_selectedEvaluatorLanguage, normalizedLanguage, StringComparison.Ordinal))
+			{
+				_selectedEvaluatorLanguage = normalizedLanguage;
+				OnPropertyChanged(nameof(SelectedEvaluatorLanguage));
+			}
+			OnPropertyChanged(nameof(EvaluatorLanguageIsCSharp));
+			OnPropertyChanged(nameof(EvaluatorLanguageIsVisualBasic));
+
+			_callStackDisplayOptions = new DebugCallStackDisplayOptions(
+				_debuggerSettings.CallStackShowModuleNames,
+				_debuggerSettings.CallStackShowParameterTypes,
+				_debuggerSettings.CallStackShowParameterNames,
+				_debuggerSettings.CallStackShowParameterValues,
+				_debuggerSettings.CallStackShowDeclaringType,
+				_debuggerSettings.CallStackShowNamespace,
+				_debuggerSettings.CallStackShowReturnType,
+				_debuggerSettings.CallStackShowTokens,
+				_debuggerSettings.CallStackShowIntrinsicKeywords,
+				_debuggerSettings.CallStackShowFunctionOffset,
+				_debuggerSettings.UseHexadecimal,
+				_debuggerSettings.UseDigitSeparators,
+				_debuggerSettings.CallStackLanguage);
+			foreach (var frame in StackFrames)
+				frame.SetDisplayFormatter(f => FormatStackFrame(f, _callStackDisplayOptions));
+			OnPropertyChanged(nameof(CallStackDisplayOptions));
+			foreach (string name in new[]
+			{
+				nameof(CallStackShowModuleNames), nameof(CallStackShowParameterTypes), nameof(CallStackShowParameterNames),
+				nameof(CallStackShowParameterValues), nameof(CallStackShowDeclaringType), nameof(CallStackShowNamespace),
+				nameof(CallStackShowReturnType), nameof(CallStackShowTokens), nameof(CallStackShowIntrinsicKeywords),
+				nameof(CallStackShowFunctionOffset), nameof(CallStackLanguage), nameof(CallStackLanguageIsCSharp),
+				nameof(CallStackLanguageIsVisualBasic), nameof(CallStackLanguageIsIL),
+			})
+				OnPropertyChanged(name);
+
+			ApplyOutputCategories(options.OutputCategories ?? _debuggerSettings.OutputCategories ?? new DebuggerOutputCategoryOptions());
+
+			if (ExceptionSettings.IgnoreUnhandledExceptions != _debuggerSettings.IgnoreUnhandledExceptions)
+			{
+				ExceptionSettings.IgnoreUnhandledExceptions = _debuggerSettings.IgnoreUnhandledExceptions;
+				_ = ApplyExceptionSettingsAsync();
+			}
+
+			foreach (var node in FlattenVariables(RootVariables))
+				node.NotifyFormattingChanged();
+			foreach (var watch in _watchLists.SelectMany(l => l).Concat(Autos))
+				watch.NotifyResultFormattingChanged();
+			foreach (var field in StaticFields)
+				field.NotifyFormattingChanged();
+			ReformatEvaluateResult();
+
+			OnPropertyChanged(nameof(Settings));
+			OnPropertyChanged(nameof(SyntaxHighlight));
+			OnPropertyChanged(nameof(HideDeprecatedError));
+			OnPropertyChanged(nameof(ShowOnlyPublicMembers));
+			OnPropertyChanged(nameof(ShowRawLocals));
+			OnPropertyChanged(nameof(FullString));
+			OnPropertyChanged(nameof(ShowRawStructureOfObjects));
+			OnPropertyChanged(nameof(UseHexDisplay));
+			OnPropertyChanged(nameof(UseDigitSeparatorsDisplay));
+			ConfigureHexBackgroundFromSettings();
+		}
+		finally
+		{
+			_suppressPersist = previousSuppress;
+		}
+		RebuildOutput();
+	}
+
+	private static string NormalizeEvaluatorLanguage(string? value) =>
+		string.Equals(value, "Visual Basic", StringComparison.OrdinalIgnoreCase) || string.Equals(value, "VB", StringComparison.OrdinalIgnoreCase)
+			? "Visual Basic"
+			: "C#";
+
+	private void ApplyOutputCategories(DebuggerOutputCategoryOptions categories)
+	{
+		_showProgramStdout = categories.ShowProgramStdout;
+		_showProgramStderr = categories.ShowProgramStderr;
+		_showDebuggerMessages = categories.ShowDebuggerMessages;
+		_showModuleEvents = categories.ShowModuleEvents;
+		_showThreadEvents = categories.ShowThreadEvents;
+		_showProcessEvents = categories.ShowProcessEvents;
+		_showExceptionEvents = categories.ShowExceptionEvents;
+		_showModuleLoadEvents = categories.ShowModuleLoadEvents;
+		_showModuleUnloadEvents = categories.ShowModuleUnloadEvents;
+		_showStepFilteringMessages = categories.ShowStepFilteringMessages;
+		_showMdaMessages = categories.ShowMdaMessages;
+		_showProcessExitEvents = categories.ShowProcessExitEvents;
+		_showThreadExitEvents = categories.ShowThreadExitEvents;
+		foreach (string name in new[]
+		{
+			nameof(ShowProgramStdout), nameof(ShowProgramStderr), nameof(ShowDebuggerMessages), nameof(ShowModuleEvents),
+			nameof(ShowThreadEvents), nameof(ShowProcessEvents), nameof(ShowExceptionEvents), nameof(ShowModuleLoadEvents),
+			nameof(ShowModuleUnloadEvents), nameof(ShowStepFilteringMessages), nameof(ShowMdaMessages),
+			nameof(ShowProcessExitEvents), nameof(ShowThreadExitEvents),
+		})
+			OnPropertyChanged(name);
+	}
+
 	public async Task<bool> DisassembleFromAddressBoxAsync()
 	{
 		if (!TryParseAddress(DisassemblyAddressText, out ulong address))
 		{
-			SetDisassemblyError("Enter a valid hexadecimal address to disassemble (for example 0x7f... or 7ff...).");
+			SetDisassemblyError(Localization.T("Enter a valid hexadecimal address to disassemble (for example 0x7f... or 7ff...)."));
 			return false;
 		}
 		_disassemblyFollowFrame = false;
@@ -2741,16 +3630,16 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		var service = _extendedService;
 		if (service is null)
 		{
-			SetDisassemblyError("Disassembly is unavailable: the debugger service does not implement IDapExtendedDebuggerService.");
+			SetDisassemblyError(Localization.T("Disassembly is unavailable: the debugger service does not implement IDapExtendedDebuggerService."));
 			return false;
 		}
 		if (address == 0)
 		{
-			SetDisassemblyError("Address 0x0 cannot be disassembled.");
+			SetDisassemblyError(Localization.T("Address 0x0 cannot be disassembled."));
 			return false;
 		}
 		instructionCount = Math.Clamp(instructionCount, 1, 512);
-		DisassemblyStatusText = $"Disassembling at 0x{address:X}…";
+		DisassemblyStatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Disassembling at 0x{0:X}…"), address);
 		try
 		{
 			var result = await service.DisassembleAsync(address, instructionCount, _lifetimeCts.Token).ConfigureAwait(true);
@@ -2759,29 +3648,33 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			if (!result.Success)
 			{
 				string err = FormatExtendedError(
-					$"Disassembling at 0x{address:X} failed.",
+					string.Format(CultureInfo.CurrentCulture, Localization.T("Disassembling at 0x{0:X} failed."), address),
 					result.Error,
 					result.AdapterError);
 				SetDisassemblyError(err);
 				return false;
 			}
 			DisassemblyAddressText = "0x" + address.ToString("X", CultureInfo.InvariantCulture);
-			DisassemblyLines.Clear();
-			foreach (var instruction in result.Instructions)
-				DisassemblyLines.Add(new DisassemblyLineViewModel(instruction));
+			_disassemblySettingsRefreshGeneration++;
+			_lastDisassemblyAddress = address;
+			_lastDisassemblyInstructionCount = instructionCount;
+			_lastDisassemblyManagedIlText = null;
+			_lastDisassemblyInputs = result.Instructions.Select(ToDisassemblyInput).ToList();
+			_disassemblyIsNative = true;
+			SetDisassemblyRows(DisassemblyPresentation.Build(_lastDisassemblyInputs, DisassemblerSettingsStore.Current), DisassemblerSettingsStore.Current);
 			DisassemblyIsManagedIL = false;
-			string source = result.Source ?? "Native disassembly";
+			string source = result.Source ?? Localization.T("Native disassembly");
 			if (!string.IsNullOrWhiteSpace(result.AdapterError))
-				DisassemblySourceText = $"{source} (fallback; DAP disassemble error: {result.AdapterError})";
+				DisassemblySourceText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} (fallback; DAP disassemble error: {1})"), source, result.AdapterError);
 			else
 				DisassemblySourceText = source;
 			DisassemblyIsError = false;
-			string ptrNote = string.IsNullOrWhiteSpace(pointerSource) ? "" : $" from {pointerSource}";
-			DisassemblyStatusText = $"Disassembled {result.Instructions.Count} instruction(s) at 0x{address:X}{ptrNote} via {source}.";
+			string ptrNote = string.IsNullOrWhiteSpace(pointerSource) ? "" : string.Format(CultureInfo.CurrentCulture, Localization.T(" from {0}"), pointerSource);
+			DisassemblyStatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Disassembled {0} instruction(s) at 0x{1:X}{2} via {3}."), result.Instructions.Count, address, ptrNote, source);
 			OnPropertyChanged(nameof(IsDisassemblyEmpty));
 			OnPropertyChanged(nameof(HasDisassemblyLines));
 			OnPropertyChanged(nameof(DisassemblyCountText));
-			SetStatus($"Disassembly: {result.Instructions.Count} instruction(s) at 0x{address:X} via {source}.");
+			SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Disassembly: {0} instruction(s) at 0x{1:X} via {2}."), result.Instructions.Count, address, source));
 			AppendDebugLine($"Disassembled {result.Instructions.Count} instruction(s) at 0x{address:X} via {source}" +
 				(string.IsNullOrWhiteSpace(result.AdapterError) ? "" : $" (DAP disassemble error: {result.AdapterError})"));
 			return true;
@@ -2793,7 +3686,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		catch (Exception ex)
 		{
 			if (!_disposed)
-				SetDisassemblyError($"Disassembling at 0x{address:X} failed: {ex.Message}");
+				SetDisassemblyError(string.Format(CultureInfo.CurrentCulture, Localization.T("Disassembling at 0x{0:X} failed: {1}"), address, ex.Message));
 			return false;
 		}
 	}
@@ -2805,23 +3698,23 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		_disassemblyFollowFrame = true;
 		if (_viewState != DebuggerViewState.Paused)
 		{
-			SetDisassemblyError("Wait until the debuggee is paused to disassemble the current frame.");
+			SetDisassemblyError(Localization.T("Wait until the debuggee is paused to disassemble the current frame."));
 			return false;
 		}
 		if (_selectedFrame is not { } frame)
 		{
-			SetDisassemblyError("No application stack frame is selected.");
+			SetDisassemblyError(Localization.T("No application stack frame is selected."));
 			return false;
 		}
 		var service = _extendedService;
 		if (service is null)
 		{
-			SetDisassemblyError("Disassembly is unavailable: the debugger service does not implement IDapExtendedDebuggerService.");
+			SetDisassemblyError(Localization.T("Disassembly is unavailable: the debugger service does not implement IDapExtendedDebuggerService."));
 			return false;
 		}
 		int threadId = _selectedThread?.Id ?? 0;
 		int frameIndex = Math.Max(0, StackFrames.IndexOf(frame));
-		DisassemblyStatusText = $"Resolving instruction pointer for {frame.FunctionName}…";
+		DisassemblyStatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Resolving instruction pointer for {0}…"), frame.FunctionName);
 		DebugInstructionPointerResult ip;
 		try
 		{
@@ -2833,7 +3726,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		catch (Exception ex)
 		{
-			ip = new DebugInstructionPointerResult(false, 0, "instruction pointer", ex.Message);
+			ip = new DebugInstructionPointerResult(false, 0, Localization.T("instruction pointer"), ex.Message);
 		}
 		if (_disposed)
 			return false;
@@ -2847,36 +3740,128 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			}
 			else if (ok)
 			{
-				DisassemblyStatusText = $"Native disassembly at 0x{ip.Address:X} ({ip.Source ?? "instruction pointer"}) for {frame.FunctionName}.";
+				DisassemblyStatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Native disassembly at 0x{0:X} ({1}) for {2}."), ip.Address, ip.Source ?? Localization.T("instruction pointer"), frame.FunctionName);
 				return true;
 			}
 		}
 
 		// No native instruction pointer (or native decode failed): show managed IL disassembly,
-		// always clearly labelled "IL (managed)".
-		string nativeReason = ip.Error ?? (ip.Address == 0 ? "the adapter and stack walk returned no instruction pointer" : "native disassembly failed");
+		// always clearly labelled "IL (managed)" and only when the Show IL code option is enabled.
+		string nativeReason = ip.Error ?? (ip.Address == 0 ? Localization.T("the adapter and stack walk returned no instruction pointer") : Localization.T("native disassembly failed"));
+		var displaySettings = DisassemblerSettingsStore.Current;
+		if (!displaySettings.ShowILCode)
+		{
+			SetDisassemblyError(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not show disassembly for {0}: native instruction pointer unavailable ({1}); managed IL disassembly is disabled (Show IL code is off)."), frame.FunctionName, nativeReason));
+			return false;
+		}
 		var (ilText, ilError) = await TryBuildManagedIlForFrameAsync(frame).ConfigureAwait(true);
 		if (_disposed)
 			return false;
 		if (ilText is null)
 		{
-			string err = $"Could not show disassembly for {frame.FunctionName}: native instruction pointer unavailable ({nativeReason}); managed IL disassembly failed ({ilError}).";
+			string err = string.Format(CultureInfo.CurrentCulture, Localization.T("Could not show disassembly for {0}: native instruction pointer unavailable ({1}); managed IL disassembly failed ({2})."), frame.FunctionName, nativeReason, ilError);
 			SetDisassemblyError(err);
 			return false;
 		}
-		DisassemblyLines.Clear();
-		foreach (string line in ilText.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n'))
-			DisassemblyLines.Add(new DisassemblyLineViewModel(line));
-		DisassemblySourceText = "IL (managed)";
+		_disassemblySettingsRefreshGeneration++;
+		_disassemblyIsNative = false;
+		_lastDisassemblyInputs = null;
+		_lastDisassemblyManagedIlText = ilText;
+		SetDisassemblyRows(DisassemblyPresentation.BuildManagedIL(ilText, displaySettings), displaySettings);
+		DisassemblySourceText = Localization.T("IL (managed)");
 		DisassemblyIsManagedIL = true;
 		DisassemblyIsError = false;
-		DisassemblyStatusText = $"Native instruction pointer unavailable ({nativeReason}); showing IL (managed) disassembly for {frame.FunctionName}.";
+		DisassemblyStatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Native instruction pointer unavailable ({0}); showing IL (managed) disassembly for {1}."), nativeReason, frame.FunctionName);
 		OnPropertyChanged(nameof(IsDisassemblyEmpty));
 		OnPropertyChanged(nameof(HasDisassemblyLines));
 		OnPropertyChanged(nameof(DisassemblyCountText));
-		SetStatus($"Disassembly: showing IL (managed) for {frame.FunctionName} (native IP unavailable: {nativeReason}).");
+		SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Disassembly: showing IL (managed) for {0} (native IP unavailable: {1})."), frame.FunctionName, nativeReason));
 		AppendDebugLine($"Disassembly fallback: IL (managed) for {frame.FunctionName}; native IP unavailable ({nativeReason})");
 		return true;
+	}
+
+	private static DisassemblyInput ToDisassemblyInput(DebugDisassemblyInstruction instruction) =>
+		new(instruction.Address, instruction.Instruction ?? "", instruction.Bytes, instruction.Symbol, instruction.Location);
+
+	private void SetDisassemblyRows(IReadOnlyList<DisassemblyRow> rows, DisassemblerSettings settings)
+	{
+		DisassemblyLines.Clear();
+		foreach (var row in rows)
+			DisassemblyLines.Add(new DisassemblyLineViewModel(row));
+		if (_disassemblyShowAddressColumn != settings.ShowInstructionAddress)
+		{
+			_disassemblyShowAddressColumn = settings.ShowInstructionAddress;
+			OnPropertyChanged(nameof(DisassemblyShowAddressColumn));
+		}
+		if (_disassemblyShowBytesColumn != settings.ShowInstructionBytes)
+		{
+			_disassemblyShowBytesColumn = settings.ShowInstructionBytes;
+			OnPropertyChanged(nameof(DisassemblyShowBytesColumn));
+		}
+		OnPropertyChanged(nameof(IsDisassemblyEmpty));
+		OnPropertyChanged(nameof(HasDisassemblyLines));
+		OnPropertyChanged(nameof(DisassemblyCountText));
+	}
+
+	private void OnDisassemblerSettingsChanged(object? sender, DisassemblerSettings settings)
+	{
+		if (_disposed)
+			return;
+		void Apply()
+		{
+			if (_disposed)
+				return;
+			if (_lastDisassemblyManagedIlText is { } ilText)
+			{
+				SetDisassemblyRows(DisassemblyPresentation.BuildManagedIL(ilText, settings), settings);
+			}
+			else if (_lastDisassemblyInputs is { Count: > 0 } inputs)
+			{
+				SetDisassemblyRows(DisassemblyPresentation.Build(inputs, settings), settings);
+			}
+			else
+			{
+				if (_disassemblyShowAddressColumn != settings.ShowInstructionAddress)
+				{
+					_disassemblyShowAddressColumn = settings.ShowInstructionAddress;
+					OnPropertyChanged(nameof(DisassemblyShowAddressColumn));
+				}
+				if (_disassemblyShowBytesColumn != settings.ShowInstructionBytes)
+				{
+					_disassemblyShowBytesColumn = settings.ShowInstructionBytes;
+					OnPropertyChanged(nameof(DisassemblyShowBytesColumn));
+				}
+			}
+			if (_disassemblyIsNative && _lastDisassemblyAddress != 0 && _extendedService is { } service)
+			{
+				int generation = ++_disassemblySettingsRefreshGeneration;
+				_ = RefreshNativeDisassemblyForSettingsAsync(service, _lastDisassemblyAddress, _lastDisassemblyInstructionCount, generation);
+			}
+		}
+		if (Dispatcher.UIThread.CheckAccess())
+			Apply();
+		else
+			Dispatcher.UIThread.Post(Apply);
+	}
+
+	private async Task RefreshNativeDisassemblyForSettingsAsync(IDapExtendedDebuggerService service, ulong address, int instructionCount, int generation)
+	{
+		try
+		{
+			var result = await service.DisassembleAsync(address, instructionCount, _lifetimeCts.Token).ConfigureAwait(true);
+			if (_disposed || generation != _disassemblySettingsRefreshGeneration || !_disassemblyIsNative || _lastDisassemblyAddress != address || !result.Success)
+				return;
+			var settings = DisassemblerSettingsStore.Current;
+			_lastDisassemblyInputs = result.Instructions.Select(ToDisassemblyInput).ToList();
+			SetDisassemblyRows(DisassemblyPresentation.Build(_lastDisassemblyInputs, settings), settings);
+		}
+		catch (OperationCanceledException)
+		{
+		}
+		catch
+		{
+			// A background re-format request must not overwrite the rows the user already sees.
+		}
 	}
 
 	private async Task<(string? Text, string? Error)> TryBuildManagedIlForFrameAsync(StackFrameItemViewModel frame)
@@ -2908,11 +3893,11 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				PathComparer.Equals(Path.GetFullPath(a.Directory), Path.GetFullPath(sourceDir!)));
 		}
 		if (assembly is null)
-			return (null, $"the frame module '{moduleName}' is not loaded in the workspace");
+			return (null, string.Format(CultureInfo.CurrentCulture, Localization.T("the frame module '{0}' is not loaded in the workspace"), moduleName));
 
 		var (typeName, methodName) = ParseFrameMethodName(frame.Frame.FunctionName);
 		if (string.IsNullOrEmpty(methodName))
-			return (null, $"could not parse method name from '{frame.Frame.FunctionName}'");
+			return (null, string.Format(CultureInfo.CurrentCulture, Localization.T("could not parse method name from '{0}'"), frame.Frame.FunctionName));
 		dnlib.DotNet.MethodDef? method = null;
 		foreach (var type in assembly.AllTypeDefs)
 		{
@@ -2939,19 +3924,19 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				break;
 		}
 		if (method is null)
-			return (null, $"method '{frame.FunctionName}' was not found in '{assembly.ModuleName}'");
+			return (null, string.Format(CultureInfo.CurrentCulture, Localization.T("method '{0}' was not found in '{1}'"), frame.FunctionName, assembly.ModuleName));
 		int token = unchecked((int)method.MDToken.Raw);
 		try
 		{
 			var result = await Task.Run(() => _main.Workspace.Decompiler.Decompile(
 				assembly, token, DecompilerLanguage.IL, _lifetimeCts.Token), _lifetimeCts.Token).ConfigureAwait(true);
 			if (string.IsNullOrWhiteSpace(result.Text))
-				return (null, result.Error ?? "the IL decompiler returned no text");
+				return (null, result.Error ?? Localization.T("the IL decompiler returned no text"));
 			return (result.Text, null);
 		}
 		catch (OperationCanceledException)
 		{
-			return (null, "cancelled");
+			return (null, Localization.T("cancelled"));
 		}
 		catch (Exception ex)
 		{
@@ -3016,7 +4001,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			return false;
 		if (_selectedFrame is not { } frame || string.IsNullOrWhiteSpace(frame.SourcePath) || frame.Line <= 0)
 		{
-			ReportUiError("Set Next Statement requires a selected stack frame with a source location.");
+			ReportUiError(Localization.T("Set Next Statement requires a selected stack frame with a source location."));
 			return false;
 		}
 		var result = await SetNextStatementAsync(frame.SourcePath!, frame.Line, frame.Column > 0 ? frame.Column : null).ConfigureAwait(true);
@@ -3026,19 +4011,19 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	public async Task<DebugSetNextStatementResult> SetNextStatementAsync(string filePath, int line, int? column = null)
 	{
 		if (_disposed)
-			return new DebugSetNextStatementResult(false, null, "The debugger window is closed.");
+			return new DebugSetNextStatementResult(false, null, Localization.T("The debugger window is closed."));
 		var service = _extendedService;
 		if (service is null)
 		{
 			var unavailable = new DebugSetNextStatementResult(false, null,
-				"Set Next Statement is unavailable: the debugger service does not implement IDapExtendedDebuggerService.");
+				Localization.T("Set Next Statement is unavailable: the debugger service does not implement IDapExtendedDebuggerService."));
 			ReportUiError(unavailable.Error!);
 			return unavailable;
 		}
 		int threadId = _selectedThread?.Id ?? 0;
 		if (threadId <= 0)
 		{
-			var noThread = new DebugSetNextStatementResult(false, null, "Set Next Statement requires a stopped thread.");
+			var noThread = new DebugSetNextStatementResult(false, null, Localization.T("Set Next Statement requires a stopped thread."));
 			ReportUiError(noThread.Error!);
 			return noThread;
 		}
@@ -3049,8 +4034,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				return result;
 			if (result.Success)
 			{
-				string moved = $"Set Next Statement moved execution to {SafeFileName(filePath)}:{line}" +
-					(result.TargetId is { } id ? $" (goto target {id})." : ".");
+				string moved = string.Format(CultureInfo.CurrentCulture, Localization.T("Set Next Statement moved execution to {0}:{1}"), SafeFileName(filePath), line) +
+					(result.TargetId is { } id ? string.Format(CultureInfo.CurrentCulture, Localization.T(" (goto target {0})."), id) : ".");
 				SetStatus(moved);
 				AppendDebugLine(moved);
 				// ICorDebug::SetIP invalidates frames on the thread; reload the stack/scopes so the
@@ -3061,19 +4046,19 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			}
 			else
 			{
-				string message = FormatExtendedError("Set Next Statement failed.", result.Error, result.AdapterError);
+				string message = FormatExtendedError(Localization.T("Set Next Statement failed."), result.Error, result.AdapterError);
 				SetStatus(message, isError: true);
-				AppendDebugLine($"Set Next Statement failed: {message}");
+				AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Set Next Statement failed: {0}"), message));
 			}
 			return result;
 		}
 		catch (OperationCanceledException)
 		{
-			return new DebugSetNextStatementResult(false, null, "Set Next Statement was cancelled.");
+			return new DebugSetNextStatementResult(false, null, Localization.T("Set Next Statement was cancelled."));
 		}
 		catch (Exception ex)
 		{
-			string message = $"Set Next Statement failed: {ex.Message}";
+			string message = string.Format(CultureInfo.CurrentCulture, Localization.T("Set Next Statement failed: {0}"), ex.Message);
 			if (!_disposed)
 			{
 				SetStatus(message, isError: true);
@@ -3089,13 +4074,13 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			return false;
 		if (_selectedFrame is not { } frame || _selectedThread is not { } thread)
 		{
-			ReportUiError("Unwind to Frame requires a selected stack frame.");
+			ReportUiError(Localization.T("Unwind to Frame requires a selected stack frame."));
 			return false;
 		}
 		var service = _extendedService;
 		if (service is null)
 		{
-			ReportUiError("Unwind to Frame is unavailable: the debugger service does not implement IDapExtendedDebuggerService.");
+			ReportUiError(Localization.T("Unwind to Frame is unavailable: the debugger service does not implement IDapExtendedDebuggerService."));
 			return false;
 		}
 		try
@@ -3105,16 +4090,16 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				return result.Success;
 			if (result.Success)
 			{
-				string ok = $"Unwound execution to {frame.FunctionName}.";
+				string ok = string.Format(CultureInfo.CurrentCulture, Localization.T("Unwound execution to {0}."), frame.FunctionName);
 				SetStatus(ok);
 				AppendDebugLine(ok);
 				return true;
 			}
 			string message = !result.Supported
 				? (result.Error ?? UnwindToFrameSupportText)
-				: (result.Error ?? "Unwind to Frame failed.");
+				: (result.Error ?? Localization.T("Unwind to Frame failed."));
 			SetStatus(message, isError: true);
-			AppendDebugLine($"Unwind to Frame failed: {message}");
+			AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Unwind to Frame failed: {0}"), message));
 			return false;
 		}
 		catch (OperationCanceledException)
@@ -3123,7 +4108,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		catch (Exception ex)
 		{
-			string message = $"Unwind to Frame failed: {ex.Message}";
+			string message = string.Format(CultureInfo.CurrentCulture, Localization.T("Unwind to Frame failed: {0}"), ex.Message);
 			if (!_disposed)
 			{
 				SetStatus(message, isError: true);
@@ -3140,7 +4125,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		var service = _extendedService;
 		if (service is null)
 		{
-			ReportUiError("Edit and Continue is unavailable: the debugger service does not implement IDapExtendedDebuggerService.");
+			ReportUiError(Localization.T("Edit and Continue is unavailable: the debugger service does not implement IDapExtendedDebuggerService."));
 			return false;
 		}
 		IReadOnlyList<DebugManagedEdit>? effectiveEdits = edits;
@@ -3151,7 +4136,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				return false;
 			if (built.Edit is null)
 			{
-				string buildError = "Edit and Continue: " + (built.Error ?? "No edited method body is available for the current stopped method.");
+				string buildError = string.Format(CultureInfo.CurrentCulture, Localization.T("Edit and Continue: {0}"), built.Error ?? Localization.T("No edited method body is available for the current stopped method."));
 				SetStatus(buildError, isError: true);
 				AppendDebugLine(buildError);
 				return false;
@@ -3174,14 +4159,14 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		var service = _extendedService;
 		if (service is null)
 		{
-			ReportUiError("Edit and Continue is unavailable: the debugger service does not implement IDapExtendedDebuggerService.");
+			ReportUiError(Localization.T("Edit and Continue is unavailable: the debugger service does not implement IDapExtendedDebuggerService."));
 			return false;
 		}
 		var built = RoslynEnCDeltaBuilder.BuildDelta(new RoslynEncSourceEditRequest(
 			modulePath, originalSource, editedSource, sourcePath, Path.GetFileName(modulePath)));
 		if (!built.Success || built.Edit is null)
 		{
-			string error = "Edit and Continue: " + (built.Error ?? "Roslyn EnC delta generation failed.");
+			string error = string.Format(CultureInfo.CurrentCulture, Localization.T("Edit and Continue: {0}"), built.Error ?? Localization.T("Roslyn EnC delta generation failed."));
 			SetStatus(error, isError: true);
 			AppendDebugLine(error);
 			return false;
@@ -3198,16 +4183,16 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				return result.Success;
 			if (result.Success)
 			{
-				string ok = "Edit and Continue changes applied.";
+				string ok = Localization.T("Edit and Continue changes applied.");
 				SetStatus(ok);
 				AppendDebugLine(ok);
 				return true;
 			}
 			string message = !result.Supported
 				? (result.Error ?? EditAndContinueSupportText)
-				: (result.Error ?? "Edit and Continue failed.");
+				: (result.Error ?? Localization.T("Edit and Continue failed."));
 			SetStatus(message, isError: true);
-			AppendDebugLine($"Edit and Continue failed: {message}");
+			AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Edit and Continue failed: {0}"), message));
 			return false;
 		}
 		catch (OperationCanceledException)
@@ -3216,7 +4201,60 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		catch (Exception ex)
 		{
-			string message = $"Edit and Continue failed: {ex.Message}";
+			string message = string.Format(CultureInfo.CurrentCulture, Localization.T("Edit and Continue failed: {0}"), ex.Message);
+			if (!_disposed)
+			{
+				SetStatus(message, isError: true);
+				AppendDebugLine(message);
+			}
+			return false;
+		}
+	}
+
+	public async Task<bool> ReloadAllMethodBodiesAsync(string? modulePath = null)
+	{
+		if (_disposed)
+			return false;
+		if (_service is not IDapReloadAllMethodBodiesService service)
+		{
+			string err = Localization.T("Reload All Method Bodies is not supported by the current debug engine/session.");
+			SetStatus(err, isError: true);
+			return false;
+		}
+		if (_advancedService is { } advanced && !advanced.AdapterCapabilities.SupportsReloadAllMethodBodies)
+		{
+			string err = ReloadAllMethodBodiesSupportText;
+			SetStatus(err, isError: true);
+			return false;
+		}
+		try
+		{
+			var result = await service.ReloadAllMethodBodiesAsync(modulePath, _lifetimeCts.Token).ConfigureAwait(true);
+			if (_disposed)
+				return result.Success;
+			if (result.Success)
+			{
+				string ok = string.IsNullOrWhiteSpace(modulePath)
+					? Localization.T("Reloaded all method bodies.")
+					: string.Format(CultureInfo.CurrentCulture, Localization.T("Reloaded method bodies for {0}."), Path.GetFileName(modulePath));
+				SetStatus(ok);
+				AppendDebugLine(ok);
+				return true;
+			}
+			string message = !result.Supported
+				? (result.Error ?? ReloadAllMethodBodiesSupportText)
+				: (result.Error ?? Localization.T("Reload All Method Bodies failed."));
+			SetStatus(message, isError: true);
+			AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Reload All Method Bodies failed: {0}"), message));
+			return false;
+		}
+		catch (OperationCanceledException)
+		{
+			return false;
+		}
+		catch (Exception ex)
+		{
+			string message = string.Format(CultureInfo.CurrentCulture, Localization.T("Reload All Method Bodies failed: {0}"), ex.Message);
 			if (!_disposed)
 			{
 				SetStatus(message, isError: true);
@@ -3229,9 +4267,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	private async Task<(DebugManagedEdit? Edit, string? Error)> TryBuildEnCEditForCurrentStoppedMethodAsync()
 	{
 		if (_viewState != DebuggerViewState.Paused)
-			return (null, "Wait until the debuggee is paused in the method to edit.");
+			return (null, Localization.T("Wait until the debuggee is paused in the method to edit."));
 		if (_selectedFrame is not { } frame)
-			return (null, "No stack frame is selected.");
+			return (null, Localization.T("No stack frame is selected."));
 		string? moduleName = frame.ModuleName;
 		var assembly = _main.Workspace.Assemblies.FirstOrDefault(a =>
 			(!string.IsNullOrWhiteSpace(moduleName) &&
@@ -3241,9 +4279,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			(!string.IsNullOrWhiteSpace(frame.SourcePath) &&
 				PathComparer.Equals(Path.GetDirectoryName(frame.SourcePath) ?? "", Path.GetFullPath(a.Directory))));
 		if (assembly is null)
-			return (null, $"The stopped frame's module '{moduleName}' is not loaded in the workspace.");
+			return (null, string.Format(CultureInfo.CurrentCulture, Localization.T("The stopped frame's module '{0}' is not loaded in the workspace."), moduleName));
 		if (!assembly.HasInMemoryEdits)
-			return (null, $"No edited method body found for {frame.FunctionName}. Open the method's IL Instructions dialog and edit its body before invoking Edit and Continue.");
+			return (null, string.Format(CultureInfo.CurrentCulture, Localization.T("No edited method body found for {0}. Open the method's IL Instructions dialog and edit its body before invoking Edit and Continue."), frame.FunctionName));
 
 		var (typeName, methodName) = ParseFrameMethodName(frame.Frame.FunctionName);
 		dnlib.DotNet.MethodDef? method = null;
@@ -3270,21 +4308,21 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				break;
 		}
 		if (method is null)
-			return (null, $"Could not find method '{frame.FunctionName}' in module '{assembly.ModuleName}'.");
+			return (null, string.Format(CultureInfo.CurrentCulture, Localization.T("Could not find method '{0}' in module '{1}'."), frame.FunctionName, assembly.ModuleName));
 		int methodToken = unchecked((int)method.MDToken.Raw);
 
 		// Verify the workspace method body actually differs from the original disk module.
 		using var originalModule = dnlib.DotNet.ModuleDefMD.Load(assembly.Path, new dnlib.DotNet.ModuleCreationOptions { TryToLoadPdbFromDisk = false });
 		var originalMethod = IlMethodEditor.FindMethodByToken(originalModule, methodToken);
 		if (originalMethod is null)
-			return (null, $"Original method token 0x{methodToken:X8} was not found in '{assembly.Path}'.");
+			return (null, string.Format(CultureInfo.CurrentCulture, Localization.T("Original method token 0x{0:X8} was not found in '{1}'."), methodToken, assembly.Path));
 		if (string.Equals(GetIlBodyFingerprint(method), GetIlBodyFingerprint(originalMethod), StringComparison.Ordinal))
-			return (null, $"The workspace body of {frame.FunctionName} matches the original module; edit its IL in IL Instructions before invoking Edit and Continue.");
+			return (null, string.Format(CultureInfo.CurrentCulture, Localization.T("The workspace body of {0} matches the original module; edit its IL in IL Instructions before invoking Edit and Continue."), frame.FunctionName));
 
 		var decompiled = await Task.Run(() => _main.Workspace.Decompiler.Decompile(
 			assembly, methodToken, DecompilerLanguage.CSharp, _lifetimeCts.Token), _lifetimeCts.Token).ConfigureAwait(true);
 		if (decompiled.Error is not null || string.IsNullOrWhiteSpace(decompiled.Text))
-			return (null, $"Decompiling the edited method {frame.FunctionName} failed: {decompiled.Error ?? "empty output"}");
+			return (null, string.Format(CultureInfo.CurrentCulture, Localization.T("Decompiling the edited method {0} failed: {1}"), frame.FunctionName, decompiled.Error ?? Localization.T("empty output")));
 
 		string originalSource;
 		string sourcePath;
@@ -3301,7 +4339,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			var originalDecompile = await Task.Run(() => tempWorkspace.Decompiler.DecompileAssembly(
 				originalAssembly, DecompilerLanguage.CSharp, _lifetimeCts.Token), _lifetimeCts.Token).ConfigureAwait(true);
 			if (originalDecompile.Error is not null || string.IsNullOrWhiteSpace(originalDecompile.Text))
-				return (null, $"Original source '{frame.SourcePath}' is unavailable and decompiling the original module failed: {originalDecompile.Error ?? "empty output"}");
+				return (null, string.Format(CultureInfo.CurrentCulture, Localization.T("Original source '{0}' is unavailable and decompiling the original module failed: {1}"), frame.SourcePath, originalDecompile.Error ?? Localization.T("empty output")));
 			originalSource = originalDecompile.Text;
 			sourcePath = assembly.Path + ".cs";
 		}
@@ -3315,7 +4353,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			parameterCount,
 			method.DeclaringType?.Name?.String);
 		if (!splice.Success || splice.EditedSource is null)
-			return (null, splice.Error ?? "Could not splice the edited method body into the source.");
+			return (null, splice.Error ?? Localization.T("Could not splice the edited method body into the source."));
 
 		var delta = await Task.Run(() => RoslynEnCDeltaBuilder.BuildDelta(new RoslynEncSourceEditRequest(
 			assembly.Path,
@@ -3325,7 +4363,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			Path.GetFileName(assembly.Path)), _lifetimeCts.Token), _lifetimeCts.Token).ConfigureAwait(true);
 		return delta.Success && delta.Edit is not null
 			? (delta.Edit, null)
-			: (null, delta.Error ?? "Roslyn EnC delta generation failed.");
+			: (null, delta.Error ?? Localization.T("Roslyn EnC delta generation failed."));
 	}
 
 	private static string GetIlBodyFingerprint(dnlib.DotNet.MethodDef method)
@@ -3390,6 +4428,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				return true;
 			case "output":
 				ShowOutputPane = true;
+				return true;
+			case "modules":
+				ShowModulesPane = true;
 				return true;
 			default:
 				return false;
@@ -3480,21 +4521,21 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 
 	public string StateText => _viewState switch
 	{
-		DebuggerViewState.NotDebugging => "Not debugging",
-		DebuggerViewState.Launching => "Launching…",
-		DebuggerViewState.Running => "Running",
+		DebuggerViewState.NotDebugging => Localization.T("Not debugging"),
+		DebuggerViewState.Launching => Localization.T("Launching…"),
+		DebuggerViewState.Running => Localization.T("Running"),
 		DebuggerViewState.Paused => _pauseReason switch
 		{
-			"breakpoint" => "Paused at breakpoint",
-			"entry" => "Paused at entry",
-			"step" => "Paused (step)",
-			"pause" => "Paused",
-			"exception" => "Paused (exception)",
-			"module load" => "Paused (module load)",
-			"" => "Paused",
-			_ => $"Paused ({_pauseReason})",
+			"breakpoint" => Localization.T("Paused at breakpoint"),
+			"entry" => Localization.T("Paused at entry"),
+			"step" => Localization.T("Paused (step)"),
+			"pause" => Localization.T("Paused"),
+			"exception" => Localization.T("Paused (exception)"),
+			"module load" => Localization.T("Paused (module load)"),
+			"" => Localization.T("Paused"),
+			_ => string.Format(CultureInfo.CurrentCulture, Localization.T("Paused ({0})"), _pauseReason),
 		},
-		DebuggerViewState.Exited => _exitCode is { } code ? $"Exited (code {code})" : "Exited",
+		DebuggerViewState.Exited => _exitCode is { } code ? string.Format(CultureInfo.CurrentCulture, Localization.T("Exited (code {0})"), code) : Localization.T("Exited"),
 		_ => "",
 	};
 
@@ -3619,9 +4660,16 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 	}
 
+	public bool ShowModuleLoadEvents { get => _showModuleLoadEvents; set { if (SetProperty(ref _showModuleLoadEvents, value)) { RebuildOutput(); if (_main.SettingsService?.Current is { } s) { s.DebuggerOutputShowModuleLoadEvents = value; SaveSettingsSafe(); } } } }
+	public bool ShowModuleUnloadEvents { get => _showModuleUnloadEvents; set { if (SetProperty(ref _showModuleUnloadEvents, value)) { RebuildOutput(); if (_main.SettingsService?.Current is { } s) { s.DebuggerOutputShowModuleUnloadEvents = value; SaveSettingsSafe(); } } } }
+	public bool ShowStepFilteringMessages { get => _showStepFilteringMessages; set { if (SetProperty(ref _showStepFilteringMessages, value)) { RebuildOutput(); if (_main.SettingsService?.Current is { } s) { s.DebuggerOutputShowStepFilteringMessages = value; SaveSettingsSafe(); } } } }
+	public bool ShowMdaMessages { get => _showMdaMessages; set { if (SetProperty(ref _showMdaMessages, value)) { RebuildOutput(); if (_main.SettingsService?.Current is { } s) { s.DebuggerOutputShowMdaMessages = value; SaveSettingsSafe(); } } } }
+	public bool ShowProcessExitEvents { get => _showProcessExitEvents; set { if (SetProperty(ref _showProcessExitEvents, value)) { RebuildOutput(); if (_main.SettingsService?.Current is { } s) { s.DebuggerOutputShowProcessExitEvents = value; SaveSettingsSafe(); } } } }
+	public bool ShowThreadExitEvents { get => _showThreadExitEvents; set { if (SetProperty(ref _showThreadExitEvents, value)) { RebuildOutput(); if (_main.SettingsService?.Current is { } s) { s.DebuggerOutputShowThreadExitEvents = value; SaveSettingsSafe(); } } } }
+
 	public string EnvironmentSummaryText => LaunchEnvironment.Items.Count == 0
-		? "No env vars"
-		: LaunchEnvironment.Items.Count == 1 ? "1 env var" : $"{LaunchEnvironment.Items.Count} env vars";
+		? Localization.T("No env vars")
+		: LaunchEnvironment.Items.Count == 1 ? Localization.T("1 env var") : string.Format(CultureInfo.CurrentCulture, Localization.T("{0} env vars"), LaunchEnvironment.Items.Count);
 
 	public bool HasLaunchEnvironment => LaunchEnvironment.Items.Count > 0;
 	public bool HasRecentPrograms => RecentPrograms.Count > 0;
@@ -3635,6 +4683,10 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			{
 				OnPropertyChanged(nameof(CanShowSelectedVariableInMemory));
 				OnPropertyChanged(nameof(CanShowInMemorySelected));
+				OnPropertyChanged(nameof(CanMakeObjectIdForSelected));
+				OnPropertyChanged(nameof(CanDeleteObjectIdForSelected));
+				_makeObjectIdCommand?.RaiseCanExecuteChanged();
+				_deleteObjectIdCommand?.RaiseCanExecuteChanged();
 			}
 		}
 	}
@@ -3706,7 +4758,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	public bool HasProcessesPaused => _processes.Any(p => p.CanContinue);
 	public bool HasDetachableProcesses => _processes.Any(p => !p.IsExited && p.Advanced is not null && p.Service.CurrentSession is not null);
 	public bool HasActiveProcesses => _processes.Any(p => !p.IsExited && p.Service.CurrentSession is not null);
-	public string SelectedProcessDisplay => _activeProcess?.DisplayText ?? "No process";
+	public string SelectedProcessDisplay => _activeProcess?.DisplayText ?? Localization.T("No process");
 
 	public bool ShowBreakpointsPane { get => _showBreakpointsPane; set { if (SetProperty(ref _showBreakpointsPane, value)) PersistPaneSetting("Breakpoints", value); } }
 	public bool ShowProcessesPane { get => _showProcessesPane; set { if (SetProperty(ref _showProcessesPane, value)) PersistPaneSetting("Processes", value); } }
@@ -3717,6 +4769,38 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	public bool ShowStaticFieldsPane { get => _showStaticFieldsPane; set { if (SetProperty(ref _showStaticFieldsPane, value)) PersistPaneSetting("StaticFields", value); } }
 	public bool ShowEvaluatePane { get => _showEvaluatePane; set { if (SetProperty(ref _showEvaluatePane, value)) PersistPaneSetting("Evaluate", value); } }
 	public bool ShowOutputPane { get => _showOutputPane; set { if (SetProperty(ref _showOutputPane, value)) PersistPaneSetting("Output", value); } }
+	public bool ShowModulesPane
+	{
+		get => _showModulesPane;
+		set
+		{
+			if (!SetProperty(ref _showModulesPane, value))
+				return;
+			if (value)
+				EnsureModulesViewModel();
+			OnPropertyChanged(nameof(ModulesViewModel));
+		}
+	}
+	public ModulesDialogViewModel? ModulesViewModel => _modulesViewModel;
+
+	private void EnsureModulesViewModel()
+	{
+		var service = ModuleDebugging;
+		if (_modulesViewModel is not null && ReferenceEquals(_modulesService, service))
+			return;
+		_modulesViewModel?.Dispose();
+		_modulesService = service;
+		_modulesViewModel = new ModulesDialogViewModel(service, subscribe: true, _main, _moduleBreakpoints);
+		OnPropertyChanged(nameof(ModulesViewModel));
+	}
+
+	private void ReleaseModulesViewModel()
+	{
+		_modulesViewModel?.Dispose();
+		_modulesViewModel = null;
+		_modulesService = null;
+		OnPropertyChanged(nameof(ModulesViewModel));
+	}
 
 	private void PersistPaneSetting(string pane, bool value)
 	{
@@ -3751,6 +4835,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			case "staticfields": ShowStaticFieldsPane = !ShowStaticFieldsPane; return ShowStaticFieldsPane;
 			case "evaluate": case "watch": ShowEvaluatePane = !ShowEvaluatePane; return ShowEvaluatePane;
 			case "output": ShowOutputPane = !ShowOutputPane; return ShowOutputPane;
+			case "modules": ShowModulesPane = !ShowModulesPane; return ShowModulesPane;
 			case "memory": ShowMemoryPane = !ShowMemoryPane; return ShowMemoryPane;
 			case "disassembly": ShowDisassemblyPane = !ShowDisassemblyPane; return ShowDisassemblyPane;
 			default: return false;
@@ -3787,9 +4872,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 	}
 
-	public IReadOnlyList<string> BreakpointSortColumns { get; } = new[]
+	public IReadOnlyList<string> BreakpointSortColumns => new[]
 	{
-		"Name", "Labels", "Condition", "Hit Count", "Filter", "When Hit", "Module", "Status",
+		Localization.T("Name"), Localization.T("Labels"), Localization.T("Condition"), Localization.T("Hit Count"), Localization.T("Filter"), Localization.T("When Hit"), Localization.T("Module"), Localization.T("Status"),
 	};
 
 	public string ThreadSearchText
@@ -3833,9 +4918,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		{
 			if (!_hasExceptionStop)
 				return "";
-			string type = string.IsNullOrWhiteSpace(_exceptionTypeText) ? "Exception" : _exceptionTypeText;
+			string type = string.IsNullOrWhiteSpace(_exceptionTypeText) ? Localization.T("Exception") : _exceptionTypeText;
 			string message = string.IsNullOrWhiteSpace(_exceptionMessageText) ? "" : ": " + _exceptionMessageText;
-			string module = string.IsNullOrWhiteSpace(_exceptionModuleText) ? "" : $" [{_exceptionModuleText}]";
+			string module = string.IsNullOrWhiteSpace(_exceptionModuleText) ? "" : string.Format(CultureInfo.CurrentCulture, Localization.T(" [{0}]"), _exceptionModuleText);
 			return type + message + module;
 		}
 	}
@@ -3859,6 +4944,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	public bool CallStackShowReturnType { get => _callStackDisplayOptions.ShowReturnType; set => SetCallStackDisplayOption(_callStackDisplayOptions with { ShowReturnType = value }, s => s.DebuggerCallStackShowReturnType = value); }
 	public bool CallStackShowTokens { get => _callStackDisplayOptions.ShowTokens; set => SetCallStackDisplayOption(_callStackDisplayOptions with { ShowTokens = value }, s => s.DebuggerCallStackShowTokens = value); }
 	public bool CallStackShowIntrinsicKeywords { get => _callStackDisplayOptions.ShowIntrinsicKeywords; set => SetCallStackDisplayOption(_callStackDisplayOptions with { ShowIntrinsicKeywords = value }, s => s.DebuggerCallStackShowIntrinsicKeywords = value); }
+	public bool CallStackShowFunctionOffset { get => _callStackDisplayOptions.ShowFunctionOffset; set => SetCallStackDisplayOption(_callStackDisplayOptions with { ShowFunctionOffset = value }, s => s.DebuggerCallStackShowFunctionOffset = value); }
+	public string CallStackLanguage { get => _callStackDisplayOptions.Language; set => SetCallStackDisplayOption(_callStackDisplayOptions with { Language = string.IsNullOrWhiteSpace(value) ? "C#" : value }, s => s.DebuggerCallStackLanguage = value); }
+	public IReadOnlyList<string> CallStackLanguages { get; } = new[] { "C#", "Visual Basic", "IL" };
+	public bool CallStackLanguageIsCSharp => string.Equals(_callStackDisplayOptions.Language, "C#", StringComparison.OrdinalIgnoreCase);
+	public bool CallStackLanguageIsVisualBasic => string.Equals(_callStackDisplayOptions.Language, "Visual Basic", StringComparison.OrdinalIgnoreCase);
+	public bool CallStackLanguageIsIL => string.Equals(_callStackDisplayOptions.Language, "IL", StringComparison.OrdinalIgnoreCase);
 
 	private void SetCallStackDisplayOption(DebugCallStackDisplayOptions options, Action<AppSettings>? persist)
 	{
@@ -3872,7 +4963,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		foreach (var frame in StackFrames)
 			frame.SetDisplayFormatter(f => FormatStackFrame(f, _callStackDisplayOptions));
 		OnPropertyChanged(nameof(CallStackDisplayOptions));
-		foreach (string name in new[] { nameof(CallStackShowModuleNames), nameof(CallStackShowParameterTypes), nameof(CallStackShowParameterNames), nameof(CallStackShowParameterValues), nameof(CallStackShowDeclaringType), nameof(CallStackShowNamespace), nameof(CallStackShowReturnType), nameof(CallStackShowTokens), nameof(CallStackShowIntrinsicKeywords) })
+		foreach (string name in new[] { nameof(CallStackShowModuleNames), nameof(CallStackShowParameterTypes), nameof(CallStackShowParameterNames), nameof(CallStackShowParameterValues), nameof(CallStackShowDeclaringType), nameof(CallStackShowNamespace), nameof(CallStackShowReturnType), nameof(CallStackShowTokens), nameof(CallStackShowIntrinsicKeywords), nameof(CallStackShowFunctionOffset), nameof(CallStackLanguage), nameof(CallStackLanguageIsCSharp), nameof(CallStackLanguageIsVisualBasic), nameof(CallStackLanguageIsIL) })
 			OnPropertyChanged(name);
 	}
 
@@ -3888,6 +4979,16 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	private void UpdateSettingBool(bool value, string propertyName, Action<DebuggerSettingsOptions, bool> apply, Action<AppSettings>? persist)
 	{
 		apply(_debuggerSettings, value);
+		if (propertyName is nameof(DebuggerSettingsOptions.UseHexadecimal) or nameof(DebuggerSettingsOptions.UseDigitSeparators))
+		{
+			_callStackDisplayOptions = _callStackDisplayOptions with
+			{
+				UseHexadecimal = _debuggerSettings.UseHexadecimal,
+				UseDigitSeparators = _debuggerSettings.UseDigitSeparators,
+			};
+			foreach (var frame in StackFrames)
+				frame.SetDisplayFormatter(f => FormatStackFrame(f, _callStackDisplayOptions));
+		}
 		var settings = _main.SettingsService?.Current;
 		if (settings is not null && persist is not null)
 		{
@@ -3901,6 +5002,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		OnPropertyChanged("ShowRawStructureOfObjects");
 		OnPropertyChanged("UseHexDisplay");
 		OnPropertyChanged("UseDigitSeparatorsDisplay");
+		OnPropertyChanged(nameof(CallStackShowFunctionOffset));
+		OnPropertyChanged(nameof(CallStackDisplayOptions));
 		foreach (var node in FlattenVariables(RootVariables))
 			node.NotifyFormattingChanged();
 		foreach (var watch in _watchLists.SelectMany(l => l).Concat(Autos))
@@ -3932,6 +5035,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 
 	public ObservableCollection<BreakpointItemViewModel> Breakpoints { get; } = new();
 	public ObservableCollection<BreakpointItemViewModel> VisibleBreakpoints { get; } = new();
+	public ObservableCollection<BreakpointItemViewModel> SelectedBreakpoints { get; } = new();
 	public ObservableCollection<ThreadItemViewModel> Threads { get; } = new();
 	public ObservableCollection<ThreadItemViewModel> VisibleThreads { get; } = new();
 	public ObservableCollection<StackFrameItemViewModel> StackFrames { get; } = new();
@@ -3943,7 +5047,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 
 	public bool HasBreakpoints => Breakpoints.Count > 0;
 	public bool IsBreakpointsEmpty => !HasBreakpoints;
-	public string BreakpointCountText => Breakpoints.Count == 1 ? "1 breakpoint" : $"{Breakpoints.Count} breakpoints";
+	public string BreakpointCountText => Breakpoints.Count == 1 ? Localization.T("1 breakpoint") : string.Format(CultureInfo.CurrentCulture, Localization.T("{0} breakpoints"), Breakpoints.Count);
 
 	public bool HasThreads => Threads.Count > 0;
 	public bool IsThreadsEmpty => !HasThreads;
@@ -4000,15 +5104,21 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	private static bool Contains(string? text, string query) =>
 		(text ?? "").IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
 
+	public static IReadOnlyList<(string Short, string Display)> ThreadSearchColumns => new[]
+	{
+		("i", Localization.T("ID")), ("m", Localization.T("Managed ID")), ("cat", Localization.T("Category")), ("n", Localization.T("Name")), ("o", Localization.T("Location")),
+		("pri", Localization.T("Priority")), ("a", Localization.T("Affinity mask")), ("sc", Localization.T("Suspended count")), ("p", Localization.T("Process")),
+		("ad", Localization.T("AppDomain")), ("s", Localization.T("State")),
+	};
+	public string ThreadSearchHelpText => DebuggerColumnSearch.GetHelpText(ThreadSearchColumns);
+
 	public void RebuildVisibleThreads()
 	{
 		var query = _threadSearchText ?? "";
 		VisibleThreads.Clear();
 		foreach (var thread in Threads)
 		{
-			if (string.IsNullOrWhiteSpace(query) ||
-				Contains(thread.DisplayText, query) || Contains(thread.Name, query) || Contains(thread.Alias, query) ||
-				thread.Id.ToString(System.Globalization.CultureInfo.InvariantCulture).Contains(query, StringComparison.OrdinalIgnoreCase))
+			if (thread.Matches(query))
 				VisibleThreads.Add(thread);
 		}
 	}
@@ -4023,6 +5133,96 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				Contains(frame.FileDisplay, query) || Contains(frame.ModuleDisplay, query))
 				VisibleStackFrames.Add(frame);
 		}
+	}
+
+	private static string FormatOffsetDigits(int value, bool separators, int radix) =>
+		FormatOffsetDigits((ulong)(uint)value, separators, radix);
+
+	private static string FormatOffsetDigits(ulong value, bool separators, int radix)
+	{
+		if (radix == 16)
+		{
+			string hex = value.ToString("X", System.Globalization.CultureInfo.InvariantCulture);
+			if (separators && hex.Length > 4)
+				hex = string.Join("_", Enumerable.Range(0, (hex.Length + 3) / 4).Select(i => hex.Substring(Math.Max(0, hex.Length - (i + 1) * 4), Math.Min(4, hex.Length - i * 4))).Reverse());
+			return hex;
+		}
+		string dec = value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+		if (separators && dec.Length > 3)
+			dec = string.Join("_", Enumerable.Range(0, (dec.Length + 2) / 3).Select(i => dec.Substring(Math.Max(0, dec.Length - (i + 1) * 3), Math.Min(3, dec.Length - i * 3))).Reverse());
+		return dec;
+	}
+
+	private static string FormatCallStackType(string type, DebugCallStackDisplayOptions options)
+	{
+		if (string.IsNullOrWhiteSpace(type) || !options.ShowIntrinsicKeywords)
+			return type;
+		if (string.Equals(options.Language, "Visual Basic", StringComparison.OrdinalIgnoreCase))
+		{
+			return type switch
+			{
+				"System.Boolean" or "Boolean" or "bool" => "Boolean",
+				"System.Byte" or "Byte" or "byte" => "Byte",
+				"System.SByte" or "SByte" or "sbyte" => "SByte",
+				"System.Int16" or "Int16" or "short" => "Short",
+				"System.UInt16" or "UInt16" or "ushort" => "UShort",
+				"System.Int32" or "Int32" or "int" => "Integer",
+				"System.UInt32" or "UInt32" or "uint" => "UInteger",
+				"System.Int64" or "Int64" or "long" => "Long",
+				"System.UInt64" or "UInt64" or "ulong" => "ULong",
+				"System.Single" or "Single" or "float" => "Single",
+				"System.Double" or "Double" or "double" => "Double",
+				"System.Decimal" or "Decimal" or "decimal" => "Decimal",
+				"System.Char" or "Char" or "char" => "Char",
+				"System.String" or "String" or "string" => "String",
+				"System.Object" or "Object" or "object" => "Object",
+				"System.Void" or "Void" or "void" => "Void",
+				_ => type,
+			};
+		}
+		if (string.Equals(options.Language, "IL", StringComparison.OrdinalIgnoreCase))
+		{
+			return type switch
+			{
+				"bool" or "Boolean" => "Boolean",
+				"byte" or "Byte" => "Byte",
+				"sbyte" or "SByte" => "SByte",
+				"short" or "Int16" => "Int16",
+				"ushort" or "UInt16" => "UInt16",
+				"int" or "Int32" => "Int32",
+				"uint" or "UInt32" => "UInt32",
+				"long" or "Int64" => "Int64",
+				"ulong" or "UInt64" => "UInt64",
+				"float" or "Single" => "Single",
+				"double" or "Double" => "Double",
+				"decimal" or "Decimal" => "Decimal",
+				"char" or "Char" => "Char",
+				"string" or "String" => "String",
+				"object" or "Object" => "Object",
+				"void" or "Void" => "Void",
+				_ => type,
+			};
+		}
+		return type switch
+		{
+			"Boolean" or "System.Boolean" => "bool",
+			"Byte" or "System.Byte" => "byte",
+			"SByte" or "System.SByte" => "sbyte",
+			"Int16" or "System.Int16" => "short",
+			"UInt16" or "System.UInt16" => "ushort",
+			"Int32" or "System.Int32" => "int",
+			"UInt32" or "System.UInt32" => "uint",
+			"Int64" or "System.Int64" => "long",
+			"UInt64" or "System.UInt64" => "ulong",
+			"Single" or "System.Single" => "float",
+			"Double" or "System.Double" => "double",
+			"Decimal" or "System.Decimal" => "decimal",
+			"Char" or "System.Char" => "char",
+			"String" or "System.String" => "string",
+			"Object" or "System.Object" => "object",
+			"Void" or "System.Void" => "void",
+			_ => type,
+		};
 	}
 
 	public static string FormatStackFrame(StackFrameItemViewModel frame, DebugCallStackDisplayOptions options)
@@ -4053,11 +5253,11 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		if (frame.Parameters.Count > 0 && (options.ShowParameterTypes || options.ShowParameterNames || options.ShowParameterValues))
 		{
 			var parts = new List<string>();
-			foreach (var (type, name) in frame.Parameters)
+			foreach (var (rawType, name) in frame.Parameters)
 			{
 				var piece = new List<string>();
 				if (options.ShowParameterTypes)
-					piece.Add(type);
+					piece.Add(FormatCallStackType(rawType, options));
 				if (options.ShowParameterNames)
 					piece.Add(name);
 				if (options.ShowParameterValues && frame.ParameterValues.TryGetValue(name, out string? value))
@@ -4080,6 +5280,20 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			text += $" [{frame.ModuleName}]";
 		if (options.ShowTokens && frame.Token != 0)
 			text += $" [{frame.TokenText}]";
+		if (options.ShowFunctionOffset && frame.FunctionOffset is { } ipOffset)
+		{
+			string offsetText = options.UseHexadecimal
+				? "0x" + FormatOffsetDigits(ipOffset, options.UseDigitSeparators, 16)
+				: FormatOffsetDigits(ipOffset, options.UseDigitSeparators, 10);
+			text += $" (IL={offsetText})";
+		}
+		if (options.ShowFunctionOffset && frame.InstructionPointer is { } nativeIp && nativeIp != 0)
+		{
+			string nativeText = options.UseHexadecimal
+				? "0x" + FormatOffsetDigits(nativeIp, options.UseDigitSeparators, 16)
+				: FormatOffsetDigits(nativeIp, options.UseDigitSeparators, 10);
+			text += $", Native={nativeText}";
+		}
 		return text;
 	}
 
@@ -4132,7 +5346,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	}
 
 	public int SelectedFrameId => _selectedFrame?.Id ?? 0;
-	public string SelectedFrameDisplay => _selectedFrame is null ? "No frame selected" : _selectedFrame.DisplayText;
+	public string SelectedFrameDisplay => _selectedFrame is null ? Localization.T("No frame selected") : _selectedFrame.DisplayText;
 
 	// ---------------------------------------------------------------------
 	// Public operations
@@ -4142,7 +5356,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	{
 		if (!LaunchEnvironment.TryGetVariables(out var environment, out string? envError))
 		{
-			ReportUiError(envError ?? "Invalid environment variables.");
+			ReportUiError(envError ?? Localization.T("Invalid environment variables."));
 			return false;
 		}
 		var request = new DapLaunchRequest(
@@ -4164,7 +5378,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		{
 			if (!LaunchEnvironment.TryGetVariables(out var variables, out string? envError))
 			{
-				ReportUiError(envError ?? "Invalid environment variables.");
+				ReportUiError(envError ?? Localization.T("Invalid environment variables."));
 				return false;
 			}
 			if (variables.Count > 0)
@@ -4182,17 +5396,17 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		var service = _service;
 		if (service is null)
 		{
-			ReportUiError("Debugger service is not available. Ensure the debugger extension is loaded.");
+			ReportUiError(Localization.T("Debugger service is not available. Ensure the debugger extension is loaded."));
 			return false;
 		}
 		if (request is null)
 		{
-			ReportUiError("Enter a program path to launch (a .dll or executable).");
+			ReportUiError(Localization.T("Enter a program path to launch (a .dll or executable)."));
 			return false;
 		}
 		if (string.IsNullOrWhiteSpace(request.ProgramPath))
 		{
-			ReportUiError("Enter a program path to launch (a .dll or executable).");
+			ReportUiError(Localization.T("Enter a program path to launch (a .dll or executable)."));
 			return false;
 		}
 
@@ -4203,17 +5417,17 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
 		{
-			ReportUiError($"Invalid program path: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Invalid program path: {0}"), ex.Message));
 			return false;
 		}
 		if (Directory.Exists(fullPath))
 		{
-			ReportUiError($"The program path is a directory, not a program: {fullPath}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("The program path is a directory, not a program: {0}"), fullPath));
 			return false;
 		}
 		if (!File.Exists(fullPath))
 		{
-			ReportUiError($"Program not found: {fullPath}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Program not found: {0}"), fullPath));
 			return false;
 		}
 
@@ -4226,12 +5440,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			}
 			catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
 			{
-				ReportUiError($"Invalid working directory: {ex.Message}");
+				ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Invalid working directory: {0}"), ex.Message));
 				return false;
 			}
 			if (!Directory.Exists(resolvedWorkingDirectory))
 			{
-				ReportUiError($"Working directory not found: {resolvedWorkingDirectory}");
+				ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Working directory not found: {0}"), resolvedWorkingDirectory));
 				return false;
 			}
 		}
@@ -4244,12 +5458,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			{
 				if (string.IsNullOrWhiteSpace(pair.Key))
 				{
-					ReportUiError("Environment variable names cannot be empty.");
+					ReportUiError(Localization.T("Environment variable names cannot be empty."));
 					return false;
 				}
 				if (pair.Key.Contains('=', StringComparison.Ordinal))
 				{
-					ReportUiError($"Environment variable name '{pair.Key}' cannot contain '='.");
+					ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Environment variable name '{0}' cannot contain '='."), pair.Key));
 					return false;
 				}
 				environment[pair.Key] = pair.Value ?? "";
@@ -4260,7 +5474,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 
 		if (_isBusy)
 		{
-			SetStatus("A debug operation is already in progress.");
+			SetStatus(Localization.T("A debug operation is already in progress."));
 			return false;
 		}
 
@@ -4273,11 +5487,32 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			EnvironmentVariables = environment,
 		};
 		if (_applySettingsBehavior)
-			normalized = normalized with { JustMyCode = _debuggerSettings.EnableJustMyCodeDebugging };
+		{
+			normalized = normalized with
+			{
+				JustMyCode = _debuggerSettings.EnableJustMyCodeDebugging,
+				PropertyEvalAndFunctionCalls = _debuggerSettings.PropertyEvalAndFunctionCalls,
+				UseStringConversionFunction = _debuggerSettings.UseStringConversionFunction,
+				EnableManagedDebuggingAssistants = _debuggerSettings.EnableManagedDebuggingAssistants,
+				IgnoreBreakInstructions = _debuggerSettings.IgnoreBreakInstructions,
+				AsyncDebugging = _debuggerSettings.AsyncDebugging,
+				StepOverPropertiesAndOperators = _debuggerSettings.StepOverPropertiesAndOperators,
+				SuppressJitOptimizationProgramModules = _debuggerSettings.SuppressJITOptimization_ProgramModules,
+				SuppressJitOptimizationSystemModules = _debuggerSettings.SuppressJITOptimization_SystemModules,
+				UseMemoryModules = _debuggerSettings.UseMemoryModules,
+				PreventManagedDebuggerDetection = _debuggerSettings.PreventManagedDebuggerDetection,
+				AntiIsDebuggerPresent = _debuggerSettings.AntiIsDebuggerPresent,
+				AntiCheckRemoteDebuggerPresent = _debuggerSettings.AntiCheckRemoteDebuggerPresent,
+				AntiNtRaiseHardError = _debuggerSettings.AntiNtRaiseHardError,
+				AntiCloseHandle = _debuggerSettings.AntiCloseHandle,
+				BreakAllProcesses = _debuggerSettings.BreakAllProcesses,
+				EvaluatorLanguage = _selectedEvaluatorLanguage,
+			};
+		}
 		DebugProcessSessionViewModel entry;
 		try
 		{
-			entry = EnsureProcessForNewSession(fullPath, 0);
+			entry = EnsureProcessForNewSession(fullPath, 0, normalized.DebugEngine);
 			service = entry.Service;
 			_service = service;
 			_advancedService = service as IAdvancedDapDebuggerService;
@@ -4304,7 +5539,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			ResetForNewSession();
 			entry.ViewState = DebuggerViewState.Launching;
 			SetState(DebuggerViewState.Launching);
-			string launchText = $"Launching {Path.GetFileName(fullPath)}…";
+			string launchText = string.Format(CultureInfo.CurrentCulture, Localization.T("Launching {0}…"), Path.GetFileName(fullPath));
 			SetStatus(launchText);
 			AppendDebugLine($"Launching {fullPath}{(string.IsNullOrWhiteSpace(arguments) ? "" : " " + arguments!.Trim())}");
 			LogMain($"Debugger: launching {fullPath}{(string.IsNullOrWhiteSpace(arguments) ? "" : " " + arguments!.Trim())}");
@@ -4312,8 +5547,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			// Push breakpoints to the service first: the engine buffers them and applies them before
 			// the debuggee starts, so early breakpoints such as the first method call are never missed.
 			await SyncAllBreakpointsAsync().ConfigureAwait(true);
+			await SyncModuleBreakpointsAsync(service).ConfigureAwait(true);
 			await ApplySessionBreakAtAsync(service, normalized).ConfigureAwait(true);
-			await ApplyModuleFunctionBreakpointsAsync(service, normalized).ConfigureAwait(true);
 			if (_disposed)
 				return false;
 
@@ -4327,15 +5562,15 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				else
 				{
 					if (environment is { Count: > 0 })
-						throw new InvalidOperationException("Environment variables require an advanced DAP debugger service.");
+						throw new InvalidOperationException(Localization.T("Environment variables require an advanced DAP debugger service."));
 					info = await service.LaunchAsync(fullPath, arguments, resolvedWorkingDirectory, request.StopAtEntry, _lifetimeCts.Token).ConfigureAwait(true);
 				}
 			}
 			catch (Exception ex)
 			{
 				entry.ViewState = DebuggerViewState.NotDebugging;
-				entry.StatusText = "Launch failed";
-				FailSession("Launch failed", ex);
+				entry.StatusText = Localization.T("Launch failed");
+				FailSession(Localization.T("Launch failed"), ex);
 				return false;
 			}
 			if (_disposed)
@@ -4385,7 +5620,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				{
 					entry.ViewState = DebuggerViewState.Running;
 					SetState(DebuggerViewState.Running);
-					SetStatus($"Running — {Path.GetFileName(fullPath)} (PID {(info.ProcessId > 0 ? info.ProcessId : service.CurrentSession?.ProcessId ?? 0)})");
+					SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Running — {0} (PID {1})"), Path.GetFileName(fullPath), (info.ProcessId > 0 ? info.ProcessId : service.CurrentSession?.ProcessId ?? 0)));
 				}
 			}
 
@@ -4404,37 +5639,41 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		var text = (AttachPidText ?? "").Trim();
 		if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int pid) || pid <= 0)
 		{
-			ReportUiError("Enter a valid positive process id to attach.");
+			ReportUiError(Localization.T("Enter a valid positive process id to attach."));
 			return Task.FromResult(false);
 		}
 		return AttachAsync(pid);
 	}
 
-	public async Task<bool> AttachAsync(int processId)
+	public Task<bool> AttachAsync(int processId) =>
+		AttachAsync(new DebuggerAttachRequest(processId));
+
+	public async Task<bool> AttachAsync(DebuggerAttachRequest request)
 	{
 		if (_disposed)
 			return false;
 		var service = _service;
 		if (service is null)
 		{
-			ReportUiError("Debugger service is not available. Ensure the debugger extension is loaded.");
+			ReportUiError(Localization.T("Debugger service is not available. Ensure the debugger extension is loaded."));
 			return false;
 		}
-		if (processId <= 0)
+		if (request is null || request.ProcessId <= 0)
 		{
-			ReportUiError("Enter a valid positive process id to attach.");
+			ReportUiError(Localization.T("Enter a valid positive process id to attach."));
 			return false;
 		}
+		int processId = request.ProcessId;
 		if (_isBusy)
 		{
-			SetStatus("A debug operation is already in progress.");
+			SetStatus(Localization.T("A debug operation is already in progress."));
 			return false;
 		}
 
 		DebugProcessSessionViewModel attachEntry;
 		try
 		{
-			attachEntry = EnsureProcessForNewSession($"process:{processId}", processId);
+			attachEntry = EnsureProcessForNewSession($"process:{processId}", processId, request.EngineId);
 			service = attachEntry.Service;
 			_service = service;
 			_advancedService = service as IAdvancedDapDebuggerService;
@@ -4454,24 +5693,27 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			attachEntry.ProcessId = processId;
 			attachEntry.ViewState = DebuggerViewState.Launching;
 			SetState(DebuggerViewState.Launching);
-			SetStatus($"Attaching to process {processId}…");
-			AppendDebugLine($"Attaching to process {processId}…");
+			SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Attaching to process {0}…"), processId));
+			AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Attaching to process {0}…"), processId));
 			LogMain($"Debugger: attaching to process {processId}");
 
 			await SyncAllBreakpointsAsync().ConfigureAwait(true);
+			await SyncModuleBreakpointsAsync(service).ConfigureAwait(true);
 			if (_disposed)
 				return false;
 
 			DebugSessionInfo info;
 			try
 			{
-				info = await service.AttachAsync(processId, _lifetimeCts.Token).ConfigureAwait(true);
+				info = service is IDapAttachRequestService attachRequestService
+					? await attachRequestService.AttachAsync(request, _lifetimeCts.Token).ConfigureAwait(true)
+					: await service.AttachAsync(processId, _lifetimeCts.Token).ConfigureAwait(true);
 			}
 			catch (Exception ex)
 			{
 				attachEntry.ViewState = DebuggerViewState.NotDebugging;
-				attachEntry.StatusText = "Attach failed";
-				FailSession("Attach failed", ex);
+				attachEntry.StatusText = Localization.T("Attach failed");
+				FailSession(Localization.T("Attach failed"), ex);
 				return false;
 			}
 			if (_disposed)
@@ -4513,7 +5755,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				{
 					attachEntry.ViewState = DebuggerViewState.Running;
 					SetState(DebuggerViewState.Running);
-					SetStatus($"Attached to process {processId} — running.");
+					SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Attached to process {0} — running."), processId));
 				}
 			}
 
@@ -4539,6 +5781,20 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		return any;
 	}
 
+	public async Task<bool> AttachManyAsync(IReadOnlyList<DebuggerAttachRequest> requests)
+	{
+		bool any = false;
+		foreach (var request in requests ?? Array.Empty<DebuggerAttachRequest>())
+		{
+			if (_disposed)
+				break;
+			if (request is null)
+				continue;
+			any |= await AttachAsync(request).ConfigureAwait(true);
+		}
+		return any;
+	}
+
 	public async Task<bool> ContinueProcessAsync(DebugProcessSessionViewModel? process)
 	{
 		if (process is null || _disposed)
@@ -4555,7 +5811,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		catch (Exception ex)
 		{
-			ReportUiError($"Continue failed for {process.ProcessName}: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Continue failed for {0}: {1}"), process.ProcessName, ex.Message));
 			return false;
 		}
 	}
@@ -4573,7 +5829,55 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		catch (Exception ex)
 		{
-			ReportUiError($"Break failed for {process.ProcessName}: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Break failed for {0}: {1}"), process.ProcessName, ex.Message));
+			return false;
+		}
+	}
+
+	public Task<bool> StepOverCurrentProcessAsync() => StepProcessAsync(_activeProcess, 1);
+	public Task<bool> StepIntoCurrentProcessAsync() => StepProcessAsync(_activeProcess, 2);
+	public Task<bool> StepOutCurrentProcessAsync() => StepProcessAsync(_activeProcess, 3);
+
+	public Task<bool> StepOverProcessAsync(DebugProcessSessionViewModel? process) => StepProcessAsync(process, 1);
+	public Task<bool> StepIntoProcessAsync(DebugProcessSessionViewModel? process) => StepProcessAsync(process, 2);
+	public Task<bool> StepOutProcessAsync(DebugProcessSessionViewModel? process) => StepProcessAsync(process, 3);
+
+	private async Task<bool> StepProcessAsync(DebugProcessSessionViewModel? process, int kind)
+	{
+		if (process is null || _disposed)
+			return false;
+		if (ReferenceEquals(process, _activeProcess))
+		{
+			return kind switch
+			{
+				1 => await StepOverAsync().ConfigureAwait(true),
+				2 => await StepIntoAsync().ConfigureAwait(true),
+				_ => await StepOutAsync().ConfigureAwait(true),
+			};
+		}
+		if (!process.IsPaused)
+		{
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Process {0} is not paused and cannot be stepped."), process.ProcessName));
+			return false;
+		}
+		try
+		{
+			process.Service.GetType();
+			switch (kind)
+			{
+				case 1: await process.Service.StepOverAsync(_lifetimeCts.Token).ConfigureAwait(true); break;
+				case 2: await process.Service.StepIntoAsync(_lifetimeCts.Token).ConfigureAwait(true); break;
+				default: await process.Service.StepOutAsync(_lifetimeCts.Token).ConfigureAwait(true); break;
+			}
+			process.ViewState = DebuggerViewState.Running;
+			process.PauseReason = "";
+			RaiseProcessCommandStates();
+			SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Stepping {0} ({1})…"), process.ProcessName, (kind == 1 ? Localization.T("over") : kind == 2 ? Localization.T("into") : Localization.T("out"))));
+			return true;
+		}
+		catch (Exception ex)
+		{
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Step failed for {0}: {1}"), process.ProcessName, ex.Message));
 			return false;
 		}
 	}
@@ -4588,13 +5892,13 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		{
 			await process.Advanced.DetachAsync(_lifetimeCts.Token).ConfigureAwait(true);
 			process.ViewState = DebuggerViewState.Exited;
-			process.StatusText = "Detached";
+			process.StatusText = Localization.T("Detached");
 			RaiseProcessCommandStates();
 			return true;
 		}
 		catch (Exception ex)
 		{
-			ReportUiError($"Detach failed for {process.ProcessName}: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Detach failed for {0}: {1}"), process.ProcessName, ex.Message));
 			return false;
 		}
 	}
@@ -4620,7 +5924,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		catch (Exception ex)
 		{
-			ReportUiError($"Terminate failed for {process.ProcessName}: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Terminate failed for {0}: {1}"), process.ProcessName, ex.Message));
 			return false;
 		}
 	}
@@ -4641,11 +5945,11 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			}
 			catch (Exception ex)
 			{
-				AppendDebugLine($"Break failed for {process.ProcessName}: {ex.Message}");
+				AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Break failed for {0}: {1}"), process.ProcessName, ex.Message));
 			}
 		}
 		if (any)
-			SetStatus("Break all requested.");
+			SetStatus(Localization.T("Break all requested."));
 		return any;
 	}
 
@@ -4672,7 +5976,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			}
 			catch (Exception ex)
 			{
-				AppendDebugLine($"Continue failed for {process.ProcessName}: {ex.Message}");
+				AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Continue failed for {0}: {1}"), process.ProcessName, ex.Message));
 			}
 		}
 		RaiseProcessCommandStates();
@@ -4732,7 +6036,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
-			AppendDebugLine($"Could not load inspection for {_activeProcess?.ProcessName ?? "process"}: {ex.Message}");
+			AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not load inspection for {0}: {1}"), _activeProcess?.ProcessName ?? Localization.T("process"), ex.Message));
 		}
 	}
 
@@ -4754,7 +6058,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 
 	private async Task ApplySessionBreakAtAsync(IDapDebuggerService service, DapLaunchRequest request)
 	{
-		if (request.BreakAt != DapBreakAtKind.ModuleCctorOrEntryPoint)
+		if (request.BreakAt is not (DapBreakAtKind.ModuleCctorOrEntryPoint or DapBreakAtKind.CreateProcess))
 			return;
 		if (service is not IDapFunctionBreakpointService functionService)
 		{
@@ -4802,78 +6106,6 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 	}
 
-	private async Task ApplyModuleFunctionBreakpointsAsync(IDapDebuggerService service, DapLaunchRequest request)
-	{
-		if (service is not IDapFunctionBreakpointService functionService)
-			return;
-		var specs = _moduleBreakpoints.GetSpecs();
-		if (specs.Count == 0)
-			return;
-		string moduleName = Path.GetFileName(request.ProgramPath);
-		var matched = specs
-			.Where(s => s.Enabled && s.Kind == DapModuleBreakpointKind.FunctionBreakpoint &&
-				DapModuleBreakpointMatcher.Matches(s, moduleName, request.ProgramPath))
-			.OrderBy(s => s.Order)
-			.ToList();
-		if (matched.Count == 0)
-			return;
-		var names = new List<string>();
-		foreach (var spec in matched)
-		{
-			if (!string.IsNullOrWhiteSpace(spec.FunctionName))
-			{
-				names.Add(spec.FunctionName!.Trim());
-				continue;
-			}
-			foreach (string name in ResolveEntryFunctionsFromPath(request.ProgramPath))
-				names.Add(name);
-		}
-		names = names.Where(n => !string.IsNullOrWhiteSpace(n)).Distinct(StringComparer.Ordinal).ToList();
-		if (names.Count == 0)
-			return;
-		foreach (string name in names)
-		{
-			if (!_sessionFunctionBreakpoints.Any(e => string.Equals(e.Name, name, StringComparison.Ordinal)))
-				_sessionFunctionBreakpoints.Add(new DapFunctionBreakpointSpec(name, Enabled: true));
-		}
-		var combined = Breakpoints.Where(b => b.IsFunctionBreakpoint).Select(b => b.ToFunctionSpec())
-			.Concat(_sessionFunctionBreakpoints)
-			.ToList();
-		try
-		{
-			await functionService.SetFunctionBreakpointsAsync(combined, _lifetimeCts.Token).ConfigureAwait(true);
-			AppendDebugLine($"Module breakpoint(s) for {moduleName}: set function breakpoint(s) {string.Join(", ", names)}");
-		}
-		catch (Exception ex)
-		{
-			AppendDebugLine($"Module function breakpoint(s) failed: {ex.Message}");
-		}
-	}
-
-	private List<string> ResolveEntryFunctionsFromPath(string programPath)
-	{
-		var result = new List<string>();
-		try
-		{
-			dnlib.DotNet.ModuleDef? module = _main.Workspace.Assemblies
-				.FirstOrDefault(a => string.Equals(NormalizePath(a.Path), NormalizePath(programPath), StringComparison.Ordinal))
-				?.Module;
-			if (module is null)
-				module = dnlib.DotNet.ModuleDefMD.Load(programPath);
-			var globalType = module.Types.FirstOrDefault(t => t.Name == "<Module>");
-			var cctor = globalType?.FindStaticConstructor();
-			if (cctor is not null && cctor.Body is not null)
-				result.Add(FormatFunctionName(cctor));
-			var entryPoint = module.EntryPoint;
-			if (entryPoint is not null)
-				result.Add(FormatFunctionName(entryPoint));
-		}
-		catch
-		{
-		}
-		return result;
-	}
-
 	private static string FormatFunctionName(dnlib.DotNet.MethodDef method)
 	{
 		var parts = new Stack<string>();
@@ -4892,7 +6124,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	{
 		_pendingStepKind = 0;
 		_autoStepLoops = 0;
-		return ResumeAsync("Continuing…", "Continuing", ct => _service!.ContinueAsync(ct));
+		return ResumeAsync(Localization.T("Continuing…"), Localization.T("Continuing"), ct => _service!.ContinueAsync(ct));
 	}
 
 	public async Task<bool> PauseAsync()
@@ -4902,23 +6134,23 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		var service = _service;
 		if (service is null)
 		{
-			ReportUiError("Debugger service is not available.");
+			ReportUiError(Localization.T("Debugger service is not available."));
 			return false;
 		}
 		if (_viewState != DebuggerViewState.Running)
 		{
-			SetStatus("The debuggee is not running.");
+			SetStatus(Localization.T("The debuggee is not running."));
 			return false;
 		}
 		try
 		{
-			SetStatus("Pausing…");
+			SetStatus(Localization.T("Pausing…"));
 			await service.PauseAsync(_lifetimeCts.Token).ConfigureAwait(true);
 			return true;
 		}
 		catch (Exception ex)
 		{
-			ReportUiError($"Pause failed: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Pause failed: {0}"), ex.Message));
 			return false;
 		}
 	}
@@ -4927,21 +6159,21 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	{
 		_pendingStepKind = 1;
 		_autoStepLoops = 0;
-		return ResumeAsync("Stepping over…", "Step over", ct => _service!.StepOverAsync(ct));
+		return ResumeAsync(Localization.T("Stepping over…"), Localization.T("Step over"), ct => _service!.StepOverAsync(ct));
 	}
 
 	public Task<bool> StepIntoAsync()
 	{
 		_pendingStepKind = 2;
 		_autoStepLoops = 0;
-		return ResumeAsync("Stepping into…", "Step into", ct => _service!.StepIntoAsync(ct));
+		return ResumeAsync(Localization.T("Stepping into…"), Localization.T("Step into"), ct => _service!.StepIntoAsync(ct));
 	}
 
 	public Task<bool> StepOutAsync()
 	{
 		_pendingStepKind = 3;
 		_autoStepLoops = 0;
-		return ResumeAsync("Stepping out…", "Step out", ct => _service!.StepOutAsync(ct));
+		return ResumeAsync(Localization.T("Stepping out…"), Localization.T("Step out"), ct => _service!.StepOutAsync(ct));
 	}
 
 	private async Task<bool> ResumeAsync(string statusText, string logText, Func<CancellationToken, Task> action)
@@ -4951,12 +6183,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		var service = _service;
 		if (service is null)
 		{
-			ReportUiError("Debugger service is not available.");
+			ReportUiError(Localization.T("Debugger service is not available."));
 			return false;
 		}
 		if (_viewState != DebuggerViewState.Paused)
 		{
-			SetStatus("The debuggee is not paused.");
+			SetStatus(Localization.T("The debuggee is not paused."));
 			return false;
 		}
 		if (_isResuming)
@@ -4988,7 +6220,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				SetState(DebuggerViewState.Paused);
 				OnPropertyChanged(nameof(StateText));
 			}
-			ReportUiError($"{logText} failed: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("{0} failed: {1}"), logText, ex.Message));
 			return false;
 		}
 		finally
@@ -5007,7 +6239,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		{
 			try
 			{
-				SetStatus("Stopping process…");
+				SetStatus(Localization.T("Stopping process…"));
 				AppendDebugLine("Stopping process (no debugging)…");
 				await _extendedExtension.StopAsync(noDebugId, _lifetimeCts.Token).ConfigureAwait(true);
 				if (_disposed)
@@ -5016,19 +6248,19 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				_noDebugMode = false;
 				_noDebugSessionId = null;
 				SetExited(noDebugSession);
-				SetStatus("Process stopped.");
+				SetStatus(Localization.T("Process stopped."));
 				return true;
 			}
 			catch (Exception ex)
 			{
-				ReportUiError($"Stop failed: {ex.Message}");
+				ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Stop failed: {0}"), ex.Message));
 				return false;
 			}
 		}
 		var service = _service;
 		if (service is null)
 		{
-			ReportUiError("Debugger service is not available.");
+			ReportUiError(Localization.T("Debugger service is not available."));
 			return false;
 		}
 		if (_viewState is DebuggerViewState.NotDebugging or DebuggerViewState.Exited && service.CurrentSession is null)
@@ -5036,7 +6268,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 
 		try
 		{
-			SetStatus("Stopping debug session…");
+			SetStatus(Localization.T("Stopping debug session…"));
 			AppendDebugLine("Terminating debug session…");
 			await service.TerminateAsync(_lifetimeCts.Token).ConfigureAwait(true);
 			if (_disposed)
@@ -5048,7 +6280,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		catch (Exception ex)
 		{
-			ReportUiError($"Stop failed: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Stop failed: {0}"), ex.Message));
 			return false;
 		}
 	}
@@ -5059,36 +6291,36 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			return false;
 		if (_noDebugMode)
 		{
-			ReportUiError("Detach is only available for a debug session.");
+			ReportUiError(Localization.T("Detach is only available for a debug session."));
 			return false;
 		}
 		var advanced = _advancedService;
 		if (_service is null || advanced is null)
 		{
-			ReportUiError("Detach is not supported by the current debugger adapter.");
+			ReportUiError(Localization.T("Detach is not supported by the current debugger adapter."));
 			return false;
 		}
 		if (_viewState is not (DebuggerViewState.Running or DebuggerViewState.Paused))
 		{
-			SetStatus("The debuggee is not running.");
+			SetStatus(Localization.T("The debuggee is not running."));
 			return false;
 		}
 		try
 		{
-			SetStatus("Detaching from debuggee…");
+			SetStatus(Localization.T("Detaching from debuggee…"));
 			await advanced.DetachAsync(_lifetimeCts.Token).ConfigureAwait(true);
 			if (_disposed)
 				return true;
 			var session = _service.CurrentSession ?? _lastSession;
 			SetExited(session);
-			SetStatus("Detached — the debuggee continues running without the debugger.");
+			SetStatus(Localization.T("Detached — the debuggee continues running without the debugger."));
 			AppendDebugLine("Detached from debuggee (debuggee left running).");
 			LogMain("Debugger: detached (debuggee left running).");
 			return true;
 		}
 		catch (Exception ex)
 		{
-			ReportUiError($"Detach failed: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Detach failed: {0}"), ex.Message));
 			return false;
 		}
 	}
@@ -5100,31 +6332,31 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		var service = _service;
 		if (service is null)
 		{
-			ReportUiError("Debugger service is not available.");
+			ReportUiError(Localization.T("Debugger service is not available."));
 			return false;
 		}
 		if (_noDebugMode)
 		{
-			ReportUiError("Restart is only available for a debug session.");
+			ReportUiError(Localization.T("Restart is only available for a debug session."));
 			return false;
 		}
 		var request = _lastLaunchRequest;
 		if (request is null)
 		{
-			ReportUiError("Restart is only available after launching a program (not after attaching).");
+			ReportUiError(Localization.T("Restart is only available after launching a program (not after attaching)."));
 			return false;
 		}
 		if (_isBusy)
 		{
-			SetStatus("A debug operation is already in progress.");
+			SetStatus(Localization.T("A debug operation is already in progress."));
 			return false;
 		}
 		try
 		{
 			if (service.CurrentSession is not null)
 			{
-				SetStatus("Restarting debug session…");
-				AppendDebugLine("Restarting debug session…");
+				SetStatus(Localization.T("Restarting debug session…"));
+				AppendDebugLine(Localization.T("Restarting debug session…"));
 				await service.TerminateAsync(_lifetimeCts.Token).ConfigureAwait(true);
 			}
 		}
@@ -5142,7 +6374,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	{
 		if (!LaunchEnvironment.TryGetVariables(out var environment, out string? envError))
 		{
-			ReportUiError(envError ?? "Invalid environment variables.");
+			ReportUiError(envError ?? Localization.T("Invalid environment variables."));
 			return Task.FromResult(false);
 		}
 		return StartWithoutDebuggingCoreAsync(
@@ -5171,12 +6403,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		var extension = _extendedExtension;
 		if (extension is null)
 		{
-			ReportUiError("Start Without Debugging requires the debugger extension.");
+			ReportUiError(Localization.T("Start Without Debugging requires the debugger extension."));
 			return false;
 		}
 		if (string.IsNullOrWhiteSpace(programPath))
 		{
-			ReportUiError("Enter a program path to launch (a .dll or executable).");
+			ReportUiError(Localization.T("Enter a program path to launch (a .dll or executable)."));
 			return false;
 		}
 		string fullPath;
@@ -5186,17 +6418,17 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
 		{
-			ReportUiError($"Invalid program path: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Invalid program path: {0}"), ex.Message));
 			return false;
 		}
 		if (Directory.Exists(fullPath))
 		{
-			ReportUiError($"The program path is a directory, not a program: {fullPath}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("The program path is a directory, not a program: {0}"), fullPath));
 			return false;
 		}
 		if (!File.Exists(fullPath))
 		{
-			ReportUiError($"Program not found: {fullPath}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Program not found: {0}"), fullPath));
 			return false;
 		}
 		string? resolvedWorkingDirectory = null;
@@ -5208,12 +6440,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			}
 			catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
 			{
-				ReportUiError($"Invalid working directory: {ex.Message}");
+				ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Invalid working directory: {0}"), ex.Message));
 				return false;
 			}
 			if (!Directory.Exists(resolvedWorkingDirectory))
 			{
-				ReportUiError($"Working directory not found: {resolvedWorkingDirectory}");
+				ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Working directory not found: {0}"), resolvedWorkingDirectory));
 				return false;
 			}
 		}
@@ -5224,12 +6456,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			{
 				if (string.IsNullOrWhiteSpace(pair.Key))
 				{
-					ReportUiError("Environment variable names cannot be empty.");
+					ReportUiError(Localization.T("Environment variable names cannot be empty."));
 					return false;
 				}
 				if (pair.Key.Contains('=', StringComparison.Ordinal))
 				{
-					ReportUiError($"Environment variable name '{pair.Key}' cannot contain '='.");
+					ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Environment variable name '{0}' cannot contain '='."), pair.Key));
 					return false;
 				}
 				envCopy[pair.Key] = pair.Value ?? "";
@@ -5237,7 +6469,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		if (_isBusy)
 		{
-			SetStatus("A debug operation is already in progress.");
+			SetStatus(Localization.T("A debug operation is already in progress."));
 			return false;
 		}
 
@@ -5256,7 +6488,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			RememberRecentProgram(fullPath);
 			ResetForNewSession();
 			SetState(DebuggerViewState.Launching);
-			SetStatus($"Starting {Path.GetFileName(fullPath)} without debugging…");
+			SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Starting {0} without debugging…"), Path.GetFileName(fullPath)));
 			AppendDebugLine($"Starting {fullPath} without debugging{(string.IsNullOrWhiteSpace(arguments) ? "" : " " + arguments!.Trim())}");
 			LogMain($"Debugger: starting {fullPath} without debugging");
 
@@ -5273,7 +6505,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			}
 			catch (Exception ex)
 			{
-				FailSession("Start without debugging failed", ex);
+				FailSession(Localization.T("Start without debugging failed"), ex);
 				return false;
 			}
 			if (_disposed)
@@ -5284,7 +6516,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			UpdateProcessInfo(info, exited: false);
 			StartElapsed();
 			SetState(DebuggerViewState.Running);
-			SetStatus($"Running without debugging — {Path.GetFileName(fullPath)} (PID {info.ProcessId})");
+			SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Running without debugging — {0} (PID {1})"), Path.GetFileName(fullPath), info.ProcessId));
 			AppendDebugLine($"Started {Path.GetFileName(fullPath)} (PID {info.ProcessId}) without debugging.");
 			LogMain($"Debugger: started {Path.GetFileName(fullPath)} (PID {info.ProcessId}) without debugging.", OutputLevel.Success);
 			return true;
@@ -5321,12 +6553,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		var lines = ParseBreakpointLines(BreakpointLinesText);
 		if (lines.Count == 0)
 		{
-			ReportUiError("Enter one or more positive line numbers (for example 13 or 13; 14).");
+			ReportUiError(Localization.T("Enter one or more positive line numbers (for example 13 or 13; 14)."));
 			return false;
 		}
 		if (string.IsNullOrWhiteSpace(SourceFilePath))
 		{
-			ReportUiError("Enter a source file path for the breakpoint(s).");
+			ReportUiError(Localization.T("Enter a source file path for the breakpoint(s)."));
 			return false;
 		}
 		return await SetBreakpointsAsync(SourceFilePath, lines).ConfigureAwait(true);
@@ -5342,12 +6574,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			return false;
 		if (string.IsNullOrWhiteSpace(filePath))
 		{
-			ReportUiError("Enter a source file path for the breakpoint(s).");
+			ReportUiError(Localization.T("Enter a source file path for the breakpoint(s)."));
 			return false;
 		}
 		if (lines is null || lines.Count == 0)
 		{
-			ReportUiError("Enter at least one line number for the breakpoint(s).");
+			ReportUiError(Localization.T("Enter at least one line number for the breakpoint(s)."));
 			return false;
 		}
 		var cleanLines = new List<int>();
@@ -5355,7 +6587,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		{
 			if (line <= 0)
 			{
-				ReportUiError($"Invalid breakpoint line '{line}'. Line numbers must be positive.");
+				ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Invalid breakpoint line '{0}'. Line numbers must be positive."), line));
 				return false;
 			}
 			if (!cleanLines.Contains(line))
@@ -5377,12 +6609,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			return false;
 		if (string.IsNullOrWhiteSpace(filePath))
 		{
-			ReportUiError("Enter a source file path for the breakpoint(s).");
+			ReportUiError(Localization.T("Enter a source file path for the breakpoint(s)."));
 			return false;
 		}
 		if (specs is null || specs.Count == 0)
 		{
-			ReportUiError("Enter at least one line number for the breakpoint(s).");
+			ReportUiError(Localization.T("Enter at least one line number for the breakpoint(s)."));
 			return false;
 		}
 		if (!ValidateSpecs(specs))
@@ -5399,12 +6631,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			return false;
 		if (line <= 0)
 		{
-			ReportUiError($"Invalid breakpoint line '{line}'. Line numbers must be positive.");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Invalid breakpoint line '{0}'. Line numbers must be positive."), line));
 			return false;
 		}
 		if (string.IsNullOrWhiteSpace(filePath))
 		{
-			ReportUiError("Enter a source file path for the breakpoint(s).");
+			ReportUiError(Localization.T("Enter a source file path for the breakpoint(s)."));
 			return false;
 		}
 		if (!TryGetFullFilePath(filePath, out string fullPath))
@@ -5452,7 +6684,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
 		{
-			ReportUiError($"Invalid source file path: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Invalid source file path: {0}"), ex.Message));
 			return false;
 		}
 		var specs = Breakpoints
@@ -5596,7 +6828,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			bp.ResetHitCount();
 		if (_service is IDapHitCountResetService resetService)
 			resetService.ResetHitCounts();
-		SetStatus("Breakpoint hit counts reset.");
+		SetStatus(Localization.T("Breakpoint hit counts reset."));
 	}
 
 	public void ResetHitCount(BreakpointItemViewModel? bp)
@@ -5606,7 +6838,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		bp.ResetHitCount();
 		if (!bp.IsFunctionBreakpoint && _service is IDapHitCountResetService resetService)
 			resetService.ResetHitCounts(bp.FilePath, bp.Line);
-		SetStatus($"Reset hit count for {bp.LocationText}.");
+		SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Reset hit count for {0}."), bp.LocationText));
 	}
 
 	public string GetBreakpointRowCopyText(BreakpointItemViewModel? bp)
@@ -5619,7 +6851,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	public string BuildBreakpointsExportText()
 	{
 		var sb = new System.Text.StringBuilder();
-		sb.AppendLine("Name\tLabels\tCondition\tHit Count\tFilter\tWhen Hit\tModule\tStatus");
+		sb.AppendLine(Localization.T("Name\tLabels\tCondition\tHit Count\tFilter\tWhen Hit\tModule\tStatus"));
 		foreach (var bp in Breakpoints)
 			sb.AppendLine(GetBreakpointRowCopyText(bp));
 		return sb.ToString();
@@ -5632,6 +6864,224 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	}
 
 	public void RequestExportBreakpoints() => SaveTextFileRequested?.Invoke(this, BuildBreakpointsExportText());
+
+	public void SetSelectedBreakpoints(IEnumerable<BreakpointItemViewModel>? items)
+	{
+		SelectedBreakpoints.Clear();
+		if (items is not null)
+		{
+			foreach (var item in items)
+			{
+				if (item is not null && Breakpoints.Contains(item))
+					SelectedBreakpoints.Add(item);
+			}
+		}
+		if (SelectedBreakpoints.Count > 0)
+			SelectedBreakpoint = SelectedBreakpoints[0];
+	}
+
+	private List<BreakpointItemViewModel> GetSelectedOrDefaultBreakpoints(bool requireSelection)
+	{
+		var list = SelectedBreakpoints.ToList();
+		if (list.Count == 0 && SelectedBreakpoint is not null)
+			list.Add(SelectedBreakpoint);
+		if (list.Count == 0)
+			list = Breakpoints.ToList();
+		if (requireSelection && SelectedBreakpoints.Count == 0 && SelectedBreakpoint is null)
+			return new List<BreakpointItemViewModel>();
+		return list;
+	}
+
+	public IReadOnlyList<BreakpointItemViewModel> GetMatchingBreakpoints() => VisibleBreakpoints.ToList();
+
+	private List<SavedDebugBreakpoint> ToSavedBreakpoints(IEnumerable<BreakpointItemViewModel> items) =>
+		items.Select(bp => bp.ToSaved()).Where(bp => bp is not null && (!string.IsNullOrWhiteSpace(bp.FilePath) || !string.IsNullOrWhiteSpace(bp.FunctionName))).Select(bp => bp!).ToList();
+
+	public string ExportSelectedBreakpointsXml() =>
+		DebugBreakpointXml.Serialize(ToSavedBreakpoints(GetSelectedOrDefaultBreakpoints(requireSelection: true)), Array.Empty<SavedDebuggerModuleBreakpoint>());
+
+	public string ExportMatchingBreakpointsXml() =>
+		DebugBreakpointXml.Serialize(ToSavedBreakpoints(VisibleBreakpoints), Array.Empty<SavedDebuggerModuleBreakpoint>());
+
+	public string ExportAllBreakpointsXml() =>
+		DebugBreakpointXml.Serialize(ToSavedBreakpoints(Breakpoints), Array.Empty<SavedDebuggerModuleBreakpoint>());
+
+	public async Task<bool> ExportBreakpointsXmlToAsync(string path, bool selectedOnly, bool includeModuleBreakpoints = false)
+	{
+		if (string.IsNullOrWhiteSpace(path))
+			return false;
+		var items = selectedOnly ? GetSelectedOrDefaultBreakpoints(requireSelection: true) : VisibleBreakpoints.ToList();
+		if (items.Count == 0 && selectedOnly)
+			items = VisibleBreakpoints.ToList();
+		var code = ToSavedBreakpoints(items);
+		var modules = includeModuleBreakpoints ? _moduleBreakpoints.ExportSaved().ToList() : new List<SavedDebuggerModuleBreakpoint>();
+		string xml = DebugBreakpointXml.Serialize(code, modules);
+		try
+		{
+			await File.WriteAllTextAsync(path, xml).ConfigureAwait(true);
+			SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Exported {0} code and {1} module breakpoint(s) to {2}."), code.Count, modules.Count, path));
+			return true;
+		}
+		catch (Exception ex)
+		{
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not export breakpoints: {0}"), ex.Message));
+			return false;
+		}
+	}
+
+	public string ExportMatchingModuleBreakpointsXml() =>
+		DebugBreakpointXml.Serialize(Array.Empty<SavedDebugBreakpoint>(), _moduleBreakpoints.ExportSaved());
+
+	public async Task<DebugBreakpointImportResult> ImportBreakpointsXmlAsync(string xml)
+	{
+		var result = DebugBreakpointXml.Deserialize(xml, ResolveLegacyBreakpointLocation);
+		if (result.CodeBreakpoints.Count > 0)
+		{
+			// Group by file so each file's breakpoint list is replaced/merged through the normal sync path.
+			var byFile = new Dictionary<string, List<BreakpointItemViewModel>>(PathComparer);
+			foreach (var saved in result.CodeBreakpoints)
+			{
+				if (string.IsNullOrWhiteSpace(saved.FilePath) && string.IsNullOrWhiteSpace(saved.FunctionName))
+					continue;
+				if (!string.IsNullOrWhiteSpace(saved.FunctionName) && string.IsNullOrWhiteSpace(saved.FilePath))
+				{
+					var fspec = saved.ToFunctionSpec();
+					if (!Breakpoints.Any(b => b.IsFunctionBreakpoint && string.Equals(b.FunctionName, fspec.Name, StringComparison.Ordinal)))
+						Breakpoints.Add(BreakpointItemViewModel.ForFunction(fspec, pending: true));
+					continue;
+				}
+				string fullPath;
+				try { fullPath = Path.GetFullPath(saved.FilePath); }
+				catch { fullPath = saved.FilePath; }
+				if (!byFile.TryGetValue(fullPath, out var list))
+				{
+					list = Breakpoints.Where(b => !b.IsFunctionBreakpoint && PathsEqual(b.FilePath, fullPath)).ToList();
+					byFile[fullPath] = list;
+				}
+				var spec = saved.ToSpec();
+				int existing = list.FindIndex(b => b.Line == spec.Line);
+				if (existing >= 0)
+				{
+					list[existing].ApplySpec(spec);
+				}
+				else
+				{
+					var item = new BreakpointItemViewModel(fullPath, spec.Line, pending: true);
+					item.ApplySpec(spec);
+					list.Add(item);
+					Breakpoints.Add(item);
+				}
+			}
+			_trackedBreakpointFiles.UnionWith(byFile.Keys);
+			_dirtyBreakpointFiles.UnionWith(byFile.Keys);
+			RaiseBreakpointState();
+			foreach (var file in byFile.Keys)
+				await SyncBreakpointFileAsync(file).ConfigureAwait(true);
+			await SyncFunctionBreakpointsAsync().ConfigureAwait(true);
+		}
+		if (result.ModuleBreakpoints.Count > 0)
+		{
+			_moduleBreakpoints.ImportSaved(result.ModuleBreakpoints);
+			PersistModuleBreakpoints();
+		}
+		if (result.Errors.Count > 0 && result.ImportedCount == 0)
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Breakpoint import failed: {0}"), string.Join("; ", result.Errors)));
+		else
+			SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Imported {0} code and {1} module breakpoint(s){2}."), result.CodeBreakpoints.Count, result.ModuleBreakpoints.Count, (result.Errors.Count > 0 ? string.Format(CultureInfo.CurrentCulture, Localization.T(" ({0} skipped)"), result.Errors.Count) : "")));
+		return result;
+	}
+
+	private SavedDebugBreakpoint? ResolveLegacyBreakpointLocation(string? moduleName, string? assemblyFullName, uint token, uint offset)
+	{
+		if (token == 0)
+			return null;
+		try
+		{
+			var assemblies = _main.Workspace.Assemblies;
+			var assembly = assemblies.FirstOrDefault(a =>
+				(!string.IsNullOrWhiteSpace(moduleName) && (PathsEqual(a.FileName, moduleName) || PathsEqual(a.ModuleName, moduleName) ||
+					string.Equals(a.FileName, Path.GetFileName(moduleName), StringComparison.OrdinalIgnoreCase))) ||
+				(!string.IsNullOrWhiteSpace(assemblyFullName) && string.Equals(a.Assembly?.FullName, assemblyFullName, StringComparison.Ordinal)));
+			if (assembly is null)
+				return null;
+			var locations = new DebugCodeMappingService().GetMethodEntryLocations(assembly, new[] { (int)token });
+			if (locations.Count == 0)
+				return null;
+			var location = locations[0];
+			return new SavedDebugBreakpoint
+			{
+				FilePath = location.SourcePath,
+				Line = location.SourceLine,
+				Enabled = true,
+			};
+		}
+		catch
+		{
+			return null;
+		}
+	}
+
+	public async Task<bool> RemoveMatchingBreakpointsAsync()
+	{
+		var items = VisibleBreakpoints.ToList();
+		if (items.Count == 0)
+		{
+			SetStatus(Localization.T("No matching breakpoints to remove."));
+			return false;
+		}
+		foreach (var bp in items)
+			await RemoveBreakpointAsync(bp).ConfigureAwait(true);
+		SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Removed {0} matching breakpoint(s)."), items.Count));
+		return true;
+	}
+
+	public async Task<bool> ToggleMatchingBreakpointsAsync()
+	{
+		var items = VisibleBreakpoints.ToList();
+		if (items.Count == 0)
+		{
+			SetStatus(Localization.T("No matching breakpoints to toggle."));
+			return false;
+		}
+		bool enable = !items.All(b => b.Enabled);
+		foreach (var bp in items)
+		{
+			if (bp.Enabled == enable)
+				continue;
+			await SetBreakpointEnabledAsync(bp, enable).ConfigureAwait(true);
+		}
+		SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("{0} {1} matching breakpoint(s)."), (enable ? Localization.T("Enabled") : Localization.T("Disabled")), items.Count));
+		return true;
+	}
+
+	public async Task<bool> SetBreakpointsEnabledAsync(bool enabled, bool selectedOnly)
+	{
+		var items = selectedOnly ? GetSelectedOrDefaultBreakpoints(requireSelection: false) : Breakpoints.ToList();
+		if (items.Count == 0)
+			return false;
+		foreach (var bp in items)
+		{
+			if (bp.Enabled != enabled)
+				await SetBreakpointEnabledAsync(bp, enabled).ConfigureAwait(true);
+		}
+		SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("{0} {1} breakpoint(s)."), (enabled ? Localization.T("Enabled") : Localization.T("Disabled")), items.Count));
+		return true;
+	}
+
+	public Task<bool> RemoveSelectedBreakpointsAsync()
+	{
+		var items = GetSelectedOrDefaultBreakpoints(requireSelection: false);
+		return RemoveBreakpointsCoreAsync(items);
+	}
+
+	private async Task<bool> RemoveBreakpointsCoreAsync(IReadOnlyList<BreakpointItemViewModel> items)
+	{
+		if (items.Count == 0)
+			return false;
+		foreach (var bp in items.ToList())
+			await RemoveBreakpointAsync(bp).ConfigureAwait(true);
+		return true;
+	}
 
 	public void GoToBreakpointSource(BreakpointItemViewModel? bp)
 	{
@@ -5680,7 +7130,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
 		{
 			fullPath = "";
-			ReportUiError($"Invalid source file path: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Invalid source file path: {0}"), ex.Message));
 			return false;
 		}
 	}
@@ -5692,17 +7142,17 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		{
 			if (spec is null)
 			{
-				ReportUiError("Breakpoint entries cannot be empty.");
+				ReportUiError(Localization.T("Breakpoint entries cannot be empty."));
 				return false;
 			}
 			if (spec.Line <= 0)
 			{
-				ReportUiError($"Invalid breakpoint line '{spec.Line}'. Line numbers must be positive.");
+				ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Invalid breakpoint line '{0}'. Line numbers must be positive."), spec.Line));
 				return false;
 			}
 			if (!seen.Add(spec.Line))
 			{
-				ReportUiError($"Duplicate breakpoint line {spec.Line}.");
+				ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Duplicate breakpoint line {0}."), spec.Line));
 				return false;
 			}
 		}
@@ -5756,9 +7206,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		if (service is not IDapFunctionBreakpointService functionService)
 		{
 			foreach (var item in items)
-				item.Update(new DebugBreakpointInfo(0, item.FunctionName, 0, false, "Pending — adapter does not support setFunctionBreakpoints"), pending: true);
+				item.Update(new DebugBreakpointInfo(0, item.FunctionName, 0, false, Localization.T("Pending — adapter does not support setFunctionBreakpoints")), pending: true);
 			if (items.Count > 0)
-				SetStatus("Function breakpoints are unsupported by the current adapter.");
+				SetStatus(Localization.T("Function breakpoints are unsupported by the current adapter."));
 			RaiseBreakpointState();
 			return false;
 		}
@@ -5795,7 +7245,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			if (items.Count > 0)
 			{
 				int verified = items.Count(i => i.Verified);
-				SetStatus($"Function breakpoints: {verified} of {items.Count} verified.");
+				SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Function breakpoints: {0} of {1} verified."), verified, items.Count));
 			}
 			RaiseBreakpointState();
 			return true;
@@ -5803,8 +7253,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			foreach (var item in items)
-				item.Update(new DebugBreakpointInfo(0, item.FunctionName, 0, false, "Pending — " + ex.Message), pending: true);
-			AppendDebugLine($"Could not set function breakpoints: {ex.Message}");
+				item.Update(new DebugBreakpointInfo(0, item.FunctionName, 0, false, string.Format(CultureInfo.CurrentCulture, Localization.T("Pending — {0}"), ex.Message)), pending: true);
+			AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not set function breakpoints: {0}"), ex.Message));
 			RaiseBreakpointState();
 			return false;
 		}
@@ -5851,9 +7301,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			_dirtyBreakpointFiles.Add(filePath);
-			AppendDebugLine($"Could not set breakpoints for {Path.GetFileName(filePath)}: {ex.Message}");
+			AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not set breakpoints for {0}: {1}"), Path.GetFileName(filePath), ex.Message));
 			if (specs.Count > 0)
-				SetStatus($"Breakpoints stored as pending for {Path.GetFileName(filePath)} ({ex.Message}).", isError: false);
+				SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Breakpoints stored as pending for {0} ({1})."), Path.GetFileName(filePath), ex.Message), isError: false);
 			return false;
 		}
 
@@ -5892,13 +7342,13 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		{
 			int verifiedCount = result.Count(b => b.Verified);
 			if (live)
-				SetStatus($"Breakpoints set for {Path.GetFileName(filePath)}: {verifiedCount} of {result.Count} verified.");
+				SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Breakpoints set for {0}: {1} of {2} verified."), Path.GetFileName(filePath), verifiedCount, result.Count));
 			else
-				SetStatus($"Breakpoints queued for {Path.GetFileName(filePath)}: {enabledCount} line(s). They bind when a session starts.");
+				SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Breakpoints queued for {0}: {1} line(s). They bind when a session starts."), Path.GetFileName(filePath), enabledCount));
 		}
 		else if (items.Count > 0)
 		{
-			SetStatus($"All breakpoints for {Path.GetFileName(filePath)} are disabled.");
+			SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("All breakpoints for {0} are disabled."), Path.GetFileName(filePath)));
 		}
 		return true;
 	}
@@ -5975,7 +7425,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		string expr = (expression ?? "").Trim();
 		if (expr.Length == 0)
 		{
-			var empty = new DebugEvaluateResult(false, null, null, 0, "Enter an expression to evaluate.");
+			var empty = new DebugEvaluateResult(false, null, null, 0, Localization.T("Enter an expression to evaluate."));
 			SetEvaluateResult(expr, empty);
 			return empty;
 		}
@@ -5986,17 +7436,17 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		int frameId = frame?.Id ?? 0;
 		if (service is null)
 		{
-			result = new DebugEvaluateResult(false, null, null, 0, "Debugger service is not available.");
+			result = new DebugEvaluateResult(false, null, null, 0, Localization.T("Debugger service is not available."));
 		}
 		else if (_viewState != DebuggerViewState.Paused || frame is null)
 		{
-			result = new DebugEvaluateResult(false, null, null, 0, "No paused stack frame is available to evaluate the expression.");
+			result = new DebugEvaluateResult(false, null, null, 0, Localization.T("No paused stack frame is available to evaluate the expression."));
 		}
 		else
 		{
 			try
 			{
-				result = await service.EvaluateAsync(frameId, expr, _lifetimeCts.Token).ConfigureAwait(true);
+				result = await EvaluateExpressionWithLanguageAsync(service, frameId, expr).ConfigureAwait(true);
 			}
 			catch (OperationCanceledException)
 			{
@@ -6016,8 +7466,43 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		return result;
 	}
 
+	private async Task<DebugEvaluateResult> EvaluateExpressionWithLanguageAsync(IDapDebuggerService service, int frameId, string expression)
+	{
+		string trimmed = (expression ?? "").Trim();
+		if (trimmed.StartsWith("$", StringComparison.Ordinal))
+		{
+			int index = 1;
+			while (index < trimmed.Length && char.IsDigit(trimmed[index]))
+				index++;
+			if (index > 1 && uint.TryParse(trimmed.AsSpan(1, index - 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint objectId))
+			{
+				if (!_objectIds.TryGetValue(objectId, out var entry))
+					return new DebugEvaluateResult(false, null, null, 0, string.Format(CultureInfo.CurrentCulture, Localization.T("Unknown object ID '${0}'."), objectId));
+				string suffix = trimmed[index..].Trim();
+				if (suffix.Length == 0)
+					return new DebugEvaluateResult(true, entry.Value ?? "", entry.Type, entry.VariablesReference, null, entry.MemoryReference);
+				if (string.IsNullOrWhiteSpace(entry.Expression))
+					return new DebugEvaluateResult(false, null, null, 0, Localization.T("This object ID has no expression that can be evaluated."));
+				return await EvaluateExpressionWithLanguageCoreAsync(service, frameId, entry.Expression + suffix).ConfigureAwait(true);
+			}
+		}
+		return await EvaluateExpressionWithLanguageCoreAsync(service, frameId, expression ?? "").ConfigureAwait(true);
+	}
+
+	private async Task<DebugEvaluateResult> EvaluateExpressionWithLanguageCoreAsync(IDapDebuggerService service, int frameId, string expression)
+	{
+		if (service is IDapEvaluatorLanguageService languageService)
+			return await languageService.EvaluateInLanguageAsync(frameId, expression, _selectedEvaluatorLanguage, _lifetimeCts.Token).ConfigureAwait(true);
+		if (string.Equals(_selectedEvaluatorLanguage, "Visual Basic", StringComparison.OrdinalIgnoreCase))
+			return new DebugEvaluateResult(false, null, null, 0, Localization.T("Visual Basic evaluation is not supported by the current debugger service."));
+		return await service.EvaluateAsync(frameId, expression, _lifetimeCts.Token).ConfigureAwait(true);
+	}
+
 	private void SetEvaluateResult(string expression, DebugEvaluateResult result)
 	{
+		_evaluateRawSuccess = result.Success;
+		_evaluateRawValue = result.Result;
+		_evaluateRawType = result.Type;
 		if (result.Success)
 		{
 			EvaluateResultText = _applySettingsBehavior
@@ -6027,12 +7512,21 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		else
 		{
-			EvaluateResultText = string.IsNullOrWhiteSpace(result.Error) ? "Evaluation failed." : result.Error!;
+			EvaluateResultText = string.IsNullOrWhiteSpace(result.Error) ? Localization.T("Evaluation failed.") : result.Error!;
 			IsEvaluateError = true;
 		}
 		HasEvaluateResult = true;
 		if (!string.IsNullOrWhiteSpace(expression))
-			SetStatus(result.Success ? $"Evaluated '{expression}'." : $"Evaluation failed: {EvaluateResultText}");
+			SetStatus(result.Success ? string.Format(CultureInfo.CurrentCulture, Localization.T("Evaluated '{0}'."), expression) : string.Format(CultureInfo.CurrentCulture, Localization.T("Evaluation failed: {0}"), EvaluateResultText));
+	}
+
+	private void ReformatEvaluateResult()
+	{
+		if (!_hasEvaluateResult || !_evaluateRawSuccess)
+			return;
+		EvaluateResultText = _applySettingsBehavior
+			? FormatResultText(_evaluateRawValue ?? "", _evaluateRawType ?? "")
+			: FormatResultValue(_evaluateRawValue ?? "", _evaluateRawType ?? "");
 	}
 
 	private string FormatDisplayValue(string? value, string? type)
@@ -6060,7 +7554,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		string.Equals(type, "System.String", StringComparison.OrdinalIgnoreCase) ||
 		string.Equals(type, "string?", StringComparison.OrdinalIgnoreCase);
 
-	private IEnumerable<DebugVariableInfo> FilterAndSortVariables(IEnumerable<DebugVariableInfo>? variables, string scopeName)
+	private IEnumerable<DebugVariableInfo> FilterAndSortVariables(IEnumerable<DebugVariableInfo>? variables, string scopeName, string? parentTypeName)
 	{
 		var list = variables?.ToList() ?? new List<DebugVariableInfo>();
 		if (!_applySettingsBehavior)
@@ -6083,6 +7577,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			list = list.Where(v => !(v.Name ?? "").Contains(">k__BackingField", StringComparison.Ordinal)).ToList();
 		if (_debuggerSettings.ShowOnlyPublicMembers && !localsScope)
 			list = list.Where(v => !IsNonPublicMemberName(v.Name)).ToList();
+		if (_debuggerSettings.HideDeprecatedError && !localsScope && !string.IsNullOrWhiteSpace(parentTypeName))
+			list = list.Where(v => !IsDeprecatedErrorVariable(parentTypeName!, v.Name)).ToList();
 		bool sortLocals = _debuggerSettings.SortLocals &&
 			scopeName.Contains("Local", StringComparison.OrdinalIgnoreCase);
 		bool sortParameters = _debuggerSettings.SortParameters &&
@@ -6110,6 +7606,56 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		return name!.StartsWith("<", StringComparison.Ordinal) ||
 			name.StartsWith("CS$", StringComparison.Ordinal) ||
 			name.Contains(">k__BackingField", StringComparison.Ordinal);
+	}
+
+	private bool IsDeprecatedErrorVariable(string typeName, string? memberName)
+	{
+		if (string.IsNullOrWhiteSpace(typeName) || string.IsNullOrWhiteSpace(memberName))
+			return false;
+		string member = memberName!.Trim();
+		int paren = member.IndexOf('(');
+		if (paren > 0)
+			member = member[..paren];
+		string key = typeName + "\0" + member;
+		if (_deprecatedMemberCache.TryGetValue(key, out bool cached))
+			return cached;
+		bool hide = false;
+		foreach (var assembly in _main.Workspace.Assemblies)
+		{
+			try
+			{
+				foreach (var type in assembly.Module.GetTypes())
+				{
+					string fullName = type.FullName ?? "";
+					string simpleName = type.Name?.String ?? "";
+					if (!string.Equals(fullName, typeName, StringComparison.Ordinal) &&
+						!string.Equals(simpleName, typeName, StringComparison.Ordinal) &&
+						!string.Equals(fullName, typeName.Replace('+', '.'), StringComparison.Ordinal))
+						continue;
+					foreach (var field in type.Fields)
+					{
+						if (!string.Equals(field.Name?.String, member, StringComparison.Ordinal))
+							continue;
+						hide = IsDeprecatedErrorMember(field);
+						goto Found;
+					}
+					foreach (var property in type.Properties)
+					{
+						if (!string.Equals(property.Name?.String, member, StringComparison.Ordinal))
+							continue;
+						hide = property.CustomAttributes.Any(IsObsoleteErrorAttribute);
+						goto Found;
+					}
+				}
+			}
+			catch
+			{
+				// Unreadable modules are skipped; the variable is shown unchanged.
+			}
+		}
+	Found:
+		_deprecatedMemberCache[key] = hide;
+		return hide;
 	}
 
 	private bool UpdateVariableChanged(string key, string? value)
@@ -6177,7 +7723,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		string expression = (newExpression ?? "").Trim();
 		if (expression.Length == 0)
 		{
-			ReportUiError("Enter an expression for the watch.");
+			ReportUiError(Localization.T("Enter an expression for the watch."));
 			return false;
 		}
 		watch.UpdateExpression(expression);
@@ -6253,17 +7799,17 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		var service = _service;
 		if (service is null)
 		{
-			ReportUiError("Debugger service is not available.");
+			ReportUiError(Localization.T("Debugger service is not available."));
 			return false;
 		}
 		if (!node.IsEditable || node.ParentVariablesReference <= 0)
 		{
-			ReportUiError($"'{node.Name}' cannot be edited.");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("'{0}' cannot be edited."), node.Name));
 			return false;
 		}
 		if (_viewState != DebuggerViewState.Paused)
 		{
-			ReportUiError("Wait until the debuggee is paused to edit variable values.");
+			ReportUiError(Localization.T("Wait until the debuggee is paused to edit variable values."));
 			return false;
 		}
 		if (newValue is null)
@@ -6282,7 +7828,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			else
 			{
 				bool ok = await service.SetVariableAsync(node.ParentVariablesReference, node.Name, newValue, _lifetimeCts.Token).ConfigureAwait(true);
-				result = new DebugSetVariableResult(ok, ok ? newValue : null, null, ok ? null : "The debugger rejected the new value.");
+				result = new DebugSetVariableResult(ok, ok ? newValue : null, null, ok ? null : Localization.T("The debugger rejected the new value."));
 			}
 			if (_disposed)
 				return false;
@@ -6290,12 +7836,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			{
 				node.UpdateValue(result.Value ?? newValue, result.Type);
 				string shown = result.Value ?? newValue;
-				SetStatus($"Set {node.Name} = {shown}.");
+				SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Set {0} = {1}."), node.Name, shown));
 				AppendDebugLine($"Set variable {node.Name} = {shown}");
 				return true;
 			}
-			string error = result.Error ?? "The debugger rejected the new value.";
-			SetStatus($"Could not set {node.Name}: {error}", isError: true);
+			string error = result.Error ?? Localization.T("The debugger rejected the new value.");
+			SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not set {0}: {1}"), node.Name, error), isError: true);
 			AppendDebugLine($"Could not set variable {node.Name}: {error}");
 			return false;
 		}
@@ -6305,7 +7851,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		catch (Exception ex)
 		{
-			ReportUiError($"Could not set {node.Name}: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not set {0}: {1}"), node.Name, ex.Message));
 			return false;
 		}
 	}
@@ -6340,7 +7886,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		if (_viewState != DebuggerViewState.Paused || _selectedFrame is null)
 		{
-			ReportUiError("Wait until the debuggee is paused to edit a watch result.");
+			ReportUiError(Localization.T("Wait until the debuggee is paused to edit a watch result."));
 			return false;
 		}
 		if (newValue is null)
@@ -6352,11 +7898,11 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				return false;
 			if (!result.Success)
 			{
-				ReportUiError($"Could not set '{watch.Expression}': {result.Error ?? "The debugger rejected the new value."}");
+				ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not set '{0}': {1}"), watch.Expression, result.Error ?? Localization.T("The debugger rejected the new value.")));
 				return false;
 			}
 			watch.Update(new DebugEvaluateResult(true, result.Value ?? newValue, result.Type, 0, null));
-			SetStatus($"Set {watch.Expression} = {result.Value ?? newValue}.");
+			SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Set {0} = {1}."), watch.Expression, result.Value ?? newValue));
 			return true;
 		}
 		catch (OperationCanceledException)
@@ -6365,7 +7911,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		catch (Exception ex)
 		{
-			ReportUiError($"Could not set '{watch.Expression}': {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not set '{0}': {1}"), watch.Expression, ex.Message));
 			return false;
 		}
 	}
@@ -6443,7 +7989,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	{
 		if (frame is null || string.IsNullOrWhiteSpace(frame.SourcePath) || frame.Line <= 0)
 		{
-			ReportUiError("The selected frame has no source location.");
+			ReportUiError(Localization.T("The selected frame has no source location."));
 			return false;
 		}
 		return await AddBreakpointAsync(frame.SourcePath!, frame.Line, options).ConfigureAwait(true);
@@ -6469,7 +8015,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	{
 		if (frame is null || string.IsNullOrWhiteSpace(frame.SourcePath))
 		{
-			ReportUiError("The selected frame has no source location.");
+			ReportUiError(Localization.T("The selected frame has no source location."));
 			return;
 		}
 		GoToSourceRequested?.Invoke(this, (frame.SourcePath!, Math.Max(1, frame.Line), newTab));
@@ -6492,7 +8038,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			}
 			if (assembly is null)
 			{
-				ReportUiError($"Disassembly (IL fallback) unavailable: module '{frame.ModuleName}' is not loaded in the workspace.");
+				ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Disassembly (IL fallback) unavailable: module '{0}' is not loaded in the workspace."), frame.ModuleName));
 				return false;
 			}
 			CodeDocumentViewModel? doc = null;
@@ -6503,12 +8049,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			if (doc is null)
 				return false;
 			_main.ActivateDocument(doc);
-			SetStatus($"Opened IL disassembly (fallback for native disassembly; netcoredbg has no DAP disassemble) for {frame.FunctionName}.");
+			SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Opened IL disassembly (fallback for native disassembly; the active engine returned no native disassembly) for {0}."), frame.FunctionName));
 			return true;
 		}
 		catch (Exception ex)
 		{
-			ReportUiError($"Go to disassembly failed: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Go to disassembly failed: {0}"), ex.Message));
 			return false;
 		}
 	}
@@ -6517,11 +8063,11 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	{
 		if (frame is null || string.IsNullOrWhiteSpace(frame.SourcePath) || frame.Line <= 0)
 		{
-			ReportUiError("The selected frame has no source location for Run To Cursor.");
+			ReportUiError(Localization.T("The selected frame has no source location for Run To Cursor."));
 			return false;
 		}
 		if (!(_main is { } && TryRelayRunToCursor(frame.SourcePath!, frame.Line)))
-			ReportUiError("Run To Cursor requires a paused debug session and an open document.");
+			ReportUiError(Localization.T("Run To Cursor requires a paused debug session and an open document."));
 		return await Task.FromResult(false).ConfigureAwait(true);
 	}
 
@@ -6539,12 +8085,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			return false;
 		if (!CanFreezeThreads)
 		{
-			ReportUiError("Thread freeze is not supported by this debug adapter (missing supportsFreezeThread capability).");
+			ReportUiError(Localization.T("Thread freeze is not supported by this debug adapter (missing supportsFreezeThread capability)."));
 			return false;
 		}
 		if (_service is not IDapThreadFreezeService freezeService)
 		{
-			ReportUiError("Thread freeze is not available: debugger service does not implement IDapThreadFreezeService.");
+			ReportUiError(Localization.T("Thread freeze is not available: debugger service does not implement IDapThreadFreezeService."));
 			return false;
 		}
 		try
@@ -6554,13 +8100,13 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				return false;
 			if (!result.Success)
 			{
-				ReportUiError(result.Error ?? "The adapter rejected the thread freeze request.");
+				ReportUiError(result.Error ?? Localization.T("The adapter rejected the thread freeze request."));
 				return false;
 			}
 			thread.IsFrozen = true;
 			_frozenThreadIds.Add(thread.Id);
-			SetStatus($"Froze thread #{thread.Id}.");
-			AppendDebugLine($"Froze thread #{thread.Id}.");
+			SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Froze thread #{0}."), thread.Id));
+			AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Froze thread #{0}."), thread.Id));
 			return true;
 		}
 		catch (OperationCanceledException)
@@ -6569,7 +8115,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		catch (Exception ex)
 		{
-			ReportUiError($"Freeze thread failed: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Freeze thread failed: {0}"), ex.Message));
 			return false;
 		}
 	}
@@ -6580,12 +8126,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			return false;
 		if (!CanThawThreads)
 		{
-			ReportUiError("Thread thaw is not supported by this debug adapter (missing supportsThawThread capability).");
+			ReportUiError(Localization.T("Thread thaw is not supported by this debug adapter (missing supportsThawThread capability)."));
 			return false;
 		}
 		if (_service is not IDapThreadFreezeService freezeService)
 		{
-			ReportUiError("Thread thaw is not available: debugger service does not implement IDapThreadFreezeService.");
+			ReportUiError(Localization.T("Thread thaw is not available: debugger service does not implement IDapThreadFreezeService."));
 			return false;
 		}
 		try
@@ -6595,13 +8141,13 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				return false;
 			if (!result.Success)
 			{
-				ReportUiError(result.Error ?? "The adapter rejected the thread thaw request.");
+				ReportUiError(result.Error ?? Localization.T("The adapter rejected the thread thaw request."));
 				return false;
 			}
 			thread.IsFrozen = false;
 			_frozenThreadIds.Remove(thread.Id);
-			SetStatus($"Thawed thread #{thread.Id}.");
-			AppendDebugLine($"Thawed thread #{thread.Id}.");
+			SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Thawed thread #{0}."), thread.Id));
+			AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Thawed thread #{0}."), thread.Id));
 			return true;
 		}
 		catch (OperationCanceledException)
@@ -6610,7 +8156,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		catch (Exception ex)
 		{
-			ReportUiError($"Thaw thread failed: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Thaw thread failed: {0}"), ex.Message));
 			return false;
 		}
 	}
@@ -6626,12 +8172,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		if (string.IsNullOrWhiteSpace(node.MemoryReference))
 		{
-			ReportUiError($"'{node.Name}' has no DAP memoryReference.");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("'{0}' has no DAP memoryReference."), node.Name));
 			return null;
 		}
 		if (!TryParseMemoryReferenceAddress(node.MemoryReference!, out ulong address))
 		{
-			ReportUiError($"Unsupported memoryReference format: '{node.MemoryReference}'.");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Unsupported memoryReference format: '{0}'."), node.MemoryReference));
 			return null;
 		}
 		try
@@ -6641,14 +8187,14 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				return result;
 			if (!result.Success)
 			{
-				ReportUiError(result.Error ?? "Memory read failed.");
+				ReportUiError(result.Error ?? Localization.T("Memory read failed."));
 				return result;
 			}
 			_lastMemoryRead = result;
 			_lastMemoryText = FormatMemoryRead(result);
 			OnPropertyChanged(nameof(LastMemoryRead));
 			OnPropertyChanged(nameof(LastMemoryText));
-			SetStatus($"Read {result.Count} bytes at 0x{result.Address:X} for {node.Name}.");
+			SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Read {0} bytes at 0x{1:X} for {2}."), result.Count, result.Address, node.Name));
 			AppendDebugLine($"Memory {node.Name} @ 0x{result.Address:X}: {_lastMemoryText}");
 			return result;
 		}
@@ -6658,7 +8204,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		}
 		catch (Exception ex)
 		{
-			ReportUiError($"Memory read failed: {ex.Message}");
+			ReportUiError(string.Format(CultureInfo.CurrentCulture, Localization.T("Memory read failed: {0}"), ex.Message));
 			return null;
 		}
 	}
@@ -6720,8 +8266,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		{
 			if (!_disposed)
 			{
-				AppendDebugLine($"Could not apply exception settings: {ex.Message}");
-				SetStatus($"Exception settings failed: {ex.Message}", isError: true);
+				AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not apply exception settings: {0}"), ex.Message));
+				SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Exception settings failed: {0}"), ex.Message), isError: true);
 			}
 			return false;
 		}
@@ -6783,10 +8329,22 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		DebugOutputCategory.Thread => _showThreadEvents,
 		DebugOutputCategory.Process => _showProcessEvents,
 		DebugOutputCategory.Exception => _showExceptionEvents,
+		DebugOutputCategory.ModuleLoad => _showModuleLoadEvents,
+		DebugOutputCategory.ModuleUnload => _showModuleUnloadEvents,
+		DebugOutputCategory.StepFilter => _showStepFilteringMessages,
+		DebugOutputCategory.MDA => _showMdaMessages,
+		DebugOutputCategory.ProcessExit => _showProcessExitEvents,
+		DebugOutputCategory.ThreadExit => _showThreadExitEvents,
 		_ => true,
 	};
 
 	private void AppendOutput(string? text) => AppendOutputLine(text, DebugOutputCategory.Debugger);
+
+	public void AppendMdaLine(string? text)
+	{
+		if (!string.IsNullOrWhiteSpace(text))
+			AppendOutputLine($"[MDA] {text!.TrimEnd()}\n", DebugOutputCategory.MDA);
+	}
 
 	private void AppendDebugLine(string message, DebugOutputCategory category = DebugOutputCategory.Debugger)
 	{
@@ -6811,7 +8369,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				return;
 			if (!_showDebuggerMessages && message.StartsWith("Debugger:", StringComparison.Ordinal))
 				return;
-			_main.Output?.Add(message, level, "Debugger");
+			_main.Output?.Add(message, level, Localization.T("Debugger"));
 		}
 		catch
 		{
@@ -6908,8 +8466,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			_noDebugSessionId = null;
 			SetExited(info);
 			string status = info.ExitCode is { } code
-				? $"Process exited with code {code} (no debugging)."
-				: "Process exited (no debugging).";
+				? string.Format(CultureInfo.CurrentCulture, Localization.T("Process exited with code {0} (no debugging)."), code)
+				: Localization.T("Process exited (no debugging).");
 			SetStatus(status);
 			AppendDebugLine(status);
 		}
@@ -6970,15 +8528,15 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			_pendingModuleLoadProcess = null;
 		}
 		string status = moduleLoadStop
-			? $"Paused (module load) — {moduleLoadMessage ?? stop.Text ?? "module loaded"}"
+			? string.Format(CultureInfo.CurrentCulture, Localization.T("Paused (module load) — {0}"), moduleLoadMessage ?? stop.Text ?? Localization.T("module loaded"))
 			: DescribeStop(stop);
 		SetExceptionStopInfo(stop);
 		if (_hasExceptionStop && !string.IsNullOrWhiteSpace(ExceptionStopText))
-			status = $"Paused (exception) — {ExceptionStopText}";
+			status = string.Format(CultureInfo.CurrentCulture, Localization.T("Paused (exception) — {0}"), ExceptionStopText);
 		if (!string.IsNullOrWhiteSpace(stop.ReturnValue) && _applySettingsBehavior && _debuggerSettings.ShowReturnValues)
 		{
 			AppendDebugLine($"Return value: {stop.ReturnValue}", DebugOutputCategory.Debugger);
-			status += $" — return value: {stop.ReturnValue}";
+			status += string.Format(CultureInfo.CurrentCulture, Localization.T(" — return value: {0}"), stop.ReturnValue);
 		}
 		SetState(DebuggerViewState.Paused);
 		OnPropertyChanged(nameof(StateText));
@@ -7007,8 +8565,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 					threads = Array.Empty<DebugThreadInfo>();
 					if (!_disposed && serial == _stopSerial)
 					{
-						AppendDebugLine($"Could not load threads: {ex.Message}");
-						SetStatus($"{status} — could not load threads: {ex.Message}");
+						AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not load threads: {0}"), ex.Message));
+						SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("{0} — could not load threads: {1}"), status, ex.Message));
 					}
 				}
 				if (_disposed || serial != _stopSerial)
@@ -7029,8 +8587,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 						frames = Array.Empty<DebugStackFrameInfo>();
 						if (!_disposed && serial == _stopSerial && stackSerial == _stackSerial)
 						{
-							AppendDebugLine($"Could not load call stack: {ex.Message}");
-							SetStatus($"{status} — could not load call stack: {ex.Message}");
+							AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not load call stack: {0}"), ex.Message));
+							SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("{0} — could not load call stack: {1}"), status, ex.Message));
 						}
 					}
 					if (_disposed || serial != _stopSerial || stackSerial != _stackSerial)
@@ -7086,7 +8644,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			if (!_disposed && serial == _stopSerial)
 			{
 				AppendDebugLine($"Inspection failed: {ex}");
-				SetStatus($"{status} — inspection failed: {ex.Message}");
+				SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("{0} — inspection failed: {1}"), status, ex.Message));
 			}
 		}
 		finally
@@ -7163,17 +8721,17 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			(method.StartsWith("get_", StringComparison.Ordinal) || method.StartsWith("set_", StringComparison.Ordinal) ||
 			 method.StartsWith("add_", StringComparison.Ordinal) || method.StartsWith("remove_", StringComparison.Ordinal) ||
 			 method.StartsWith("op_", StringComparison.Ordinal)))
-			return $"property/operator method {method}";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("property/operator method {0}"), method);
 		bool systemModule = IsSystemModuleFrame(top);
 		if (_debuggerSettings.EnableJustMyCodeDebugging)
 		{
 			if (systemModule)
-				return $"Just My Code system module {top.ModuleName}";
+				return string.Format(CultureInfo.CurrentCulture, Localization.T("Just My Code system module {0}"), top.ModuleName);
 		}
 		if (_debuggerSettings.StepOverCodeInSystemModules && systemModule)
-			return $"system module {top.ModuleName}";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("system module {0}"), top.ModuleName);
 		if (_debuggerSettings.OnlyStepIntoCodeInPrimaryModule && _pendingStepKind == 2 && !IsPrimaryModuleFrame(top))
-			return $"non-primary module {top.ModuleName}";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("non-primary module {0}"), top.ModuleName);
 		return null;
 	}
 
@@ -7219,8 +8777,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	{
 		try
 		{
-			AppendDebugLine($"Step filtered: {reason}; stepping out…", DebugOutputCategory.Debugger);
-			SetStatus($"Step filtered ({reason}) — stepping out…");
+			AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Step filtered: {0}; stepping out…"), reason), DebugOutputCategory.StepFilter);
+			SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Step filtered ({0}) — stepping out…"), reason));
 			ClearInspection(clearThreads: true);
 			_pauseReason = "";
 			SetState(DebuggerViewState.Running);
@@ -7232,7 +8790,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		{
 			if (!_disposed && serial == _stopSerial)
 			{
-				AppendDebugLine($"Step filter failed: {ex.Message}");
+				AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Step filter failed: {0}"), ex.Message));
 				SetState(DebuggerViewState.Paused);
 			}
 			return false;
@@ -7257,8 +8815,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		ClearInspection(clearThreads: true);
 		SetState(DebuggerViewState.Running);
 		OnPropertyChanged(nameof(StateText));
-		SetStatus("Running");
-		AppendDebugLine("Continued");
+		SetStatus(Localization.T("Running"));
+		AppendDebugLine(Localization.T("Continued"));
 	}
 
 	private void HandleSessionChanged(DebugSessionInfo session)
@@ -7462,8 +9020,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		{
 			if (!_disposed && stopSerial == _stopSerial && stackSerial == _stackSerial)
 			{
-				AppendDebugLine($"Could not load call stack: {ex.Message}");
-				SetStatus($"Could not load call stack: {ex.Message}");
+				AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not load call stack: {0}"), ex.Message));
+				SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not load call stack: {0}"), ex.Message));
 			}
 			return;
 		}
@@ -7503,8 +9061,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		{
 			if (!_disposed && stopSerial == _stopSerial && scopeSerial == _scopeSerial)
 			{
-				AppendDebugLine($"Could not load scopes: {ex.Message}");
-				SetStatus($"Could not load scopes: {ex.Message}");
+				AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not load scopes: {0}"), ex.Message));
+				SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not load scopes: {0}"), ex.Message));
 			}
 			return;
 		}
@@ -7539,8 +9097,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			{
 				if (!_disposed && stopSerial == _stopSerial && scopeSerial == _scopeSerial && treeGeneration == _variableTreeGeneration)
 				{
-					scopeNode.SetChildrenError("unavailable");
-					AppendDebugLine($"Could not load variables for {scopeNode.Name}: {ex.Message}");
+					scopeNode.SetChildrenError(Localization.T("unavailable"));
+					AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Could not load variables for {0}: {1}"), scopeNode.Name, ex.Message));
 					RaiseInspectionState();
 				}
 				continue;
@@ -7551,7 +9109,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				return;
 			var rootFormatter = _applySettingsBehavior ? new Func<string, string, string>(FormatDisplayValue) : null;
 			var rootNodes = new List<VariableNodeViewModel>();
-			foreach (var v in FilterAndSortVariables(variables, scopeNode.Name))
+			foreach (var v in FilterAndSortVariables(variables, scopeNode.Name, null))
 			{
 				if (_selectedFrame is not null)
 					_selectedFrame.SetParameterValue(v.Name, v.Value);
@@ -7563,6 +9121,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 					rootFormatter);
 				childNode.UpdateMemorySupport(CanShowInMemoryCore);
 				childNode.IsChanged = UpdateVariableChanged(scopeNode.Name + "\0" + v.Name, v.Value);
+				ApplyObjectIdToNode(childNode);
 				rootNodes.Add(childNode);
 			}
 			scopeNode.SetChildren(rootNodes);
@@ -7592,8 +9151,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			}
 		}
 		string mergedName = groups.Any(g => g.Name.Contains("Local", StringComparison.OrdinalIgnoreCase))
-			? "Locals"
-			: "Parameters & Locals";
+			? Localization.T("Locals")
+			: Localization.T("Parameters & Locals");
 		var merged = new VariableNodeViewModel(new DebugScopeInfo(mergedName, 0, false));
 		merged.SetChildren(combined);
 		int insertAt = RootVariables.IndexOf(groups[0]);
@@ -7640,7 +9199,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 
 		var nestedFormatter = _applySettingsBehavior ? new Func<string, string, string>(FormatDisplayValue) : null;
 		var nodes = new List<VariableNodeViewModel>();
-		foreach (var v in FilterAndSortVariables(variables, node.Name))
+		foreach (var v in FilterAndSortVariables(variables, node.Name, node.Type))
 		{
 			string path = string.IsNullOrWhiteSpace(node.ExpressionPath) ? v.Name : $"{node.ExpressionPath}.{v.Name}";
 			var childNode = new VariableNodeViewModel(
@@ -7651,6 +9210,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				nestedFormatter);
 			childNode.UpdateMemorySupport(CanShowInMemoryCore);
 			childNode.IsChanged = UpdateVariableChanged(path, v.Value);
+			ApplyObjectIdToNode(childNode);
 			nodes.Add(childNode);
 		}
 		void Apply()
@@ -7698,6 +9258,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		ClearExceptionStopInfo();
 		_noDebugSessionId = null;
 		_previousVariableValues.Clear();
+		_objectIds.Clear();
+		_nextObjectId = 1;
 		SelectedVariable = null;
 		UpdateProcessInfo(null, exited: false);
 		ClearInspection(clearThreads: true);
@@ -7705,16 +9267,28 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		SetEvaluateError(false);
 		HasEvaluateResult = false;
 		EvaluateResultText = "";
+		_evaluateRawSuccess = false;
+		_evaluateRawValue = null;
+		_evaluateRawType = null;
 		RaiseCommandStates();
 	}
 
 	private void ClearExtendedPaneState()
 	{
-		MemoryDocument = null;
-		MemoryErrorText = "";
-		MemoryStatusText = "";
-		MemorySourceText = "";
-		MemoryAddressText = "";
+		foreach (var buffer in _memoryWindows)
+		{
+			SetMemoryDocument(buffer, null);
+			buffer.ErrorText = "";
+			buffer.StatusText = "";
+			buffer.SourceText = "";
+			buffer.AddressText = "";
+			buffer.BaseAddress = 0;
+			buffer.IsLocalOnly = false;
+			buffer.LastSearchOffset = -1;
+		}
+		MemorySearchStatus = "";
+		_memoryStates.Clear();
+		RaiseActiveMemoryPropertiesChanged();
 		MemoryModules.Clear();
 		MemoryModulesStatusText = "";
 		SelectedMemoryModule = null;
@@ -7725,6 +9299,11 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		DisassemblyIsError = false;
 		DisassemblyIsManagedIL = false;
 		_disassemblyFollowFrame = true;
+		_disassemblySettingsRefreshGeneration++;
+		_disassemblyIsNative = false;
+		_lastDisassemblyAddress = 0;
+		_lastDisassemblyInputs = null;
+		_lastDisassemblyManagedIlText = null;
 		OnPropertyChanged(nameof(IsDisassemblyEmpty));
 		OnPropertyChanged(nameof(HasDisassemblyLines));
 		OnPropertyChanged(nameof(DisassemblyCountText));
@@ -7766,6 +9345,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		OnPropertyChanged(nameof(SupportsSetNextStatement));
 		OnPropertyChanged(nameof(SupportsUnwindToFrame));
 		OnPropertyChanged(nameof(SupportsEditAndContinue));
+		OnPropertyChanged(nameof(SupportsReloadAllMethodBodies));
+		OnPropertyChanged(nameof(CanReloadAllMethodBodies));
+		OnPropertyChanged(nameof(ReloadAllMethodBodiesSupportText));
 		OnPropertyChanged(nameof(SetNextStatementSupportText));
 		OnPropertyChanged(nameof(UnwindToFrameSupportText));
 		OnPropertyChanged(nameof(EditAndContinueSupportText));
@@ -7827,12 +9409,12 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		if (wasExited)
 		{
 			if (exitCodeChanged && _exitCode is { } updatedCode)
-				SetStatus($"Debug session exited with code {updatedCode}.");
+				SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Debug session exited with code {0}."), updatedCode));
 			_exitTcs.TrySetResult(true);
 			return;
 		}
 
-		string status = _exitCode is { } code ? $"Debug session exited with code {code}." : "Debug session terminated.";
+		string status = _exitCode is { } code ? string.Format(CultureInfo.CurrentCulture, Localization.T("Debug session exited with code {0}."), code) : Localization.T("Debug session terminated.");
 		SetStatus(status);
 		AppendDebugLine(status);
 		LogMain($"Debugger: {status}", _exitCode is null or 0 ? OutputLevel.Info : OutputLevel.Warning);
@@ -7854,8 +9436,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		UpdateProcessInfo(null, exited: false);
 		SetState(DebuggerViewState.NotDebugging);
 		OnPropertyChanged(nameof(StateText));
-		SetStatus($"{prefix}: {message}", isError: true);
-		AppendDebugLine($"{prefix}: {message}");
+		SetStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("{0}: {1}"), prefix, message), isError: true);
+		AppendDebugLine(string.Format(CultureInfo.CurrentCulture, Localization.T("{0}: {1}"), prefix, message));
 		LogMain($"Debugger: {prefix}: {message}", OutputLevel.Error);
 		_stopTcs.TrySetResult(false);
 		_exitTcs.TrySetResult(false);
@@ -7907,18 +9489,18 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	private static string DescribeStop(DebugStopEvent stop)
 	{
 		string reason = (stop.Reason ?? "").Trim();
-		string threadPart = stop.ThreadId > 0 ? $" at thread {stop.ThreadId}" : "";
-		string label = reason.Length == 0 ? "paused" : reason;
-		string status = $"Paused ({label}){threadPart}";
+		string threadPart = stop.ThreadId > 0 ? string.Format(CultureInfo.CurrentCulture, Localization.T(" at thread {0}"), stop.ThreadId) : "";
+		string label = reason.Length == 0 ? Localization.T("paused") : reason;
+		string status = string.Format(CultureInfo.CurrentCulture, Localization.T("Paused ({0}){1}"), label, threadPart);
 		if (stop.HitBreakpoints is { Count: > 0 } hits)
 		{
 			var first = hits[0];
-			string file = string.IsNullOrWhiteSpace(first.FilePath) ? "unknown" : SafeFileName(first.FilePath);
-			status += $" — hit {file}:{first.Line}";
+			string file = string.IsNullOrWhiteSpace(first.FilePath) ? Localization.T("unknown") : SafeFileName(first.FilePath);
+			status += string.Format(CultureInfo.CurrentCulture, Localization.T(" — hit {0}:{1}"), file, first.Line);
 		}
 		else if (!string.IsNullOrWhiteSpace(stop.Text))
 		{
-			status += $" — {stop.Text!.Trim()}";
+			status += string.Format(CultureInfo.CurrentCulture, Localization.T(" — {0}"), stop.Text!.Trim());
 		}
 		return status;
 	}
@@ -7941,15 +9523,15 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		string text;
 		if (session is null)
 		{
-			text = "No process";
+			text = Localization.T("No process");
 		}
 		else if (session.ProcessId > 0)
 		{
-			text = $"PID {session.ProcessId} · {SafeFileName(session.FilePath)}{(exited ? " · exited" : "")}";
+			text = string.Format(CultureInfo.CurrentCulture, Localization.T("PID {0} · {1}{2}"), session.ProcessId, SafeFileName(session.FilePath), (exited ? Localization.T(" · exited") : ""));
 		}
 		else
 		{
-			text = exited ? "Exited" : $"Launching {SafeFileName(session.FilePath)}…";
+			text = exited ? Localization.T("Exited") : string.Format(CultureInfo.CurrentCulture, Localization.T("Launching {0}…"), SafeFileName(session.FilePath));
 		}
 		if (!string.Equals(_processInfoText, text, StringComparison.Ordinal))
 		{
@@ -8044,6 +9626,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		OnPropertyChanged(nameof(SupportsSetNextStatement));
 		OnPropertyChanged(nameof(SupportsUnwindToFrame));
 		OnPropertyChanged(nameof(SupportsEditAndContinue));
+		OnPropertyChanged(nameof(SupportsReloadAllMethodBodies));
+		OnPropertyChanged(nameof(CanReloadAllMethodBodies));
+		OnPropertyChanged(nameof(ReloadAllMethodBodiesSupportText));
 		OnPropertyChanged(nameof(SetNextStatementSupportText));
 		OnPropertyChanged(nameof(UnwindToFrameSupportText));
 		OnPropertyChanged(nameof(EditAndContinueSupportText));
@@ -8075,99 +9660,14 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		OnPropertyChanged(nameof(ProcessCountText));
 	}
 
-	private async Task HandleModuleLoadedAsync(DebugProcessSessionViewModel entry, DebuggerModuleInfo module)
+	private Task HandleModuleLoadedAsync(DebugProcessSessionViewModel entry, DebuggerModuleInfo module)
 	{
 		if (_disposed || module is null)
-			return;
+			return Task.CompletedTask;
 		var specs = _moduleBreakpoints.GetSpecs();
-		if (specs.Count == 0)
-			return;
-		DapModuleBreakpointSpec? matched = specs
-			.OrderBy(s => s.Order)
-			.FirstOrDefault(s => DapModuleBreakpointMatcher.Matches(s, module.Name, module.Path));
-		if (matched is null)
-			return;
-		if (matched.Kind == DapModuleBreakpointKind.FunctionBreakpoint)
-		{
-			var functionNames = !string.IsNullOrWhiteSpace(matched.FunctionName)
-				? new List<string> { matched.FunctionName!.Trim() }
-				: ResolveModuleEntryFunctions(module);
-			if (functionNames.Count == 0)
-			{
-				AppendDebugLine($"Module breakpoint for {module.Name}: no .cctor/entry function could be resolved.", DebugOutputCategory.Module);
-				return;
-			}
-			if (entry.Service is IDapFunctionBreakpointService functionService)
-			{
-				try
-				{
-					var existing = Breakpoints.Where(b => b.IsFunctionBreakpoint).Select(b => b.ToFunctionSpec())
-						.Concat(_sessionFunctionBreakpoints)
-						.ToList();
-					foreach (string fn in functionNames)
-					{
-						if (!existing.Any(e => string.Equals(e.Name, fn, StringComparison.Ordinal)))
-						{
-							existing.Add(new DapFunctionBreakpointSpec(fn, Enabled: true));
-							_sessionFunctionBreakpoints.Add(new DapFunctionBreakpointSpec(fn, Enabled: true));
-						}
-					}
-					await functionService.SetFunctionBreakpointsAsync(existing, _lifetimeCts.Token).ConfigureAwait(true);
-					AppendDebugLine($"Module breakpoint for {module.Name}: added function breakpoint(s) {string.Join(", ", functionNames)}.", DebugOutputCategory.Module);
-				}
-				catch (Exception ex)
-				{
-					AppendDebugLine($"Module breakpoint for {module.Name}: function breakpoint failed: {ex.Message}", DebugOutputCategory.Module);
-				}
-			}
-			return;
-		}
-		// PauseOnLoad: request a real DAP pause while running and label the next stop as a module load stop.
-		if (entry.IsRunning && entry.Service.CurrentSession is not null)
-		{
-			_pendingModuleLoadMessage = $"Module loaded: {module.Name}";
-			_pendingModuleLoadProcess = entry;
-			try
-			{
-				await entry.Service.PauseAsync(_lifetimeCts.Token).ConfigureAwait(true);
-				AppendDebugLine($"Module breakpoint matched {module.Name}; pausing…", DebugOutputCategory.Module);
-			}
-			catch (Exception ex)
-			{
-				_pendingModuleLoadMessage = null;
-				_pendingModuleLoadProcess = null;
-				AppendDebugLine($"Module breakpoint for {module.Name}: pause failed: {ex.Message}", DebugOutputCategory.Module);
-			}
-		}
-	}
-
-	private List<string> ResolveModuleEntryFunctions(DebuggerModuleInfo module)
-	{
-		var result = new List<string>();
-		try
-		{
-			var assembly = _main.Workspace.Assemblies.FirstOrDefault(a =>
-				string.Equals(a.Path, module.Path, StringComparison.OrdinalIgnoreCase) ||
-				string.Equals(a.FileName, module.Name, StringComparison.OrdinalIgnoreCase) ||
-				string.Equals(a.ModuleName, module.Name, StringComparison.OrdinalIgnoreCase));
-			if (assembly is null)
-			{
-				if (!string.IsNullOrWhiteSpace(module.Path) && File.Exists(module.Path))
-					result.AddRange(ResolveEntryFunctionsFromPath(module.Path));
-				return result;
-			}
-			var globalType = assembly.Module.Types.FirstOrDefault(t => t.Name == "<Module>");
-			var cctor = globalType?.FindStaticConstructor();
-			if (cctor is not null && cctor.Body is not null)
-				result.Add(FormatFunctionName(cctor));
-			var entryPoint = assembly.Module.EntryPoint;
-			if (entryPoint is not null)
-				result.Add(FormatFunctionName(entryPoint));
-		}
-		catch
-		{
-		}
-		return result;
+		if (specs.Any(s => s.Enabled && DapModuleBreakpointMatcher.Matches(s, module.Name, module.Path, module)))
+			AppendDebugLine($"Module loaded: {module.Name}", DebugOutputCategory.Module);
+		return Task.CompletedTask;
 	}
 
 	public async Task RefreshAutosAsync()
@@ -8175,7 +9675,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		if (_disposed || _service is null || _viewState != DebuggerViewState.Paused || _selectedFrame is null)
 		{
 			Autos.Clear();
-			AutosStatus = "Autos appear when paused in a frame.";
+			AutosStatus = Localization.T("Autos appear when paused in a frame.");
 			OnPropertyChanged(nameof(HasAutos));
 			OnPropertyChanged(nameof(IsAutosEmpty));
 			return;
@@ -8183,81 +9683,54 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		var service = _service;
 		var frame = _selectedFrame;
 		int frameId = frame.Id;
-		var names = new List<string>();
+		var results = new List<WatchItemViewModel>();
 		var seen = new HashSet<string>(StringComparer.Ordinal);
-		void AddName(string? name)
-		{
-			string n = (name ?? "").Trim();
-			if (n.Length == 0 || n.Length > 128)
-				return;
-			if (CSharpKeywords.Contains(n))
-				return;
-			if (!IsIdentifierStart(n[0]))
-				return;
-			if (n.Skip(1).Any(c => !IsIdentifierPart(c)))
-				return;
-			if (seen.Add(n))
-				names.Add(n);
-		}
-		// Current-statement identifiers (derived from the source line, if the source file exists).
 		try
 		{
-			if (!string.IsNullOrWhiteSpace(frame.SourcePath) && frame.Line > 0 && File.Exists(frame.SourcePath))
+			var scopes = await service.GetScopesAsync(frameId, _lifetimeCts.Token).ConfigureAwait(true);
+			foreach (var scope in scopes)
 			{
-				string? line = File.ReadLines(frame.SourcePath).Skip(frame.Line - 1).FirstOrDefault();
-				if (!string.IsNullOrWhiteSpace(line))
+				if (_disposed || _viewState != DebuggerViewState.Paused || !ReferenceEquals(service, _service) || !ReferenceEquals(frame, _selectedFrame))
+					return;
+				if (scope.VariablesReference == 0)
+					continue;
+				var variables = await service.GetVariablesAsync(scope.VariablesReference, _lifetimeCts.Token).ConfigureAwait(true);
+				foreach (var variable in variables)
 				{
-					foreach (Match match in Regex.Matches(line, @"[A-Za-z_][A-Za-z0-9_]*"))
+					if (string.IsNullOrWhiteSpace(variable.Name))
+						continue;
+					string key = scope.Name + "\0" + variable.Name;
+					if (!seen.Add(key))
+						continue;
+					var item = new WatchItemViewModel(variable.Name)
 					{
-						AddName(match.Value);
-						if (names.Count >= 12)
-							break;
-					}
+						IsDerived = true,
+						Note = scope.Name,
+						ResultFormatter = _applySettingsBehavior ? FormatResultText : null,
+					};
+					item.Update(new DebugEvaluateResult(true, variable.Value, variable.Type, variable.VariablesReference, null, variable.MemoryReference));
+					results.Add(item);
 				}
 			}
 		}
-		catch
+		catch (OperationCanceledException)
 		{
+			return;
 		}
-		// Local/argument names already loaded in the tree.
-		foreach (var node in FlattenVariables(RootVariables))
+		catch (Exception ex)
 		{
-			if (node.IsValueNode && !node.IsPlaceholder)
-				AddName(node.Name);
-			if (names.Count >= 24)
-				break;
+			AutosStatus = string.Format(CultureInfo.CurrentCulture, Localization.T("Autos failed: {0}"), ex.Message);
+			OnPropertyChanged(nameof(AutosStatus));
+			return;
 		}
-		var results = new List<WatchItemViewModel>();
-		foreach (string name in names.Take(24))
-		{
-			if (_disposed || _viewState != DebuggerViewState.Paused || !ReferenceEquals(service, _service) || !ReferenceEquals(frame, _selectedFrame))
-				return;
-			DebugEvaluateResult result;
-			try
-			{
-				result = await service.EvaluateAsync(frameId, name, _lifetimeCts.Token).ConfigureAwait(true);
-			}
-			catch (OperationCanceledException)
-			{
-				return;
-			}
-			catch (Exception ex)
-			{
-				result = new DebugEvaluateResult(false, null, null, 0, ex.Message);
-			}
-			var item = new WatchItemViewModel(name)
-			{
-				IsDerived = true,
-				Note = "current statement/local",
-				ResultFormatter = _applySettingsBehavior ? FormatResultText : null,
-			};
-			item.Update(result);
-			results.Add(item);
-		}
+		if (_disposed || _viewState != DebuggerViewState.Paused || !ReferenceEquals(service, _service) || !ReferenceEquals(frame, _selectedFrame))
+			return;
 		Autos.Clear();
 		foreach (var item in results)
 			Autos.Add(item);
-		AutosStatus = results.Count == 0 ? "No identifiers on the current statement or locals." : $"{results.Count} derived autos";
+		AutosStatus = results.Count == 0
+			? Localization.T("The engine returned no auto variables for the current frame.")
+			: string.Format(CultureInfo.CurrentCulture, Localization.T("{0} auto variables from engine scopes (uncapped)"), results.Count);
 		OnPropertyChanged(nameof(HasAutos));
 		OnPropertyChanged(nameof(IsAutosEmpty));
 	}
@@ -8291,7 +9764,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		if (_disposed || _service is null || _viewState != DebuggerViewState.Paused || _selectedFrame is null)
 		{
 			StaticFields.Clear();
-			StaticFieldsStatus = "Static fields appear when paused in a frame with loaded workspace assemblies.";
+			StaticFieldsStatus = Localization.T("Static fields appear when paused in a frame with loaded workspace assemblies.");
 			OnPropertyChanged(nameof(HasStaticFields));
 			OnPropertyChanged(nameof(IsStaticFieldsEmpty));
 			return;
@@ -8299,69 +9772,112 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		var service = _service;
 		var frame = _selectedFrame;
 		int frameId = frame.Id;
-		var assemblies = new List<LoadedAssembly>();
-		string? frameModule = frame.ModuleName;
-		var matching = _main.Workspace.Assemblies.Where(a =>
-			string.Equals(a.FileName, frameModule, StringComparison.OrdinalIgnoreCase) ||
-			string.Equals(a.ModuleName, frameModule, StringComparison.OrdinalIgnoreCase) ||
-			string.Equals(a.Name + ".dll", frameModule, StringComparison.OrdinalIgnoreCase) ||
-			string.Equals(a.Name + ".exe", frameModule, StringComparison.OrdinalIgnoreCase)).ToList();
-		if (matching.Count > 0)
-			assemblies.AddRange(matching);
-		else
-			assemblies.AddRange(_main.Workspace.Assemblies);
-		var fields = new List<(string TypeName, string FieldName, string Expression)>();
-		foreach (var assembly in assemblies.Take(8))
+		var fields = new List<(string TypeName, string FieldName, string Expression, bool IsLiteral, string? FieldType)>();
+		var seenFields = new HashSet<string>(StringComparer.Ordinal);
+		void AddField(LoadedAssembly assembly, dnlib.DotNet.TypeDef type, dnlib.DotNet.FieldDef field)
 		{
+			if (!field.IsStatic)
+				return;
+			if (_applySettingsBehavior)
+			{
+				if (_debuggerSettings.ShowOnlyPublicMembers && !field.IsPublic)
+					return;
+				if (_debuggerSettings.RespectHideMemberAttributes && IsHiddenByAttribute(field))
+					return;
+				if (_debuggerSettings.HideDeprecatedError && IsDeprecatedErrorMember(field))
+					return;
+				if (_debuggerSettings.HideCompilerGeneratedMembers &&
+					(field.Name?.String?.StartsWith("<", StringComparison.Ordinal) == true || IsCompilerGeneratedMember(field)))
+					return;
+			}
+			string typeName = GetTypeExpressionName(type);
+			string fieldName = field.Name?.String ?? "";
+			string expression = typeName + "." + fieldName;
+			if (!seenFields.Add(expression))
+				return;
+			fields.Add((typeName, fieldName, expression, field.IsLiteral, field.FieldType?.FullName));
+		}
+		// Baseline Static Fields order: static fields referenced by the current method body IL first,
+		// then all static fields of the current method's declaring type.
+		var frameAssembly = FindFrameAssembly(frame);
+		var resolved = TryResolveFrameMethod(frame, frameAssembly);
+		if (resolved is not null)
+		{
+			var (assembly, method) = resolved.Value;
 			try
 			{
-				foreach (var type in assembly.Module.GetTypes())
+				if (method.Body is { } body)
 				{
-					if (type.IsGlobalModuleType)
-						continue;
-					if (_applySettingsBehavior && _debuggerSettings.HideCompilerGeneratedMembers && IsCompilerGeneratedType(type))
-						continue;
-					string typeName = GetTypeExpressionName(type);
-					foreach (var field in type.Fields)
+					foreach (var instr in body.Instructions)
 					{
-						if (!field.IsStatic)
+						if (instr.OpCode.Code is not (dnlib.DotNet.Emit.Code.Ldsfld or dnlib.DotNet.Emit.Code.Ldsflda or dnlib.DotNet.Emit.Code.Stsfld))
 							continue;
-						if (_applySettingsBehavior)
+						if (instr.Operand is dnlib.DotNet.IField operand)
 						{
-							if (_debuggerSettings.ShowOnlyPublicMembers && !field.IsPublic)
-								continue;
-							if (_debuggerSettings.RespectHideMemberAttributes && IsHiddenByAttribute(field))
-								continue;
-							if (_debuggerSettings.HideCompilerGeneratedMembers && (field.Name?.String?.StartsWith("<", StringComparison.Ordinal) == true || IsCompilerGeneratedMember(field)))
-								continue;
+							var field = operand as dnlib.DotNet.FieldDef ?? (operand as dnlib.DotNet.MemberRef)?.ResolveField();
+							if (field?.DeclaringType is not null)
+								AddField(assembly, field.DeclaringType, field);
 						}
-						fields.Add((typeName, field.Name ?? "", typeName + "." + (field.Name?.String ?? "")));
-						if (fields.Count >= 300)
-							break;
 					}
-					if (fields.Count >= 300)
-						break;
 				}
 			}
 			catch
 			{
 			}
-			if (fields.Count >= 300)
-				break;
+			try
+			{
+				if (method.DeclaringType is { } declaringType)
+				{
+					foreach (var field in declaringType.Fields)
+						AddField(assembly, declaringType, field);
+				}
+			}
+			catch
+			{
+			}
+		}
+		else
+		{
+			// No source mapping for the frame: enumerate every static field of the frame's module (or
+			// the workspace when the module is unknown), uncapped, matching the baseline provider.
+			var assemblies = frameAssembly is not null ? new List<LoadedAssembly> { frameAssembly } : _main.Workspace.Assemblies.ToList();
+			foreach (var assembly in assemblies)
+			{
+				try
+				{
+					foreach (var type in assembly.Module.GetTypes())
+					{
+						if (type.IsGlobalModuleType)
+							continue;
+						if (_applySettingsBehavior && _debuggerSettings.HideCompilerGeneratedMembers && IsCompilerGeneratedType(type))
+							continue;
+						foreach (var field in type.Fields)
+							AddField(assembly, type, field);
+					}
+				}
+				catch
+				{
+				}
+			}
 		}
 		var results = new List<StaticFieldItemViewModel>();
-		foreach (var (typeName, fieldName, expression) in fields)
+		foreach (var (typeName, fieldName, expression, isLiteral, fieldType) in fields)
 		{
 			if (_disposed || _viewState != DebuggerViewState.Paused || !ReferenceEquals(service, _service) || !ReferenceEquals(frame, _selectedFrame))
 				return;
-			var item = new StaticFieldItemViewModel(typeName, fieldName, expression);
+			var item = new StaticFieldItemViewModel(typeName, fieldName, expression)
+			{
+				FieldTypeName = fieldType,
+				IsLiteral = isLiteral,
+				ValueFormatter = _applySettingsBehavior ? FormatDisplayValue : null,
+			};
 			try
 			{
-				var eval = await service.EvaluateAsync(frameId, expression, _lifetimeCts.Token).ConfigureAwait(true);
+				var eval = await EvaluateExpressionWithLanguageAsync(service, frameId, expression).ConfigureAwait(true);
 				if (eval.Success)
-					item.Update(eval.Result, eval.Type);
+					item.Update(eval.Result, eval.Type ?? fieldType);
 				else
-					item.UpdateError(eval.Error ?? "Evaluation failed.");
+					item.UpdateError(eval.Error ?? Localization.T("Evaluation failed."));
 			}
 			catch (OperationCanceledException)
 			{
@@ -8377,12 +9893,98 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		foreach (var item in results)
 			StaticFields.Add(item);
 		StaticFieldsStatus = fields.Count == 0
-			? "No static fields found in the loaded workspace assemblies."
-			: $"{results.Count} static fields from workspace metadata (evaluated in the current frame)";
-		if (fields.Count >= 300)
-			StaticFieldsStatus += " — capped at 300";
+			? Localization.T("No static fields found for the current frame.")
+			: string.Format(CultureInfo.CurrentCulture, Localization.T("{0} static fields from engine evaluation (uncapped, {1})"), results.Count, (resolved is null ? Localization.T("module") : Localization.T("current method + declaring type")));
 		OnPropertyChanged(nameof(HasStaticFields));
 		OnPropertyChanged(nameof(IsStaticFieldsEmpty));
+	}
+
+	private LoadedAssembly? FindFrameAssembly(StackFrameItemViewModel frame)
+	{
+		string? module = frame.ModuleName;
+		var matching = _main.Workspace.Assemblies.Where(a =>
+			string.Equals(a.FileName, module, StringComparison.OrdinalIgnoreCase) ||
+			string.Equals(a.ModuleName, module, StringComparison.OrdinalIgnoreCase) ||
+			string.Equals(a.Name + ".dll", module, StringComparison.OrdinalIgnoreCase) ||
+			string.Equals(a.Name + ".exe", module, StringComparison.OrdinalIgnoreCase)).ToList();
+		if (matching.Count > 0)
+			return matching[0];
+		if (!string.IsNullOrWhiteSpace(frame.SourcePath))
+		{
+			try
+			{
+				var map = new DebugCodeMappingService();
+				foreach (var assembly in _main.Workspace.Assemblies)
+				{
+					try
+					{
+						foreach (var type in assembly.Module.GetTypes())
+						{
+							foreach (var method in type.Methods)
+							{
+								if (method.Body is null)
+									continue;
+								// Cheap name match first.
+								string full = type.FullName + "." + method.Name;
+								string frameFn = frame.FunctionName ?? "";
+								if (frameFn.StartsWith(full, StringComparison.Ordinal))
+									return assembly;
+							}
+						}
+					}
+					catch
+					{
+					}
+				}
+			}
+			catch
+			{
+			}
+		}
+		return null;
+	}
+
+	private static (LoadedAssembly Assembly, dnlib.DotNet.MethodDef Method)? TryResolveFrameMethod(StackFrameItemViewModel frame, LoadedAssembly? assembly)
+	{
+		if (assembly is null || string.IsNullOrWhiteSpace(frame.FunctionName))
+			return null;
+		string fn = frame.FunctionName.Trim();
+		int paren = fn.IndexOf('(');
+		string head = paren >= 0 ? fn[..paren] : fn;
+		try
+		{
+			foreach (var type in assembly.Module.GetTypes())
+			{
+				foreach (var method in type.Methods)
+				{
+					string full = type.FullName + "." + method.Name;
+					if (string.Equals(full, head, StringComparison.Ordinal) ||
+						head.EndsWith("." + type.Name + "." + method.Name, StringComparison.Ordinal) ||
+						string.Equals(method.Name, head, StringComparison.Ordinal) && method.MDToken.Raw != 0)
+					{
+						if (string.Equals(full, head, StringComparison.Ordinal) ||
+							head.EndsWith("." + type.FullName + "." + method.Name, StringComparison.Ordinal) ||
+							type.Name.String + "." + method.Name == head)
+							return (assembly, method);
+					}
+					string signature = full;
+
+				}
+			}
+			// Fallback: match method name only when unique in the module.
+			string simple = head[(head.LastIndexOf('.') + 1)..];
+			var candidates = new List<dnlib.DotNet.MethodDef>();
+			foreach (var type in assembly.Module.GetTypes())
+				foreach (var method in type.Methods)
+					if (string.Equals(method.Name, simple, StringComparison.Ordinal))
+						candidates.Add(method);
+			if (candidates.Count == 1)
+				return (assembly, candidates[0]);
+		}
+		catch
+		{
+		}
+		return null;
 	}
 
 	private static string GetTypeExpressionName(dnlib.DotNet.TypeDef type)
@@ -8410,6 +10012,35 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		{
 			string name = attribute.TypeFullName;
 			if (name is "System.Diagnostics.DebuggerBrowsableAttribute" or "System.Diagnostics.DebuggerHiddenAttribute" or "System.Diagnostics.DebuggerNonUserCodeAttribute")
+				return true;
+		}
+		return false;
+	}
+
+	internal static bool IsObsoleteErrorAttribute(dnlib.DotNet.CustomAttribute attribute)
+	{
+		if (!string.Equals(attribute.TypeFullName, "System.ObsoleteAttribute", StringComparison.Ordinal))
+			return false;
+		try
+		{
+			var args = attribute.ConstructorArguments;
+			if (args.Count >= 2 && args[1].Value is bool isError && isError)
+				return true;
+		}
+		catch
+		{
+			// Malformed custom attribute blobs are treated as non-error obsolete attributes.
+		}
+		return false;
+	}
+
+	internal static bool IsDeprecatedErrorMember(dnlib.DotNet.FieldDef field)
+	{
+		if (field.CustomAttributes.Any(IsObsoleteErrorAttribute))
+			return true;
+		for (var type = field.DeclaringType; type is not null; type = type.DeclaringType)
+		{
+			if (type.CustomAttributes.Any(IsObsoleteErrorAttribute))
 				return true;
 		}
 		return false;
@@ -8459,6 +10090,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		_setNextStatementCommand.RaiseCanExecuteChanged();
 		_unwindToFrameCommand.RaiseCanExecuteChanged();
 		_editAndContinueCommand.RaiseCanExecuteChanged();
+		_reloadAllMethodBodiesCommand?.RaiseCanExecuteChanged();
+		_makeObjectIdCommand?.RaiseCanExecuteChanged();
+		_deleteObjectIdCommand?.RaiseCanExecuteChanged();
 		_memoryShowInMemoryCommand.RaiseCanExecuteChanged();
 
 		_continueAllCommand?.RaiseCanExecuteChanged();
@@ -8494,8 +10128,17 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		if (_disposed)
 			return;
 		_disposed = true;
-		_memoryDocument?.Dispose();
-		_memoryDocument = null;
+		_main.PropertyChanged -= OnMainWindowPropertyChanged;
+		DisassemblerSettingsStore.Changed -= OnDisassemblerSettingsChanged;
+		ReleaseModulesViewModel();
+		foreach (var buffer in _memoryWindows)
+		{
+			if (buffer.Tag is EventHandler<HexDocumentEditedEventArgs> handler && buffer.Document is not null)
+				buffer.Document.Edited -= handler;
+			buffer.Tag = null;
+			buffer.Document = null;
+		}
+		_memoryStates.Clear();
 		var service = _service;
 		bool wasActive = _viewState is DebuggerViewState.Launching or DebuggerViewState.Running or DebuggerViewState.Paused;
 		if (service is not null)

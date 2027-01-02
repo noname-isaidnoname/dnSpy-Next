@@ -18,11 +18,11 @@ public sealed class AvaloniaFileDialogService : IFileDialogService
     {
         var files = await _owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Open Assembly",
+            Title = Localization.T("Open Assembly"),
             AllowMultiple = true,
             FileTypeFilter =
             [
-                new FilePickerFileType("Assemblies (*.dll, *.exe, *.winmd)")
+                new FilePickerFileType(Localization.T("Assemblies (*.dll, *.exe, *.winmd)"))
                 {
                     Patterns = ["*.dll", "*.exe", "*.winmd"],
                 },
@@ -86,7 +86,7 @@ public sealed class AvaloniaFileDialogService : IFileDialogService
             DefaultExtension = extension.TrimStart('.'),
             FileTypeChoices =
             [
-                new FilePickerFileType($"{extension.TrimStart('.').ToUpperInvariant()} file") { Patterns = [$"*.{extension.TrimStart('.')}"] },
+                new FilePickerFileType(string.Format(Localization.T("{0} file"), extension.TrimStart('.').ToUpperInvariant())) { Patterns = [$"*.{extension.TrimStart('.')}"] },
             ],
         });
         return file?.TryGetLocalPath();
@@ -117,5 +117,32 @@ public sealed class AvaloniaFileDialogService : IFileDialogService
             return await dialog.ShowDialog<bool>(_owner);
         dialog.Show();
         return false;
+    }
+
+    public async Task<UnsavedChangesAction> AskSaveChangesAsync(string title, string message)
+    {
+        var dialog = new UnsavedChangesDialog(title, message);
+        if (_owner.IsVisible)
+            return await dialog.ShowDialog<UnsavedChangesAction>(_owner);
+        dialog.Show();
+        return UnsavedChangesAction.Cancel;
+    }
+
+    public async Task<dnSpy.Contracts.App.MsgBoxButton> ShowMessageBoxAsync(string title, string message, dnSpy.Contracts.App.MsgBoxButton buttons)
+    {
+        var dialog = new ChoiceMessageDialog(title, message, buttons);
+        if (_owner.IsVisible)
+            return await dialog.ShowDialog<dnSpy.Contracts.App.MsgBoxButton>(_owner);
+        dialog.Show();
+        return dialog.DefaultButton;
+    }
+
+    public async Task<string?> PromptValidatedAsync(string title, string message, string initialValue, Func<string, string?>? verifier)
+    {
+        var dialog = new InputDialog(title, message, initialValue, null, verifier);
+        if (_owner.IsVisible)
+            return await dialog.ShowDialog<string?>(_owner);
+        dialog.Show();
+        return null;
     }
 }

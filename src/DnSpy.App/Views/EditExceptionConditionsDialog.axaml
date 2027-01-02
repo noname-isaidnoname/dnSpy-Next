@@ -4,13 +4,13 @@
 		x:Class="DnSpy.App.Views.EditExceptionConditionsDialog"
 		Width="650" Height="300" MinWidth="520" MinHeight="220"
 		WindowStartupLocation="CenterOwner"
-		Title="Edit Conditions"
+		Title="{DynamicResource Loc_Recreated_4375}"
 		Background="{DynamicResource WindowBackgroundBrush}"
 		ShowInTaskbar="False">
 	<Grid RowDefinitions="Auto,*,Auto">
 		<Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="16,10"
 				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
-			<TextBlock Text="Edit Conditions" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+			<TextBlock Text="{DynamicResource Loc_Recreated_4375}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
 		</Border>
 
 		<Border Grid.Row="1" Margin="12" Background="{DynamicResource CodeBackgroundBrush}"
@@ -21,7 +21,7 @@
 						<ItemsControl.ItemTemplate>
 							<DataTemplate x:DataType="vm:ExceptionConditionItemViewModel">
 								<Grid ColumnDefinitions="Auto,190,*,Auto" ColumnSpacing="6" Margin="0,3">
-									<TextBlock Grid.Column="0" Text="And" FontSize="12" VerticalAlignment="Center"
+									<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_4376}" FontSize="12" VerticalAlignment="Center"
 											   IsVisible="{Binding IsNotFirst}" MinWidth="28" />
 									<ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
 											  ItemsSource="{Binding ConditionTypeOptions}"
@@ -33,15 +33,15 @@
 										</ComboBox.ItemTemplate>
 									</ComboBox>
 									<TextBox Grid.Column="2" Text="{Binding ConditionText, Mode=TwoWay}"
-											 PlaceholderText="Module name, e.g. MyAssembly.dll" />
-									<Button Grid.Column="3" Classes="secondary" Content="✕" Command="{Binding RemoveCommand}"
-											Padding="8,4" MinHeight="28" ToolTip.Tip="Remove this condition" />
+											 PlaceholderText="{DynamicResource Loc_Recreated_4377}" />
+									<Button Grid.Column="3" Classes="secondary" Content="{DynamicResource Loc_Recreated_0012}" Command="{Binding RemoveCommand}"
+											Padding="8,4" MinHeight="28" ToolTip.Tip="{DynamicResource Loc_Recreated_4378}" />
 								</Grid>
 							</DataTemplate>
 						</ItemsControl.ItemTemplate>
 					</ItemsControl>
 				</ScrollViewer>
-				<TextBlock Text="No conditions. Click Add Condition to add a module name condition."
+				<TextBlock Text="{DynamicResource Loc_Recreated_4379}"
 						   IsVisible="{Binding IsEmpty}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11.5"
 						   HorizontalAlignment="Center" VerticalAlignment="Center" />
 			</Grid>
@@ -50,14 +50,14 @@
 		<Border Grid.Row="2" Padding="16,10" Background="{DynamicResource PanelBackgroundBrush}"
 				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
 			<Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
-				<TextBlock Grid.Column="0" Text="Module conditions are enforced client-side by dnSpy Next after the exception stop (evaluates $exception and auto-continues when a condition fails); netcoredbg DAP filters only support exact exception type names."
+				<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_4380}"
 						   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
 						   TextWrapping="Wrap" MaxWidth="360" />
-				<Button Grid.Column="1" x:Name="AddConditionButton" Classes="secondary" Content="Add Condition"
+				<Button Grid.Column="1" x:Name="AddConditionButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4381}"
 						Command="{Binding AddConditionCommand}" MinWidth="110" />
-				<Button Grid.Column="2" x:Name="OkButton" Classes="accent" Content="OK" IsDefault="True"
+				<Button Grid.Column="2" x:Name="OkButton" Classes="accent" Content="{DynamicResource Loc_Recreated_0849}" IsDefault="True"
 						IsEnabled="{Binding CanAccept}" Click="Ok_Click" MinWidth="84" />
-				<Button Grid.Column="3" x:Name="CancelButton" Classes="secondary" Content="Cancel" IsCancel="True"
+				<Button Grid.Column="3" x:Name="CancelButton" Classes="secondary" Content="{DynamicResource Loc_DecompileCancelButton}" IsCancel="True"
 						Click="Cancel_Click" MinWidth="84" />
 			</Grid>
 		</Border>

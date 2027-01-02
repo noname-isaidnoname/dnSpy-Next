@@ -51,11 +51,32 @@ internal static class McpCommand
 				i++;
 				continue;
 			}
-			if (arg == "--env" || arg == "--profile")
+			if (arg == "--env")
 			{
 				if (i + 1 >= args.Length)
-					throw new CliUsageException($"Option '{arg}' requires a value.");
+					throw new CliUsageException("Option '--env' requires NAME=VALUE.");
+				ApplyEnvironment(args[i + 1]);
 				i += 2;
+				continue;
+			}
+			if (arg.StartsWith("--env=", StringComparison.Ordinal))
+			{
+				ApplyEnvironment(arg["--env=".Length..]);
+				i++;
+				continue;
+			}
+			if (arg == "--profile")
+			{
+				if (i + 1 >= args.Length)
+					throw new CliUsageException("Option '--profile' requires a directory path.");
+				CliExtensions.ProfileDirectory = args[i + 1];
+				i += 2;
+				continue;
+			}
+			if (arg.StartsWith("--profile=", StringComparison.Ordinal))
+			{
+				CliExtensions.ProfileDirectory = arg["--profile=".Length..];
+				i++;
 				continue;
 			}
 			if (arg.StartsWith("-", StringComparison.Ordinal))
@@ -109,6 +130,17 @@ internal static class McpCommand
 		}
 	}
 
+	private static void ApplyEnvironment(string value)
+	{
+		var separator = value.IndexOf('=');
+		if (separator <= 0)
+			throw new CliUsageException("Option '--env' requires NAME=VALUE.");
+		var name = value[..separator];
+		if (string.IsNullOrWhiteSpace(name))
+			throw new CliUsageException("Option '--env' requires NAME=VALUE.");
+		Environment.SetEnvironmentVariable(name, value[(separator + 1)..]);
+	}
+
 	private static void WriteHelp()
 	{
 		Console.WriteLine("""
@@ -118,15 +150,20 @@ USAGE
   dnspy-cli mcp [options] [assembly-or-directory ...]
 
 OPTIONS
-  --quiet, -q        Suppress diagnostics on stderr (stdout is always pure JSON-RPC)
-  --version          Print the MCP server version and exit
-  --help, -h         Show this help and exit
-  --preload <path>   Preload an assembly, directory or glob into the workspace (repeatable)
-  <path>             Positional assembly/directory path is preloaded before serving
+  -q, --quiet         Suppress diagnostics on stderr (stdout is always pure JSON-RPC)
+  -V, --version       Print the MCP server version and exit
+  -h, --help          Show this help and exit
+  --preload <path>    Preload an assembly, directory or glob into the workspace
+                      (repeatable; also --preload=<path>)
+  --env NAME=VALUE    Set an environment variable for the server process
+                      (repeatable; also --env=NAME=VALUE)
+  --profile <dir>     Use an alternate CLI profile directory for extension settings
+                      (also --profile=<dir>)
+  <path>              Positional assembly/directory path is preloaded before serving
 
 The server speaks newline-delimited JSON-RPC 2.0 (MCP) on stdin/stdout. Enable the
-in-app HTTP server from Settings > Extensions > MCP in the desktop app for Streamable
-HTTP / SSE transports.
+in-app HTTP server from Settings > MCP Server in the desktop app for Streamable HTTP / SSE
+transports.
 """);
 	}
 }

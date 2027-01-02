@@ -303,6 +303,9 @@ public sealed class PanelsParityTests
 		vm.IsBottomDockVisible = false;
 		vm.Search.Query = "TaskBoard";
 		vm.Search.Clear();
+		Assert.Equal("", vm.Search.Query);
+		Assert.False(vm.Search.HasResults);
+		vm.Search.Query = "TaskBoard";
 		s.Window.KeyPress(Key.K, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.K, null);
 		await WaitUntilAsync(() => vm.IsBottomDockVisible && vm.SelectedBottomTab == BottomDockTab.Search && vm.Search.HasSearched,
 			"Ctrl+Shift+K did not open and run the Search panel.");

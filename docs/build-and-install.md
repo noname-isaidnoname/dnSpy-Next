@@ -32,6 +32,11 @@ everything else under `bin/`:
   `artifacts/dnspy/bin/`.
 - `bin/` contains the managed DLLs, `*.deps.json`, `*.runtimeconfig.json`, `tools/netcoredbg/`,
   `ilasm`/`ilasm.exe`, `README.md` and `LICENSE`.
+- Published artifacts exclude example extension output (`DnSpy.Extension.Examples.*` and any
+  `Examples` directory). Normal builds and tests still build and load the examples; publish runs
+  pass `-p:IncludeExampleExtensions=false` to the App/CLI projects, and `build.sh` prunes and
+  verifies `artifacts/dnspy` before finishing. `scripts/package-release.sh` verifies both the
+  staged publish tree and each archive listing contain no example extension output.
 - The build tool `Build/AppHostPatcher` (built as part of `dnSpy.slnx`) patches each apphost's
   embedded DLL path to `bin/<assembly>.dll` (`bin\<assembly>.dll` on Windows), so the launchers
   can be launched from the top level while the dependencies stay in `bin/`.
@@ -39,5 +44,11 @@ everything else under `bin/`:
 Automation scripts run under `xvfb-run` via `dotnet src/DnSpy.App/bin/Debug/net11.0/dnSpy.dll
 --automation automation/smoke.txt` (the apphost binary works as well once built). See
 `docs/AUTOMATION.md` for the full command reference. The CLI lives at
-`src/DnSpy.Cli/bin/Debug/net11.0/dnspy-cli` (`dnspy-cli mcp` starts the stdio MCP server).
+`src/DnSpy.Cli/bin/Debug/net11.0/dnspy-cli` (`dnspy-cli mcp` starts the stdio MCP server; decompile/export support C#/VB/IL, indent/thread options and legacy decompiler flags; see `src/DnSpy.Cli/README.md`).
+
+The classic extension compatibility contract shims under `src/LegacyCompat/` are project
+references of `DnSpy.App` and appear in `dnSpy.slnx`; they are copied next to the app as
+`System.ComponentModel.Composition.dll`, `dnSpy.Contracts.Logic.dll`,
+`dnSpy.Contracts.DnSpy.dll` and the lightweight `PresentationFramework.dll` control/model shim so
+classic `.x.dll` extensions resolve their contract references.
 
