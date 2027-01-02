@@ -1519,3 +1519,13 @@ stays restricted to the clicked/caret line.
   line endings. `.gitattributes` sets `whitespace=cr-at-eol` for them so `git diff --check` treats
   CR as part of the line ending instead of trailing whitespace; avoid normalizing whole CRLF files
   just to silence that check.
+
+### 88. LegacyCompat facade projects must live in dnSpy.slnx (01/02/2027 07:20 AM)
+* `PresentationCore`, `WindowsBase`, and `System.Xaml` are `src/LegacyCompat` type-forwarder
+  assemblies referenced by `DnSpy.App`, with `AssemblyVersion` 11.0.0.0 for classic extensions.
+  They must be listed in `dnSpy.slnx` alongside the other LegacyCompat projects. When they are only
+  transitive project references outside the solution, `dotnet build dnSpy.slnx -c Release` binds
+  their pre-existing Debug outputs, and the subsequent `build.sh` Release test-project builds with
+  `--no-dependencies` fail with CS0006 on missing `obj/Release/net11.0/ref/*.dll` files.
+* Keep every `src/LegacyCompat/*/*.csproj` referenced by `DnSpy.App` in `dnSpy.slnx` so solution
+  restore/build produces matching configuration ref assemblies for Release CI and packaging.
