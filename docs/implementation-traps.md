@@ -1556,3 +1556,21 @@ stays restricted to the clicked/caret line.
   containing existing entries plus the new `Loc_*` values (preserving merged/theme dictionaries)
   and assign `app.Resources` once so Avalonia raises a single change notification. Keep the early
   no-change check to avoid replacing the dictionary on repeated `EnsureResources()` calls.
+
+### 91. Debugger output can arrive after the exit signal (01/02/2027 09:12 AM)
+* The debug service posts stdout/stderr lines through `PostToUi`, while `WaitForExitAsync`
+  completes from the terminated event. Under parallel shard load the awaited continuation can run
+  before the queued output callback, so asserting on `DebuggerWindowViewModel.OutputText`
+  immediately after `WaitForExitAsync` is racy (observed as a missing `sum=0` in the EnC test).
+* After `WaitForExitAsync`, pump the dispatcher and poll `OutputText` until the expected line
+  arrives (with a short timeout) before asserting; keep the assertion message carrying the
+  captured output for diagnostics.
+
+### 92. Background image rotation races deterministic render assertions (01/02/2027 09:16 AM)
+* `BackgroundImageService` keeps rotating profile images on its interval timer after
+  `Configure`/`ApplySettings`. Tests that assert the first (`red`) image path or capture a
+  baseline after re-applying settings flake under load if the profile interval is short (80 ms)
+  because the timer can advance to the second image before the assertion/render completes.
+* Use a long interval for deterministic assertions and rendering; shorten the interval only in
+  the isolated rotation section, reconfigure to reset the index, and restore the long interval
+  before continuing.

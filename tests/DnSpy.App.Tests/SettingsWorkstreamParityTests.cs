@@ -1388,6 +1388,9 @@ public sealed class SettingsWorkstreamParityTests
             BackgroundImageService.Changed += onChanged;
             try
             {
+                // Keep the interval long for the deterministic initial-path assertions; the
+                // rotation section below shortens it explicitly.
+                viewerProfile.Interval = TimeSpan.FromHours(1);
                 BackgroundImageService.Configure(settings);
                 Assert.True(changed > 0);
                 Assert.True(BackgroundImageService.HasLoadedImage(BackgroundImageTarget.DocumentViewer));
@@ -1401,7 +1404,10 @@ public sealed class SettingsWorkstreamParityTests
                 Assert.Null(error);
                 Assert.Equal(red, resolvedPath);
 
-                // Sequential interval rotation swaps the current image.
+                // Sequential interval rotation swaps the current image. Reconfigure to reset the
+                // index to red and start the short timer.
+                viewerProfile.Interval = TimeSpan.FromMilliseconds(80);
+                BackgroundImageService.Configure(settings);
                 var deadline = Environment.TickCount64 + 3000;
                 while (Environment.TickCount64 < deadline &&
                        string.Equals(BackgroundImageService.CurrentImagePath(BackgroundImageTarget.DocumentViewer), red, StringComparison.Ordinal))
@@ -1410,6 +1416,8 @@ public sealed class SettingsWorkstreamParityTests
                     Dispatcher.UIThread.RunJobs();
                 }
                 Assert.Equal(blue, BackgroundImageService.CurrentImagePath(BackgroundImageTarget.DocumentViewer));
+                // Stop rotating before the rendering assertions below expect the first image.
+                viewerProfile.Interval = TimeSpan.FromHours(1);
             }
             finally
             {

@@ -47,6 +47,20 @@ public sealed class ExtendedDebuggerPaneTests
 		return dll;
 	}
 
+	private static async Task<bool> WaitForOutputAsync(DebuggerWindow window, string expected, int timeoutMs = 5000)
+	{
+		var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+		while (DateTime.UtcNow < deadline)
+		{
+			Dispatcher.UIThread.RunJobs();
+			if (window.ViewModel.OutputText.Contains(expected, StringComparison.Ordinal))
+				return true;
+			await Task.Delay(10);
+		}
+		Dispatcher.UIThread.RunJobs();
+		return window.ViewModel.OutputText.Contains(expected, StringComparison.Ordinal);
+	}
+
 	private static int FindCodeLine(string sourcePath, string marker)
 	{
 		string[] lines = File.ReadAllLines(sourcePath);
@@ -100,8 +114,10 @@ public sealed class ExtendedDebuggerPaneTests
 
 			Assert.True(await window.ViewModel.ContinueAsync());
 			Assert.True(await window.WaitForExitAsync(15_000));
-			Assert.Contains("sum=0", window.ViewModel.OutputText, StringComparison.Ordinal);
-			Assert.Contains("total=6", window.ViewModel.OutputText, StringComparison.Ordinal);
+			// Debuggee stdout can arrive on the UI dispatcher just after the exit signal; wait for
+			// the captured output instead of asserting on the same dispatcher pass.
+			Assert.True(await WaitForOutputAsync(window, "sum=0"), $"Missing 'sum=0' in debugger output:{Environment.NewLine}{window.ViewModel.OutputText}");
+			Assert.True(await WaitForOutputAsync(window, "total=6"), $"Missing 'total=6' in debugger output:{Environment.NewLine}{window.ViewModel.OutputText}");
 			Assert.Equal("Exited (code 0)", window.ViewModel.StateText);
 		}
 		finally
