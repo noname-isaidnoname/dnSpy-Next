@@ -16,7 +16,7 @@ public sealed class MyExtension : IAnalyzerExtension
 {
     public string Id => "My.Analyzer";
     public string Name => "My Analyzer";
-    public string Version => "1.0.0";
+    public string Version => ProductInfo.Version;
     public string Category => "Analysis";
     public string Description => "Example capability extension.";
 

@@ -20,7 +20,9 @@ dotnet test tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj --filter FullyQualified
 # (one-time: (cd tests/tear && bun install); Tear CLI needs Bun on PATH)
 ```
 
-`dnSpy.slnx` marks the test projects, `DnSpy.App.TearHost` and both sample projects with `<Build Solution="*|*" Project="false" />`, so `dotnet build dnSpy.slnx` and solution restore skip them. `./build.sh` explicitly restores/builds the sample fixtures and test projects when tests run (samples first, then test projects with `--no-dependencies` so shared sample outputs are not built concurrently); `scripts/run-tear-models.sh`, `scripts/smoke.sh` and `scripts/render-screenshots.sh` build their own fixtures. Build tests/samples explicitly when verifying warnings: a clean solution build alone covers only src projects.
+`dnSpy.slnx` marks the test projects, `DnSpy.App.TearHost` and both sample projects with `<Build Solution="*|*" Project="false" />`, so `dotnet build dnSpy.slnx` and solution restore skip them. `./build.sh` explicitly restores/builds the sample fixtures and test projects when tests run (the two sample fixtures build in parallel, then test projects with `--no-dependencies` so shared sample outputs are not built concurrently); `scripts/run-tear-models.sh`, `scripts/smoke.sh` and `scripts/render-screenshots.sh` build their own fixtures. Build tests/samples explicitly when verifying warnings: a clean solution build alone covers only src projects.
+
+When publish runs without tests (`./build.sh --no-tests`, used by `scripts/package-release.sh` and the CI artifact matrix), `build.sh` skips the solution-wide restore/build and lets the App/CLI `dotnet publish` dependency graphs build what they need; `Build/AppHostPatcher` is built on demand. When tests run, `scripts/run-app-tests.sh` defaults to `nproc` shard processes (capped at 8), balances test classes using the measured per-test weight table, and `scripts/smoke.sh` builds the samples and app in parallel before building the CLI with `--no-dependencies`.
 
 ## Published layout
 

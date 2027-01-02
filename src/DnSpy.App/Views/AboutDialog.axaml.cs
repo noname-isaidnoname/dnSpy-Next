@@ -3,6 +3,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using Avalonia.Threading;
 using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
@@ -18,6 +19,24 @@ public partial class AboutDialog : Window
 	{
 		Localization.EnsureResources();
 		InitializeComponent();
+		RefreshVersionText();
+		CultureService.Changed += OnCultureChanged;
+		Closed += (_, _) => CultureService.Changed -= OnCultureChanged;
+	}
+
+	private void OnCultureChanged(object? sender, EventArgs e)
+	{
+		if (Dispatcher.UIThread.CheckAccess())
+			RefreshVersionText();
+		else
+			Dispatcher.UIThread.Post(RefreshVersionText);
+	}
+
+	private void RefreshVersionText()
+	{
+		var label = string.Format(Localization.KeyText("Recreated_0531", "dnSpy Next {0}"), ProductInfo.Version);
+		VersionHeaderText.Text = label;
+		VersionInfoText.Text = label;
 	}
 
 	public AboutDialog(MainWindowViewModel main) : this()

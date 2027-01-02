@@ -109,6 +109,13 @@ public sealed class MainWindowTests
     }
 
     [AvaloniaFact]
+    public void Welcome_VersionBadge_UsesProductInfoVersion()
+    {
+        using var session = new TestSession();
+        Assert.Equal($"v{DnSpy.Core.ProductInfo.Version}", session.Vm.VersionText);
+    }
+
+    [AvaloniaFact]
     public async Task OpenAssembly_DecompilesType_AndRendersCode()
     {
         using var session = new TestSession();

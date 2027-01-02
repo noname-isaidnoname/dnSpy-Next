@@ -349,7 +349,7 @@ public sealed class LegacyExtensionHost
             var extensionTypes = loadTypes.Where(t => t is { IsAbstract: false, IsInterface: false } && (typeof(IExtension).IsAssignableFrom(t) || HasAttribute(t, "dnSpy.Contracts.Extension.ExportExtensionAttribute"))).ToList();
             string extensionId = "";
             string extensionName = assembly.GetName().Name ?? Path.GetFileNameWithoutExtension(path);
-            string extensionVersion = assembly.GetName().Version?.ToString() ?? "1.0.0";
+            string extensionVersion = assembly.GetName().Version?.ToString() ?? ProductInfo.Version;
             string extensionDescription = "";
             const string extensionCategory = "Legacy";
             IExtension? primaryExtension = null;

@@ -591,6 +591,18 @@ public sealed class LocalizationCatalogTests
 	}
 
 	[Fact]
+	public void ProductVersionLabels_AreNotHardcoded()
+	{
+		var version = DnSpy.Core.ProductInfo.Version;
+		Assert.Equal("dnSpy Next {0}", CultureService.GetString("Recreated_0531", ""));
+		Assert.Equal($"dnSpy Next {version}", string.Format(CultureService.GetString("Recreated_0531", "dnSpy Next {0}"), version));
+		var root = FindRepoRoot();
+		var localesDir = Path.Combine(root, "src", "DnSpy.App", "Resources", "Locales");
+		foreach (var path in Directory.EnumerateFiles(localesDir, "dnSpy.Resources.*.xml"))
+			Assert.Equal("dnSpy Next {0}", LoadCatalog(path)["Recreated_0531"]);
+	}
+
+	[Fact]
 	public void EmbeddedEnglishCatalog_IsLoadedByCultureService()
 	{
 		_ = CultureService.GetEnglishCatalog();

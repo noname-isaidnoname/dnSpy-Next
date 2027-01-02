@@ -1,3 +1,4 @@
+using DnSpy.Core;
 using DnSpy.Extensions;
 
 namespace DnSpy.Extension.Mcp;
@@ -16,7 +17,7 @@ public sealed class McpExtension : IMcpExtension
 
 	public string Id => "DnSpy.Extension.MCP";
 	public string Name => "MCP Server";
-	public string Version => "1.0.0";
+	public string Version => ProductInfo.Version;
 	public string Category => "AI Integration";
 	public string Description => "Model Context Protocol (MCP) server exposing dnSpy Next assembly analysis and editing tools to AI assistants over stdio and localhost HTTP.";
 

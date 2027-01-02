@@ -917,7 +917,7 @@
                         <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="4" Padding="14,12">
                             <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="7">
                                 <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Loc_OpenGAC_Version_Column}" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                <TextBlock Grid.Row="0" Grid.Column="1" Text="{DynamicResource Loc_Recreated_0531}" />
+                                <TextBlock Grid.Row="0" Grid.Column="1" x:Name="AboutVersionText" />
                                 <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0532}" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 <TextBlock Grid.Row="1" Grid.Column="1" x:Name="RuntimeText" TextWrapping="Wrap" />
                                 <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0533}" Foreground="{DynamicResource TextSecondaryBrush}" />

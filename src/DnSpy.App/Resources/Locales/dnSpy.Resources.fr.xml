@@ -3563,7 +3563,7 @@ Le filtre peut être changé dans les options de l'explorateur d'Assembly.</valu
     <value>Une reconstruction multiplateforme indépendante de dnSpy sur .NET 11 et Avalonia 12 pour Linux et Windows.</value>
   </data>
   <data name="Recreated_0531" xml:space="preserve">
-    <value>dnSpy Next 1.0.0</value>
+    <value>dnSpy Next {0}</value>
   </data>
   <data name="Recreated_0532" xml:space="preserve">
     <value>Durée d'exécution</value>

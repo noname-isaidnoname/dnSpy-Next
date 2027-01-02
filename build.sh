@@ -62,11 +62,13 @@ if [[ "$SELF_CONTAINED_EXPLICIT" == "0" && "$RUNTIME" != "$HOST_RUNTIME" ]]; the
 	echo "==> Cross-publishing to $RUNTIME; enabling self-contained publish (pass --no-self-contained for framework-dependent output)"
 fi
 
-echo "==> Restoring solution ($CONFIGURATION)"
-dotnet restore dnSpy.slnx -v:minimal
+if [[ "$RUN_TESTS" == "1" || "$PUBLISH" == "0" ]]; then
+	echo "==> Restoring solution ($CONFIGURATION)"
+	dotnet restore dnSpy.slnx -v:minimal
 
-echo "==> Building solution"
-dotnet build dnSpy.slnx -c "$CONFIGURATION" --no-restore -v:minimal --nologo
+	echo "==> Building solution"
+	dotnet build dnSpy.slnx -c "$CONFIGURATION" --no-restore -v:minimal --nologo
+fi
 
 if [[ "$RUN_TESTS" == "1" ]]; then
 	# Tests, TearHost and samples are excluded from the default solution build (see dnSpy.slnx),
@@ -81,8 +83,16 @@ if [[ "$RUN_TESTS" == "1" ]]; then
 		dotnet restore "$project" -v:minimal
 	done
 	echo "==> Building sample fixtures and test projects"
+	SAMPLE_PIDS=()
 	for sample in samples/DnSpy.SampleLibrary/DnSpy.SampleLibrary.csproj samples/DnSpy.SampleConsole/DnSpy.SampleConsole.csproj; do
-		dotnet build "$sample" -c "$CONFIGURATION" --no-restore -v:minimal --nologo
+		dotnet build "$sample" -c "$CONFIGURATION" --no-restore -v:minimal --nologo &
+		SAMPLE_PIDS+=("$!")
+	done
+	for pid in "${SAMPLE_PIDS[@]}"; do
+		if ! wait "$pid"; then
+			echo "error: sample fixture build failed" >&2
+			exit 1
+		fi
 	done
 	TEST_BUILD_PIDS=()
 	for project in "${TEST_PROJECTS[@]}"; do
@@ -113,12 +123,12 @@ if [[ "$RUN_TESTS" == "1" ]]; then
 	run_suite core tests/DnSpy.Core.Tests/DnSpy.Core.Tests.csproj &
 	run_suite extensions tests/DnSpy.Extensions.Tests/DnSpy.Extensions.Tests.csproj &
 	wait
-	# Run the CPU-heavy Avalonia headless suite alone so its 4 shards do not contend
+	# Run the CPU-heavy Avalonia headless suite alone so its shards do not contend
 	# with Core/Extensions for the available cores (which can trip test timeouts).
 	(
 		if "$ROOT/scripts/run-app-tests.sh" \
 			"$ROOT/tests/DnSpy.App.Tests/bin/$CONFIGURATION/net11.0/DnSpy.App.Tests.dll" \
-			"${DNSPY_APP_TEST_SHARDS:-4}" >"$TEST_LOGS/app.log" 2>&1; then
+			>"$TEST_LOGS/app.log" 2>&1; then
 			echo "0" > "$TEST_LOGS/app.status"
 		else
 			echo "$?" > "$TEST_LOGS/app.status"

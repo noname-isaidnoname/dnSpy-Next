@@ -148,6 +148,8 @@ public partial class SettingsDialog : Window
         Localization.EnsureResources();
         InitializeComponent();
         ApplyLocalization();
+        CultureService.Changed += OnCultureChanged;
+        Closing += (_, _) => CultureService.Changed -= OnCultureChanged;
         InitializeCombos();
         BuildCategoryTree();
         BuildSearchIndex();
@@ -207,9 +209,18 @@ public partial class SettingsDialog : Window
             SelectCategoryByKey("environment.general");
     }
 
+    private void OnCultureChanged(object? sender, EventArgs e)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+            ApplyLocalization();
+        else
+            Dispatcher.UIThread.Post(ApplyLocalization);
+    }
+
     private void ApplyLocalization()
     {
         Localization.EnsureResources();
+        AboutVersionText.Text = string.Format(Localization.KeyText("Recreated_0531", "dnSpy Next {0}"), ProductInfo.Version);
     }
 
     /// <summary>The mutable working copy bound to the dialog controls.</summary>

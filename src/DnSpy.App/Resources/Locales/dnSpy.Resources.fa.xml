@@ -3565,7 +3565,7 @@
     <value>یک بازسازی مستقل و چندسکویی از dnSpy بر پایه .NET 11 و Avalonia 12 برای لینوکس و ویندوز.</value>
   </data>
   <data name="Recreated_0531" xml:space="preserve">
-    <value>dnSpy Next 1.0.0</value>
+    <value>dnSpy Next {0}</value>
   </data>
   <data name="Recreated_0532" xml:space="preserve">
     <value>زمان اجرا</value>

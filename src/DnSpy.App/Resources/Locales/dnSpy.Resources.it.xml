@@ -3560,7 +3560,7 @@
     <value>Una ricostruzione multipiattaforma indipendente di dnSpy su .NET 11 e Avalonia 12 per Linux e Windows.</value>
   </data>
   <data name="Recreated_0531" xml:space="preserve">
-    <value>dnSpy Next 1.0.0</value>
+    <value>dnSpy Next {0}</value>
   </data>
   <data name="Recreated_0532" xml:space="preserve">
     <value>Tempo di esecuzione</value>

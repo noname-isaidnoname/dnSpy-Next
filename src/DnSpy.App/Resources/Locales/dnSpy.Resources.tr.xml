@@ -3561,7 +3561,7 @@ Filtre Assembly Explorer seçeneklerinden değiştirilebilir.</value>
     <value>.NET 11 ve Avalonia 12 üzerinde Linux ve Windows için dnSpy'ın bağımsız, platformlar arası yeniden yapımı.</value>
   </data>
   <data name="Recreated_0531" xml:space="preserve">
-    <value>dnSpy Next 1.0.0</value>
+    <value>dnSpy Next {0}</value>
   </data>
   <data name="Recreated_0532" xml:space="preserve">
     <value>Çalışma Zamanı</value>

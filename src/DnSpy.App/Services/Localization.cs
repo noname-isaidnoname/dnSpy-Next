@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Threading;
 
 namespace DnSpy.App.Services;
@@ -69,17 +70,39 @@ public static class Localization
             return;
         _appliedApp = app;
         _appliedCulture = culture;
-        var updates = new List<(string Key, string Value)>(EnglishByKey.Count);
-        foreach (var pair in EnglishByKey)
-            updates.Add((ResourcePrefix + pair.Key, CultureService.GetString(pair.Key, pair.Value)));
         void Apply()
         {
+            var updates = new List<(string Key, string Value)>(EnglishByKey.Count);
+            foreach (var pair in EnglishByKey)
+                updates.Add((ResourcePrefix + pair.Key, CultureService.GetString(pair.Key, pair.Value)));
+            var existingResources = app.Resources;
+            bool changed = false;
             foreach (var (key, value) in updates)
             {
-                if (app.Resources.TryGetValue(key, out var existing) && existing is string s && string.Equals(s, value, StringComparison.Ordinal))
+                if (existingResources.TryGetValue(key, out var existing) && existing is string s && string.Equals(s, value, StringComparison.Ordinal))
                     continue;
-                app.Resources[key] = value;
+                changed = true;
+                break;
             }
+            if (!changed)
+                return;
+            // ResourceDictionary's indexer raises ResourcesChanged on every write; setting
+            // ~1600 Loc_ keys one by one re-evaluates every DynamicResource in the visual tree
+            // ~1600 times (tens of seconds on culture switches). Build an unowned replacement
+            // dictionary and assign it once so Avalonia raises a single change notification.
+            var replacement = new ResourceDictionary();
+            foreach (var entry in existingResources)
+                replacement[entry.Key] = entry.Value;
+            foreach (var (key, value) in updates)
+                replacement[key] = value;
+            if (existingResources is ResourceDictionary existingRd)
+            {
+                foreach (var merged in existingRd.MergedDictionaries)
+                    replacement.MergedDictionaries.Add(merged);
+                foreach (var pair in existingRd.ThemeDictionaries)
+                    replacement.ThemeDictionaries[pair.Key] = pair.Value;
+            }
+            app.Resources = replacement;
         }
         if (Dispatcher.UIThread.CheckAccess())
             Apply();

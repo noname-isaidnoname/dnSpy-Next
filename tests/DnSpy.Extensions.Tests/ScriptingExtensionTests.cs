@@ -160,7 +160,7 @@ public class ScriptingExtensionTests
 
         Assert.Equal("DnSpy.Scripting.Roslyn", extension.Id);
         Assert.Equal("C# Scripting", extension.Name);
-        Assert.Equal("1.0.0", extension.Version);
+        Assert.Equal(DnSpy.Core.ProductInfo.Version, extension.Version);
         Assert.Equal("Scripting", extension.Category);
         Assert.Contains("Roslyn", extension.Description, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(3, host.Features.Count);

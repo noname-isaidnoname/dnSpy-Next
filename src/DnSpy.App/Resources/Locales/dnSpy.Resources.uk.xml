@@ -3565,7 +3565,7 @@
     <value>Незалежна кросплатформна перебудова dnSpy на .NET 11 і Avalonia 12 для Linux і Windows.</value>
   </data>
   <data name="Recreated_0531" xml:space="preserve">
-    <value>dnSpy Next 1.0.0</value>
+    <value>dnSpy Next {0}</value>
   </data>
   <data name="Recreated_0532" xml:space="preserve">
     <value>Середовище виконання</value>

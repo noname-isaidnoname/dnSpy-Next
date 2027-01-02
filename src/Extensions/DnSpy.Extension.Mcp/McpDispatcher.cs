@@ -25,14 +25,14 @@ public sealed class McpDispatcher
     private static string NormalizeVersion(string? version)
     {
         if (string.IsNullOrWhiteSpace(version))
-            return "1.0.0";
+            return DnSpy.Core.ProductInfo.Version;
         var value = version.Trim();
         if (value[0] is 'v' or 'V')
             value = value[1..];
         var plus = value.IndexOf('+');
         if (plus > 0)
             value = value[..plus];
-        return string.IsNullOrWhiteSpace(value) ? "1.0.0" : value;
+        return string.IsNullOrWhiteSpace(value) ? DnSpy.Core.ProductInfo.Version : value;
     }
 
     public static readonly JsonSerializerOptions JsonOptions = new()
