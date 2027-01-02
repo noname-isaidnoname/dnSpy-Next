@@ -10,6 +10,9 @@
   </Folder>
   <Folder Name="/src/LegacyCompat/">
     <Project Path="src/LegacyCompat/PresentationFramework/PresentationFramework.csproj" />
+    <Project Path="src/LegacyCompat/PresentationCore/PresentationCore.csproj" />
+    <Project Path="src/LegacyCompat/WindowsBase/WindowsBase.csproj" />
+    <Project Path="src/LegacyCompat/System.Xaml/System.Xaml.csproj" />
     <Project Path="src/LegacyCompat/System.ComponentModel.Composition/System.ComponentModel.Composition.csproj" />
     <Project Path="src/LegacyCompat/dnSpy.Contracts.Logic/dnSpy.Contracts.Logic.csproj" />
     <Project Path="src/LegacyCompat/dnSpy.Contracts.DnSpy/dnSpy.Contracts.DnSpy.csproj" />
