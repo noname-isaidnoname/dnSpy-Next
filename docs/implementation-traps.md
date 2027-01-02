@@ -1538,3 +1538,5 @@ stays restricted to the clicked/caret line.
 * Derive expected versions from the loaded assembly (`typeof(DnSpy.SampleLibrary.TaskBoard).Assembly.GetName().Version`)
   or `DnSpy.Core.ProductInfo.Version`; keep literal versions only for synthetic fixtures. Run the
   full suites in Release before publishing a version bump.
+* `scripts/smoke.sh` also asserts the CLI banner version; read `<Version>` from `Directory.Build.props`
+  instead of hardcoding it so the release smoke step survives future bumps.
