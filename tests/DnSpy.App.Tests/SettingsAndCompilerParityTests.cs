@@ -803,7 +803,7 @@ public sealed class SettingsAndCompilerParityTests
 			await WaitReadyAsync(editWindow!);
 			try
 			{
-				Assert.StartsWith("Add Class - DnSpy.SampleLibrary (1.0.0.0)", editWindow!.Title);
+				Assert.StartsWith($"Add Class - DnSpy.SampleLibrary ({typeof(DnSpy.SampleLibrary.TaskBoard).Assembly.GetName().Version})", editWindow!.Title);
 				Assert.Contains("public sealed partial class ExtraWidget : object", editWindow.CodeText);
 				Assert.Contains("namespace DnSpy.SampleLibrary", editWindow.CodeText);
 				Assert.True(await editWindow.CompileAsync());

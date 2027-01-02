@@ -1529,3 +1529,12 @@ stays restricted to the clicked/caret line.
   `--no-dependencies` fail with CS0006 on missing `obj/Release/net11.0/ref/*.dll` files.
 * Keep every `src/LegacyCompat/*/*.csproj` referenced by `DnSpy.App` in `dnSpy.slnx` so solution
   restore/build produces matching configuration ref assemblies for Release CI and packaging.
+
+### 89. Version bumps must not break version-coupled tests (01/02/2027 07:30 AM)
+* `Directory.Build.props` drives the shared `<Version>` for the app, CLI, MCP server, and sample
+  fixtures. Tests that hardcode `1.0.0` or `1.0.0.0` for `DnSpy.SampleLibrary` titles/versions,
+  `ProductInfo`, or `McpDispatcher.ServerVersion` fail on the first release after a bump even when
+  the product is correct.
+* Derive expected versions from the loaded assembly (`typeof(DnSpy.SampleLibrary.TaskBoard).Assembly.GetName().Version`)
+  or `DnSpy.Core.ProductInfo.Version`; keep literal versions only for synthetic fixtures. Run the
+  full suites in Release before publishing a version bump.

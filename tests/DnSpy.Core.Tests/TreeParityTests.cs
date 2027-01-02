@@ -261,7 +261,7 @@ public sealed class TreeParityTests
 		WithAssembly(assembly =>
 		{
 			Assert.StartsWith($"{assembly.Name} (", assembly.Tree.DisplayName);
-			Assert.Contains("1.0.0.0", assembly.Tree.DisplayName);
+			Assert.Contains(assembly.Assembly!.Version.ToString(), assembly.Tree.DisplayName);
 
 			var options = AssemblyTreeSettings.Current;
 			options.ShowAssemblyVersion = false;

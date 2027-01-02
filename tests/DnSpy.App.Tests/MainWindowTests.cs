@@ -137,7 +137,7 @@ public sealed class MainWindowTests
         Assert.False(doc.IsError);
         Assert.True(doc.LineCount > 100);
         Assert.Contains("DnSpy.SampleLibrary", vm.ActiveDocumentInfo);
-        Assert.DoesNotContain("DnSpy.SampleLibrary (1.0.0.0)  ›  DnSpy.SampleLibrary  ›", vm.ActiveDocumentInfo);
+        Assert.DoesNotMatch(@"DnSpy\.SampleLibrary \(\d+\.\d+\.\d+\.\d+\)", vm.ActiveDocumentInfo);
         Assert.Contains("TaskBoard.cs", vm.WindowTitle);
 
         var bytes = CapturePng(session.Window, "code-csharp");
