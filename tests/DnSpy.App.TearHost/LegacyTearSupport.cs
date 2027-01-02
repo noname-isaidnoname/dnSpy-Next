@@ -4,7 +4,11 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json.Nodes;
+using Avalonia.Controls;
+using Avalonia.Threading;
 using DnSpy.App.Services;
+using DnSpy.App.ViewModels;
+using DnSpy.App.Views;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -161,7 +165,7 @@ namespace TearLegacy
     {
         readonly ISettingsService settings;
         [ImportingConstructor] TearSettingsProvider(ISettingsService settings) => this.settings = settings;
-        public IEnumerable<AppSettingsPage> Create() { yield return new TearSettingsPage(settings); }
+        public IEnumerable<AppSettingsPage> Create() { yield return new TearSettingsPage(settings); yield return new TearApply2Page(); yield return new TearTopPage(); }
     }
 
     sealed class TearSettingsPage : AppSettingsPage
@@ -176,6 +180,42 @@ namespace TearLegacy
         {
             settings.RecreateSection(Ids.Settings).Attribute(""Applied"", true);
             Log.Write(""Settings:Applied"");
+        }
+    }
+
+    sealed class TearApply2Page : AppSettingsPage, IAppSettingsPage2
+    {
+        public override Guid Guid => new Guid(""BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBB2"");
+        public override Guid ParentGuid => new Guid(AppSettingsConstants.GUID_COMPILER);
+        public override double Order => 25000;
+        public override string Title => ""Tear Compiler Extra"";
+        public override object? UIObject => ""tear compiler extra"";
+        public override void OnApply() => throw new InvalidOperationException(""OnApply(IAppRefreshSettings) expected"");
+        public void OnApply(IAppRefreshSettings appRefreshSettings)
+        {
+            appRefreshSettings.Add(new Guid(""DDDDDDDD-DDDD-DDDD-DDDD-DDDDDDDDDDDD""), ""refresh-value"");
+            Log.Write(""TearApply2:Applied"");
+        }
+        public override void OnClosed() => Log.Write(""TearApply2:Closed"");
+    }
+
+    sealed class TearTopPage : AppSettingsPage
+    {
+        public override Guid Guid => new Guid(""BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBB3"");
+        public override double Order => 500;
+        public override string Title => ""Tear Top Settings"";
+        public override object? UIObject => ""tear top settings"";
+        public override void OnApply() => Log.Write(""TearTop:Applied"");
+        public override void OnClosed() => Log.Write(""TearTop:Closed"");
+    }
+
+    [Export(typeof(IAppSettingsModifiedListener))]
+    sealed class TearSettingsListener : IAppSettingsModifiedListener
+    {
+        public void OnSettingsModified(IAppRefreshSettings appRefreshSettings)
+        {
+            var key = new Guid(""DDDDDDDD-DDDD-DDDD-DDDD-DDDDDDDDDDDD"");
+            Log.Write(""TearListener:"" + appRefreshSettings.Has(key) + "":"" + appRefreshSettings.GetValue(key));
         }
     }
 
@@ -246,24 +286,203 @@ namespace TearLegacy
         };
     }
 
+    private static bool _legacyFixtureCompiled;
+    private static string? _legacyCompiledFixtureDll;
+
+    private static string EnsureLegacyFixtureDll()
+    {
+        if (_legacyCompiledFixtureDll is not null && File.Exists(_legacyCompiledFixtureDll))
+            return _legacyCompiledFixtureDll;
+        var identity = FixtureSource;
+        foreach (var path in new[] { typeof(dnSpy.Contracts.Extension.IExtension).Assembly.Location, typeof(System.Windows.Controls.StackPanel).Assembly.Location })
+        {
+            try { identity += "|" + path + "|" + File.GetLastWriteTimeUtc(path).Ticks; } catch { }
+        }
+        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identity)))[..16];
+        var cacheDir = Path.Combine(Path.GetTempPath(), "dnspy-tear-legacy-fixture-" + hash);
+        Directory.CreateDirectory(cacheDir);
+        var cacheDll = Path.Combine(cacheDir, "Legacy.Tear.x.dll");
+        if (File.Exists(cacheDll))
+        {
+            _legacyCompiledFixtureDll = cacheDll;
+            return cacheDll;
+        }
+        using var mutex = new Mutex(false, "dnspy-tear-legacy-fixture-" + hash);
+        bool acquired = false;
+        try
+        {
+            try { acquired = mutex.WaitOne(TimeSpan.FromSeconds(60)); }
+            catch (AbandonedMutexException) { acquired = true; }
+            if (!acquired)
+                throw new TimeoutException("Timed out waiting for Tear legacy fixture compilation.");
+            if (!File.Exists(cacheDll))
+            {
+                var tempDir = Path.Combine(cacheDir, "tmp-" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(tempDir);
+                try
+                {
+                    CompileFixture(tempDir);
+                    File.Move(Path.Combine(tempDir, "Legacy.Tear.x.dll"), cacheDll, overwrite: true);
+                }
+                finally
+                {
+                    try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true); } catch { }
+                }
+            }
+        }
+        finally
+        {
+            if (acquired) mutex.ReleaseMutex();
+        }
+        _legacyCompiledFixtureDll = cacheDll;
+        return cacheDll;
+    }
+
+    private static void PrepareLegacyExtensionFiles()
+    {
+        _legacyDir ??= Path.Combine(Path.GetTempPath(), "dnspy-tear-legacy-ext-" + Environment.ProcessId);
+        var extDir = Path.Combine(_legacyDir, "Extensions", "Sub");
+        if (!_legacyFixtureCompiled || !Directory.Exists(extDir) || Directory.GetFiles(extDir, "*.x.dll").Length == 0)
+        {
+            if (Directory.Exists(extDir))
+            {
+                try { Directory.Delete(extDir, true); } catch { }
+            }
+            Directory.CreateDirectory(extDir);
+            File.Copy(EnsureLegacyFixtureDll(), Path.Combine(extDir, "Legacy.Tear.x.dll"), overwrite: true);
+            _legacyFixtureCompiled = true;
+        }
+        _legacyProfile = Path.Combine(_legacyDir, "profile");
+        try { if (Directory.Exists(_legacyProfile)) Directory.Delete(_legacyProfile, true); } catch { }
+        Directory.CreateDirectory(_legacyProfile);
+        _legacyLog = Path.Combine(_legacyDir, "events.log");
+        try { if (File.Exists(_legacyLog)) File.Delete(_legacyLog); } catch { }
+        Environment.SetEnvironmentVariable("TEAR_LEGACY_LOG", _legacyLog);
+        _legacyOutput.Clear();
+    }
+
     public static JsonObject ExtensionReset()
     {
         if (_legacyHost is not null) { try { _legacyHost.Shutdown(); } catch { } }
         _legacyHost = null;
-        _legacyDir = Path.Combine(Path.GetTempPath(), "dnspy-tear-legacy-ext-" + Environment.ProcessId);
-        try { if (Directory.Exists(_legacyDir)) Directory.Delete(_legacyDir, true); } catch { }
-        var extDir = Path.Combine(_legacyDir, "Extensions", "Sub");
-        Directory.CreateDirectory(extDir);
-        CompileFixture(extDir);
-        _legacyProfile = Path.Combine(_legacyDir, "profile");
-        _legacyLog = Path.Combine(_legacyDir, "events.log");
-        Environment.SetEnvironmentVariable("TEAR_LEGACY_LOG", _legacyLog);
-        _legacyOutput.Clear();
+        PrepareLegacyExtensionFiles();
         _legacyHost = new ExtensionHost((m, _) => _legacyOutput.Add(m), _legacyProfile);
         _legacyHost.SetProfileDirectory(_legacyProfile);
         _legacyHost.AddExtraDirectory(_legacyDir!);
         _legacyHost.Discover();
         return ExtensionSnapshot(includeSettings: false);
+    }
+
+    private static MainWindowViewModel? _settingsPagesVm;
+    private static SettingsDialog? _settingsPagesDialog;
+    private static bool _settingsPagesDialogOpen;
+
+    public static JsonObject LegacySettingsPagesOpen()
+    {
+        if (_settingsPagesDialogOpen && _settingsPagesDialog is not null && _legacyLog is not null)
+        {
+            try { File.WriteAllText(_legacyLog, ""); } catch { }
+            return LegacySettingsPagesSnapshot();
+        }
+        if (_settingsPagesDialog is not null)
+        {
+            try { if (_settingsPagesDialogOpen) _settingsPagesDialog.Close(); } catch { }
+            _settingsPagesDialogOpen = false;
+            _settingsPagesDialog = null;
+        }
+        var reuseVm = _settingsPagesVm is not null && _legacyDir is not null && _legacyLog is not null && Directory.Exists(_legacyDir);
+        if (!reuseVm)
+        {
+            if (_settingsPagesVm is not null)
+            {
+                try { _settingsPagesVm.ShutdownExtensions(); } catch { }
+                _settingsPagesVm = null;
+            }
+            if (_legacyHost is not null)
+            {
+                try { _legacyHost.Shutdown(); } catch { }
+                _legacyHost = null;
+            }
+            PrepareLegacyExtensionFiles();
+        }
+        else
+        {
+            try { File.WriteAllText(_legacyLog!, ""); } catch { }
+            try { _settingsPagesVm!.Extensions.Discover(); } catch { }
+        }
+        if (!reuseVm)
+        {
+            var settings = new SettingsService(_legacyProfile!);
+            settings.Load();
+            _settingsPagesVm = new MainWindowViewModel(settings, new HeadlessDialogService(), new[] { _legacyDir! }, suppressStartupRestore: true);
+        }
+        _settingsPagesDialog = new SettingsDialog(_settingsPagesVm!);
+        _settingsPagesDialog.Show();
+        _settingsPagesDialogOpen = true;
+        Dispatcher.UIThread.RunJobs();
+        return LegacySettingsPagesSnapshot();
+    }
+
+    public static JsonObject LegacySettingsPagesSave()
+    {
+        if (_settingsPagesDialog is null || !_settingsPagesDialogOpen) LegacySettingsPagesOpen();
+        _settingsPagesDialog!.SaveSettings();
+        _settingsPagesDialogOpen = false;
+        Dispatcher.UIThread.RunJobs();
+        return LegacySettingsPagesSnapshot();
+    }
+
+    public static JsonObject LegacySettingsPagesCancel()
+    {
+        if (_settingsPagesDialog is null || !_settingsPagesDialogOpen) LegacySettingsPagesOpen();
+        if (_settingsPagesDialogOpen)
+        {
+            _settingsPagesDialog!.Close();
+            _settingsPagesDialogOpen = false;
+        }
+        Dispatcher.UIThread.RunJobs();
+        return LegacySettingsPagesSnapshot();
+    }
+
+    public static JsonObject LegacySettingsPagesSnapshot()
+    {
+        var events = _legacyLog is not null && File.Exists(_legacyLog) ? File.ReadAllLines(_legacyLog) : Array.Empty<string>();
+        var rootTitles = _settingsPagesDialog?.Categories.Select(c => c.Title).ToArray() ?? Array.Empty<string>();
+        var compiler = _settingsPagesDialog?.Categories.FirstOrDefault(c => c.Title == "Compiler");
+        var compilerTitles = compiler?.Children.Select(c => c.Title).ToArray() ?? Array.Empty<string>();
+        return new JsonObject
+        {
+            ["ok"] = true,
+            ["rootTitles"] = new JsonArray(rootTitles.Select(t => (JsonNode?)JsonValue.Create(t)).ToArray()),
+            ["compilerTitles"] = new JsonArray(compilerTitles.Select(t => (JsonNode?)JsonValue.Create(t)).ToArray()),
+            ["events"] = new JsonArray(events.Select(e => (JsonNode?)JsonValue.Create(e)).ToArray()),
+            ["applyCount"] = events.Count(e => e == "TearApply2:Applied"),
+            ["apply2ClosedCount"] = events.Count(e => e == "TearApply2:Closed"),
+            ["topClosedCount"] = events.Count(e => e == "TearTop:Closed"),
+            ["listenerCount"] = events.Count(e => e.StartsWith("TearListener:", StringComparison.Ordinal)),
+            ["listenerValue"] = events.LastOrDefault(e => e.StartsWith("TearListener:", StringComparison.Ordinal)) ?? "",
+        };
+    }
+
+    public static JsonObject LegacySettingsPagesShutdown()
+    {
+        if (_settingsPagesDialog is not null)
+        {
+            try { if (_settingsPagesDialogOpen) _settingsPagesDialog.Close(); } catch { }
+            _settingsPagesDialogOpen = false;
+            _settingsPagesDialog = null;
+        }
+        if (_settingsPagesVm is not null)
+        {
+            try { _settingsPagesVm.ShutdownExtensions(); } catch { }
+            _settingsPagesVm = null;
+        }
+        if (_legacyHost is not null)
+        {
+            try { _legacyHost.Shutdown(); } catch { }
+            _legacyHost = null;
+        }
+        return new JsonObject { ["ok"] = true };
     }
 
     public static JsonObject ExtensionCommand()

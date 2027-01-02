@@ -97,6 +97,7 @@ public sealed class LegacySettingsMigrationTests
   <section _="0A9208EC-CFAB-41C2-82C6-FCDA44A8E684" SyntaxHighlight="false" ShowToken="false" SingleClickExpandsChildren="false" />
   <section _="9A826601-8DEA-4FC5-8A54-C40A1CF2AFBB" SearchCaseSensitive="true" SearchIsRegex="true" SearchMatchFormattedString="true" />
   <section _="68377C1D-228A-4317-AB10-11796F6DEB18" SearchLocation="2" SearchType="5" SyntaxHighlight="false" MatchWholeWords="true" CaseSensitive="true" MatchAnySearchTerm="true" SearchDecompiledData="false" SearchFrameworkAssemblies="false" SearchCompilerGeneratedMembers="false" />
+  <section _="EF5C4F77-AC84-413B-93AB-4773F0013514" ProjectVersion="VS2022" />
 </settings>
 """;
 
@@ -153,7 +154,16 @@ public sealed class LegacySettingsMigrationTests
             var bookmarksTw = settings.ToolWindows.Single(t => t.Id == "Bookmarks");
             Assert.Equal("Right", bookmarksTw.Side);
             Assert.True(bookmarksTw.Visible);
-            Assert.Equal("Bottom", settings.ToolWindows.Single(t => t.Id == "Output").Side);
+            Assert.Equal("Vertical", bookmarksTw.Orientation);
+            Assert.Equal(0, bookmarksTw.GroupIndex);
+            Assert.Equal(0, bookmarksTw.GroupOrder);
+            Assert.True(bookmarksTw.IsActive);
+            Assert.True(bookmarksTw.GroupActive);
+            var outputTw = settings.ToolWindows.Single(t => t.Id == "Output");
+            Assert.Equal("Bottom", outputTw.Side);
+            Assert.Equal("Vertical", outputTw.Orientation);
+            Assert.True(outputTw.IsActive);
+            Assert.True(outputTw.GroupActive);
 
             Assert.Equal("IL", settings.Language);
             Assert.Equal(new[] { 0, 1, 2, 3, 4 }, settings.GetCSharpDecompilationOrder());
@@ -250,6 +260,7 @@ public sealed class LegacySettingsMigrationTests
             Assert.False(settings.SearchDecompiledData);
             Assert.False(settings.SearchFrameworkAssemblies);
             Assert.False(settings.SearchCompilerGeneratedMembers);
+            Assert.Equal("VS2022", settings.ExportToProjectVersion);
         }
         finally
         {
@@ -514,6 +525,45 @@ public sealed class LegacySettingsMigrationTests
             {
                 vm.Workspace.Dispose();
             }
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void ExportToProjectVersionImportsAndIsNotMigratedAsExtensionSection()
+    {
+        var dir = CreateTempDir();
+        try
+        {
+            var xml = Path.Combine(dir, "dnSpy.xml");
+            File.WriteAllText(xml, """
+<settings>
+  <section _="EF5C4F77-AC84-413B-93AB-4773F0013514" ProjectVersion="VS2019" />
+</settings>
+""");
+            var legacy = new LegacySettingsService(dir);
+            var settings = new AppSettings { ExportToProjectVersion = "VS2010" };
+            var result = LegacySettingsImporter.ImportFile(xml, settings, legacy);
+            Assert.True(result.Imported);
+            Assert.Equal("VS2019", settings.ExportToProjectVersion);
+            Assert.Equal(1, result.PropertiesApplied);
+            Assert.Equal(0, result.ExtensionSectionsImported);
+            Assert.Empty(legacy.Sections);
+
+            // Unknown values fall back to the app's default VS2010 parser result.
+            var xml2 = Path.Combine(dir, "dnSpy2.xml");
+            File.WriteAllText(xml2, """
+<settings>
+  <section _="EF5C4F77-AC84-413B-93AB-4773F0013514" ProjectVersion="NotAVersion" />
+</settings>
+""");
+            var settings2 = new AppSettings { ExportToProjectVersion = "VS2022" };
+            var result2 = LegacySettingsImporter.ImportFile(xml2, settings2);
+            Assert.Equal("VS2010", settings2.ExportToProjectVersion);
+            Assert.Equal(1, result2.PropertiesApplied);
         }
         finally
         {

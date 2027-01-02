@@ -260,4 +260,269 @@ public sealed class DebuggerParityP0Tests
 		}
 		throw new InvalidOperationException("Could not locate DnSpy.SampleConsole/Program.cs.");
 	}
+
+	[Fact]
+	public void WindowsProcessDetection_ClassifiesManagedEnginesFromModules()
+	{
+		var core = DebuggerProcessClassifier.Classify("MyApp", "C:\\bin\\MyApp.exe", new[] { "MyApp.exe", "coreclr.dll", "hostfxr.dll" }, "C:\\bin\\MyApp.exe");
+		Assert.True(core.IsDotNet);
+		Assert.False(core.IsMono);
+		Assert.False(core.IsUnity);
+		Assert.Equal(DebugProgramEngines.DotNet, core.EngineId);
+
+		var framework = DebuggerProcessClassifier.Classify("MyFrameworkApp", "C:\\bin\\MyFrameworkApp.exe", new[] { "clr.dll", "mscorwks.dll" }, "C:\\bin\\MyFrameworkApp.exe");
+		Assert.True(framework.IsDotNet);
+		Assert.False(framework.IsMono);
+		Assert.Equal(DebugProgramEngines.DotNetFramework, framework.EngineId);
+
+		var mono = DebuggerProcessClassifier.Classify("Game", "mono Game.exe", new[] { "libmonosgen-2.0.so" }, "/usr/bin/mono");
+		Assert.True(mono.IsMono);
+		Assert.Equal(DebugProgramEngines.DotNetFramework, mono.EngineId);
+
+		var unity = DebuggerProcessClassifier.Classify("MyGame", "", new[] { "UnityPlayer.dll", "GameAssembly.dll" }, "C:\\Game\\MyGame.exe");
+		Assert.True(unity.IsUnity);
+		Assert.Equal(DebugProgramEngines.UnityConnect, unity.EngineId);
+
+		var native = DebuggerProcessClassifier.Classify("notepad", "notepad.exe", new[] { "notepad.exe", "kernel32.dll" }, "notepad.exe");
+		Assert.False(native.IsDotNet);
+		Assert.Null(native.EngineId);
+
+		var agent = DebuggerProcessClassifier.ParseDebuggerAgent("Unity.exe --debugger-agent=transport=dt_socket,server=y,address=127.0.0.1:56234");
+		Assert.Equal("127.0.0.1", agent.Address);
+		Assert.Equal(56234, agent.Port);
+	}
+
+	[Fact]
+	public void DapExceptionSettingsMatcher_BaselineAndDapSemantics()
+	{
+		var empty = new DapExceptionSettings(Array.Empty<string>());
+		Assert.True(DapExceptionSettingsMatcher.ShouldBreak(empty, "System.InvalidOperationException", isUnhandled: true, thrownModuleName: "App.dll"));
+		Assert.False(DapExceptionSettingsMatcher.ShouldBreak(empty, "System.InvalidOperationException", isUnhandled: false, thrownModuleName: "App.dll"));
+		Assert.False(DapExceptionSettingsMatcher.ShouldBreak(empty with { IgnoreUnhandledExceptions = true }, "System.InvalidOperationException", isUnhandled: true, thrownModuleName: "App.dll"));
+
+		var perType = new DapExceptionSettings(Array.Empty<string>(), new[] { new DapExceptionFilterOption("all", "System.ArgumentOutOfRangeException") });
+		Assert.True(DapExceptionSettingsMatcher.ShouldBreak(perType, "System.ArgumentOutOfRangeException", false, "App.dll"));
+		Assert.False(DapExceptionSettingsMatcher.ShouldBreak(perType, "System.InvalidOperationException", false, "App.dll"));
+
+		var all = new DapExceptionSettings(new[] { "all" });
+		Assert.True(DapExceptionSettingsMatcher.ShouldBreak(all, "System.Exception", false, "mscorlib.dll"));
+
+		var conditioned = new DapExceptionSettings(
+			Array.Empty<string>(),
+			new[] { new DapExceptionFilterOption("all", "System.ArgumentException") },
+			new[] { new DapExceptionConditionSpec("System.ArgumentException", true, new[] { new DebuggerExceptionCondition(DebuggerExceptionConditionKind.ModuleNameNotEquals, "System.*") }) });
+		Assert.True(DapExceptionSettingsMatcher.ShouldBreak(conditioned, "System.ArgumentException", false, "App.dll"));
+		Assert.False(DapExceptionSettingsMatcher.ShouldBreak(conditioned, "System.ArgumentException", false, "System.Private.CoreLib.dll"));
+
+		var userUnhandled = new DapExceptionSettings(new[] { "user-unhandled" });
+		Assert.True(DapExceptionSettingsMatcher.ShouldBreak(userUnhandled, "System.Exception", false, "App.dll", isUserUnhandled: true));
+		Assert.False(DapExceptionSettingsMatcher.ShouldBreak(userUnhandled, "System.Exception", false, "App.dll", isUserUnhandled: false));
+	}
+
+	[Fact]
+	public async Task MonoDebuggerService_CapabilitiesAndExceptionRequestPlanning()
+	{
+		using var mono = new MonoDebuggerService();
+		var caps = mono.BuildCapabilities();
+		Assert.True(caps.SupportsReadMemoryRequest);
+		Assert.True(caps.SupportsWriteMemoryRequest);
+		Assert.True(caps.SupportsDisassembleRequest);
+		Assert.True(caps.SupportsExceptionFilterOptions);
+		Assert.True(caps.ExceptionFilters.Any(f => f.Filter == "all"));
+		Assert.False(caps.SupportsGotoTargetsRequest);
+		Assert.False(caps.SupportsEditAndContinue);
+		Assert.False(caps.SupportsFreezeThread);
+		Assert.False(caps.SupportsThawThread);
+		Assert.False(caps.SupportsReloadAllMethodBodies);
+
+		Assert.False(MonoDebuggerService.NeedsCaughtExceptionEvents(new DapExceptionSettings(Array.Empty<string>())));
+		Assert.True(MonoDebuggerService.NeedsCaughtExceptionEvents(new DapExceptionSettings(new[] { "all" })));
+		Assert.True(MonoDebuggerService.NeedsCaughtExceptionEvents(new DapExceptionSettings(Array.Empty<string>(), new[] { new DapExceptionFilterOption("all", "System.Exception") })));
+		Assert.False(MonoDebuggerService.NeedsCaughtExceptionEvents(new DapExceptionSettings(new[] { "uncaught" }, null, null, IgnoreUnhandledExceptions: true)));
+
+		var reload = await mono.ReloadAllMethodBodiesAsync();
+		Assert.False(reload.Success);
+		Assert.False(reload.Supported);
+		Assert.NotNull(reload.Error);
+	}
+
+	[Fact]
+	public void MonoLaunchArguments_PutTargetBeforeProgramArguments()
+	{
+		var args = MonoDebuggerService.BuildMonoLaunchArguments("/tmp/App.exe", "127.0.0.1", 55555, "--flag value \"two words\"");
+		Assert.Equal(new[] { "--debug", "--debugger-agent=transport=dt_socket,server=y,address=127.0.0.1:55555", "/tmp/App.exe", "--flag", "value", "two words" }, args);
+		int targetIndex = args.ToList().IndexOf("/tmp/App.exe");
+		Assert.True(targetIndex > 1);
+		Assert.True(targetIndex < args.ToList().IndexOf("--flag"));
+	}
+
+	[Fact]
+	public void EngineCapabilities_CorDebugAdvertisesImplementedOperations()
+	{
+		var caps = DebuggerEngineCapabilities.CorDebug();
+		Assert.True(caps.SupportsGotoTargetsRequest);
+		Assert.True(caps.SupportsEditAndContinue);
+		Assert.True(caps.SupportsReloadAllMethodBodies);
+		Assert.True(caps.SupportsFreezeThread);
+		Assert.True(caps.SupportsThawThread);
+		Assert.True(caps.SupportsReadMemoryRequest);
+		Assert.True(caps.SupportsWriteMemoryRequest);
+		Assert.True(caps.SupportsDisassembleRequest);
+		Assert.False(caps.SupportsUnwindToFrame);
+		Assert.True(caps.ExceptionFilters.Any(f => f.Filter == "all"));
+		Assert.True(caps.ExceptionFilters.Any(f => f.Filter == "unhandled"));
+	}
+
+	[Fact]
+	public void ModuleEntryResolver_ResolvesModuleCctorAndEntryPoint()
+	{
+		string sample = typeof(DnSpy.SampleConsole.Program).Assembly.Location;
+		var entries = DebuggerModuleEntryResolver.Resolve(sample);
+		Assert.Contains(entries, e => !e.IsModuleCctor && e.Token != 0 && e.FunctionName.EndsWith("::Main", StringComparison.Ordinal));
+
+		string temp = Path.Combine(Path.GetTempPath(), "dnspy-modinit-" + Guid.NewGuid().ToString("N") + ".dll");
+		try
+		{
+			string source = "using System.Runtime.CompilerServices; internal static class Init { [ModuleInitializer] internal static void Run() { } }";
+			var tree = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source);
+			var refs = new[]
+			{
+				Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(typeof(object).Assembly.Location),
+				Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(typeof(System.Runtime.CompilerServices.ModuleInitializerAttribute).Assembly.Location),
+			};
+			var compilation = Microsoft.CodeAnalysis.CSharp.CSharpCompilation.Create("ModInit", new[] { tree }, refs,
+				new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(Microsoft.CodeAnalysis.OutputKind.DynamicallyLinkedLibrary));
+			using (var output = File.Create(temp))
+			{
+				var emit = compilation.Emit(output);
+				Assert.True(emit.Success, string.Join("; ", emit.Diagnostics));
+			}
+			var resolved = DebuggerModuleEntryResolver.Resolve(temp);
+			Assert.Contains(resolved, e => e.IsModuleCctor && e.FunctionName == "<Module>::.cctor" && e.Token != 0);
+		}
+		finally
+		{
+			try { File.Delete(temp); } catch { }
+		}
+	}
+
+	[Fact]
+	public void EncLineUpdatesParser_AndArrayIndexMath_AreCorrect()
+	{
+		byte[] payload = System.Text.Encoding.UTF8.GetBytes("0x06000001|12|C:\\src\\App.cs|14|5\n16|0|/src/Other.cs|20\n");
+		var updates = DebuggerEnCLineUpdateParser.Parse(payload, "/src");
+		Assert.Equal(2, updates.Count);
+		Assert.Equal(0x06000001, updates[0].MethodToken);
+		Assert.Equal(12, updates[0].Offset);
+		Assert.Equal(14, updates[0].Line);
+		Assert.Equal(5, updates[0].Column);
+		Assert.Equal(20, updates[1].Line);
+		Assert.Equal(1, updates[1].Column);
+		Assert.Empty(DebuggerEnCLineUpdateParser.Parse(new byte[] { 0, 1, 2, 3 }, "/src"));
+
+		Assert.Equal(5, DebuggerArrayIndexMath.ToLinearIndex(new[] { 2, 3 }, new[] { 0, 0 }, new[] { 1, 2 }));
+		Assert.Equal(new[] { 1, 2 }, DebuggerArrayIndexMath.ToCoordinates(new[] { 2, 3 }, new[] { 0, 0 }, 5));
+		Assert.Equal(0, DebuggerArrayIndexMath.ToLinearIndex(new[] { 2, 3 }, new[] { 1, -2 }, new[] { 1, -2 }));
+		Assert.Equal(5, DebuggerArrayIndexMath.ToLinearIndex(new[] { 2, 3 }, new[] { 1, -2 }, new[] { 2, 0 }));
+		Assert.Throws<IndexOutOfRangeException>(() => DebuggerArrayIndexMath.ToLinearIndex(new[] { 2, 3 }, new[] { 0, 0 }, new[] { 2, 0 }));
+	}
+
+	private sealed class FakeConfigTarget : IDebuggerConfigurationTarget
+	{
+		public int ImportCount;
+		public DebuggerConfigurationSnapshot? LastImport;
+		public string? LastCodeFile;
+		public IReadOnlyList<DapBreakpointSpec>? LastCode;
+		public IReadOnlyList<DapFunctionBreakpointSpec>? LastFunctions;
+		public IReadOnlyList<DapModuleBreakpointSpec>? LastModules;
+		public DapExceptionSettings? LastExceptions;
+
+		public Task ApplyCodeBreakpointsFromHubAsync(string filePath, IReadOnlyList<DapBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+		{
+			LastCodeFile = filePath;
+			LastCode = breakpoints;
+			return Task.CompletedTask;
+		}
+
+		public Task ApplyFunctionBreakpointsFromHubAsync(IReadOnlyList<DapFunctionBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+		{
+			LastFunctions = breakpoints;
+			return Task.CompletedTask;
+		}
+
+		public Task ApplyModuleBreakpointsFromHubAsync(IReadOnlyList<DapModuleBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+		{
+			LastModules = breakpoints;
+			return Task.CompletedTask;
+		}
+
+		public Task ApplyExceptionSettingsFromHubAsync(DapExceptionSettings settings, CancellationToken cancellationToken = default)
+		{
+			LastExceptions = settings;
+			return Task.CompletedTask;
+		}
+
+		public void ImportConfigurationSnapshot(DebuggerConfigurationSnapshot snapshot)
+		{
+			ImportCount++;
+			LastImport = snapshot;
+		}
+	}
+
+	[Fact]
+	public async Task ConfigurationHub_BroadcastsGlobalStateAndAppliesToNewTargets()
+	{
+		var hub = new DebuggerConfigurationHub();
+		var a = new FakeConfigTarget();
+		var b = new FakeConfigTarget();
+		hub.Register(a);
+		hub.Register(b);
+		Assert.Equal(1, a.ImportCount);
+		Assert.Equal(1, b.ImportCount);
+
+		var specs = new[] { new DapBreakpointSpec(12, Condition: "x > 0") };
+		await hub.PublishCodeBreakpointsAsync(a, "/tmp/App.cs", specs);
+		Assert.Equal("/tmp/App.cs", b.LastCodeFile);
+		Assert.Equal(12, Assert.Single(b.LastCode!).Line);
+		Assert.Null(a.LastCode); // origin applies locally; hub only broadcasts to other sessions
+
+		var functions = new[] { new DapFunctionBreakpointSpec("App.Main::Run") };
+		await hub.PublishFunctionBreakpointsAsync(a, functions);
+		Assert.Equal("App.Main::Run", Assert.Single(b.LastFunctions!).Name);
+
+		var modules = new[] { new DapModuleBreakpointSpec("*.dll", Order: 2) };
+		await hub.PublishModuleBreakpointsAsync(a, modules);
+		Assert.Equal("*.dll", Assert.Single(b.LastModules!).NamePattern);
+
+		var exceptions = new DapExceptionSettings(new[] { "all" }, IgnoreUnhandledExceptions: true);
+		await hub.PublishExceptionSettingsAsync(a, exceptions);
+		Assert.True(b.LastExceptions!.BreakOnAll);
+		Assert.True(b.LastExceptions.IgnoreUnhandledExceptions);
+
+		var c = new FakeConfigTarget();
+		hub.Register(c);
+		Assert.Equal(1, c.ImportCount);
+		var snapshot = c.LastImport!;
+		Assert.Equal("/tmp/App.cs", Assert.Single(snapshot.CodeBreakpoints).FilePath);
+		Assert.Equal("App.Main::Run", Assert.Single(snapshot.FunctionBreakpoints).Name);
+		Assert.Equal("*.dll", Assert.Single(snapshot.ModuleBreakpoints).NamePattern);
+		Assert.True(snapshot.ExceptionSettings!.IgnoreUnhandledExceptions);
+	}
+
+	[Fact]
+	public void AttachRequest_ResolvesExplicitEngineAndAgentMetadata()
+	{
+		using var multi = new MultiEngineDebuggerService();
+		var request = multi.ResolveAttachRequest(Environment.ProcessId, new DebuggerAttachRequest(
+			Environment.ProcessId,
+			DebugProgramEngines.UnityConnect,
+			ConnectionAddress: "127.0.0.1",
+			ConnectionPort: 55666,
+			ProcessIsSuspended: true));
+		Assert.Equal(Environment.ProcessId, request.ProcessId);
+		Assert.Equal(DebugProgramEngines.UnityConnect, request.EngineId);
+		Assert.Equal("127.0.0.1", request.ConnectionAddress);
+		Assert.Equal(55666, request.ConnectionPort);
+		Assert.True(request.ProcessIsSuspended);
+	}
 }

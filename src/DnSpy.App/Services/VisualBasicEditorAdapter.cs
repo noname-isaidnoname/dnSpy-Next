@@ -12,7 +12,22 @@ namespace DnSpy.App.Services;
 public sealed class VisualBasicEditorAdapter : ICSharpEditorService
 {
 	private readonly IVisualBasicEditorService _vb;
-	public VisualBasicEditorAdapter(IVisualBasicEditorService vb) => _vb = vb ?? throw new ArgumentNullException(nameof(vb));
+	private readonly VisualBasicCompileOptions _options;
+
+	public VisualBasicEditorAdapter(IVisualBasicEditorService vb, VisualBasicCompileOptions? options = null)
+	{
+		_vb = vb ?? throw new ArgumentNullException(nameof(vb));
+		_options = options ?? vb.DefaultCompileOptions ?? VisualBasicCompileOptions.Default;
+	}
+
+	/// <summary>Returns an adapter for the same service carrying a new immutable VB options snapshot.</summary>
+	public VisualBasicEditorAdapter WithOptions(VisualBasicCompileOptions options)
+	{
+		ArgumentNullException.ThrowIfNull(options);
+		return new VisualBasicEditorAdapter(_vb, options);
+	}
+
+	public VisualBasicCompileOptions VisualBasicOptions => _options;
 
 	public CSharpCompileOptions DefaultCompileOptions { get; set; } = CSharpCompileOptions.Default;
 	public DecompilerPreferences DecompilerPreferences
@@ -23,12 +38,11 @@ public sealed class VisualBasicEditorAdapter : ICSharpEditorService
 
 	private VisualBasicCompileOptions MapOptions(CSharpCompileOptions? options)
 	{
-		var baseOptions = _vb.DefaultCompileOptions ?? VisualBasicCompileOptions.Default;
-		if (options is null)
-			return baseOptions;
-		return baseOptions with
+		if (options?.AdditionalReferencePaths is null)
+			return _options;
+		return _options with
 		{
-			AdditionalReferencePaths = options.AdditionalReferencePaths ?? baseOptions.AdditionalReferencePaths,
+			AdditionalReferencePaths = options.AdditionalReferencePaths,
 		};
 	}
 

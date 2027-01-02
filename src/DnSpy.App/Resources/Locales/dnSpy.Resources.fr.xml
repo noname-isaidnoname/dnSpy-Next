@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -3335,7 +3335,7 @@ Le filtre peut être changé dans les options de l'explorateur d'Assembly.</valu
     <value>Débogueur</value>
   </data>
   <data name="Recreated_0455" xml:space="preserve">
-    <value>Valeurs par défaut utilisées à l'ouverture du débogueur netcoredbg interactif. Le formatage des valeurs, le tri, le filtrage des éléments générés par le compilateur, la surbrillance des variables modifiées, Just My Code, l'arrêt à l'entrée et la journalisation de la sortie sont reliés à la fenêtre du débogueur ; les autres options de référence sont persistées dans le modèle de paramètres du débogueur pour la parité du moteur.</value>
+    <value>Valeurs par défaut utilisées au démarrage d’une session de débogage avec les moteurs fournis .NET (netcoredbg DAP), .NET Framework (CorDebug ou Mono), Unity et Unity Connect. Les options désactivées sont conservées pour la compatibilité des paramètres de base car aucun moteur fourni n’expose ce commutateur ; les options spécifiques au moteur sont décrites ci-dessous.</value>
   </data>
   <data name="Recreated_0456" xml:space="preserve">
     <value>S'arrêter à l'entrée par défaut au lancement</value>
@@ -3362,7 +3362,7 @@ Le filtre peut être changé dans les options de l'explorateur d'Assembly.</valu
     <value>Désactiver la détection du débogueur</value>
   </data>
   <data name="Recreated_0464" xml:space="preserve">
-    <value>Options anti-débogage de référence persistées ; l'adaptateur netcoredbg DAP n'installe pas de hooks Windows natifs.</value>
+    <value>La prévention de la détection du débogueur managé s’applique au débogueur logiciel Mono/Unity. Les crochets anti-débogage natifs (IsDebuggerPresent, CheckRemoteDebuggerPresent, NtRaiseHardError, CloseHandle) ne sont pas installés par les moteurs fournis et sont conservés pour la compatibilité.</value>
   </data>
   <data name="Recreated_0465" xml:space="preserve">
     <value>IsDebuggerPresent</value>
@@ -3488,7 +3488,7 @@ Le filtre peut être changé dans les options de l'explorateur d'Assembly.</valu
     <value>Langue : C# / IL / VB</value>
   </data>
   <data name="Recreated_0506" xml:space="preserve">
-    <value>Seul le moteur .NET intégré (netcoredbg DAP) est disponible ; les autres moteurs de débogage de référence sont listés comme indisponibles dans le dialogue Déboguer le programme.</value>
+    <value>Les quatre moteurs de débogage sont disponibles dans la boîte de dialogue Déboguer le programme : .NET (netcoredbg DAP), .NET Framework (CorDebug Windows ou débogueur logiciel Mono sous Unix), Unity et Unity Connect. La disponibilité dépend de la plateforme cible.</value>
   </data>
   <data name="Recreated_0507" xml:space="preserve">
     <value>Décompilateur BAML</value>
@@ -3518,7 +3518,7 @@ Le filtre peut être changé dans les options de l'explorateur d'Assembly.</valu
     <value>Émettre des commentaires d'erreur dans XAML</value>
   </data>
   <data name="Recreated_0516" xml:space="preserve">
-    <value>Les options de formatage s'appliquent lors de la prochaine décompilation d'une ressource BAML. La bascule Désassembler du menu contextuel du document BAML et l'enregistreur XAML/BAML restent du travail futur.</value>
+    <value>Les options de mise en forme s’appliquent la prochaine fois qu’une ressource BAML est décompilée ou lorsque les paramètres sont appliqués aux documents BAML ouverts.</value>
   </data>
   <data name="Recreated_0517" xml:space="preserve">
     <value>Police et retour à la ligne du panneau d'entrée et de sortie de C# Interactive.</value>
@@ -4661,13 +4661,13 @@ Le filtre peut être changé dans les options de l'explorateur d'Assembly.</valu
     <value>Non pris en charge par l'adaptateur netcoredbg.</value>
   </data>
   <data name="Recreated_0922" xml:space="preserve">
-    <value>L'évaluation des propriétés, les appels de fonction et la conversion de chaînes ne sont pas pris en charge par l'adaptateur netcoredbg.</value>
+    <value>L’évaluation des propriétés/fonctions et la conversion de chaînes sont prises en charge par les évaluateurs Mono et CorDebug ; avec netcoredbg DAP, elles agissent comme des filtres côté client pour l’évaluation dans la fenêtre des variables (les appels de méthode ou ToString() sont refusés lorsqu’elles sont désactivées, tandis que les champs et valeurs simples restent affichés).</value>
   </data>
   <data name="Recreated_0923" xml:space="preserve">
     <value>Boucle de pas côté client : sort des méthodes de propriété/opérateur.</value>
   </data>
   <data name="Recreated_0924" xml:space="preserve">
-    <value>Capture de sortie de console DAP : si désactivé, stdout/stderr du programme n'est pas affiché ni mis en miroir.</value>
+    <value>La capture stdout/stderr du programme est toujours activée par tous les moteurs fournis ; cette option de base est conservée pour la compatibilité des paramètres.</value>
   </data>
   <data name="Recreated_0925" xml:space="preserve">
     <value>Boucle de pas côté client.</value>

@@ -444,6 +444,330 @@ public sealed class SettingsWorkstreamParityTests
     }
 
     [AvaloniaFact]
+    public void HighContrastPrecedence_OSOverridesSavedTheme_AndRuntimeChangesRestorePreference()
+    {
+        var previousOverride = ThemeManager.SystemHighContrastOverride;
+        try
+        {
+            ThemeManager.SetSystemHighContrast(false);
+            ThemeManager.SetSystemHighContrast(null);
+            ThemeManager.LoadThemes(null, forceReload: true);
+            ThemeManager.ShowAllThemes = false;
+            Assert.True(ThemeManager.ApplyConfiguredTheme("Dark", false));
+            Assert.False(ThemeManager.IsHighContrast);
+            Assert.True(ThemeManager.HasPlatformSettingsSubscription);
+            Assert.Equal(ThemeKind.Dark, ThemeManager.CurrentKind);
+
+            // Runtime OS high-contrast changes switch to High Contrast and take precedence over
+            // explicit saved/selected non-high-contrast themes.
+            ThemeManager.SetSystemHighContrast(true);
+            Assert.True(ThemeManager.IsHighContrast);
+            Assert.Equal(ThemeKind.HighContrast, ThemeManager.CurrentKind);
+            Assert.Equal("Dark", ThemeManager.ConfiguredThemeId);
+            Assert.True(ThemeManager.ApplyConfiguredTheme("Light", true));
+            Assert.Equal(ThemeKind.HighContrast, ThemeManager.CurrentKind);
+            Assert.Equal("Light", ThemeManager.ConfiguredThemeId);
+            ThemeManager.Apply(ThemeKind.Light);
+            Assert.Equal(ThemeKind.HighContrast, ThemeManager.CurrentKind);
+
+            // Turning OS high contrast off restores the remembered explicit preference.
+            ThemeManager.SetSystemHighContrast(false);
+            Assert.False(ThemeManager.IsHighContrast);
+            Assert.Equal(ThemeKind.Light, ThemeManager.CurrentKind);
+            Assert.Equal("Light", ThemeManager.ConfiguredThemeId);
+
+            // Startup path with OS high contrast active and saved Dark stays on High Contrast.
+            ThemeManager.SetSystemHighContrast(true);
+            Assert.True(ThemeManager.ApplyConfiguredTheme("Dark", false));
+            Assert.Equal(ThemeKind.HighContrast, ThemeManager.CurrentKind);
+            Assert.Equal("Dark", ThemeManager.ConfiguredThemeId);
+            ThemeManager.SetSystemHighContrast(false);
+            Assert.Equal(ThemeKind.Dark, ThemeManager.CurrentKind);
+
+            // Explicit High Contrast selection remains honored when OS high contrast is off and
+            // ShowAllThemes exposes it.
+            ThemeManager.ShowAllThemes = true;
+            Assert.True(ThemeManager.ApplyConfiguredTheme("HighContrast", true));
+            Assert.Equal(ThemeKind.HighContrast, ThemeManager.CurrentKind);
+            Assert.Equal("HighContrast", ThemeManager.ConfiguredThemeId);
+        }
+        finally
+        {
+            ThemeManager.ShowAllThemes = false;
+            if (previousOverride is { } previous)
+                ThemeManager.SetSystemHighContrast(previous);
+            else
+            {
+                ThemeManager.SetSystemHighContrast(false);
+                ThemeManager.SetSystemHighContrast(null);
+            }
+            ThemeManager.ApplyConfiguredTheme("Dark", false);
+            Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    [AvaloniaFact]
+    public void MainWindowViewModel_OsHighContrast_PreservesSavedThemeAcrossSaveSettings()
+    {
+        var previousOverride = ThemeManager.SystemHighContrastOverride;
+        var previousCulture = CultureService.CurrentCode;
+        var dir = Path.Combine(Path.GetTempPath(), "dnspy-next-hc-vm-" + Guid.NewGuid().ToString("N"));
+        MainWindowViewModel? vm = null;
+        try
+        {
+            ThemeManager.SetSystemHighContrast(false);
+            ThemeManager.SetSystemHighContrast(null);
+            var service = new SettingsService(dir);
+            service.Current.Theme = "Light";
+            service.Save();
+            var reloaded = new SettingsService(dir);
+            ThemeManager.SetSystemHighContrast(true);
+            vm = new MainWindowViewModel(reloaded, new HeadlessDialogService(), suppressStartupRestore: true);
+            Assert.Equal(ThemeKind.HighContrast, ThemeManager.CurrentKind);
+            Assert.True(ThemeManager.IsHighContrast);
+            vm.SaveSettings();
+            Assert.Equal("Light", reloaded.Current.Theme);
+
+            // ApplySettings with OS high contrast still on keeps HC but remembers the applied theme.
+            var lightSnapshot = vm.CreateSettingsSnapshot();
+            var darkSnapshot = lightSnapshot.Clone();
+            darkSnapshot.Theme = "Dark";
+            vm.ApplySettings(darkSnapshot);
+            Assert.Equal(ThemeKind.HighContrast, ThemeManager.CurrentKind);
+            Assert.Equal("Dark", ThemeManager.ConfiguredThemeId);
+
+            ThemeManager.SetSystemHighContrast(false);
+            Assert.Equal(ThemeKind.Dark, ThemeManager.CurrentKind);
+            vm.ApplySettings(lightSnapshot);
+            Assert.Equal(ThemeKind.Light, ThemeManager.CurrentKind);
+        }
+        finally
+        {
+            try { vm?.Workspace.Dispose(); } catch { }
+            ThemeManager.ShowAllThemes = false;
+            if (previousOverride is { } previous)
+                ThemeManager.SetSystemHighContrast(previous);
+            else
+            {
+                ThemeManager.SetSystemHighContrast(false);
+                ThemeManager.SetSystemHighContrast(null);
+            }
+            ThemeManager.ApplyConfiguredTheme("Dark", false);
+            try { CultureService.Apply(previousCulture); } catch { }
+            try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch { }
+            Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    [Fact]
+    public void ScrollBarVisibility_RoundTripsThroughCloneCopyFromAndPersistence()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "dnspy-next-scrollbar-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var service = new SettingsService(dir);
+            var current = service.Current;
+            current.CodeEditorHorizontalScrollBarVisibility = 1; // Visible
+            current.CodeEditorVerticalScrollBarVisibility = 2;   // Hidden
+            current.CodeEditorVbHorizontalScrollBarVisibility = 1;
+            current.CodeEditorVbVerticalScrollBarVisibility = 2;
+            current.TextViewerHorizontalScrollBarVisibility = 1;
+            current.TextViewerVerticalScrollBarVisibility = 2;
+            current.OutputHorizontalScrollBar = false;
+            current.OutputVerticalScrollBar = false;
+            current.ReplHorizontalScrollBar = false;
+            current.ReplVerticalScrollBar = false;
+            current.ReplVbHorizontalScrollBar = false;
+            current.ReplVbVerticalScrollBar = false;
+            service.Save();
+
+            var reloaded = new SettingsService(dir).Load();
+            Assert.Equal(1, reloaded.CodeEditorHorizontalScrollBarVisibility);
+            Assert.Equal(2, reloaded.CodeEditorVerticalScrollBarVisibility);
+            Assert.Equal(1, reloaded.CodeEditorVbHorizontalScrollBarVisibility);
+            Assert.Equal(2, reloaded.CodeEditorVbVerticalScrollBarVisibility);
+            Assert.Equal(1, reloaded.TextViewerHorizontalScrollBarVisibility);
+            Assert.Equal(2, reloaded.TextViewerVerticalScrollBarVisibility);
+            Assert.True(reloaded.CodeEditorHorizontalScrollBar);
+            Assert.False(reloaded.CodeEditorVerticalScrollBar);
+            Assert.True(reloaded.CodeEditorVbHorizontalScrollBar);
+            Assert.False(reloaded.CodeEditorVbVerticalScrollBar);
+            Assert.True(reloaded.TextViewerHorizontalScrollBar);
+            Assert.False(reloaded.TextViewerVerticalScrollBar);
+            Assert.False(reloaded.OutputHorizontalScrollBar);
+            Assert.False(reloaded.OutputVerticalScrollBar);
+            Assert.False(reloaded.ReplHorizontalScrollBar);
+            Assert.False(reloaded.ReplVerticalScrollBar);
+            Assert.False(reloaded.ReplVbHorizontalScrollBar);
+            Assert.False(reloaded.ReplVbVerticalScrollBar);
+
+            // Clone/CopyFrom (used by SettingsDialog and ApplySettings) must not let the bool
+            // alias setters overwrite the canonical Visibility ints.
+            var clone = reloaded.Clone();
+            Assert.Equal(1, clone.CodeEditorHorizontalScrollBarVisibility);
+            Assert.Equal(2, clone.CodeEditorVerticalScrollBarVisibility);
+            Assert.Equal(1, clone.CodeEditorVbHorizontalScrollBarVisibility);
+            Assert.Equal(2, clone.CodeEditorVbVerticalScrollBarVisibility);
+            Assert.Equal(1, clone.TextViewerHorizontalScrollBarVisibility);
+            Assert.Equal(2, clone.TextViewerVerticalScrollBarVisibility);
+            Assert.False(clone.OutputHorizontalScrollBar);
+            Assert.False(clone.ReplVerticalScrollBar);
+
+            var target = new AppSettings();
+            target.CopyFrom(clone);
+            Assert.Equal(1, target.CodeEditorHorizontalScrollBarVisibility);
+            Assert.Equal(2, target.CodeEditorVerticalScrollBarVisibility);
+            Assert.Equal(1, target.CodeEditorVbHorizontalScrollBarVisibility);
+            Assert.Equal(2, target.CodeEditorVbVerticalScrollBarVisibility);
+            Assert.Equal(1, target.TextViewerHorizontalScrollBarVisibility);
+            Assert.Equal(2, target.TextViewerVerticalScrollBarVisibility);
+            Assert.False(target.OutputHorizontalScrollBar);
+            Assert.False(target.ReplHorizontalScrollBar);
+        }
+        finally
+        {
+            try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [AvaloniaFact]
+    public void CustomDntheme_ParsesLegacyKeysSystemColorsInheritanceAndSkipsInvalidFiles()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "dnspy-next-theme-" + Guid.NewGuid().ToString("N"));
+        var themesDir = Path.Combine(dir, "Themes");
+        var guid = Guid.NewGuid();
+        var badGuid = Guid.NewGuid();
+        try
+        {
+            Directory.CreateDirectory(themesDir);
+            File.WriteAllText(Path.Combine(themesDir, "custom.dntheme"), $$"""
+<theme guid="{{guid:D}}" name="custom-old" menu-name="_Custom__Old" order="777" is-dark="true">
+  <colors>
+    <color name="defaulttext" fg="SystemColors.WindowText" bg="#FF101010" />
+    <color name="text" fg="#FF0A0B0C" />
+    <color name="keyword" fg="SystemColors.HotTrack" />
+    <color name="comment" fg="DarkGreen" />
+    <color name="assemblymodule" fg="#112233" />
+    <color name="selectedtext" bg="SystemColors.Highlight" />
+    <color name="inactiveselectedtext" bg="SystemColors.InactiveCaption" />
+    <color name="currentline" fg="#FF202020" />
+    <color name="linenumber" fg="DarkGray" />
+    <color name="treeview" fg="SystemColors.ControlText" bg="SystemColors.Control" />
+    <color name="environmentbackgroundbrush" bg="SystemColors.Window" />
+    <color name="environmentforeground" fg="SystemColors.WindowText" />
+    <color name="treeviewborder" bg="SystemColors.ControlDark" />
+    <color name="hyperlinknormal" bg="SystemColors.HotTrack" />
+    <color name="hyperlinkmouseover" bg="SystemColors.Highlight" />
+    <color name="environmentscrollbarthumbbackground" bg="SystemColors.ScrollBar" />
+  </colors>
+</theme>
+""");
+            File.WriteAllText(Path.Combine(themesDir, "broken.dntheme"), $$"""
+<theme guid="{{badGuid:D}}" name="broken" menu-name="_Broken" is-dark="true">
+  <colors>
+    <color name="defaulttext" fg="#NOTACOLOR" bg="#FF101010" />
+  </colors>
+</theme>
+""");
+            ThemeManager.SetSystemHighContrast(false);
+            ThemeManager.SetSystemHighContrast(null);
+            ThemeManager.LoadThemes(dir, forceReload: true);
+            var theme = ThemeManager.FindTheme(guid.ToString("D"));
+            Assert.NotNull(theme);
+            Assert.True(theme!.IsCustom);
+            Assert.Equal(guid.ToString("D"), theme.ThemeGuid, ignoreCase: true);
+            Assert.Equal("Custom_Old", theme.DisplayName);
+            Assert.Equal(Colors.White, theme.WindowBackground); // SystemColors.Window
+            Assert.Equal(Color.Parse("#FFF0F0F0"), theme.PanelBackground); // SystemColors.Control
+            Assert.Equal(Color.Parse("#FF101010"), theme.CodeBackground);
+            Assert.Equal(Colors.Black, theme.TextPrimary); // SystemColors.WindowText
+            Assert.Equal(Color.Parse("#FF0A0B0C"), theme.SyntaxPlain); // text override
+            Assert.Equal(Color.Parse("#FF0066CC"), theme.SyntaxKeyword); // SystemColors.HotTrack
+            Assert.Equal(Color.Parse("DarkGreen"), theme.SyntaxComment);
+            Assert.Equal(Color.Parse("#FF0A0B0C"), theme.SyntaxTypeName); // omitted -> inherits text
+            Assert.Equal(Color.Parse("#FF112233"), theme.SyntaxModule);
+            Assert.Equal(Color.Parse("#FF3399FF"), theme.SelectedBackground); // SystemColors.Highlight
+            Assert.Equal(Color.Parse("#FFBFCDDB"), theme.SelectedInactiveBackground); // SystemColors.InactiveCaption
+            Assert.Equal(Color.Parse("#FF202020"), theme.CurrentLineBackground);
+            Assert.Equal(Color.Parse("DarkGray"), theme.GutterForeground);
+            Assert.Equal(Color.Parse("#FFA0A0A0"), theme.Border); // SystemColors.ControlDark
+            Assert.Equal(Color.Parse("#FF0066CC"), theme.Accent);
+            Assert.Equal(Color.Parse("#FF3399FF"), theme.AccentHover);
+            Assert.Equal(Color.Parse("#FFCDCDCD"), theme.ScrollbarThumb); // SystemColors.ScrollBar
+            Assert.Null(ThemeManager.FindTheme(badGuid.ToString("D")));
+
+            Assert.True(ThemeManager.ApplyConfiguredTheme(guid.ToString("D"), false));
+            Assert.Equal(guid.ToString("D"), ThemeManager.Current.ThemeGuid, ignoreCase: true);
+        }
+        finally
+        {
+            ThemeManager.SetSystemHighContrast(false);
+            ThemeManager.SetSystemHighContrast(null);
+            ThemeManager.LoadThemes(null, forceReload: true);
+            ThemeManager.ApplyConfiguredTheme("Dark", false);
+            Dispatcher.UIThread.RunJobs();
+            try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [AvaloniaFact]
+    public void LegacyCustomThemeGuid_ImportsAndResolvesFromProfileThemes()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "dnspy-next-theme-migrate-" + Guid.NewGuid().ToString("N"));
+        var themesDir = Path.Combine(dir, "Themes");
+        var guid = Guid.NewGuid();
+        try
+        {
+            Directory.CreateDirectory(themesDir);
+            File.WriteAllText(Path.Combine(themesDir, "mytheme.dntheme"), $$"""
+<theme guid="{{guid:D}}" name="mytheme" menu-name="_My Theme" order="500" is-dark="true">
+  <colors>
+    <color name="defaulttext" fg="#FFDCDCDC" bg="#FF1E1E1E" />
+    <color name="environmentbackgroundbrush" bg="#FF2D2D30" />
+    <color name="keyword" fg="#FF569CD6" />
+  </colors>
+</theme>
+""");
+            var xmlPath = Path.Combine(dir, "dnSpy.xml");
+            File.WriteAllText(xmlPath, $$"""
+<settings>
+  <section _="34CF0AF5-D265-4393-BC68-9B8C9B8EA622" ThemeGuid="{{guid:D}}" ShowAllThemes="true" />
+  <section _="B744AE6D-24E0-47A3-ACF6-388ECCB1C65A">
+    <section _="ThemeFontSettings" name="text">
+      <section _="FontSettings" theme-guid="{{guid:D}}" font-family="Custom Mono" font-size="14" />
+    </section>
+  </section>
+</settings>
+""");
+            var service = new SettingsService(dir);
+            var result = service.ImportLegacySettings(xmlPath);
+            Assert.True(result.Imported);
+            var loaded = service.Load();
+            Assert.Equal(guid.ToString("D"), loaded.Theme, ignoreCase: true);
+            Assert.True(loaded.ShowAllThemes);
+            Assert.Equal("Custom Mono", loaded.EditorFontFamily);
+            Assert.Equal(14, loaded.FontSize);
+
+            ThemeManager.SetSystemHighContrast(false);
+            ThemeManager.SetSystemHighContrast(null);
+            ThemeManager.LoadThemes(dir, forceReload: true);
+            Assert.True(ThemeManager.ApplyConfiguredTheme(loaded.Theme, loaded.ShowAllThemes));
+            Assert.Equal(guid.ToString("D"), ThemeManager.Current.ThemeGuid, ignoreCase: true);
+            Assert.Equal(Color.Parse("#FF2D2D30"), ThemeManager.Current.WindowBackground);
+            Assert.Equal(Color.Parse("#FF569CD6"), ThemeManager.Current.SyntaxKeyword);
+        }
+        finally
+        {
+            ThemeManager.SetSystemHighContrast(false);
+            ThemeManager.SetSystemHighContrast(null);
+            ThemeManager.LoadThemes(null, forceReload: true);
+            ThemeManager.ApplyConfiguredTheme("Dark", false);
+            Dispatcher.UIThread.RunJobs();
+            try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [AvaloniaFact]
     public void FontsPage_HasAllCategories_AndAppliesUiAndHexFonts()
     {
         using var session = new Session();
@@ -1139,6 +1463,7 @@ public sealed class SettingsWorkstreamParityTests
             hexWindow.Show();
             ForceRender(hexWindow);
             var hexBaseline = CapturePng(hexWindow, "settings-workstream-bg-hex-baseline");
+            settings.BackgroundImageApplyToHexEditor = true;
             BackgroundImageService.Configure(settings);
             ForceRender(hexWindow);
             var hexBg = CapturePng(hexWindow, "settings-workstream-bg-hex");

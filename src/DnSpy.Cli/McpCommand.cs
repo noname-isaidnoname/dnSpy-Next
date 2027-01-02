@@ -162,8 +162,8 @@ OPTIONS
   <path>              Positional assembly/directory path is preloaded before serving
 
 The server speaks newline-delimited JSON-RPC 2.0 (MCP) on stdin/stdout. Enable the
-in-app HTTP server from Settings > Extensions > MCP in the desktop app for Streamable
-HTTP / SSE transports.
+in-app HTTP server from Settings > MCP Server in the desktop app for Streamable HTTP / SSE
+transports.
 """);
 	}
 }

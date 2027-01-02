@@ -835,6 +835,8 @@ public sealed class ImageListStreamerDocument
 	{
 		if (index < 0 || index >= _frames.Count)
 			throw new ArgumentOutOfRangeException(nameof(index));
+		if (_frames.Count <= 1)
+			throw new InvalidOperationException("It's not possible to remove the last image from an image list.");
 		_frames.RemoveAt(index);
 		_modified = true;
 		RenumberFrames();
@@ -858,6 +860,8 @@ public sealed class ImageListStreamerDocument
 	{
 		if (!_modified)
 			return (byte[])OriginalBytes.Clone();
+		if (_frames.Count == 0)
+			throw new InvalidOperationException("It's not possible to create an empty image list.");
 		var inner = ImageListDataCodec.RebuildInner(_header, _frames, ImageWidth, ImageHeight, _tileColumns, _hadMask, _trailer, ColorDepth);
 		var bytes = _wrapper.ReplaceData(inner);
 		// Optional compressed bytes were fed to RebuildInner as uncompressed; compress here.
@@ -1192,10 +1196,14 @@ internal static class ImageListDataCodec
 	public static byte[] RebuildInner(byte[] originalHeader, IReadOnlyList<ImageListFrame> frames, int cx, int cy,
 		int tileColumns, bool hadMask, byte[] trailer, int colorDepth = 32)
 	{
+		if (frames.Count == 0)
+			throw new InvalidOperationException("It's not possible to create an empty image list.");
+		if (cx < 1 || cx > 256 || cy < 1 || cy > 256)
+			throw new ArgumentOutOfRangeException(nameof(cx), "ImageList dimensions must be between 1 and 256 pixels.");
 		tileColumns = Math.Max(1, tileColumns);
 		colorDepth = colorDepth is 4 or 8 or 16 or 24 ? colorDepth : 32;
 		int atlasWidth = cx * tileColumns;
-		int rows = Math.Max(1, (Math.Max(1, frames.Count) + tileColumns - 1) / tileColumns);
+		int rows = Math.Max(1, (frames.Count + tileColumns - 1) / tileColumns);
 		int atlasHeight = cy * rows;
 		var header = (byte[])originalHeader.Clone();
 		BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(4), (ushort)frames.Count);
@@ -1211,8 +1219,10 @@ internal static class ImageListDataCodec
 		for (int fi = 0; fi < frames.Count; fi++)
 		{
 			var frame = frames[fi];
-			if (frame.Bgra.Length < cx * cy * 4)
-				continue;
+			if (frame.Width != cx || frame.Height != cy)
+				throw new ArgumentException($"Frame {fi} is {frame.Width}x{frame.Height} pixels, expected {cx}x{cy}. Scale frames before rebuilding the image list.");
+			if (frame.Bgra is null || frame.Bgra.Length != cx * cy * 4)
+				throw new ArgumentException($"Frame {fi} must contain exactly {cx * cy * 4} BGRA bytes for a {cx}x{cy} image list.");
 			int tileX = (fi % tileColumns) * cx;
 			int tileY = (fi / tileColumns) * cy;
 			for (int y = 0; y < cy; y++)
@@ -1520,13 +1530,19 @@ public static class ImageListStreamerCodec
 	{
 		if (framesBgra is null)
 			throw new ArgumentNullException(nameof(framesBgra));
-		var frames = framesBgra.Select(f => new ImageListFrame { Width = width, Height = height, Bgra = f }).ToList();
-		if (frames.Count == 0)
-			throw new InvalidOperationException("It's not possible to create an empty image list.");
 		if (width < 1 || width > 256 || height < 1 || height > 256)
 			throw new ArgumentOutOfRangeException(nameof(width), "ImageList dimensions must be between 1 and 256 pixels.");
 		if (colorDepth is not (4 or 8 or 16 or 24 or 32))
 			throw new ArgumentOutOfRangeException(nameof(colorDepth));
+		var frames = new List<ImageListFrame>();
+		foreach (var bgra in framesBgra)
+		{
+			if (bgra is null || bgra.Length != width * height * 4)
+				throw new ArgumentException($"Every frame must contain exactly {width * height * 4} BGRA bytes for a {width}x{height} image list.", nameof(framesBgra));
+			frames.Add(new ImageListFrame { Width = width, Height = height, Bgra = bgra });
+		}
+		if (frames.Count == 0)
+			throw new InvalidOperationException("It's not possible to create an empty image list.");
 		var header = new byte[28];
 		BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(0), 0x4C49);
 		BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(2), 0x0101);
@@ -1564,6 +1580,25 @@ public static class ImageListStreamerCodec
 			Format = SerializationFormat.BinaryFormatter,
 		};
 		return options;
+	}
+
+	/// <summary>
+	/// Creates a serialized ImageListStreamer resource element from source frames with explicit
+	/// dimensions. Each frame is scaled to the declared image-list Width/Height before encoding.
+	/// </summary>
+	public static ResourceElementOptions CreateResourceElementOptionsFromFrames(string name, int width, int height, int colorDepth,
+		uint backgroundArgb, IEnumerable<(byte[] Bgra, int Width, int Height)> frames, bool compressed = false)
+	{
+		if (frames is null)
+			throw new ArgumentNullException(nameof(frames));
+		if (width < 1 || width > 256 || height < 1 || height > 256)
+			throw new ArgumentOutOfRangeException(nameof(width), "ImageList dimensions must be between 1 and 256 pixels.");
+		var scaled = new List<byte[]>();
+		foreach (var frame in frames)
+			scaled.Add(ScaleBgra(frame.Bgra, frame.Width, frame.Height, width, height));
+		if (scaled.Count == 0)
+			throw new InvalidOperationException("It's not possible to create an empty image list.");
+		return CreateResourceElementOptions(name, width, height, colorDepth, backgroundArgb, scaled, compressed);
 	}
 
 	/// <summary>Creates a serialized image list element from encoded image file bytes (decoded by SimpleImageCodec).</summary>

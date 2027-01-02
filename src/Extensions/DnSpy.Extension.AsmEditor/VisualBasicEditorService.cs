@@ -26,6 +26,7 @@ public sealed class VisualBasicEditorService : IVisualBasicEditorService
 {
 	private const string DefaultFileName = "main.vb";
 	private const string ContextFileName = "main.g.vb";
+	private static readonly VisualBasicParseOptions SkeletonParseOptions = new(Microsoft.CodeAnalysis.VisualBasic.LanguageVersion.Latest);
 
 	private readonly CSharpEditorService _csharp = new();
 
@@ -55,6 +56,16 @@ public sealed class VisualBasicEditorService : IVisualBasicEditorService
 			targetLine = ClampLine(vbText, mappedLine);
 		else
 			targetLine = DetermineTargetLine(vbText, focus, targetType, targetToken, 1);
+		if (focus is MethodDef focusMethod &&
+			TryCreateMethodPartialSource(vbText, targetType, focusMethod, targetLine, out var methodSource, out var methodContext, out var methodLine, out var methodColumn))
+		{
+			if (memberLineOffset > 0)
+			{
+				methodLine = ClampLine(methodSource, methodLine + memberLineOffset);
+				methodColumn = GetLeadingWhitespaceColumn(methodSource, methodLine);
+			}
+			return new CSharpSourceDocument(DefaultFileName, methodSource, methodLine, methodColumn, methodContext, ContextFileName);
+		}
 		if (memberLineOffset > 0 && focus is not null)
 			targetLine = ClampLine(vbText, targetLine + memberLineOffset);
 		return new CSharpSourceDocument(DefaultFileName, vbText, targetLine, GetLeadingWhitespaceColumn(vbText, targetLine));
@@ -79,20 +90,18 @@ public sealed class VisualBasicEditorService : IVisualBasicEditorService
 	{
 		ArgumentNullException.ThrowIfNull(assembly);
 		var targetType = CSharpEditorService.ResolveType(assembly, typeToken, out _);
-		var doc = CreateTypeSource(assembly, typeToken, null, 0);
-		var lines = doc.Text.Split('\n');
-		int classLine = -1;
-		for (int i = 0; i < lines.Length; i++)
-		{
-			if (Regex.IsMatch(lines[i], @"^\s*(?:Partial\s+)?(?:Public\s+|Private\s+|Protected\s+|Friend\s+|Shared\s+|MustInherit\s+|NotInheritable\s+)*(?:Class|Structure|Module)\s+", RegexOptions.IgnoreCase))
-			{
-				classLine = i;
-				break;
-			}
-		}
-		int targetLine = classLine >= 0 ? Math.Min(lines.Length, classLine + 2) : 1;
-		targetLine = ClampLine(doc.Text, targetLine);
-		return new CSharpSourceDocument(DefaultFileName, doc.Text, targetLine, GetLeadingWhitespaceColumn(doc.Text, targetLine));
+		var decompiler = CreateDecompilerService();
+		var result = decompiler.Decompile(assembly, typeToken, DecompilerLanguage.VisualBasic, targetType.Module);
+		if (!result.Success || string.IsNullOrWhiteSpace(result.Text))
+			throw new InvalidOperationException($"Failed to decompile type '{CSharpEditorMetadataHelpers.GetTypeDefFullName(targetType)}' to Visual Basic: {result.Error ?? "empty output"}");
+		var vbText = NormalizeGeneratedVb(result.Text.Replace("\r\n", "\n").Replace('\r', '\n'));
+		var root = VisualBasicSyntaxTree.ParseText(vbText, SkeletonParseOptions).GetRoot();
+		var typeBlock = FindEditableTypeBlock(root, targetType);
+		if (typeBlock is null || typeBlock.BlockStatement.DeclarationKeyword.IsKind(SyntaxKind.ModuleKeyword))
+			return CreateTypeSource(assembly, typeToken, null, 0);
+		var skeleton = BuildPartialTypeSource(root, typeBlock, memberText: null, out var targetLine, out var targetColumn);
+		var context = MakeTypePartial(vbText, targetType) ?? vbText;
+		return new CSharpSourceDocument(DefaultFileName, skeleton, targetLine, targetColumn, context, ContextFileName);
 	}
 
 	public CSharpSourceDocument CreateAssemblySource(LoadedAssembly assembly)
@@ -164,6 +173,9 @@ public sealed class VisualBasicEditorService : IVisualBasicEditorService
 					catch { }
 				}
 			}
+			// Visual Basic has no async-iterator syntax; emit the state machine so decompiled
+			// edit sources compile (same approach as ProjectExportPostProcessor's VB export).
+			service.Preferences.AsyncEnumerator = false;
 		}
 		catch
 		{
@@ -278,6 +290,281 @@ public sealed class VisualBasicEditorService : IVisualBasicEditorService
 		{
 		}
 		return ClampLine(vbText, fallbackLine > 0 ? fallbackLine : 1);
+	}
+
+	private static TypeBlockSyntax? FindEditableTypeBlock(SyntaxNode root, TypeDef targetType)
+	{
+		if (targetType.DeclaringType is not null)
+			return null;
+		var simpleName = DisplayFormatter.StripArity(targetType.Name?.String ?? "");
+		if (simpleName.Length == 0)
+			return null;
+		foreach (var typeBlock in root.DescendantNodes().OfType<TypeBlockSyntax>())
+		{
+			if (!string.Equals(typeBlock.BlockStatement.Identifier.ValueText, simpleName, StringComparison.OrdinalIgnoreCase))
+				continue;
+			if (typeBlock.Parent is CompilationUnitSyntax or NamespaceBlockSyntax)
+				return typeBlock;
+		}
+		return null;
+	}
+
+	private static bool TryCreateMethodPartialSource(string text, TypeDef targetType, MethodDef method, int suggestedLine,
+		out string methodSource, out string contextSource, out int targetLine, out int targetColumn)
+	{
+		methodSource = "";
+		contextSource = "";
+		targetLine = 1;
+		targetColumn = 1;
+		try
+		{
+			var root = VisualBasicSyntaxTree.ParseText(text, SkeletonParseOptions).GetRoot();
+			var typeBlock = FindEditableTypeBlock(root, targetType);
+			if (typeBlock is null || typeBlock.BlockStatement.DeclarationKeyword.IsKind(SyntaxKind.ModuleKeyword))
+				return false;
+
+			var lines = text.Split('\n');
+			var lineNumber = Math.Clamp(suggestedLine, 1, lines.Length);
+			var lineOffset = 0;
+			for (var i = 0; i < lineNumber - 1; i++)
+				lineOffset += lines[i].Length + 1;
+
+			StatementSyntax? targetMember = null;
+			foreach (var member in typeBlock.Members)
+			{
+				if (member.FullSpan.Start <= lineOffset && lineOffset < member.FullSpan.End)
+				{
+					targetMember = member;
+					break;
+				}
+			}
+			if (targetMember is null)
+			{
+				var name = DisplayFormatter.StripArity(method.Name?.String ?? "");
+				if (method.IsConstructor)
+				{
+					targetMember = typeBlock.Members.OfType<ConstructorBlockSyntax>().FirstOrDefault();
+				}
+				else if (name.Length > 0)
+				{
+					targetMember = typeBlock.Members.FirstOrDefault(m =>
+						string.Equals(GetMemberName(m), name, StringComparison.OrdinalIgnoreCase));
+				}
+			}
+			if (targetMember is null)
+				return false;
+
+			var memberFull = text.Substring(targetMember.FullSpan.Start, targetMember.FullSpan.Length).Replace("\r\n", "\n").Replace('\r', '\n');
+			var memberSpanText = text.Substring(targetMember.SpanStart, targetMember.Span.Length).Replace("\r\n", "\n").Replace('\r', '\n');
+			var memberBody = TrimOuterBlankLines(memberFull);
+			if (memberBody.Length == 0)
+				return false;
+
+			methodSource = BuildPartialTypeSource(root, typeBlock, memberBody, out targetLine, out targetColumn, memberSpanText);
+			contextSource = BuildContextSourceWithMemberRemoved(text, typeBlock, targetMember);
+			return !string.IsNullOrWhiteSpace(contextSource);
+		}
+		catch
+		{
+			return false;
+		}
+	}
+
+	private static string GetMemberName(StatementSyntax member) => member switch
+	{
+		MethodBlockSyntax mb => mb.SubOrFunctionStatement.Identifier.ValueText,
+		MethodStatementSyntax ms => ms.Identifier.ValueText,
+		PropertyBlockSyntax pb => pb.PropertyStatement.Identifier.ValueText,
+		PropertyStatementSyntax ps => ps.Identifier.ValueText,
+		EventBlockSyntax eb => eb.EventStatement.Identifier.ValueText,
+		EventStatementSyntax es => es.Identifier.ValueText,
+		ConstructorBlockSyntax => ".ctor",
+		_ => "",
+	};
+
+	private static string BuildPartialTypeSource(SyntaxNode root, TypeBlockSyntax typeBlock, string? memberText,
+		out int targetLine, out int targetColumn, string? searchSnippet = null)
+	{
+		targetLine = 1;
+		targetColumn = 1;
+		var sb = new StringBuilder();
+		if (root is CompilationUnitSyntax unit)
+		{
+			foreach (var optionStatement in unit.Options)
+				sb.Append(optionStatement.ToFullString().TrimEnd()).Append('\n');
+			foreach (var importStatement in unit.Imports)
+				sb.Append(importStatement.ToFullString().TrimEnd()).Append('\n');
+		}
+
+		var namespaces = typeBlock.Ancestors().OfType<NamespaceBlockSyntax>().Reverse().ToList();
+		var indent = "";
+		foreach (var ns in namespaces)
+		{
+			sb.Append(indent).Append("Namespace ").Append(ns.NamespaceStatement.Name.ToString()).Append('\n');
+			indent += "\t";
+		}
+
+		var headerLine = sb.ToString().Count(ch => ch == '\n') + 1;
+		sb.Append(indent).Append(BuildPartialTypeHeader(typeBlock)).Append('\n');
+		var keyword = typeBlock.BlockStatement.DeclarationKeyword.Text.Trim();
+
+		var targetFirstLine = "";
+		if (!string.IsNullOrWhiteSpace(memberText))
+		{
+			var normalizedMember = memberText.Replace("\r\n", "\n").Replace('\r', '\n');
+			var memberLines = normalizedMember.Split('\n');
+			var baseIndent = GetCommonIndent(memberLines);
+			var snippet = (searchSnippet ?? memberText).Replace("\r\n", "\n").Split('\n')
+				.FirstOrDefault(l => !string.IsNullOrWhiteSpace(l))?.Trim() ?? "";
+			targetFirstLine = snippet.Length > 80 ? snippet[..80] : snippet;
+			foreach (var line in memberLines)
+			{
+				if (string.IsNullOrWhiteSpace(line))
+					sb.Append('\n');
+				else
+					sb.Append(indent).Append('\t').Append(RemoveIndent(line, baseIndent)).Append('\n');
+			}
+			sb.Append(indent).Append("End ").Append(keyword).Append('\n');
+		}
+		else
+		{
+			// Add Class Members: leave one empty line inside the partial type for the new member.
+			sb.Append('\n');
+			sb.Append(indent).Append("End ").Append(keyword).Append('\n');
+		}
+		for (var i = namespaces.Count - 1; i >= 0; i--)
+			sb.Append(new string('\t', i)).Append("End Namespace").Append('\n');
+
+		var built = sb.ToString();
+		if (!string.IsNullOrWhiteSpace(memberText) && targetFirstLine.Length > 0)
+		{
+			var builtLines = built.Split('\n');
+			for (var i = 0; i < builtLines.Length; i++)
+			{
+				var trimmed = builtLines[i].Trim();
+				if (trimmed.Length == 0)
+					continue;
+				if (trimmed == targetFirstLine || trimmed.StartsWith(targetFirstLine, StringComparison.Ordinal) ||
+					targetFirstLine.StartsWith(trimmed, StringComparison.Ordinal))
+				{
+					targetLine = i + 1;
+					targetColumn = builtLines[i].Length - builtLines[i].TrimStart().Length + 1;
+					return built;
+				}
+			}
+		}
+		else if (string.IsNullOrWhiteSpace(memberText))
+		{
+			targetLine = headerLine + 1;
+			targetColumn = 1;
+			return built;
+		}
+		var builtLinesFallback = built.Split('\n');
+		for (var i = 0; i < builtLinesFallback.Length; i++)
+		{
+			if (builtLinesFallback[i].TrimStart().StartsWith("End " + keyword, StringComparison.OrdinalIgnoreCase))
+			{
+				targetLine = i + 1;
+				targetColumn = builtLinesFallback[i].Length - builtLinesFallback[i].TrimStart().Length + 1;
+				return built;
+			}
+		}
+		return built;
+	}
+
+	private static string BuildPartialTypeHeader(TypeBlockSyntax typeBlock)
+	{
+		var statement = typeBlock.BlockStatement;
+		var modifiers = statement.Modifiers
+			.Where(m => !m.IsKind(SyntaxKind.PartialKeyword))
+			.Select(m => m.Text)
+			.ToList();
+		modifiers.Add("Partial");
+		var keyword = statement.DeclarationKeyword.Text;
+		var typeParameters = statement.TypeParameterList?.ToString() ?? "";
+		return string.Join(" ", modifiers) + " " + keyword + " " + statement.Identifier.Text + typeParameters;
+	}
+
+	private static string? MakeTypePartial(string text, TypeDef targetType)
+	{
+		try
+		{
+			var root = VisualBasicSyntaxTree.ParseText(text, SkeletonParseOptions).GetRoot();
+			var typeBlock = FindEditableTypeBlock(root, targetType);
+			if (typeBlock is null)
+				return null;
+			if (typeBlock.BlockStatement.Modifiers.Any(m => m.IsKind(SyntaxKind.PartialKeyword)))
+				return text;
+			var insertAt = typeBlock.BlockStatement.DeclarationKeyword.SpanStart;
+			if (insertAt < 0 || insertAt > text.Length)
+				return null;
+			return text.Insert(insertAt, "Partial ");
+		}
+		catch
+		{
+			return null;
+		}
+	}
+
+	private static string BuildContextSourceWithMemberRemoved(string text, TypeBlockSyntax typeBlock, StatementSyntax member)
+	{
+		var updated = text;
+		var start = member.FullSpan.Start;
+		var length = member.FullSpan.Length;
+		if (start >= 0 && start + length <= updated.Length)
+			updated = updated.Remove(start, length);
+		if (!typeBlock.BlockStatement.Modifiers.Any(m => m.IsKind(SyntaxKind.PartialKeyword)))
+		{
+			var insertAt = typeBlock.BlockStatement.DeclarationKeyword.SpanStart;
+			if (insertAt >= 0 && insertAt <= updated.Length)
+				updated = updated.Insert(insertAt, "Partial ");
+		}
+		return updated;
+	}
+
+	private static string TrimOuterBlankLines(string text)
+	{
+		var lines = text.Split('\n');
+		var start = 0;
+		while (start < lines.Length && string.IsNullOrWhiteSpace(lines[start]))
+			start++;
+		var end = lines.Length;
+		while (end > start && string.IsNullOrWhiteSpace(lines[end - 1]))
+			end--;
+		return start >= end ? "" : string.Join("\n", lines[start..end]);
+	}
+
+	private static string GetCommonIndent(string[] lines)
+	{
+		string? common = null;
+		foreach (var line in lines)
+		{
+			if (string.IsNullOrWhiteSpace(line))
+				continue;
+			var indentLength = 0;
+			while (indentLength < line.Length && (line[indentLength] == ' ' || line[indentLength] == '\t'))
+				indentLength++;
+			var current = line[..indentLength];
+			if (common is null)
+			{
+				common = current;
+				continue;
+			}
+			var shared = 0;
+			while (shared < common.Length && shared < current.Length && common[shared] == current[shared])
+				shared++;
+			common = common[..shared];
+			if (common.Length == 0)
+				break;
+		}
+		return common ?? "";
+	}
+
+	private static string RemoveIndent(string line, string baseIndent)
+	{
+		if (baseIndent.Length > 0 && line.StartsWith(baseIndent, StringComparison.Ordinal))
+			return line[baseIndent.Length..];
+		return line;
 	}
 
 	private static int FindLine(string text, Func<string, bool> predicate)
@@ -874,7 +1161,9 @@ public sealed class VisualBasicEditorService : IVisualBasicEditorService
 						container = nsOrType;
 				}
 			}
-			var symbols = semantic.LookupSymbols(position, container, prefix, includeReducedExtensionMethods: true);
+			// Visual Basic's LookupSymbols treats the name argument as an exact filter, so pass
+			// null and apply prefix matching here for completion while typing.
+			var symbols = semantic.LookupSymbols(position, container, name: null, includeReducedExtensionMethods: true);
 			var results = new List<CSharpCompletionItem>();
 			var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			foreach (var symbol in symbols)
@@ -882,7 +1171,9 @@ public sealed class VisualBasicEditorService : IVisualBasicEditorService
 				if (symbol is null || symbol.IsImplicitlyDeclared)
 					continue;
 				var name = GetCompletionName(symbol);
-				if (string.IsNullOrEmpty(name) || !seen.Add(name))
+				if (string.IsNullOrEmpty(name) ||
+					(prefix.Length > 0 && !name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) ||
+					!seen.Add(name))
 					continue;
 				var kind = symbol switch
 				{

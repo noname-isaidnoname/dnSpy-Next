@@ -14,10 +14,11 @@ public sealed record MetadataEditResult(
 	string? Error = null,
 	int? Token = null,
 	string? FullName = null,
-	byte[]? EditedBytes = null)
+	byte[]? EditedBytes = null,
+	IReadOnlyList<string>? Warnings = null)
 {
-	public static MetadataEditResult Ok(int? token = null, string? fullName = null, byte[]? editedBytes = null) =>
-		new(true, null, token, fullName, editedBytes);
+	public static MetadataEditResult Ok(int? token = null, string? fullName = null, byte[]? editedBytes = null, IReadOnlyList<string>? warnings = null) =>
+		new(true, null, token, fullName, editedBytes, warnings);
 
 	public static MetadataEditResult Fail(string error) => new(false, error);
 }
@@ -760,19 +761,30 @@ public sealed partial class MetadataEditor
 		});
 
 	/// <summary>Reads the elements of an embedded .resources container without modifying the module.</summary>
-	public static ResourceElementReadResult ReadResourceElements(LoadedAssembly assembly, string resourceName)
+	public static ResourceElementReadResult ReadResourceElements(LoadedAssembly assembly, string resourceName, ModuleDef? targetModule = null)
 	{
 		ArgumentNullException.ThrowIfNull(assembly);
-		var resource = assembly.Module.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, resourceName, StringComparison.Ordinal));
+		var module = ResolveCurrentModule(assembly, targetModule);
+		var resource = module.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, resourceName, StringComparison.Ordinal));
 		if (resource is not EmbeddedResource embedded)
 			return new ResourceElementReadResult(false, null, Array.Empty<ResourceElementOptions>(),
 				resource is null ? $"Resource '{resourceName}' was not found." : $"Resource '{resourceName}' is not embedded.");
-		return ResourceElementCodec.Read(assembly.Module, embedded.CreateReader().ToArray(), resourceName);
+		return ResourceElementCodec.Read(module, embedded.CreateReader().ToArray(), resourceName);
+	}
+
+	internal static ModuleDef ResolveCurrentModule(LoadedAssembly assembly, ModuleDef? module)
+	{
+		var candidate = module ?? assembly.Module;
+		if (assembly.GetModuleIndex(candidate) >= 0)
+			return candidate;
+		string? name = null;
+		try { name = candidate.Name?.String; } catch { }
+		return (name is not null ? assembly.FindModule(name) : null) ?? assembly.Module;
 	}
 
 	/// <summary>Creates a new element in an embedded .resources container.</summary>
-	public MetadataEditResult CreateResourceElement(LoadedAssembly assembly, string resourceName, ResourceElementOptions options) =>
-		ExecuteResourceElements(assembly, resourceName, (module, elements) =>
+	public MetadataEditResult CreateResourceElement(LoadedAssembly assembly, string resourceName, ResourceElementOptions options, ModuleDef? targetModule = null) =>
+		ExecuteResourceElements(assembly, targetModule, resourceName, (module, elements) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var name = options.Name ?? string.Empty;
@@ -786,8 +798,8 @@ public sealed partial class MetadataEditor
 		});
 
 	/// <summary>Edits or renames one element in an embedded .resources container.</summary>
-	public MetadataEditResult EditResourceElement(LoadedAssembly assembly, string resourceName, string oldElementName, ResourceElementOptions options) =>
-		ExecuteResourceElements(assembly, resourceName, (module, elements) =>
+	public MetadataEditResult EditResourceElement(LoadedAssembly assembly, string resourceName, string oldElementName, ResourceElementOptions options, ModuleDef? targetModule = null) =>
+		ExecuteResourceElements(assembly, targetModule, resourceName, (module, elements) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var index = elements.FindIndex(e => string.Equals(e.Name ?? string.Empty, oldElementName, StringComparison.Ordinal));
@@ -804,8 +816,8 @@ public sealed partial class MetadataEditor
 		});
 
 	/// <summary>Deletes one element from an embedded .resources container.</summary>
-	public MetadataEditResult DeleteResourceElement(LoadedAssembly assembly, string resourceName, string elementName) =>
-		ExecuteResourceElements(assembly, resourceName, (module, elements) =>
+	public MetadataEditResult DeleteResourceElement(LoadedAssembly assembly, string resourceName, string elementName, ModuleDef? targetModule = null) =>
+		ExecuteResourceElements(assembly, targetModule, resourceName, (module, elements) =>
 		{
 			var index = elements.FindIndex(e => string.Equals(e.Name ?? string.Empty, elementName, StringComparison.Ordinal));
 			if (index < 0)
@@ -814,8 +826,8 @@ public sealed partial class MetadataEditor
 		});
 
 	/// <summary>Replaces all elements of an embedded .resources container (creates it when absent).</summary>
-	public MetadataEditResult SetResourceElements(LoadedAssembly assembly, string resourceName, IReadOnlyList<ResourceElementOptions> elements) =>
-		ExecuteResourceElements(assembly, resourceName, (module, list) =>
+	public MetadataEditResult SetResourceElements(LoadedAssembly assembly, string resourceName, IReadOnlyList<ResourceElementOptions> elements, ModuleDef? targetModule = null) =>
+		ExecuteResourceElements(assembly, targetModule, resourceName, (module, list) =>
 		{
 			ArgumentNullException.ThrowIfNull(elements);
 			if (elements.Any(e => string.IsNullOrEmpty(e.Name)))
@@ -826,8 +838,8 @@ public sealed partial class MetadataEditor
 			list.AddRange(elements.Select(e => e.Clone()));
 		});
 
-	private MetadataEditResult ExecuteResourceElements(LoadedAssembly assembly, string resourceName, Action<ModuleDef, List<ResourceElementOptions>> mutate) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	private MetadataEditResult ExecuteResourceElements(LoadedAssembly assembly, ModuleDef? targetModule, string resourceName, Action<ModuleDef, List<ResourceElementOptions>> mutate) =>
+		ExecuteForModule(assembly, targetModule, preserveRids: true, (module, ctx) =>
 		{
 			var resource = module.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, resourceName, StringComparison.Ordinal)) ??
 				throw new MetadataEditException($"Resource '{resourceName}' was not found.");

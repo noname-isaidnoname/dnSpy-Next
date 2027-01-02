@@ -535,7 +535,40 @@ internal static class Commands
 					case "--no-color":
 					case "-r":
 					case "--recursive":
+					case "--sdk-project":
+					case "--no-sln":
+					case "--slnx":
+					case "--no-resources":
+					case "--no-resx":
+					case "--no-baml":
+					case "--no-stdlib":
 						ArgParsing.RejectInlineValue(name, inline);
+						break;
+					case "--sln-name":
+					{
+						var slnName = ArgParsing.RequireValue(args, ref i, name, inline);
+						if (Path.IsPathRooted(slnName))
+							throw new CliUsageException($"Invalid solution name '{slnName}': must be relative.");
+						break;
+					}
+					case "--vs":
+					{
+						var text = ArgParsing.RequireValue(args, ref i, name, inline);
+						if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var vs) ||
+							vs is not (2005 or 2008 or 2010 or 2012 or 2013 or 2015 or 2017 or 2019 or 2022))
+							throw new CliUsageException($"Invalid Visual Studio version '{text}': expected 2005..2022.");
+						break;
+					}
+					case "--project-guid":
+					{
+						var text = ArgParsing.RequireValue(args, ref i, name, inline);
+						if (!Guid.TryParse(text, out _))
+							throw new CliUsageException($"Invalid project GUID '{text}'.");
+						break;
+					}
+					case "--output-dir":
+						// Baseline global export flag; accepted and ignored for member decompilation.
+						ArgParsing.RequireValue(args, ref i, name, inline);
 						break;
 					case "--threads":
 					{
@@ -591,7 +624,7 @@ internal static class Commands
 				searchDirs.Add(Path.GetFullPath(dir));
 		AddDotNetSearchDirectories(searchDirs);
 
-		using var workspace = new AssemblyWorkspace();
+		using var workspace = new AssemblyWorkspace { UseClassicGac = useGac };
 		workspace.Decompiler.Preferences.ILShowMetadataTokens = true;
 		ApplyDecompilerOptions(workspace.Decompiler.Preferences, decompilerOptions);
 		if (spaces > 0)
@@ -1100,7 +1133,7 @@ internal static class Commands
 				searchDirs.Add(Path.GetFullPath(dir));
 		AddDotNetSearchDirectories(searchDirs);
 
-		using var workspace = new AssemblyWorkspace();
+		using var workspace = new AssemblyWorkspace { UseClassicGac = useGac };
 		ApplyDecompilerOptions(workspace.Decompiler.Preferences, decompilerOptions);
 		if (spaces > 0)
 			workspace.Decompiler.Preferences.IndentationString = new string(' ', spaces);
@@ -1136,19 +1169,20 @@ internal static class Commands
 		if (assemblies.Count == 0)
 			throw new CliOperationException("No .NET assemblies were found in the given inputs.");
 
-		IBamlDecompilerExtension? baml = null;
-		try { baml = CliExtensions.Get<IBamlDecompilerExtension>(); } catch { }
-		baml ??= new DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension();
 		ProjectExportBamlDecompiler? bamlCallback = null;
-		if (!noBaml)
+		if (!noBaml && !noResources)
 		{
+			IBamlDecompilerExtension? baml = null;
+			try { baml = CliExtensions.Get<IBamlDecompilerExtension>(); } catch { }
+			baml ??= new DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension();
+			var bamlDecompiler = baml;
 			bamlCallback = (assembly, resourceName, entryName, bytes, ct) =>
 			{
 				try
 				{
-					var result = baml.DecompileBytes(bytes, assembly, ct);
+					var result = bamlDecompiler.DecompileBytes(bytes, assembly, ct);
 					if (result.Success && !string.IsNullOrEmpty(result.Xaml))
-						return ProjectExportBamlResult.Ok(result.Xaml, baml.ReferencedAssemblies);
+						return ProjectExportBamlResult.Ok(result.Xaml, bamlDecompiler.ReferencedAssemblies);
 					return ProjectExportBamlResult.Fail(result.Error ?? "BAML decompilation failed.");
 				}
 				catch (Exception ex)
@@ -1175,6 +1209,7 @@ internal static class Commands
 			DecompileXaml = !noBaml,
 			BamlDecompiler = bamlCallback,
 			ProjectGuid = projectGuid,
+			UserGacPaths = userGacPaths.ToList(),
 			DontReferenceStdLib = !addCorlibRef,
 			IncludeDebugInfo = true,
 			Language = exportLanguage,
@@ -1201,31 +1236,6 @@ internal static class Commands
 			throw new CliOperationException($"Export failed: {ex.Message}");
 		}
 
-		// Keep the single-module layout in the output directory root (baseline CLI behavior) while
-		// still exporting through ProjectExportOptions.
-		if (assemblies.Count == 1 && result.ProjectFiles.Count == 1)
-		{
-			try
-			{
-				var rootDir = Path.GetFullPath(outputDirectory);
-				var nestedDir = Path.GetDirectoryName(result.ProjectFiles[0]);
-				if (!string.IsNullOrEmpty(nestedDir) && !string.Equals(Path.GetFullPath(nestedDir), rootDir, StringComparison.OrdinalIgnoreCase))
-				{
-					foreach (var file in Directory.EnumerateFiles(nestedDir, "*", SearchOption.AllDirectories))
-					{
-						var relative = Path.GetRelativePath(nestedDir, file);
-						var destination = Path.Combine(rootDir, relative);
-						var destDir = Path.GetDirectoryName(destination);
-						if (!string.IsNullOrEmpty(destDir))
-							Directory.CreateDirectory(destDir);
-						if (!File.Exists(destination))
-							File.Copy(file, destination);
-					}
-				}
-			}
-			catch { }
-		}
-
 		foreach (var warning in result.Warnings)
 			Console.Error.WriteLine($"warning: {warning}");
 		if (result.Errors.Count > 0)
@@ -1238,16 +1248,7 @@ internal static class Commands
 		var names = string.Join(", ", assemblies.Select(a => a.Name));
 		Console.WriteLine($"Exported {names} to {result.ProjectDirectory} ({result.Files.Count} files)");
 		foreach (var project in result.ProjectFiles)
-		{
-			var shown = project;
-			if (assemblies.Count == 1)
-			{
-				var candidate = Path.Combine(Path.GetFullPath(outputDirectory), Path.GetFileName(project));
-				if (File.Exists(candidate))
-					shown = candidate;
-			}
-			Console.WriteLine($"Project: {shown}");
-		}
+			Console.WriteLine($"Project: {project}");
 		if (!string.IsNullOrEmpty(result.SolutionFile))
 			Console.WriteLine($"Solution: {result.SolutionFile}");
 		return 0;
@@ -1324,58 +1325,138 @@ internal static class Commands
 			return Path.GetFullPath(parsedName);
 		var simpleName = parsedName;
 		var comma = simpleName.IndexOf(',');
+		var versionPart = "";
 		if (comma >= 0)
+		{
+			foreach (var part in parsedName[(comma + 1)..].Split(',', StringSplitOptions.TrimEntries))
+			{
+				if (part.StartsWith("Version=", StringComparison.OrdinalIgnoreCase))
+					versionPart = part["Version=".Length..].Trim();
+			}
 			simpleName = simpleName[..comma].Trim();
+		}
 		if (simpleName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || simpleName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
 			simpleName = Path.GetFileNameWithoutExtension(simpleName);
 		var candidates = new List<string>();
-		if (simpleName is "mscorlib" or "System.Runtime" or "System.Private.CoreLib" or "netstandard")
+		// --no-gac skips system GAC roots but still honors explicit --user-gac directories.
+		var gacPath = ClassicGacCatalog.FindInGac(parsedName, searchDirs, includeSystemRoots: useGac);
+		if (gacPath is not null)
+			candidates.Add(gacPath);
+		var isMscorlib = simpleName.Equals("mscorlib", StringComparison.OrdinalIgnoreCase);
+		if (simpleName.Equals("System.Runtime", StringComparison.OrdinalIgnoreCase) ||
+			simpleName.Equals("System.Private.CoreLib", StringComparison.OrdinalIgnoreCase) ||
+			simpleName.Equals("netstandard", StringComparison.OrdinalIgnoreCase))
 		{
 			var core = typeof(object).Assembly.Location;
 			if (!string.IsNullOrEmpty(core) && File.Exists(core))
 				candidates.Add(core);
 		}
-		foreach (var dir in searchDirs)
+		else if (isMscorlib && string.IsNullOrEmpty(versionPart))
 		{
-			foreach (var ext in new[] { ".dll", ".exe" })
-			{
-				try
-				{
-					var candidate = Path.Combine(dir, simpleName + ext);
-					if (File.Exists(candidate))
-						candidates.Add(Path.GetFullPath(candidate));
-				}
-				catch { }
-			}
+			// Simple-name mscorlib keeps the modern CoreLib alias; versioned classic .NET Framework
+			// requests (mscorlib, Version=4.0.0.0) resolve to a classic GAC assembly instead.
+			var core = typeof(object).Assembly.Location;
+			if (!string.IsNullOrEmpty(core) && File.Exists(core))
+				candidates.Add(core);
 		}
-		// Runtime assemblies are valid resolution targets on Linux (there is no GAC).
-		try
+		var classicMscorlibRequest = isMscorlib && !string.IsNullOrEmpty(versionPart);
+		if (!classicMscorlibRequest)
 		{
-			var runtimeDir = Path.GetDirectoryName(typeof(object).Assembly.Location);
-			if (!string.IsNullOrEmpty(runtimeDir))
+			void AddFlatCandidates(string dir)
 			{
 				foreach (var ext in new[] { ".dll", ".exe" })
 				{
-					var candidate = Path.Combine(runtimeDir, simpleName + ext);
-					if (File.Exists(candidate))
-						candidates.Add(Path.GetFullPath(candidate));
+					try
+					{
+						var candidate = Path.Combine(dir, simpleName + ext);
+						if (File.Exists(candidate) && AssemblyFileMatchesSpec(candidate, parsedName))
+							candidates.Add(Path.GetFullPath(candidate));
+					}
+					catch { }
 				}
 			}
-		}
-		catch { }
-		try
-		{
-			var sharedDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
-			if (Directory.Exists(sharedDir))
+			foreach (var dir in searchDirs)
+				AddFlatCandidates(dir);
+			// Runtime assemblies are valid resolution targets on Linux (there is no GAC).
+			try
 			{
-				// Do not scan the entire NuGet cache; only use explicit paths/search dirs.
+				var runtimeDir = Path.GetDirectoryName(typeof(object).Assembly.Location);
+				if (!string.IsNullOrEmpty(runtimeDir))
+					AddFlatCandidates(runtimeDir);
 			}
+			catch { }
 		}
-		catch { }
 		var match = candidates.Distinct(StringComparer.OrdinalIgnoreCase).FirstOrDefault();
 		if (match is null)
 			throw new CliOperationException($"Could not resolve GAC file '{spec}'" + (useGac ? "." : " (GAC disabled; pass --asm-path/--user-gac)."));
 		return match;
+	}
+
+	private static bool AssemblyFileMatchesSpec(string candidate, string spec)
+	{
+		var parts = spec.Split(',', StringSplitOptions.TrimEntries);
+		var simpleName = parts.Length > 0 ? parts[0] : "";
+		if (simpleName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || simpleName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+			simpleName = Path.GetFileNameWithoutExtension(simpleName);
+		string? version = null;
+		string? culture = null;
+		var hasPublicKeyToken = false;
+		string? publicKeyToken = null;
+		foreach (var part in parts.Skip(1))
+		{
+			var eq = part.IndexOf('=');
+			if (eq <= 0)
+				continue;
+			var key = part[..eq].Trim();
+			var value = part[(eq + 1)..].Trim();
+			if (key.Equals("Version", StringComparison.OrdinalIgnoreCase))
+				version = value;
+			else if (key.Equals("Culture", StringComparison.OrdinalIgnoreCase))
+				culture = value.Equals("neutral", StringComparison.OrdinalIgnoreCase) ? "" : value;
+			else if (key.Equals("PublicKeyToken", StringComparison.OrdinalIgnoreCase))
+			{
+				hasPublicKeyToken = true;
+				publicKeyToken = value.Equals("null", StringComparison.OrdinalIgnoreCase) ? "" : value.ToLowerInvariant();
+			}
+		}
+		try
+		{
+			var name = System.Reflection.AssemblyName.GetAssemblyName(candidate);
+			if (!string.Equals(name.Name, simpleName, StringComparison.OrdinalIgnoreCase))
+				return false;
+			if (!string.IsNullOrEmpty(version))
+			{
+				if (name.Version is null || !Version.TryParse(version, out var requested))
+					return false;
+				var actual = name.Version;
+				var same = actual.Major == requested.Major && actual.Minor == requested.Minor &&
+					actual.Build == requested.Build && actual.Revision == requested.Revision;
+				var sameMajor = actual.Major == requested.Major;
+				var frameworkRedirect = requested.Major < 4 && actual.Major >= 4;
+				if (!same && !sameMajor && !frameworkRedirect)
+					return false;
+			}
+			if (culture is not null)
+			{
+				var actualCulture = string.IsNullOrWhiteSpace(name.CultureName) || name.CultureName.Equals("neutral", StringComparison.OrdinalIgnoreCase)
+					? ""
+					: name.CultureName;
+				if (!string.Equals(actualCulture, culture, StringComparison.OrdinalIgnoreCase))
+					return false;
+			}
+			if (hasPublicKeyToken)
+			{
+				var bytes = name.GetPublicKeyToken();
+				var token = bytes is { Length: > 0 } ? Convert.ToHexString(bytes).ToLowerInvariant() : "";
+				if (!string.Equals(token, publicKeyToken, StringComparison.OrdinalIgnoreCase))
+					return false;
+			}
+			return true;
+		}
+		catch
+		{
+			return false;
+		}
 	}
 
 	private static IEnumerable<string> EnumerateInputFiles(string input, bool recursive)

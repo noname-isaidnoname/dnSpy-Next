@@ -6,18 +6,18 @@ namespace DnSpy.Extension.Debugger;
 /// <summary>
 /// Routes a debug session to the real engine that owns the requested target: netcoredbg DAP for
 /// .NET/CoreCLR, the CLR CorDebug engine (Windows) or Mono soft debugger (Unix) for .NET Framework,
-/// and MonoDebuggerService for Unity/Unity Connect/Mono targets. It buffers breakpoints and
-/// exception settings configured before launch and replays them to the selected engine once the
-/// session exists.
+/// and MonoDebuggerService for Unity/Unity Connect/Mono targets. Configuration (breakpoints,
+/// function/module breakpoints, exception settings) lives in a shared
+/// <see cref="DebuggerConfigurationHub"/> and is replayed to every new engine/session and
+/// propagated to other live processes.
 /// </summary>
 public sealed class MultiEngineDebuggerService : IDapExtendedDebuggerService, IDapFunctionBreakpointService,
 	IDapModuleDebuggerService, IDapModuleLoadEventService, IDapThreadFreezeService, IDapMemoryWriteService,
-	IDapEvaluatorLanguageService, IDapHitCountResetService, IDapExpressionDebuggerService
+	IDapEvaluatorLanguageService, IDapHitCountResetService, IDapExpressionDebuggerService,
+	IDapAttachRequestService, IDapModuleBreakpointService, IDapReloadAllMethodBodiesService, IDebuggerConfigurationTarget, IDebuggerConfigurationHubAttacher
 {
 	private readonly object _gate = new();
-	private readonly Dictionary<string, List<DapBreakpointSpec>> _pendingCodeBreakpoints = new(StringComparer.Ordinal);
-	private readonly List<DapFunctionBreakpointSpec> _pendingFunctionBreakpoints = new();
-	private DapExceptionSettings? _pendingExceptionSettings;
+	private readonly DebuggerConfigurationHub _hub;
 	private IDapDebuggerService? _active;
 	private bool _disposed;
 
@@ -25,10 +25,27 @@ public sealed class MultiEngineDebuggerService : IDapExtendedDebuggerService, ID
 	public IDapDebuggerService? ActiveService => _active;
 
 	public MultiEngineDebuggerService()
+		: this(new DebuggerConfigurationHub())
 	{
+	}
+
+	public MultiEngineDebuggerService(DebuggerConfigurationHub configurationHub)
+	{
+		_hub = configurationHub ?? throw new ArgumentNullException(nameof(configurationHub));
 		_active = new DapDebuggerService();
 		AttachActive(_active);
 		ActiveEngineId = DebugProgramEngines.DotNet;
+		_hub.Register(this);
+	}
+
+	public void AttachConfigurationHub(DebuggerConfigurationHub hub)
+	{
+		ArgumentNullException.ThrowIfNull(hub);
+		_hub.Unregister(this);
+		// Hub is readonly; the DebuggerExtension creates each session with the shared hub.
+		if (!ReferenceEquals(hub, _hub))
+			throw new InvalidOperationException("A MultiEngineDebuggerService is created with its configuration hub.");
+		_hub.Register(this);
 	}
 
 	public event EventHandler<DebugStopEvent>? Stopped;
@@ -79,6 +96,14 @@ public sealed class MultiEngineDebuggerService : IDapExtendedDebuggerService, ID
 	private void OnModulesChanged(object? sender, EventArgs e) => ModulesChanged?.Invoke(this, e);
 	private void OnModuleLoaded(object? sender, DebuggerModuleInfo e) => ModuleLoaded?.Invoke(this, e);
 
+	private void EmitEngineError(string text)
+	{
+		if (_disposed || string.IsNullOrWhiteSpace(text))
+			return;
+		try { OutputReceived?.Invoke(this, text); } catch { }
+		try { OutputEntryReceived?.Invoke(this, new DebugOutputEvent(text, DebugOutputCategory.Debugger)); } catch { }
+	}
+
 	public DebugSessionInfo? CurrentSession => _active?.CurrentSession;
 	public bool IsStopped => _active?.IsStopped == true;
 
@@ -99,7 +124,19 @@ public sealed class MultiEngineDebuggerService : IDapExtendedDebuggerService, ID
 
 	public string? FindNetCoreDbgPath() => (_active as DapDebuggerService)?.FindNetCoreDbgPath() ?? new DapDebuggerService().FindNetCoreDbgPath();
 
-	private async Task SwitchActiveAsync(IDapDebuggerService next, string engineId, bool disposePrevious)
+	private static IDapDebuggerService CreateEngine(string engineId)
+	{
+		if (string.Equals(engineId, DebugProgramEngines.DotNet, StringComparison.Ordinal))
+			return new DapDebuggerService();
+		if (string.Equals(engineId, DebugProgramEngines.Unity, StringComparison.Ordinal) ||
+			string.Equals(engineId, DebugProgramEngines.UnityConnect, StringComparison.Ordinal))
+			return new MonoDebuggerService();
+		if (string.Equals(engineId, DebugProgramEngines.DotNetFramework, StringComparison.Ordinal))
+			return WindowsEngineFactory.CreateFrameworkService();
+		return new DapDebuggerService();
+	}
+
+	private async Task SwitchActiveAsync(IDapDebuggerService next, string engineId, bool disposePrevious, CancellationToken cancellationToken)
 	{
 		IDapDebuggerService? previous;
 		lock (_gate)
@@ -113,149 +150,236 @@ public sealed class MultiEngineDebuggerService : IDapExtendedDebuggerService, ID
 			DetachActive(previous);
 			if (disposePrevious)
 			{
-				try { previous.Dispose(); } catch { }
+				try { previous.Dispose(); }
+				catch (Exception ex) { EmitEngineError("Disposing previous debug engine failed: " + ex.Message + "\n"); }
 			}
 		}
 		AttachActive(next);
-		// Replay buffered breakpoint/exception configurations.
-		if (next is IDapFunctionBreakpointService fn && _pendingFunctionBreakpoints.Count > 0)
-		{
-			try { await fn.SetFunctionBreakpointsAsync(_pendingFunctionBreakpoints.ToList()).ConfigureAwait(false); } catch { }
-		}
-		if (next is IAdvancedDapDebuggerService adv)
-		{
-			foreach (var pair in _pendingCodeBreakpoints.ToList())
-			{
-				if (pair.Value.Count == 0)
-					continue;
-				try { await adv.SetBreakpointSpecsAsync(pair.Key, pair.Value.ToList()).ConfigureAwait(false); } catch { }
-			}
-			if (_pendingExceptionSettings is not null)
-			{
-				try { await adv.SetExceptionBreakpointsAsync(_pendingExceptionSettings).ConfigureAwait(false); } catch { }
-			}
-		}
+		if (next is IDebuggerConfigurationTarget target)
+			await _hub.ApplySnapshotAsync(target, cancellationToken).ConfigureAwait(false);
 	}
 
 	public async Task<DebugSessionInfo> LaunchAsync(string programPath, string? arguments = null, string? workingDirectory = null, bool stopAtEntry = false, CancellationToken cancellationToken = default)
 	{
 		var request = new DapLaunchRequest(programPath, arguments, workingDirectory, null, stopAtEntry);
-		var service = await SelectForLaunchAsync(request, cancellationToken).ConfigureAwait(false);
-		if (service is IAdvancedDapDebuggerService advanced)
-			return await advanced.LaunchAsync(request, cancellationToken).ConfigureAwait(false);
-		return await service.LaunchAsync(programPath, arguments, workingDirectory, stopAtEntry, cancellationToken).ConfigureAwait(false);
+		return await LaunchAsync(request, cancellationToken).ConfigureAwait(false);
 	}
 
 	public async Task<DebugSessionInfo> LaunchAsync(DapLaunchRequest request, CancellationToken cancellationToken = default)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
 		ArgumentNullException.ThrowIfNull(request);
-		var service = await SelectForLaunchAsync(request, cancellationToken).ConfigureAwait(false);
+		string engineId = DebugProgramEngines.IsKnown(request.DebugEngine) ? request.DebugEngine! : DebugProgramEngines.DotNet;
+		var service = CreateEngine(engineId);
+		await SwitchActiveAsync(service, engineId, disposePrevious: true, cancellationToken).ConfigureAwait(false);
 		if (service is IAdvancedDapDebuggerService advanced)
 			return await advanced.LaunchAsync(request, cancellationToken).ConfigureAwait(false);
 		return await service.LaunchAsync(request.ProgramPath, request.Arguments, request.WorkingDirectory, request.StopAtEntry, cancellationToken).ConfigureAwait(false);
 	}
 
-	private async Task<IDapDebuggerService> SelectForLaunchAsync(DapLaunchRequest request, CancellationToken cancellationToken)
+	/// <summary>Resolves the full attach request (engine, Mono/Unity agent address/port) for a PID.</summary>
+	internal DebuggerAttachRequest ResolveAttachRequest(int processId, DebuggerAttachRequest? explicitRequest = null)
 	{
-		string engineId = DebugProgramEngines.IsKnown(request.DebugEngine) ? request.DebugEngine! : DebugProgramEngines.DotNet;
-		IDapDebuggerService next;
-		if (engineId == DebugProgramEngines.DotNet)
-			next = new DapDebuggerService();
-		else if (engineId == DebugProgramEngines.DotNetFramework && OperatingSystem.IsWindows())
-			next = WindowsEngineFactory.CreateFrameworkService();
-		else
-			next = new MonoDebuggerService();
-		await SwitchActiveAsync(next, engineId, disposePrevious: true).ConfigureAwait(false);
-		return next;
+		string? detectedEngine = null;
+		string? address = null;
+		int? port = null;
+		try
+		{
+			if (ProcFs.IsAvailable)
+			{
+				var details = ProcFs.EnumerateProcessDetails().FirstOrDefault(d => d.Summary.Id == processId);
+				if (details is not null)
+				{
+					detectedEngine = details.DetectedEngineId;
+					address = details.DebuggerAgentAddress;
+					port = details.DebuggerAgentPort;
+				}
+				if (detectedEngine is null)
+				{
+					string? exe = null;
+					try { exe = new FileInfo($"/proc/{processId}/exe").LinkTarget; } catch { }
+					string cmdline = File.Exists($"/proc/{processId}/cmdline") ? File.ReadAllText($"/proc/{processId}/cmdline").Replace('\0', ' ') : "";
+					string? name = ProcFs.TryGetProcessName(processId);
+					var cls = DebuggerProcessClassifier.Classify(name, cmdline, Enumerable.Empty<string>(), exe);
+					detectedEngine = cls.EngineId;
+					var agent = DebuggerProcessClassifier.ParseDebuggerAgent(cmdline);
+					address = agent.Address;
+					port = agent.Port;
+					if (cls.IsUnity)
+					{
+						address ??= "127.0.0.1";
+						port ??= 55555;
+					}
+				}
+			}
+			else
+			{
+				var details = DebuggerExtension.TryInspectProcess(processId);
+				if (details is not null)
+				{
+					detectedEngine = details.DetectedEngineId;
+					address = details.DebuggerAgentAddress;
+					port = details.DebuggerAgentPort;
+				}
+			}
+		}
+		catch
+		{
+			// Process inspection is best effort; the engine still receives the PID.
+		}
+		string? explicitEngine = explicitRequest?.EngineId;
+		string engineId = DebugProgramEngines.IsKnown(explicitEngine) ? explicitEngine! : detectedEngine ?? DebugProgramEngines.DotNet;
+		if (explicitRequest?.ConnectionPort is null &&
+			(port is null || (port == 55555 && (DebugProgramEngines.IsMonoEngine(engineId) || DebugProgramEngines.IsConnectEngine(engineId)))))
+		{
+			int? listeningPort = MonoDebuggerService.TryFindListeningPortForPid(processId);
+			if (listeningPort is > 0)
+				port = listeningPort;
+		}
+		if (port is null && (DebugProgramEngines.IsConnectEngine(engineId) || engineId == DebugProgramEngines.Unity))
+		{
+			address ??= "127.0.0.1";
+			port = 55555;
+		}
+		return new DebuggerAttachRequest(
+			processId,
+			engineId,
+			!string.IsNullOrWhiteSpace(explicitRequest?.ConnectionAddress) ? explicitRequest!.ConnectionAddress : address,
+			explicitRequest?.ConnectionPort is > 0 ? explicitRequest.ConnectionPort : port,
+			explicitRequest?.ProcessIsSuspended ?? false,
+			explicitRequest?.MonoExecutablePath);
 	}
 
 	public async Task<DebugSessionInfo> AttachAsync(int processId, CancellationToken cancellationToken = default)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
-		string engineId = DetectAttachEngine(processId);
-		IDapDebuggerService next;
-		if (engineId is DebugProgramEngines.Unity or DebugProgramEngines.UnityConnect or DebugProgramEngines.DotNetFramework &&
-			!(engineId == DebugProgramEngines.DotNetFramework && OperatingSystem.IsWindows()))
-		{
-			next = new MonoDebuggerService();
-		}
-		else if (engineId == DebugProgramEngines.DotNetFramework && OperatingSystem.IsWindows())
-		{
-			next = WindowsEngineFactory.CreateFrameworkService();
-		}
-		else
-		{
-			next = new DapDebuggerService();
-		}
-		await SwitchActiveAsync(next, engineId, disposePrevious: true).ConfigureAwait(false);
-		return await next.AttachAsync(processId, cancellationToken).ConfigureAwait(false);
+		var request = ResolveAttachRequest(processId);
+		return await AttachAsync(request, cancellationToken).ConfigureAwait(false);
 	}
 
-	private static string DetectAttachEngine(int processId)
+	public async Task<DebugSessionInfo> AttachAsync(DebuggerAttachRequest request, CancellationToken cancellationToken = default)
 	{
-		try
-		{
-			if (ProcFs.IsAvailable)
-			{
-				string? exe = null;
-				try { exe = new FileInfo($"/proc/{processId}/exe").LinkTarget; } catch { }
-				string cmdline = File.Exists($"/proc/{processId}/cmdline") ? File.ReadAllText($"/proc/{processId}/cmdline").Replace('\0', ' ') : "";
-				string? name = ProcFs.TryGetProcessName(processId);
-				string combined = (exe ?? "") + " " + (name ?? "") + " " + cmdline;
-				if (combined.Contains("Unity", StringComparison.OrdinalIgnoreCase))
-					return DebugProgramEngines.UnityConnect;
-				if (combined.Contains("mono", StringComparison.OrdinalIgnoreCase))
-					return DebugProgramEngines.DotNetFramework;
-			}
-		}
-		catch
-		{
-		}
-		return DebugProgramEngines.DotNet;
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		ArgumentNullException.ThrowIfNull(request);
+		if (request.ProcessId <= 0)
+			throw new ArgumentOutOfRangeException(nameof(request), "A positive process id is required.");
+		var resolved = ResolveAttachRequest(request.ProcessId, request);
+		string engineId = resolved.EngineId ?? DebugProgramEngines.DotNet;
+		var service = CreateEngine(engineId);
+		await SwitchActiveAsync(service, engineId, disposePrevious: true, cancellationToken).ConfigureAwait(false);
+		if (service is IDapAttachRequestService attachService)
+			return await attachService.AttachAsync(resolved, cancellationToken).ConfigureAwait(false);
+		return await service.AttachAsync(resolved.ProcessId, cancellationToken).ConfigureAwait(false);
 	}
 
 	public async Task<IReadOnlyList<DebugBreakpointInfo>> SetBreakpointsAsync(string filePath, IReadOnlyList<int> lines, CancellationToken cancellationToken = default)
 	{
 		var specs = (lines ?? Array.Empty<int>()).Select(l => new DapBreakpointSpec(l)).ToList();
-		lock (_gate)
-			_pendingCodeBreakpoints[filePath] = specs;
-		var active = _active;
-		if (active is null)
-			return specs.Select(s => new DebugBreakpointInfo(0, filePath, s.Line, false, "Pending")).ToList();
-		return await active.SetBreakpointsAsync(filePath, lines, cancellationToken).ConfigureAwait(false);
+		return await SetBreakpointSpecsAsync(filePath, specs, cancellationToken).ConfigureAwait(false);
 	}
 
 	public async Task<IReadOnlyList<DebugBreakpointInfo>> SetBreakpointSpecsAsync(string filePath, IReadOnlyList<DapBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
 	{
-		lock (_gate)
-			_pendingCodeBreakpoints[filePath] = breakpoints?.ToList() ?? new List<DapBreakpointSpec>();
+		ObjectDisposedException.ThrowIf(_disposed, this);
 		var active = _active;
+		IReadOnlyList<DebugBreakpointInfo> result;
 		if (active is IAdvancedDapDebuggerService advanced)
-			return await advanced.SetBreakpointSpecsAsync(filePath, breakpoints, cancellationToken).ConfigureAwait(false);
-		return (breakpoints ?? Array.Empty<DapBreakpointSpec>()).Select(b => new DebugBreakpointInfo(0, filePath, b.Line, false, "Pending")).ToList();
+			result = await advanced.SetBreakpointSpecsAsync(filePath, breakpoints, cancellationToken).ConfigureAwait(false);
+		else if (active is not null)
+			result = await active.SetBreakpointsAsync(filePath, (breakpoints ?? Array.Empty<DapBreakpointSpec>()).Where(b => b.Enabled).Select(b => b.Line).ToList(), cancellationToken).ConfigureAwait(false);
+		else
+			result = Array.Empty<DebugBreakpointInfo>();
+		await _hub.PublishCodeBreakpointsAsync(this, filePath, breakpoints, cancellationToken).ConfigureAwait(false);
+		return result;
 	}
 
 	public async Task<IReadOnlyList<DebugBreakpointInfo>> SetFunctionBreakpointsAsync(IReadOnlyList<DapFunctionBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
 	{
-		lock (_gate)
-		{
-			_pendingFunctionBreakpoints.Clear();
-			if (breakpoints is not null)
-				_pendingFunctionBreakpoints.AddRange(breakpoints);
-		}
+		ObjectDisposedException.ThrowIf(_disposed, this);
 		var active = _active;
+		IReadOnlyList<DebugBreakpointInfo> result;
 		if (active is IDapFunctionBreakpointService fn)
-			return await fn.SetFunctionBreakpointsAsync(breakpoints, cancellationToken).ConfigureAwait(false);
-		return (breakpoints ?? Array.Empty<DapFunctionBreakpointSpec>()).Select(b => new DebugBreakpointInfo(0, "", 0, false, "Pending")).ToList();
+			result = await fn.SetFunctionBreakpointsAsync(breakpoints, cancellationToken).ConfigureAwait(false);
+		else
+			result = (breakpoints ?? Array.Empty<DapFunctionBreakpointSpec>()).Select(b => new DebugBreakpointInfo(0, "", 0, false, "Unsupported by active engine.")).ToList();
+		await _hub.PublishFunctionBreakpointsAsync(this, breakpoints, cancellationToken).ConfigureAwait(false);
+		return result;
 	}
 
 	public async Task SetExceptionBreakpointsAsync(DapExceptionSettings settings, CancellationToken cancellationToken = default)
 	{
-		lock (_gate)
-			_pendingExceptionSettings = settings;
+		ObjectDisposedException.ThrowIf(_disposed, this);
 		if (_active is IAdvancedDapDebuggerService advanced)
 			await advanced.SetExceptionBreakpointsAsync(settings, cancellationToken).ConfigureAwait(false);
+		await _hub.PublishExceptionSettingsAsync(this, settings, cancellationToken).ConfigureAwait(false);
+	}
+
+	public async Task SetModuleBreakpointsAsync(IReadOnlyList<DapModuleBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		if (_active is IDapModuleBreakpointService moduleService)
+			await moduleService.SetModuleBreakpointsAsync(breakpoints, cancellationToken).ConfigureAwait(false);
+		await _hub.PublishModuleBreakpointsAsync(this, breakpoints, cancellationToken).ConfigureAwait(false);
+	}
+
+	public async Task ApplyCodeBreakpointsFromHubAsync(string filePath, IReadOnlyList<DapBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+	{
+		try
+		{
+			if (_active is IAdvancedDapDebuggerService advanced)
+				await advanced.SetBreakpointSpecsAsync(filePath, breakpoints, cancellationToken).ConfigureAwait(false);
+			else if (_active is not null)
+				await _active.SetBreakpointsAsync(filePath, breakpoints.Where(b => b.Enabled).Select(b => b.Line).ToList(), cancellationToken).ConfigureAwait(false);
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException)
+		{
+			EmitEngineError($"Breakpoint sync to another debug process failed: {ex.Message}\n");
+		}
+	}
+
+	public async Task ApplyFunctionBreakpointsFromHubAsync(IReadOnlyList<DapFunctionBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+	{
+		try
+		{
+			if (_active is IDapFunctionBreakpointService fn)
+				await fn.SetFunctionBreakpointsAsync(breakpoints, cancellationToken).ConfigureAwait(false);
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException)
+		{
+			EmitEngineError($"Function breakpoint sync to another debug process failed: {ex.Message}\n");
+		}
+	}
+
+	public async Task ApplyModuleBreakpointsFromHubAsync(IReadOnlyList<DapModuleBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+	{
+		try
+		{
+			if (_active is IDapModuleBreakpointService moduleService)
+				await moduleService.SetModuleBreakpointsAsync(breakpoints, cancellationToken).ConfigureAwait(false);
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException)
+		{
+			EmitEngineError($"Module breakpoint sync to another debug process failed: {ex.Message}\n");
+		}
+	}
+
+	public async Task ApplyExceptionSettingsFromHubAsync(DapExceptionSettings settings, CancellationToken cancellationToken = default)
+	{
+		try
+		{
+			if (_active is IAdvancedDapDebuggerService advanced)
+				await advanced.SetExceptionBreakpointsAsync(settings, cancellationToken).ConfigureAwait(false);
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException)
+		{
+			EmitEngineError($"Exception settings sync to another debug process failed: {ex.Message}\n");
+		}
+	}
+
+	public void ImportConfigurationSnapshot(DebuggerConfigurationSnapshot snapshot)
+	{
+		ArgumentNullException.ThrowIfNull(snapshot);
+		// Hub is the source of truth; every Launch/Attach applies the latest snapshot in SwitchActiveAsync.
 	}
 
 	public async Task<DebugSetVariableResult> SetVariableWithResultAsync(int variablesReference, string name, string value, CancellationToken cancellationToken = default)
@@ -370,6 +494,13 @@ public sealed class MultiEngineDebuggerService : IDapExtendedDebuggerService, ID
 		return Task.FromResult(new DebugEngineOperationResult(false, false, "Edit and Continue is not supported by the active engine."));
 	}
 
+	public Task<DebugEngineOperationResult> ReloadAllMethodBodiesAsync(string? modulePath = null, CancellationToken cancellationToken = default)
+	{
+		if (_active is IDapReloadAllMethodBodiesService reload)
+			return reload.ReloadAllMethodBodiesAsync(modulePath, cancellationToken);
+		return Task.FromResult(new DebugEngineOperationResult(false, false, "Reload All Method Bodies is not supported by the active debug engine."));
+	}
+
 	public Task<DebugThreadFreezeResult> FreezeThreadAsync(int threadId, CancellationToken cancellationToken = default)
 	{
 		if (_active is IDapThreadFreezeService freeze)
@@ -397,13 +528,18 @@ public sealed class MultiEngineDebuggerService : IDapExtendedDebuggerService, ID
 		if (_disposed)
 			return;
 		_disposed = true;
-		var active = _active;
+		_hub.Unregister(this);
+		IDapDebuggerService? active;
 		lock (_gate)
+		{
+			active = _active;
 			_active = null;
+		}
 		if (active is not null)
 		{
 			DetachActive(active);
-			try { active.Dispose(); } catch { }
+			try { active.Dispose(); }
+			catch (Exception ex) { EmitEngineError("Disposing debug engine failed: " + ex.Message + "\n"); }
 		}
 	}
 }

@@ -122,6 +122,207 @@ public interface IMultiProcessDebuggerExtension
 	IDapDebuggerService CreateDebugSession(string engineId) => CreateDebugSession();
 }
 
+/// <summary>
+/// Full attach request carrying the engine/agent metadata detected by the Attach to Process
+/// dialog or --attach routing (engine, Mono/Unity agent address/port, suspended state and Mono
+/// executable). Kept separate from <see cref="IDapDebuggerService.AttachAsync(int)"/> so existing
+/// services and fakes stay source-compatible.
+/// </summary>
+public sealed record DebuggerAttachRequest(
+	int ProcessId,
+	string? EngineId = null,
+	string? ConnectionAddress = null,
+	int? ConnectionPort = null,
+	bool ProcessIsSuspended = false,
+	string? MonoExecutablePath = null);
+
+/// <summary>Debugger service able to attach using the full <see cref="DebuggerAttachRequest"/> metadata.</summary>
+public interface IDapAttachRequestService
+{
+	Task<DebugSessionInfo> AttachAsync(DebuggerAttachRequest request, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Engine-level module breakpoints (pause on load / module entry function breakpoints).</summary>
+public interface IDapModuleBreakpointService
+{
+	Task SetModuleBreakpointsAsync(IReadOnlyList<DapModuleBreakpointSpec> breakpoints, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Engine-level "Reload All Method Bodies" operation (baseline ModuleDefDocument.UpdateMemory).</summary>
+public interface IDapReloadAllMethodBodiesService
+{
+	/// <summary>
+	/// Reloads all method bodies for <paramref name="modulePath"/> (or every loaded module when null)
+	/// from the live debuggee where the engine can read them, or re-applies all pending EnC edits
+	/// where the engine is an edit-and-continue engine. Returns an honest unsupported result when
+	/// the engine cannot perform the operation.
+	/// </summary>
+	Task<DebugEngineOperationResult> ReloadAllMethodBodiesAsync(string? modulePath = null, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Map of source file path to breakpoint specs in a shared configuration snapshot.</summary>
+public sealed record DebuggerCodeBreakpointSet(string FilePath, IReadOnlyList<DapBreakpointSpec> Breakpoints);
+
+/// <summary>Snapshot of the shared multi-process debugger configuration.</summary>
+public sealed record DebuggerConfigurationSnapshot(
+	IReadOnlyList<DebuggerCodeBreakpointSet> CodeBreakpoints,
+	IReadOnlyList<DapFunctionBreakpointSpec> FunctionBreakpoints,
+	IReadOnlyList<DapModuleBreakpointSpec> ModuleBreakpoints,
+	DapExceptionSettings? ExceptionSettings);
+
+/// <summary>Engine/session service that accepts the shared multi-process configuration hub.</summary>
+public interface IDebuggerConfigurationHubAttacher
+{
+	void AttachConfigurationHub(DebuggerConfigurationHub hub);
+}
+
+/// <summary>Receives configuration broadcast by <see cref="DebuggerConfigurationHub"/>.</summary>
+public interface IDebuggerConfigurationTarget
+{
+	Task ApplyCodeBreakpointsFromHubAsync(string filePath, IReadOnlyList<DapBreakpointSpec> breakpoints, CancellationToken cancellationToken = default);
+	Task ApplyFunctionBreakpointsFromHubAsync(IReadOnlyList<DapFunctionBreakpointSpec> breakpoints, CancellationToken cancellationToken = default);
+	Task ApplyModuleBreakpointsFromHubAsync(IReadOnlyList<DapModuleBreakpointSpec> breakpoints, CancellationToken cancellationToken = default);
+	Task ApplyExceptionSettingsFromHubAsync(DapExceptionSettings settings, CancellationToken cancellationToken = default);
+
+	/// <summary>Imports persisted hub state synchronously before a session starts (no I/O).</summary>
+	void ImportConfigurationSnapshot(DebuggerConfigurationSnapshot snapshot);
+}
+
+/// <summary>
+/// Shared multi-process debugger configuration. Breakpoints, function breakpoints, module
+/// breakpoints and exception settings are global across every process/session created by one
+/// Debugger extension, matching the baseline multi-process debugging promise; edits made in one
+/// process propagate to every live engine and are applied to newly launched/attached engines.
+/// </summary>
+public sealed class DebuggerConfigurationHub
+{
+	private readonly object _gate = new();
+	private readonly List<IDebuggerConfigurationTarget> _targets = new();
+	private readonly Dictionary<string, List<DapBreakpointSpec>> _codeBreakpoints = new(StringComparer.Ordinal);
+	private List<DapFunctionBreakpointSpec> _functionBreakpoints = new();
+	private List<DapModuleBreakpointSpec> _moduleBreakpoints = new();
+	private DapExceptionSettings? _exceptionSettings;
+
+	public DebuggerConfigurationSnapshot Snapshot
+	{
+		get
+		{
+			lock (_gate)
+				return SnapshotLocked();
+		}
+	}
+
+	private DebuggerConfigurationSnapshot SnapshotLocked()
+	{
+		var code = _codeBreakpoints.Select(pair => new DebuggerCodeBreakpointSet(pair.Key, pair.Value.ToList())).ToList();
+		return new DebuggerConfigurationSnapshot(
+			code,
+			_functionBreakpoints.ToList(),
+			_moduleBreakpoints.ToList(),
+			_exceptionSettings);
+	}
+
+	private static string NormalizeFile(string filePath)
+	{
+		if (string.IsNullOrWhiteSpace(filePath))
+			return "";
+		try { return Path.GetFullPath(filePath); }
+		catch { return filePath; }
+	}
+
+	public void Register(IDebuggerConfigurationTarget target)
+	{
+		ArgumentNullException.ThrowIfNull(target);
+		DebuggerConfigurationSnapshot snapshot;
+		lock (_gate)
+		{
+			if (!_targets.Contains(target))
+				_targets.Add(target);
+			snapshot = SnapshotLocked();
+		}
+		try
+		{
+			target.ImportConfigurationSnapshot(snapshot);
+		}
+		catch (Exception ex)
+		{
+			System.Diagnostics.Debug.WriteLine("Debugger configuration import failed: " + ex);
+		}
+	}
+
+	public void Unregister(IDebuggerConfigurationTarget target)
+	{
+		lock (_gate)
+			_targets.Remove(target);
+	}
+
+	public async Task PublishCodeBreakpointsAsync(IDebuggerConfigurationTarget? origin, string filePath, IReadOnlyList<DapBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+	{
+		string key = NormalizeFile(filePath);
+		var specs = breakpoints?.ToList() ?? new List<DapBreakpointSpec>();
+		IDebuggerConfigurationTarget[] targets;
+		lock (_gate)
+		{
+			_codeBreakpoints[key] = specs;
+			targets = _targets.Where(t => !ReferenceEquals(t, origin)).ToArray();
+		}
+		foreach (var target in targets)
+			await target.ApplyCodeBreakpointsFromHubAsync(key, specs, cancellationToken).ConfigureAwait(false);
+	}
+
+	public async Task PublishFunctionBreakpointsAsync(IDebuggerConfigurationTarget? origin, IReadOnlyList<DapFunctionBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+	{
+		var specs = breakpoints?.ToList() ?? new List<DapFunctionBreakpointSpec>();
+		IDebuggerConfigurationTarget[] targets;
+		lock (_gate)
+		{
+			_functionBreakpoints = specs;
+			targets = _targets.Where(t => !ReferenceEquals(t, origin)).ToArray();
+		}
+		foreach (var target in targets)
+			await target.ApplyFunctionBreakpointsFromHubAsync(specs, cancellationToken).ConfigureAwait(false);
+	}
+
+	public async Task PublishModuleBreakpointsAsync(IDebuggerConfigurationTarget? origin, IReadOnlyList<DapModuleBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+	{
+		var specs = breakpoints?.ToList() ?? new List<DapModuleBreakpointSpec>();
+		IDebuggerConfigurationTarget[] targets;
+		lock (_gate)
+		{
+			_moduleBreakpoints = specs;
+			targets = _targets.Where(t => !ReferenceEquals(t, origin)).ToArray();
+		}
+		foreach (var target in targets)
+			await target.ApplyModuleBreakpointsFromHubAsync(specs, cancellationToken).ConfigureAwait(false);
+	}
+
+	public async Task PublishExceptionSettingsAsync(IDebuggerConfigurationTarget? origin, DapExceptionSettings settings, CancellationToken cancellationToken = default)
+	{
+		IDebuggerConfigurationTarget[] targets;
+		lock (_gate)
+		{
+			_exceptionSettings = settings;
+			targets = _targets.Where(t => !ReferenceEquals(t, origin)).ToArray();
+		}
+		foreach (var target in targets)
+			await target.ApplyExceptionSettingsFromHubAsync(settings, cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>Applies the current hub configuration to one target (used when switching engines).</summary>
+	public async Task ApplySnapshotAsync(IDebuggerConfigurationTarget target, CancellationToken cancellationToken = default)
+	{
+		var snapshot = Snapshot;
+		foreach (var set in snapshot.CodeBreakpoints)
+			await target.ApplyCodeBreakpointsFromHubAsync(set.FilePath, set.Breakpoints, cancellationToken).ConfigureAwait(false);
+		if (snapshot.FunctionBreakpoints.Count > 0)
+			await target.ApplyFunctionBreakpointsFromHubAsync(snapshot.FunctionBreakpoints, cancellationToken).ConfigureAwait(false);
+		if (snapshot.ModuleBreakpoints.Count > 0)
+			await target.ApplyModuleBreakpointsFromHubAsync(snapshot.ModuleBreakpoints, cancellationToken).ConfigureAwait(false);
+		if (snapshot.ExceptionSettings is not null)
+			await target.ApplyExceptionSettingsFromHubAsync(snapshot.ExceptionSettings, cancellationToken).ConfigureAwait(false);
+	}
+}
+
 /// <summary>Context in which a breakpoint filter expression is evaluated.</summary>
 public sealed record DapFilterContext(
 	string MachineName,
@@ -961,6 +1162,10 @@ public sealed record DapLaunchRequest(
 	public bool SuppressJitOptimizationSystemModules { get; init; }
 	public bool UseMemoryModules { get; init; }
 	public bool PreventManagedDebuggerDetection { get; init; } = true;
+	public bool AntiIsDebuggerPresent { get; init; } = true;
+	public bool AntiCheckRemoteDebuggerPresent { get; init; } = true;
+	public bool AntiNtRaiseHardError { get; init; }
+	public bool AntiCloseHandle { get; init; } = true;
 	public bool BreakAllProcesses { get; init; } = true;
 	public string EvaluatorLanguage { get; init; } = "C#";
 }
@@ -980,7 +1185,202 @@ public sealed record DapExceptionSettings(
 	IReadOnlyList<string> Filters,
 	IReadOnlyList<DapExceptionFilterOption>? FilterOptions = null,
 	IReadOnlyList<DapExceptionConditionSpec>? Conditions = null,
-	bool IgnoreUnhandledExceptions = false);
+	bool IgnoreUnhandledExceptions = false)
+{
+	/// <summary>True when the "all" filter is enabled (break on every exception, caught or unhandled).</summary>
+	public bool BreakOnAll => (Filters ?? Array.Empty<string>()).Any(f =>
+		string.Equals(f, "all", StringComparison.OrdinalIgnoreCase));
+}
+
+/// <summary>
+/// Engine-independent enforcement of <see cref="DapExceptionSettings"/> (baseline dnSpy
+/// <c>ExceptionConditionsChecker</c> semantics): unhandled exceptions always stop unless
+/// <see cref="DapExceptionSettings.IgnoreUnhandledExceptions"/> is set; caught/first-chance
+/// exceptions stop when break-on-all is enabled or their type matches a filter/condition, after
+/// all per-type module conditions pass.
+/// </summary>
+public static class DapExceptionSettingsMatcher
+{
+	public static bool ShouldBreak(
+		DapExceptionSettings? settings,
+		string? exceptionType,
+		bool isUnhandled,
+		string? thrownModuleName,
+		string? exceptionDefiningModule = null,
+		bool isUserUnhandled = false)
+	{
+		settings ??= new DapExceptionSettings(Array.Empty<string>());
+		if (isUnhandled)
+			return !settings.IgnoreUnhandledExceptions;
+
+		string? type = string.IsNullOrWhiteSpace(exceptionType) ? null : exceptionType!.Trim();
+		var filters = settings.Filters ?? Array.Empty<string>();
+		var options = settings.FilterOptions ?? Array.Empty<DapExceptionFilterOption>();
+		var conditionSpecs = settings.Conditions ?? Array.Empty<DapExceptionConditionSpec>();
+
+		bool breakAll = settings.BreakOnAll;
+		bool typeMatched = false;
+		bool hasTypeFilters = false;
+		bool userUnhandledFilter = false;
+
+		foreach (string rawFilter in filters)
+		{
+			if (string.IsNullOrWhiteSpace(rawFilter))
+				continue;
+			string filter = rawFilter.Trim();
+			if (string.Equals(filter, "all", StringComparison.OrdinalIgnoreCase))
+				continue; // handled by breakAll
+			if (string.Equals(filter, "unhandled", StringComparison.OrdinalIgnoreCase))
+				continue; // unhandled exceptions are handled above
+			if (string.Equals(filter, "user-unhandled", StringComparison.OrdinalIgnoreCase))
+			{
+				userUnhandledFilter = true;
+				continue;
+			}
+			hasTypeFilters = true;
+			if (TypeFilterMatches(filter, type))
+				typeMatched = true;
+		}
+
+		foreach (var option in options)
+		{
+			if (option is null)
+				continue;
+			string filterId = (option.FilterId ?? "").Trim();
+			string condition = (option.Condition ?? "").Trim();
+			if (string.Equals(filterId, "all", StringComparison.OrdinalIgnoreCase) &&
+				(string.IsNullOrEmpty(condition) || condition == "*"))
+			{
+				breakAll = true;
+				continue;
+			}
+			if (string.Equals(filterId, "all", StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(filterId, "unhandled", StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(filterId, "user-unhandled", StringComparison.OrdinalIgnoreCase))
+			{
+				// DAP filterOptions shape used by netcoredbg: filterId "all" + condition "Full.Type.Name".
+				if (!string.IsNullOrEmpty(condition))
+				{
+					hasTypeFilters = true;
+					if (TypeFilterMatches(condition, type))
+						typeMatched = true;
+				}
+				continue;
+			}
+			hasTypeFilters = true;
+			if (TypeFilterMatches(filterId, type) || TypeFilterMatches(condition, type))
+				typeMatched = true;
+		}
+
+		DapExceptionConditionSpec? conditionSpec = null;
+		if (type is not null)
+		{
+			conditionSpec = conditionSpecs.FirstOrDefault(c => c is not null &&
+				string.Equals((c.ExceptionType ?? "").Trim(), type, StringComparison.Ordinal));
+			if (conditionSpec is null)
+			{
+				conditionSpec = conditionSpecs.FirstOrDefault(c => c is not null && c.BreakWhenThrown &&
+					TypeFilterMatches((c.ExceptionType ?? "").Trim(), type));
+			}
+		}
+		if (conditionSpec is not null && conditionSpec.BreakWhenThrown)
+		{
+			hasTypeFilters = true;
+			if (conditionSpec.Conditions is { Count: > 0 })
+			{
+				if (!EvaluateExceptionConditions(conditionSpec.Conditions, thrownModuleName, exceptionDefiningModule,
+					conditionSpec.ExceptionModule, type))
+					return false;
+			}
+		}
+		else if (conditionSpec is not null && !conditionSpec.BreakWhenThrown && !breakAll)
+		{
+			// Explicitly disabled per-type condition entry suppresses the stop for that type.
+			if (typeMatched)
+				typeMatched = false;
+			return false;
+		}
+
+		if (breakAll)
+			return true;
+		if (userUnhandledFilter && (isUserUnhandled || typeMatched))
+			return true;
+		_ = hasTypeFilters;
+		return typeMatched;
+	}
+
+	public static bool TypeFilterMatches(string? filter, string? typeName)
+	{
+		string pattern = (filter ?? "").Trim();
+		if (pattern.Length == 0)
+			return false;
+		if (string.IsNullOrWhiteSpace(typeName))
+			return false;
+		string type = typeName!.Trim();
+		if (pattern.Contains('*') || pattern.Contains('?'))
+			return DapModuleBreakpointMatcher.IsMatch(pattern, type) || DapModuleBreakpointMatcher.IsMatch(pattern, type.Split('.').Last());
+		if (string.Equals(pattern, type, StringComparison.OrdinalIgnoreCase))
+			return true;
+		// Baseline exception definitions use full names; accept a unique short name as a convenience.
+		if (!pattern.Contains('.') && type.EndsWith("." + pattern, StringComparison.OrdinalIgnoreCase))
+			return true;
+		return false;
+	}
+
+	public static bool EvaluateExceptionConditions(
+		IReadOnlyList<DebuggerExceptionCondition> conditions,
+		string? thrownModuleName,
+		string? exceptionDefiningModule,
+		string? configuredExceptionModule,
+		string? exceptionType)
+	{
+		if (conditions is null || conditions.Count == 0)
+			return true;
+		string moduleName = !string.IsNullOrWhiteSpace(thrownModuleName) ? thrownModuleName!
+			: !string.IsNullOrWhiteSpace(exceptionDefiningModule) ? exceptionDefiningModule!
+			: configuredExceptionModule ?? "";
+		if (string.IsNullOrWhiteSpace(moduleName))
+		{
+			// The module could not be resolved: do not silently hide a real stop.
+			return true;
+		}
+		static string NormalizeModule(string value)
+		{
+			string v = value.Trim();
+			if (v.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+				v = v[..^4];
+			if (v.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+				v = v[..^4];
+			return v;
+		}
+		string module = NormalizeModule(moduleName);
+		foreach (var condition in conditions)
+		{
+			if (condition is null)
+				continue;
+			string expected = condition.ModuleName ?? "";
+			bool match;
+			if (expected.Contains('*') || expected.Contains('?'))
+				match = DapModuleBreakpointMatcher.IsMatch(expected, module) ||
+					DapModuleBreakpointMatcher.IsMatch(expected, moduleName);
+			else
+				match = string.Equals(NormalizeModule(expected), module, StringComparison.OrdinalIgnoreCase);
+			switch (condition.Kind)
+			{
+				case DebuggerExceptionConditionKind.ModuleNameEquals:
+					if (!match)
+						return false;
+					break;
+				case DebuggerExceptionConditionKind.ModuleNameNotEquals:
+					if (match)
+						return false;
+					break;
+			}
+		}
+		_ = exceptionType;
+		return true;
+	}
+}
 
 public sealed record DebuggerExceptionFilter(string Filter, string Label);
 
@@ -1023,6 +1423,10 @@ public sealed record DebuggerAdapterCapabilities(
 	public bool SupportsFreezeThread { get; init; }
 	/// <summary>True when the adapter advertises <c>supportsThawThread</c> (custom DAP request <c>thawThread</c>).</summary>
 	public bool SupportsThawThread { get; init; }
+	/// <summary>True when the engine implements <see cref="IDapReloadAllMethodBodiesService"/> for the active session.</summary>
+	public bool SupportsReloadAllMethodBodies { get; init; }
+	/// <summary>True when the engine can create persistent object IDs for evaluated expressions.</summary>
+	public bool SupportsObjectIds { get; init; }
 }
 
 /// <summary>Result of editing a variable through DAP <c>setVariable</c>.</summary>
@@ -2872,6 +3276,15 @@ public sealed record DebugManagedEdit(
 	byte[]? IlDelta = null,
 	byte[]? PdbDelta = null,
 	byte[]? LineUpdates = null);
+
+/// <summary>Result of reading a loaded module's live image bytes from the debuggee.</summary>
+public sealed record DebugModuleMemoryResult(
+	bool Success,
+	byte[] Bytes,
+	string? ModulePath = null,
+	string? Error = null,
+	bool Unsupported = false,
+	string? Source = null);
 
 /// <summary>
 /// Extended DAP debugger surface for real process memory, native disassembly and native

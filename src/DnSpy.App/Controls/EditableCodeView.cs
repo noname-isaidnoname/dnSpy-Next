@@ -414,8 +414,18 @@ public sealed class EditableCodeView : UserControl
 		ApplyEditorOptions();
 		ApplyZoomFontSize();
 		ApplyScrollBarVisibility();
+		ApplyTextRenderingMode();
 		_initialized = true;
 		RefreshHighlightNow();
+	}
+
+	private void ApplyTextRenderingMode()
+	{
+		var mode = ForceClearTypeIfNeeded ? TextRenderingMode.SubpixelAntialias : TextRenderingMode.Unspecified;
+		TextOptions.SetTextRenderingMode(this, mode);
+		TextOptions.SetTextRenderingMode(_editor, mode);
+		if (_editor.TextArea?.TextView is { } view)
+			TextOptions.SetTextRenderingMode(view, mode);
 	}
 
 	private ContextMenu BuildEditorContextMenu()
@@ -423,7 +433,11 @@ public sealed class EditableCodeView : UserControl
 		MenuItem Item(string header, Action action, string? gesture = null)
 		{
 			var item = new MenuItem { Header = Localization.T(header) };
-			_ = gesture;
+			if (!string.IsNullOrWhiteSpace(gesture))
+			{
+				try { item.InputGesture = KeyGesture.Parse(gesture); }
+				catch { }
+			}
 			item.Click += (_, _) => action();
 			return item;
 		}
@@ -432,8 +446,8 @@ public sealed class EditableCodeView : UserControl
 		menu.Items.Add(Item("Undo", () => _editor.Undo(), "Ctrl+Z"));
 		menu.Items.Add(Item("Redo", () => _editor.Redo(), "Ctrl+Y"));
 		menu.Items.Add(new Separator());
-		menu.Items.Add(Item("Cut", () => _editor.Cut(), "Ctrl+X"));
-		menu.Items.Add(Item("Copy", () => _editor.Copy(), "Ctrl+C"));
+		menu.Items.Add(Item("Cut", () => Cut(), "Ctrl+X"));
+		menu.Items.Add(Item("Copy", () => Copy(), "Ctrl+C"));
 		menu.Items.Add(Item("Paste", () => _editor.Paste(), "Ctrl+V"));
 		menu.Items.Add(Item("Select All", () => _editor.SelectAll(), "Ctrl+A"));
 		menu.Items.Add(Item("Select Current Word", () => SelectCurrentWord(), "Ctrl+W"));
@@ -473,6 +487,61 @@ public sealed class EditableCodeView : UserControl
 
 	/// <summary>True when the editor has a redoable user edit.</summary>
 	public bool CanRedo => _editor.CanRedo;
+
+	/// <summary>
+	/// Copies the selection, or the current line when there is no selection. When
+	/// <see cref="CutOrCopyBlankLineIfNoSelection"/> is false a whitespace-only line is not copied.
+	/// </summary>
+	public void Copy()
+	{
+		if (_editor.SelectionLength > 0)
+		{
+			_editor.Copy();
+			return;
+		}
+		TryCopyCurrentLine(cut: false);
+	}
+
+	/// <summary>Cuts the selection, or the current line when there is no selection (blank-line option honored).</summary>
+	public void Cut()
+	{
+		if (_editor.SelectionLength > 0)
+		{
+			_editor.Cut();
+			return;
+		}
+		TryCopyCurrentLine(cut: true);
+	}
+
+	private bool TryCopyCurrentLine(bool cut)
+	{
+		var doc = _editor.Document;
+		if (doc is null || doc.TextLength == 0)
+			return false;
+		if (cut && (IsReadOnly || _editor.IsReadOnly))
+			return false;
+		int offset = Math.Clamp(_editor.CaretOffset, 0, doc.TextLength);
+		var line = doc.GetLineByOffset(offset);
+		string text = doc.GetText(line.Offset, line.TotalLength);
+		if (!CutOrCopyBlankLineIfNoSelection && string.IsNullOrWhiteSpace(text))
+			return false;
+		try
+		{
+			var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+			if (clipboard is not null)
+				_ = clipboard.SetTextAsync(text);
+		}
+		catch
+		{
+			// Clipboard can be unavailable in headless hosts; cut still edits the document.
+		}
+		if (cut)
+		{
+			doc.Remove(line.Offset, line.TotalLength);
+			_editor.CaretOffset = Math.Min(line.Offset, doc.TextLength);
+		}
+		return true;
+	}
 
 	/// <summary>Reverts the last user edit.</summary>
 	public void Undo() => _editor.Undo();
@@ -1337,6 +1406,9 @@ public sealed class EditableCodeView : UserControl
 		else if (change.Property == HorizontalScrollBarVisibilityProperty || change.Property == VerticalScrollBarVisibilityProperty) {
 			ApplyScrollBarVisibility();
 		}
+		else if (change.Property == ForceClearTypeIfNeededProperty) {
+			ApplyTextRenderingMode();
+		}
 		else if (change.Property == MinimumLineSpacingProperty) {
 			ApplyLineMetrics();
 			_editor.TextArea?.TextView?.Redraw();
@@ -2094,6 +2166,18 @@ public sealed class EditableCodeView : UserControl
 		if (ctrl && shift && !alt && e.Key == Key.OemComma)
 		{
 			ZoomOut(); e.Handled = true; return;
+		}
+		if (ctrl && !alt && !shift && e.Key is Key.C or Key.X)
+		{
+			if (_editor.SelectionLength == 0)
+			{
+				if (e.Key == Key.C)
+					Copy();
+				else
+					Cut();
+				e.Handled = true;
+				return;
+			}
 		}
 		if (!_completionOpen && !_signatureHelpPopup.IsOpen && !_quickInfoPopup.IsOpen && !IsReadOnly && !_editor.IsReadOnly)
 		{

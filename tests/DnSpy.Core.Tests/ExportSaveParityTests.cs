@@ -448,7 +448,7 @@ public sealed class ExportSaveParityTests
             Assert.Contains(fallback.Warnings, w => w.Contains("BAML", StringComparison.OrdinalIgnoreCase));
             Assert.Contains(fallback.Files, f => f.EndsWith("Fake.baml", StringComparison.OrdinalIgnoreCase));
 
-            // UnpackResources false skips all resources.
+            // UnpackResources false writes embedded resources raw (baseline behavior).
             var noResourcesOptions = new ProjectExportOptions
             {
                 TargetDirectory = Path.Combine(root, "none"),
@@ -461,7 +461,10 @@ public sealed class ExportSaveParityTests
             };
             var none = new ProjectExporter().Export(assembly, noResourcesOptions);
             Assert.True(none.Success, string.Join(Environment.NewLine, none.Errors));
-            Assert.DoesNotContain(none.Files, f => f.Contains("Fake", StringComparison.OrdinalIgnoreCase) || f.Contains("Strings", StringComparison.OrdinalIgnoreCase) || f.Contains("note", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(none.Files, f => f.EndsWith("Fake.baml", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(none.Files, f => f.EndsWith("Strings.resources", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(none.Files, f => f.EndsWith("note.txt", StringComparison.OrdinalIgnoreCase));
+            Assert.DoesNotContain(none.Files, f => f.EndsWith(".resx", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase));
         }
         finally
         {
@@ -830,6 +833,130 @@ public sealed class ExportSaveParityTests
         writer = options.CreateWriterOptions(assembly.Module);
         Assert.Equal(ModuleKind.NetModule, writer.ModuleKind);
         Assert.Equal(dnlib.PE.Subsystem.WindowsCui, writer.PEHeadersOptions.Subsystem);
+    }
+
+
+    [Fact]
+    public async Task Export_Cli_SingleAssembly_WritesOneCanonicalTreeAndReportsActualFileCount()
+    {
+        var root = CreateTempDir("dnspy-export-cli-single");
+        try
+        {
+            var cliPath = typeof(DnSpy.Cli.Program).Assembly.Location;
+            var run = await RunProcessAsync("dotnet", cliPath, "export", SamplePath, "-o", root,
+                "--sdk-project", "--no-sln", "--no-resources", "--no-baml");
+            Assert.True(run.ExitCode == 0, run.Output);
+
+            var files = Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
+                .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))
+                .OrderBy(f => f, StringComparer.Ordinal)
+                .ToList();
+            Assert.NotEmpty(files);
+            Assert.Single(files, f => f.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(files, f => f.StartsWith("DnSpy.SampleLibrary/", StringComparison.Ordinal));
+            Assert.DoesNotContain(files, f => !f.Contains('/'));
+            Assert.Single(files, f => f.EndsWith("TaskBoard.cs", StringComparison.OrdinalIgnoreCase));
+            Assert.Equal(files.Count, files.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+
+            var match = System.Text.RegularExpressions.Regex.Match(run.Output, @"\((\d+) files\)");
+            Assert.True(match.Success, run.Output);
+            Assert.Equal(files.Count, int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture));
+            var projectLine = run.Output.Split('\n').First(l => l.TrimStart().StartsWith("Project: ", StringComparison.Ordinal));
+            Assert.Contains("DnSpy.SampleLibrary", projectLine);
+            Assert.Contains("DnSpy.SampleLibrary.csproj", projectLine);
+            Assert.True(File.Exists(projectLine[(projectLine.IndexOf("Project: ", StringComparison.Ordinal) + "Project: ".Length)..].Trim()));
+        }
+        finally
+        {
+            TryDelete(root);
+        }
+    }
+
+
+    [Fact]
+    public void Export_UserGacPaths_OmitsHintPathForReferencesInUserGac()
+    {
+        var root = CreateTempDir("dnspy-export-usergac-out");
+        var srcDir = CreateTempDir("dnspy-export-usergac-src");
+        var gacDir = CreateTempDir("dnspy-export-usergac-gac");
+        try
+        {
+            var depPath = Path.Combine(gacDir, "GacDep.dll");
+            using (var dep = ModuleDefMD.Load(SamplePath, new ModuleCreationOptions { TryToLoadPdbFromDisk = false }))
+            {
+                dep.Assembly!.Name = "GacDep";
+                dep.Name = "GacDep.dll";
+                using var stream = File.Create(depPath);
+                dep.Write(stream, new ModuleWriterOptions(dep) { Logger = DummyLogger.NoThrowInstance });
+            }
+            var mainPath = CreateModifiedAssembly(Path.Combine(srcDir, "Main.dll"), module =>
+            {
+                var asmRef = new AssemblyRefUser("GacDep", new Version(1, 0, 0, 0));
+                var typeRef = new TypeRefUser(module, "DnSpy.SampleLibrary", "TaskBoard", asmRef);
+                var holder = new TypeDefUser("GacHolder", "Holder", module.CorLibTypes.Object.TypeDefOrRef);
+                holder.Fields.Add(new FieldDefUser("Board", new FieldSig(typeRef.ToTypeSig())));
+                module.Types.Add(holder);
+                module.UpdateRowId(holder);
+            });
+            using var workspace = new AssemblyWorkspace();
+            var assembly = workspace.LoadAssembly(mainPath, new AssemblyLoadOptions { SearchDirectories = new[] { gacDir } });
+            var result = new ProjectExporter().Export(assembly, new ProjectExportOptions
+            {
+                TargetDirectory = root,
+                CreateSolution = false,
+                UseSdkStyleProjectFormat = false,
+                ProjectVersion = ProjectVersion.VS2010,
+                UnpackResources = false,
+                DecompileXaml = false,
+                UserGacPaths = new[] { gacDir },
+            });
+            Assert.True(result.Success, string.Join(Environment.NewLine, result.Errors));
+            var doc = System.Xml.Linq.XDocument.Load(result.ProjectFile);
+            var reference = doc.Descendants().First(e => e.Name.LocalName == "Reference" && (string?)e.Attribute("Include") == "GacDep");
+            Assert.Null(reference.Elements().FirstOrDefault(e => e.Name.LocalName == "HintPath"));
+        }
+        finally
+        {
+            TryDelete(root);
+            TryDelete(srcDir);
+            TryDelete(gacDir);
+        }
+    }
+
+
+    [Fact]
+    public void Export_AppliesDecompilerPreferencesToCSharpSources()
+    {
+        var root = CreateTempDir("dnspy-export-prefs");
+        try
+        {
+            using var workspace = new AssemblyWorkspace();
+            var assembly = workspace.LoadAssembly(SamplePath);
+            var result = new ProjectExporter().Export(assembly, new ProjectExportOptions
+            {
+                TargetDirectory = root,
+                CreateSolution = false,
+                UseSdkStyleProjectFormat = true,
+                UnpackResources = false,
+                DecompileXaml = false,
+                Preferences = new DecompilerPreferences
+                {
+                    ShowTokenAndRvaComments = false,
+                    IndentationString = "  ",
+                    HexadecimalNumbers = true,
+                },
+            });
+            Assert.True(result.Success, string.Join(Environment.NewLine, result.Errors));
+            var taskBoardRel = result.Files.First(f => f.EndsWith("TaskBoard.cs", StringComparison.OrdinalIgnoreCase));
+            var taskBoard = File.ReadAllText(Path.Combine(root, taskBoardRel));
+            Assert.DoesNotContain("// Token: 0x", taskBoard);
+            Assert.Contains("\n  public", taskBoard);
+            Assert.Contains("0x64", taskBoard);
+        }
+        finally
+        {
+            TryDelete(root);
+        }
     }
 
     private sealed class SynchronousProgress<T> : IProgress<T>

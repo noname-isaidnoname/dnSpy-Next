@@ -151,6 +151,7 @@ public partial class MainWindow : Window
         };
         Closed += (_, _) =>
         {
+            CultureService.Changed -= OnCultureChanged;
             SaveWindowGeometry();
             try { _vm?.Extensions.RaiseMainWindowClosed(); } catch { }
             try { _vm?.ShutdownExtensions(); } catch { }
@@ -159,7 +160,7 @@ public partial class MainWindow : Window
             _vm?.Workspace.Dispose();
         };
         PropertyChanged += OnWindowPropertyChanged;
-        CultureService.Changed += (_, _) => ApplyLocalization();
+        CultureService.Changed += OnCultureChanged;
     }
 
     private async void OnWindowClosing(object? sender, WindowClosingEventArgs e)
@@ -477,7 +478,7 @@ public partial class MainWindow : Window
             existing.Activate();
             return;
         }
-        var viewModel = new ExportToProjectViewModel(new[] { assembly }, _vm.Dialogs, _vm.BamlDecompiler);
+        var viewModel = _vm.CreateExportToProjectViewModel(assembly);
         var dialog = new ExportToProjectDialog(viewModel);
         ActiveExportToProjectDialog = dialog;
         dialog.Closed += (_, _) =>
@@ -850,6 +851,22 @@ public partial class MainWindow : Window
                 LocalizeTabContextMenu(menu);
         }
         UpdateDynamicMenuHeaders();
+    }
+
+    private void OnCultureChanged(object? sender, EventArgs e)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+            ApplyCultureChange();
+        else
+            Dispatcher.UIThread.Post(ApplyCultureChange);
+    }
+
+    private void ApplyCultureChange()
+    {
+        ApplyLocalization();
+        _vm?.RefreshCultureDependentStrings();
+        if (IsVisible)
+            ApplyToolWindowLayout();
     }
 
     private void TabButton_Loaded(object? sender, RoutedEventArgs e)
@@ -1783,7 +1800,7 @@ public partial class MainWindow : Window
             var focusedElement = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
             bool explorerFocused = focusedElement is not null &&
                 (ReferenceEquals(focusedElement, ExplorerTree) || ExplorerTree.IsVisualAncestorOf(focusedElement));
-            if (!explorerFocused && _vm.ActiveDocument is not null && !IsTextEditingFocused() &&
+            if (!explorerFocused && _vm.ActiveDocument is not null &&
                 _vm.NextBookmarkCommand.CanExecute(null))
             {
                 Execute(_vm.NextBookmarkCommand, null);
@@ -3334,7 +3351,16 @@ public partial class MainWindow : Window
             if (node.Kind == AssemblyNodeKind.Assembly)
                 Add("Remove Assembly", () => _ = vm.CloseAssemblyAsync(assembly), true);
             Add("Reload Assembly", () => _ = vm.ReloadAssemblyAsync(assembly), File.Exists(assembly.Path));
-            Add("Reload All Method Bodies", () => vm.StatusMessage = Localization.T("Reload All Method Bodies requires a running debugger session and is not supported by the netcoredbg DAP adapter."), DebugIntegration is not null);
+            var reloadAllMethodBodiesVm = ActiveDebuggerWindow?.ViewModel;
+            Add("Reload All Method Bodies", () =>
+            {
+                if (reloadAllMethodBodiesVm?.CanReloadAllMethodBodies == true)
+                    _ = reloadAllMethodBodiesVm.ReloadAllMethodBodiesAsync(assembly.Path);
+                else if (reloadAllMethodBodiesVm is not null)
+                    vm.StatusMessage = reloadAllMethodBodiesVm.ReloadAllMethodBodiesSupportText;
+                else
+                    vm.StatusMessage = Localization.T("Reload All Method Bodies requires a running debugger session.");
+            }, reloadAllMethodBodiesVm?.CanReloadAllMethodBodies == true);
             Sep();
         }
         else if (isNamespace)

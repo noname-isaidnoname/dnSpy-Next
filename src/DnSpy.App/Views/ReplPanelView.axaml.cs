@@ -79,6 +79,25 @@ public partial class ReplPanelView : UserControl
                 _lineNumbersItem.IsChecked = _session.ReplLineNumbers;
             if (_wordWrapItem is not null)
                 _wordWrapItem.IsChecked = _session.ReplWordWrap;
+            ReplInput.ApplyOptions(
+                _session.ReplUseVirtualSpace,
+                _session.ReplHorizontalScrollBar,
+                _session.ReplVerticalScrollBar,
+                _session.ReplDisplayUrlsAsHyperlinks,
+                _session.ReplLineSeparators,
+                _session.ReplShowBlockStructure,
+                _session.ReplBlockStructureLineKind,
+                _session.ReplSelectionMargin,
+                _session.ReplGlyphMargin,
+                _session.ReplWordWrapVisualGlyphs,
+                _session.ReplHighlightReferences,
+                _session.ReplHighlightRelatedKeywords,
+                _session.ReplBraceMatching,
+                _session.ReplCompressEmptyOrWhitespaceLines,
+                _session.ReplCompressNonLetterLines,
+                _session.ReplMinimumLineSpacing);
+            ReplInput.CutOrCopyBlankLineIfNoSelection = _session.ReplCutOrCopyBlankLineIfNoSelection;
+            ReplInput.ForceClearTypeIfNeeded = _session.ReplForceClearTypeIfNeeded;
         }
         ApplyOutputScrollBars();
     }

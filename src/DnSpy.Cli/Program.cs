@@ -132,11 +132,13 @@ COMMANDS
       List types (default) or members, sorted by full name. --namespace matches the
       namespace exactly or a parent namespace prefix; --search filters case-insensitively.
 
-  decompile <assembly> (--type <Namespace.Type> | --method <Namespace.Type::Method> | --token <0x...> | --whole)
+  decompile <assembly> (--type <Namespace.Type> | --method <Namespace.Type::Method> | --field <T::F> |
+            --property <T::P> | --event <T::E> | --token <0x...> | --whole)
             [-l csharp|vb|il] [--spaces N] [--option key=value] [legacy decompiler flags] [-o <file>]
       Decompile an entity or the whole module to C#, Visual Basic or IL.
 
-  il <assembly> (--type <Namespace.Type> | --method <Namespace.Type::Method> | --token <0x...> | --whole) [-o <file>]
+  il <assembly> (--type <Namespace.Type> | --method <Namespace.Type::Method> | --field <T::F> |
+            --property <T::P> | --event <T::E> | --token <0x...> | --whole) [-o <file>]
       Disassemble an entity or the whole module to IL.
 
   metadata <assembly> [-o <file>]
@@ -149,10 +151,17 @@ COMMANDS
       Analyze a type (<Namespace.Type>) or member (<Namespace.Type>::<Member>):
       callers, callees, field accesses, type references and relationships.
 
-  export <assembly> -o <directory> [--lang csharp|vb] [--sdk-project] [--no-resources]
-         [--spaces N] [--threads N] [--option key=value] [legacy decompiler flags]
-      Export the assembly as a decompiled C# or Visual Basic project. --threads limits
-      parallel project decompilation (<= 0 uses the processor count).
+  export <assembly-or-dir-or-glob ...> -o <directory> [--lang csharp|vb]
+         [--sdk-project] [--no-sln] [--sln-name <name>] [--slnx] [--vs <year>]
+         [--project-guid <guid>] [--no-resources] [--no-resx] [--no-baml] [--no-stdlib]
+         [-r | --recursive] [--threads N] [--spaces N] [--option key=value]
+         [--asm-path <dir>...] [--user-gac <paths> | --no-gac] [--gac-file <assembly>...]
+         [legacy decompiler flags]
+      Export assemblies/directories/wildcard patterns as a decompiled C# or Visual Basic
+      project/solution. --threads limits parallel project decompilation (<= 0 uses the
+      processor count). Legacy aliases --output-dir, --sdk-project, --no-sln, --sln-name,
+      --slnx, --vs, --project-guid, --no-resources, --no-resx, --no-baml, --no-stdlib,
+      --recursive, --no-color and baseline-style target-less invocations are supported.
 
   tokens <assembly> [--type <Namespace.Type>]
       List metadata tokens for all types, or the members of one type.
@@ -164,7 +173,7 @@ COMMANDS
       paths are preloaded into the workspace; --env sets an environment variable;
       --profile selects the CLI profile directory. See 'dnspy-cli mcp --help'. The
       desktop app also exposes an in-app Streamable HTTP/SSE MCP server
-      (Settings > Extensions > MCP).
+      (Settings > MCP Server).
 
 GLOBAL OPTIONS
   --asm-path <directory>   Extra directory used to resolve referenced assemblies (repeatable;
@@ -178,27 +187,38 @@ DECOMPILER OPTIONS
                            C#/VB/IL decompiler GUID.
   --spaces N               Indent width in spaces (0 uses tabs; default tabs).
   --threads N              Export worker threads (<= 0 uses Environment.ProcessorCount).
+  --gac-file <assembly>    Load an assembly by name from classic .NET Framework/Mono GAC or
+                           --user-gac directories (decompile/il/export).
+  --user-gac <paths>       Extra user GAC/search directories (platform path separator or repeated).
+  --no-gac                 Disable system classic GAC lookup.
   --option key=value       Set any DecompilerPreferences property (hyphens/case ignored,
                            e.g. --option SortMembers=true or --option HexadecimalNumbers=1).
   Legacy dnSpy.Console flags are also accepted for decompile/il/export, including:
+    --member-order mpeft, --max-array-elems N, --max-string-length N,
     --tokens / --no-tokens, --xml-doc / --no-xml-doc, --sort-members, --show-all,
     --hex, --src-order, --one-ca-per-line, --internal-modifier-type,
-    --private-modifier-member, --member-order mpeft, and the C#/VB flags
+    --private-modifier-member, and the C#/VB flags --anon-methods, --expr-trees,
     --async, --yield, --auto-props, --auto-events, --using-stmt, --foreach-stmt,
     --lock-stmt, --switch-string, --using-decl, --query-expr, --ambig-full-names,
-    --full-names, --obj-inits, --remove-emtpy-ctors, --inc-dec, --make-assign-expr,
-    --always-create-ex-var, --system-first, --sort-custom-attrs, --field-initializers,
-    --remove-new-delegate-class, --emit-calli-as-invoke,
-    --insert-parentheses-for-readability (each boolean also accepts --no- / --dont-);
-    IL adds --comments, --bytes and --pdb-info.
+    --full-names, --use-debug-syms, --obj-inits, --remove-emtpy-ctors,
+    --inc-dec, --make-assign-expr, --always-create-ex-var, --system-first,
+    --sort-custom-attrs, --field-initializers, --remove-new-delegate-class,
+    --emit-calli-as-invoke, --insert-parentheses-for-readability (each boolean also
+    accepts --no- / --dont-); IL adds --comments, --bytes, --pdb-info.
+  --no-color and -r/--recursive (export) are accepted as baseline compatibility flags.
 
 TARGET SYNTAX
-  --type     Namespace.Type, nested as Namespace.Outer+Inner or Namespace.Outer/Inner,
-             or a unique simple type name.
-  --method   Namespace.Type::MethodName or Namespace.Type::MethodName(ParamType, ...)
-             or Namespace.Type::0x06000001.
-  --token    Decimal or 0x-prefixed metadata token (e.g. 0x02000002, 0x06000001).
-  <target>   Namespace.Type or Namespace.Type::MemberName (with optional signature).
+  -t, --type  Namespace.Type, nested as Namespace.Outer+Inner or Namespace.Outer/Inner,
+              or a unique simple type name.
+  --md        Baseline alias for --token.
+  --method    Namespace.Type::MethodName or Namespace.Type::MethodName(ParamType, ...)
+              or Namespace.Type::0x06000001.
+  --field     Namespace.Type::FieldName or Namespace.Type::0x04000001.
+  --property  Namespace.Type::PropertyName or Namespace.Type::0x17000001.
+  --event     Namespace.Type::EventName or Namespace.Type::0x14000001.
+  --token     Decimal or 0x-prefixed metadata token (e.g. 0x02000002, 0x06000001).
+  <target>    Namespace.Type or Namespace.Type::MemberName (with optional signature).
+  Member tokens after Type:: must belong to that declaring type and the requested kind.
 
 EXIT CODES
   0  Success

@@ -2,6 +2,7 @@
 		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 		xmlns:vm="using:DnSpy.App.ViewModels"
 		xmlns:controls="using:DnSpy.App.Controls"
+		xmlns:views="using:DnSpy.App.Views"
 		x:Class="DnSpy.App.Views.DebuggerWindow"
 		x:DataType="vm:DebuggerWindowViewModel"
 		Title="{DynamicResource Loc_Recreated_4000}"
@@ -124,7 +125,7 @@
 		</Style>
 	</Window.Styles>
 
-	<Grid RowDefinitions="36,Auto,Auto,*,Auto">
+	<Grid x:Name="RootLayout" RowDefinitions="36,Auto,Auto,*,Auto,Auto">
 		<!-- ================= Debug toolbar ================= -->
 		<Border Grid.Row="0" Height="36" Background="{DynamicResource ToolbarBackgroundBrush}"
 				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
@@ -187,6 +188,7 @@
 								<MenuItem x:Name="ToggleOutputPaneItem" Tag="Window_Output" ToggleType="CheckBox" IsChecked="{Binding ShowOutputPane, Mode=TwoWay}" />
 								<MenuItem x:Name="ToggleMemoryPaneItem" Tag="Recreated_4030" ToggleType="CheckBox" IsChecked="{Binding ShowMemoryPane, Mode=TwoWay}" />
 								<MenuItem x:Name="ToggleDisassemblyPaneItem" Tag="Disassembly_TabTitle" ToggleType="CheckBox" IsChecked="{Binding ShowDisassemblyPane, Mode=TwoWay}" />
+								<MenuItem x:Name="ToggleModulesPaneItem" Tag="Recreated_4028" ToggleType="CheckBox" IsChecked="{Binding ShowModulesPane, Mode=TwoWay}" />
 							</MenuFlyout>
 						</Button.Flyout>
 					</Button>
@@ -623,6 +625,8 @@
 											<MenuItem x:Name="CallStackSetNextMenuItem" Tag="Recreated_4148" Click="SetNextStatementMenu_Click" />
 											<MenuItem x:Name="CallStackUnwindMenuItem" Tag="Recreated_4149" Click="UnwindToFrameMenu_Click" />
 											<MenuItem x:Name="CallStackEditAndContinueMenuItem" Tag="Recreated_4150" Click="EditAndContinueMenu_Click" />
+											<MenuItem x:Name="CallStackReloadAllMethodBodiesMenuItem" Tag="Reload All Method Bodies" Click="ReloadAllMethodBodiesMenu_Click"
+													  IsEnabled="{Binding CanReloadAllMethodBodies}" ToolTip.Tip="{Binding ReloadAllMethodBodiesSupportText}" />
 											<Separator />
 											<MenuItem x:Name="CallStackShowOffsetMenuItem" Tag="Recreated_4151" ToggleType="CheckBox" IsChecked="{Binding CallStackShowFunctionOffset, Mode=TwoWay}" />
 											<MenuItem x:Name="CallStackHexMenuItem" Tag="Recreated_4152" ToggleType="CheckBox" IsChecked="{Binding UseHexDisplay, Mode=TwoWay}" />
@@ -636,7 +640,8 @@
 									</ListBox.ContextMenu>
 									<ListBox.ItemTemplate>
 										<DataTemplate x:DataType="vm:StackFrameItemViewModel">
-											<TextBlock Text="{Binding DisplayText}" ToolTip.Tip="{Binding DisplayText}"
+											<views:DebuggerSyntaxTextBlock SourceText="{Binding DisplayText}" ToolTip.Tip="{Binding DisplayText}"
+											   SyntaxHighlight="{Binding $parent[Window].DataContext.SyntaxHighlight}"
 													   FontFamily="DejaVu Sans Mono, monospace" FontSize="12"
 													   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
 										</DataTemplate>
@@ -672,11 +677,13 @@
 											  ItemsSource="{Binding RootVariables}"
 											  SelectedItem="{Binding SelectedVariable, Mode=TwoWay}">
 										<TreeView.ContextMenu>
-											<ContextMenu Opening="LocalizeContextMenu_Opening">
+											<ContextMenu Opening="VariableContextMenu_Opening">
 												<MenuItem Tag="CopyValueCommand" Click="CopyVariableValueMenu_Click" />
 												<MenuItem Tag="Recreated_4161" Click="CopyVariableNameMenu_Click" />
 												<MenuItem Tag="Recreated_4162" Click="AddVariableWatchMenu_Click" />
 												<MenuItem Tag="Recreated_4163" Click="EditVariableValueMenu_Click" />
+												<MenuItem Tag="Make Object ID" Click="MakeObjectIdMenu_Click" />
+												<MenuItem Tag="Delete Object ID" Click="DeleteObjectIdMenu_Click" />
 												<Separator />
 												<MenuItem Tag="Recreated_4164" Click="ExpandVariableMenu_Click" />
 												<MenuItem Tag="Recreated_4165" Click="CollapseVariableMenu_Click" />
@@ -708,6 +715,8 @@
 															<MenuItem Tag="Recreated_4161" Click="CopyVariableNameMenu_Click" />
 															<MenuItem Tag="Recreated_4162" Click="AddVariableWatchMenu_Click" />
 															<MenuItem Tag="Recreated_4163" Click="EditVariableValueMenu_Click" />
+															<MenuItem Tag="Make Object ID" Click="MakeObjectIdMenu_Click" />
+															<MenuItem Tag="Delete Object ID" Click="DeleteObjectIdMenu_Click" />
 															<Separator />
 															<MenuItem Tag="Recreated_4164" Click="ExpandVariableMenu_Click" />
 															<MenuItem Tag="Recreated_4165" Click="CollapseVariableMenu_Click" />
@@ -731,7 +740,8 @@
 													</StackPanel.ContextMenu>
 													<TextBlock Text="{Binding Name}" IsVisible="{Binding IsScope}"
 															   FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
-													<TextBlock Text="{Binding DisplayText}" IsVisible="{Binding IsValueNode}"
+													<views:DebuggerSyntaxTextBlock SourceText="{Binding DisplayText}" IsVisible="{Binding IsValueNode}"
+															   SyntaxHighlight="{Binding $parent[Window].DataContext.SyntaxHighlight}"
 															   Classes.changed="{Binding IsChanged}"
 															   FontFamily="DejaVu Sans Mono, monospace" FontSize="12"
 															   VerticalAlignment="Center" ToolTip.Tip="{Binding ToolTipText}" />
@@ -757,7 +767,7 @@
 												<DataTemplate x:DataType="vm:WatchItemViewModel">
 													<Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
 														<TextBlock Grid.Column="0" Text="{Binding ExpressionDisplay}" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" Foreground="{DynamicResource AccentTextBrush}" />
-														<TextBlock Grid.Column="1" Text="{Binding ResultText}" Classes.status-error="{Binding IsError}" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" TextWrapping="Wrap" />
+														<views:DebuggerSyntaxTextBlock Grid.Column="1" SourceText="{Binding ResultText}" SyntaxHighlight="{Binding $parent[Window].DataContext.SyntaxHighlight}" Classes.status-error="{Binding IsError}" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" TextWrapping="Wrap" />
 													</Grid>
 												</DataTemplate>
 											</ListBox.ItemTemplate>
@@ -780,7 +790,7 @@
 												<DataTemplate x:DataType="vm:StaticFieldItemViewModel">
 													<Grid ColumnDefinitions="*,*" ColumnSpacing="8">
 														<TextBlock Grid.Column="0" Text="{Binding DisplayName}" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" Foreground="{DynamicResource AccentTextBrush}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DisplayName}" />
-														<TextBlock Grid.Column="1" Text="{Binding ResultText}" Classes.status-error="{Binding IsError}" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ResultText}" />
+														<views:DebuggerSyntaxTextBlock Grid.Column="1" SourceText="{Binding ResultText}" SyntaxHighlight="{Binding $parent[Window].DataContext.SyntaxHighlight}" Classes.status-error="{Binding IsError}" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ResultText}" />
 													</Grid>
 												</DataTemplate>
 											</ListBox.ItemTemplate>
@@ -836,7 +846,7 @@
 							<Border Grid.Row="2" Padding="9,5" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1"
 									MinHeight="28" Background="{DynamicResource CodeBackgroundBrush}">
 								<Grid>
-									<TextBlock x:Name="EvaluateResultText" Text="{Binding EvaluateResultText}" IsVisible="{Binding HasEvaluateResult}"
+									<views:DebuggerSyntaxTextBlock x:Name="EvaluateResultText" SourceText="{Binding EvaluateResultText}" SyntaxHighlight="{Binding SyntaxHighlight}" IsVisible="{Binding HasEvaluateResult}"
 											   FontFamily="DejaVu Sans Mono, monospace" FontSize="12" TextWrapping="Wrap"
 											   Classes.status-error="{Binding IsEvaluateError}" />
 									<TextBlock Text="{DynamicResource Loc_Recreated_4190}"
@@ -890,7 +900,7 @@
 												<TextBlock Grid.Column="0" Text="{Binding Expression}"
 														   FontFamily="DejaVu Sans Mono, monospace" FontSize="12"
 														   Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Top" />
-												<TextBlock Grid.Column="1" Text="{Binding ResultText}"
+												<views:DebuggerSyntaxTextBlock Grid.Column="1" SourceText="{Binding ResultText}" SyntaxHighlight="{Binding $parent[Window].DataContext.SyntaxHighlight}"
 														   Classes.status-error="{Binding IsError}"
 														   FontFamily="DejaVu Sans Mono, monospace" FontSize="12" TextWrapping="Wrap" />
 												<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="1" VerticalAlignment="Top">
@@ -1063,6 +1073,7 @@
 												  GroupSize="{Binding MemoryGroupSize}"
 												  FontSize="{Binding MemoryFontSize}"
 												  EditorFontFamily="{Binding MemoryFontFamily}"
+												  IsDebuggerMemoryView="True"
 												  IsEditable="True" />
 								<TextBlock Classes="empty-hint" IsVisible="{Binding IsMemoryEmpty}"
 										   Text="{DynamicResource Loc_Recreated_4244}" />
@@ -1114,9 +1125,9 @@
 								<Grid RowDefinitions="Auto,*">
 									<Border Grid.Row="0" Padding="8,2" BorderBrush="{DynamicResource BorderBrushX}"
 											BorderThickness="0,0,0,1" Background="{DynamicResource PanelAltBackgroundBrush}">
-										<Grid ColumnDefinitions="100,190,*" ColumnSpacing="4">
-											<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_4229}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
-											<TextBlock Grid.Column="1" Text="{DynamicResource Loc_Recreated_4231}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+										<Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="4">
+											<TextBlock Grid.Column="0" Width="100" Text="{DynamicResource Loc_Recreated_4229}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" IsVisible="{Binding DisassemblyShowAddressColumn}" />
+											<TextBlock Grid.Column="1" Width="190" Text="{DynamicResource Loc_Recreated_4231}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" IsVisible="{Binding DisassemblyShowBytesColumn}" />
 											<TextBlock Grid.Column="2" Text="{DynamicResource Loc_ToolTip_Instruction}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
 										</Grid>
 									</Border>
@@ -1124,11 +1135,11 @@
 											 ItemsSource="{Binding DisassemblyLines}">
 										<ListBox.ItemTemplate>
 											<DataTemplate x:DataType="vm:DisassemblyLineViewModel">
-												<Grid ColumnDefinitions="100,190,*" ColumnSpacing="4">
-													<TextBlock Grid.Column="0" Text="{Binding AddressText}"
+												<Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="4">
+													<TextBlock Grid.Column="0" Width="100" Text="{Binding AddressText}" IsVisible="{Binding ShowAddress}"
 															   FontFamily="DejaVu Sans Mono, monospace" FontSize="12"
 															   Foreground="{DynamicResource TextSecondaryBrush}" />
-													<TextBlock Grid.Column="1" Text="{Binding BytesText}"
+													<TextBlock Grid.Column="1" Width="190" Text="{Binding BytesText}" IsVisible="{Binding ShowBytes}"
 															   FontFamily="DejaVu Sans Mono, monospace" FontSize="12"
 															   Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
 													<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
@@ -1152,8 +1163,176 @@
 			</Grid>
 		</Grid>
 
+		<!-- Docked Modules tool pane -->
+		<Border Grid.Row="4" x:Name="ModulesPane" Classes="panel" ClipToBounds="True"
+				IsVisible="{Binding ShowModulesPane}" Margin="6,0,6,4">
+			<Grid RowDefinitions="Auto,Auto,Auto,*,Auto" DataContext="{Binding ModulesViewModel}">
+				<Border Grid.Row="0" Classes="panel-header">
+					<Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+						<TextBlock Grid.Column="0" Classes="panel-title" Text="{DynamicResource Loc_Recreated_4028}" />
+						<TextBlock Grid.Column="1" Classes="panel-meta" Text="{Binding CountText}" />
+						<TextBox Grid.Column="2" x:Name="ModulesFilterBox" Text="{Binding FilterText, Mode=TwoWay}" Width="210"
+								 FontSize="11" PlaceholderText="{DynamicResource Loc_Recreated_4331}" ToolTip.Tip="{Binding SearchToolTip}" />
+						<Button Grid.Column="3" x:Name="ModulesRefreshButton" Classes="link panel-action" Content="{DynamicResource Loc_Refresh}"
+								Command="{Binding RefreshCommand}" />
+						<Button Grid.Column="4" x:Name="ModulesShowInMemoryButton" Classes="link panel-action" Content="{DynamicResource Loc_Recreated_4172}"
+								Click="ModulesShowInMemory_Click" IsEnabled="{Binding CanShowInMemory}" ToolTip.Tip="{Binding ShowInMemoryNote}" />
+						<Button Grid.Column="5" x:Name="ModulesCloseButton" Classes="link panel-action" Content="{DynamicResource Loc_CloseTabButtonToolTip}"
+								Click="ModulesClose_Click" />
+					</Grid>
+				</Border>
+				<Border Grid.Row="1" Padding="8,3" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1"
+						Background="{DynamicResource PanelAltBackgroundBrush}">
+					<TextBlock Text="{Binding SourceNote}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+				</Border>
+				<Border Grid.Row="2" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+						BorderThickness="0,0,0,1" Padding="6,3">
+					<Grid ColumnDefinitions="1.0*,1.5*,0.8*,0.45*,0.45*,0.7*,0.85*,0.65*,0.55*,0.75*,0.75*,0.55*" ColumnSpacing="4">
+						<TextBlock Grid.Column="0" Classes="bp-column" Text="{DynamicResource Loc_TabsDlg_Module_Column}" />
+						<TextBlock Grid.Column="1" Classes="bp-column" Text="{DynamicResource Loc_TabsDlg_Path_Column}" />
+						<TextBlock Grid.Column="2" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4333}" />
+						<TextBlock Grid.Column="3" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4334}" />
+						<TextBlock Grid.Column="4" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4335}" />
+						<TextBlock Grid.Column="5" Classes="bp-column" Text="{DynamicResource Loc_OpenGAC_Version_Column}" />
+						<TextBlock Grid.Column="6" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4229}" />
+						<TextBlock Grid.Column="7" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4336}" />
+						<TextBlock Grid.Column="8" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4337}" />
+						<TextBlock Grid.Column="9" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4363}" />
+						<TextBlock Grid.Column="10" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4129}" />
+						<TextBlock Grid.Column="11" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4333}" />
+					</Grid>
+				</Border>
+				<Grid Grid.Row="3">
+					<ListBox x:Name="ModulesList" Classes="debug-list" ItemsSource="{Binding Items}"
+							 SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+							 ContextRequested="ModulesList_ContextRequested">
+						<ListBox.ContextMenu>
+							<ContextMenu Opening="LocalizeContextMenu_Opening">
+								<MenuItem Tag="Recreated_0870" Click="ModuleCopyMenu_Click" />
+								<MenuItem Tag="Recreated_4132" Click="ModuleCopyAllMenu_Click" />
+								<MenuItem Tag="Recreated_4338" Click="ModuleCopyFilenameMenu_Click" />
+								<Separator />
+								<MenuItem Tag="Recreated_4339" Click="ModuleOpenFolderMenu_Click" />
+								<MenuItem Tag="Recreated_4340" Click="ModuleGoToMenu_Click" />
+								<MenuItem Tag="Recreated_4341" Click="ModuleLoadMenu_Click" />
+								<MenuItem Tag="Recreated_4344" Click="ModuleSaveMenu_Click" />
+								<MenuItem Tag="Recreated_4172" IsEnabled="{Binding CanShowInMemory}" ToolTip.Tip="{Binding ShowInMemoryNote}">
+									<MenuItem Tag="Recreated_4345" CommandParameter="0" Click="ModuleShowInMemoryMenu_Click" />
+									<MenuItem Tag="Recreated_4346" CommandParameter="1" Click="ModuleShowInMemoryMenu_Click" />
+									<MenuItem Tag="Recreated_4347" CommandParameter="2" Click="ModuleShowInMemoryMenu_Click" />
+									<MenuItem Tag="Recreated_4348" CommandParameter="3" Click="ModuleShowInMemoryMenu_Click" />
+								</MenuItem>
+							</ContextMenu>
+						</ListBox.ContextMenu>
+						<ListBox.ItemTemplate>
+							<DataTemplate x:DataType="vm:ModuleRowViewModel">
+								<Grid ColumnDefinitions="1.0*,1.5*,0.8*,0.45*,0.45*,0.7*,0.85*,0.65*,0.55*,0.75*,0.75*,0.55*" ColumnSpacing="4"
+									  ToolTip.Tip="{Binding ProcessText}">
+									<TextBlock Grid.Column="0" Text="{Binding Name}" FontFamily="DejaVu Sans Mono, monospace" FontSize="11"
+											   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+									<TextBlock Grid.Column="1" Text="{Binding Path}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"
+											   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+									<TextBlock Grid.Column="2" Text="{Binding SymbolStatusText}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"
+											   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+									<TextBlock Grid.Column="3" Text="{Binding OptimizedText}" FontSize="10.5" VerticalAlignment="Center" />
+									<TextBlock Grid.Column="4" Text="{Binding UserCodeText}" FontSize="10.5" VerticalAlignment="Center" />
+									<TextBlock Grid.Column="5" Text="{Binding VersionText}" FontFamily="DejaVu Sans Mono, monospace" FontSize="10.5"
+											   VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+									<TextBlock Grid.Column="6" Text="{Binding AddressText}" FontFamily="DejaVu Sans Mono, monospace" FontSize="10.5" VerticalAlignment="Center" />
+									<TextBlock Grid.Column="7" Text="{Binding SizeText}" FontFamily="DejaVu Sans Mono, monospace" FontSize="10.5" VerticalAlignment="Center" />
+									<TextBlock Grid.Column="8" Text="{Binding DynamicText}" FontSize="10.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+									<TextBlock Grid.Column="9" Text="{Binding AppDomainText}" FontSize="10.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+									<TextBlock Grid.Column="10" Text="{Binding ProcessText}" FontSize="10.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+									<TextBlock Grid.Column="11" Text="{Binding LoadOrderText}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+								</Grid>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
+					<TextBlock Classes="empty-hint" IsVisible="{Binding IsEmpty}" Text="{DynamicResource Loc_Recreated_4349}" />
+				</Grid>
+				<Border Grid.Row="4" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+						BorderThickness="0,1,0,0" Padding="8,5" MaxHeight="175">
+					<Grid RowDefinitions="Auto,*">
+						<Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6" Margin="0,0,0,3">
+							<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_4350}" FontSize="11" FontWeight="SemiBold"
+									   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+							<Button Grid.Column="1" x:Name="ModulesAddBreakpointButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4311}"
+									Command="{Binding AddModuleBreakpointCommand}" Padding="8,2" MinHeight="24" />
+							<Button Grid.Column="2" x:Name="ModulesRemoveBreakpointButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4107}"
+									Command="{Binding RemoveModuleBreakpointCommand}" CommandParameter="{Binding SelectedModuleBreakpoint}" Padding="8,2" MinHeight="24" />
+							<Button Grid.Column="3" x:Name="ModulesImportBreakpointsButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4351}"
+									Click="ModulesImportBreakpoints_Click" Padding="8,2" MinHeight="24" />
+							<Button Grid.Column="4" x:Name="ModulesExportBreakpointsButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4352}"
+									Click="ModulesExportBreakpoints_Click" Padding="8,2" MinHeight="24" />
+						</Grid>
+						<ListBox Grid.Row="1" x:Name="ModulesBreakpointsList" Background="{DynamicResource CodeBackgroundBrush}"
+								 BorderThickness="1" ItemsSource="{Binding ModuleBreakpoints.Items}"
+								 SelectedItem="{Binding SelectedModuleBreakpoint, Mode=TwoWay}">
+							<ListBox.ItemTemplate>
+								<DataTemplate x:DataType="vm:ModuleBreakpointRowViewModel">
+									<Border BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="2,3"
+											ContextRequested="ModuleBreakpointItem_ContextRequested">
+										<Border.ContextMenu>
+											<ContextMenu Opening="LocalizeContextMenu_Opening">
+												<MenuItem Tag="Toggle Enabled" Click="ModuleBreakpointToggle_Click" />
+												<MenuItem Tag="Edit Module Name" Click="ModuleBreakpointEditModuleName_Click" />
+												<MenuItem Tag="Edit Process Name" Click="ModuleBreakpointEditProcessName_Click" />
+												<MenuItem Tag="Edit AppDomain Name" Click="ModuleBreakpointEditAppDomainName_Click" />
+												<Separator />
+												<MenuItem Tag="Remove" Click="ModuleBreakpointRemove_Click" />
+											</ContextMenu>
+										</Border.ContextMenu>
+										<StackPanel Spacing="3">
+											<Grid ColumnDefinitions="Auto,*,*,Auto,Auto,1.2*" ColumnSpacing="6">
+												<CheckBox Grid.Column="0" IsChecked="{Binding Enabled, Mode=TwoWay}" VerticalAlignment="Center" ToolTip.Tip="{DynamicResource Loc_Recreated_4353}" />
+												<TextBox Grid.Column="1" Tag="ModuleName" Text="{Binding NamePattern, Mode=TwoWay}" PlaceholderText="{DynamicResource Loc_Recreated_4354}" />
+												<TextBox Grid.Column="2" Text="{Binding PathPattern, Mode=TwoWay}" PlaceholderText="{DynamicResource Loc_Recreated_4355}" />
+												<TextBlock Grid.Column="3" Text="{DynamicResource Loc_Recreated_4356}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+												<TextBox Grid.Column="4" Text="{Binding Order, Mode=TwoWay}" Width="46" ToolTip.Tip="{DynamicResource Loc_Recreated_4357}" />
+												<StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="4">
+													<ComboBox ItemsSource="{Binding KindsList}" SelectedIndex="{Binding KindIndex, Mode=TwoWay}" MinWidth="150" />
+													<TextBox Text="{Binding FunctionName, Mode=TwoWay}" IsEnabled="{Binding IsFunctionKind}"
+															 PlaceholderText="{DynamicResource Loc_Recreated_4358}" MinWidth="110" />
+												</StackPanel>
+											</Grid>
+											<Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*" ColumnSpacing="6">
+												<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="3">
+													<TextBlock Text="{DynamicResource Loc_Recreated_4359}" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+													<ComboBox ItemsSource="{Binding TriStateList}" SelectedIndex="{Binding IsDynamicIndex, Mode=TwoWay}" Width="66" MinHeight="22" FontSize="10.5" />
+												</StackPanel>
+												<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3">
+													<TextBlock Text="{DynamicResource Loc_Recreated_4360}" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+													<ComboBox ItemsSource="{Binding TriStateList}" SelectedIndex="{Binding IsInMemoryIndex, Mode=TwoWay}" Width="66" MinHeight="22" FontSize="10.5" />
+												</StackPanel>
+												<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="3">
+													<TextBlock Text="{DynamicResource Loc_Recreated_4361}" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+													<ComboBox ItemsSource="{Binding TriStateList}" SelectedIndex="{Binding IsLoadedIndex, Mode=TwoWay}" Width="66" MinHeight="22" FontSize="10.5" />
+												</StackPanel>
+												<StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="3">
+													<TextBlock Text="{DynamicResource Loc_Recreated_4362}" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+													<TextBox Text="{Binding ModuleLoadOrderText, Mode=TwoWay}" Width="48" MinHeight="22" FontSize="10.5" />
+												</StackPanel>
+												<StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="3">
+													<TextBlock Text="{DynamicResource Loc_Recreated_4363}" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+													<TextBox Grid.Column="4" Tag="AppDomainName" Text="{Binding AppDomainName, Mode=TwoWay}" Width="130" MinHeight="22" FontSize="10.5" PlaceholderText="{DynamicResource Loc_Recreated_4364}" />
+												</StackPanel>
+												<StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="3">
+													<TextBlock Text="{DynamicResource Loc_Recreated_4129}" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+													<TextBox Tag="ProcessName" Text="{Binding ProcessName, Mode=TwoWay}" Width="130" MinHeight="22" FontSize="10.5" PlaceholderText="{DynamicResource Loc_Recreated_4364}" />
+												</StackPanel>
+											</Grid>
+										</StackPanel>
+									</Border>
+								</DataTemplate>
+							</ListBox.ItemTemplate>
+						</ListBox>
+					</Grid>
+				</Border>
+			</Grid>
+		</Border>
+
 		<!-- Bottom status hint for disabled engine-blocked operations -->
-		<Border Grid.Row="4" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+		<Border Grid.Row="5" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
 				BorderThickness="0,1,0,0" Padding="8,3">
 			<TextBlock Text="{DynamicResource Loc_Recreated_4249}"
 					   FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />

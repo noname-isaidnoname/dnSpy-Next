@@ -86,10 +86,23 @@
                                    Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                         <Image Grid.Column="2" Source="{Binding Icon}" Width="14" Height="14" VerticalAlignment="Center"
                                IsVisible="{Binding $parent[ListBox].DataContext.Output.GlyphMargin}" />
-                        <TextBlock Grid.Column="3" Text="{Binding DisplayMessage}"
+                        <controls:OutputMessageText Grid.Column="3"
+                                   Text="{Binding DisplayMessage}"
                                    FontFamily="{Binding $parent[ListBox].DataContext.OutputFontFamilyValue}"
                                    FontSize="{Binding $parent[ListBox].DataContext.OutputEffectiveFontSize}"
-                                   TextWrapping="{Binding $parent[ListBox].DataContext.Output.TextWrapping}"
+                                   WordWrap="{Binding $parent[ListBox].DataContext.Output.WordWrap}"
+                                   WordWrapVisualGlyphs="{Binding $parent[ListBox].DataContext.Output.WordWrapVisualGlyphs}"
+                                   DisplayUrlsAsHyperlinks="{Binding $parent[ListBox].DataContext.Output.DisplayUrlsAsHyperlinks}"
+                                   HighlightReferences="{Binding $parent[ListBox].DataContext.Output.HighlightReferences}"
+                                   HighlightRelatedKeywords="{Binding $parent[ListBox].DataContext.Output.HighlightRelatedKeywords}"
+                                   BraceMatching="{Binding $parent[ListBox].DataContext.Output.BraceMatching}"
+                                   ShowBlockStructure="{Binding $parent[ListBox].DataContext.Output.ShowBlockStructure}"
+                                   BlockStructureLineKind="{Binding $parent[ListBox].DataContext.Output.BlockStructureLineKind}"
+                                   IndentationSize="{Binding $parent[ListBox].DataContext.Output.IndentationSize}"
+                                   CurrentMessage="{Binding $parent[ListBox].DataContext.Output.CurrentEntryMessage}"
+                                   Compressed="{Binding Compressed}"
+                                   MinimumLineSpacing="{Binding MinimumLineSpacing}"
+                                   ForceClearTypeIfNeeded="{Binding $parent[ListBox].DataContext.Output.ForceClearTypeIfNeeded}"
                                    VerticalAlignment="Center" />
                     </Grid>
                     </Border>

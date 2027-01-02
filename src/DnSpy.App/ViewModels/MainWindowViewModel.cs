@@ -59,6 +59,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly AssemblyEditor _assemblyEditor = new();
     private readonly ProjectExporter _exporter = new();
     private readonly ExtensionHost _extensionHost;
+    private readonly SemaphoreSlim _searchGate = new(1, 1);
     private readonly Dictionary<string, CodeDocumentViewModel> _documentKeys = new();
     private readonly Stack<CodeDocumentViewModel> _closedDocuments = new();
     private CancellationTokenSource? _analysisCts;
@@ -632,13 +633,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ThemeManager.LoadThemes(_settingsService.ProfileDirectory);
         settings.Changed -= OnAppSettingsChanged;
         settings.Changed += OnAppSettingsChanged;
-        ThemeManager.ShowAllThemes = settings.ShowAllThemes;
-        ThemeManager.RefreshHighContrastDecision(settings.ShowAllThemes.ToString());
-        if (!ThemeManager.Apply(settings.Theme) &&
-            !Enum.TryParse<ThemeKind>(settings.Theme, ignoreCase: true, out _))
-            ThemeManager.Apply(ThemeKind.Dark);
-        else if (Enum.TryParse<ThemeKind>(settings.Theme, ignoreCase: true, out var legacyTheme))
-            ThemeManager.Apply(legacyTheme);
+        if (!ThemeManager.ApplyConfiguredTheme(settings.Theme, settings.ShowAllThemes))
+        {
+            if (Enum.TryParse<ThemeKind>(settings.Theme, ignoreCase: true, out var legacyTheme))
+                ThemeManager.Apply(legacyTheme);
+            else
+                ThemeManager.Apply(ThemeKind.Dark);
+        }
         SyncSelectedThemeIndex();
         CultureService.Apply(settings.UICulture);
         _selectedLanguageIndex = AppSettings.LanguageIndexFromSetting(settings.Language);
@@ -680,9 +681,21 @@ public sealed partial class MainWindowViewModel : ObservableObject
         prefs.ILShowLineNumbersAndFilenames = settings.ILShowLineNumbersAndFilenames;
         prefs.ILHexadecimalNumbers = settings.ILHexadecimalNumbers;
         prefs.ILShowILComments = settings.ILShowILComments;
-        var editor = _extensionHost.Get<IAsmEditorExtension>()?.CSharpEditor;
+        prefs.ILMaxStringLength = settings.ILMaxStringLength;
+        prefs.ObjectOrCollectionInitializers = settings.CSharpObjectOrCollectionInitializers;
+        prefs.IntroduceIncrementAndDecrement = settings.CSharpIntroduceIncrementAndDecrement;
+        prefs.MakeAssignmentExpressions = settings.CSharpMakeAssignmentExpressions;
+        prefs.AlwaysGenerateExceptionVariableForCatchBlocksUnlessTypeIsObject = settings.CSharpAlwaysGenerateExceptionVariableForCatchBlocksUnlessTypeIsObject;
+        prefs.RemoveNewDelegateClass = settings.CSharpRemoveNewDelegateClass;
+        prefs.MaxArrayElements = settings.CSharpMaxArrayElements;
+        prefs.MaxStringLength = settings.CSharpMaxStringLength;
+        var asmEditor = _extensionHost.Get<IAsmEditorExtension>();
+        var editor = asmEditor?.CSharpEditor;
         if (editor is not null)
             editor.DecompilerPreferences = prefs;
+        var vbEditor = asmEditor?.VisualBasicEditor;
+        if (vbEditor is not null)
+            vbEditor.DecompilerPreferences = prefs;
         if (Bookmarks is not null)
         {
             Bookmarks.SyntaxHighlight = settings.BookmarksSyntaxHighlight;
@@ -732,7 +745,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public void SaveSettings()
     {
         var settings = _settingsService.Current;
-        settings.Theme = ThemeManager.CurrentThemeId;
+        settings.Theme = ThemeManager.ConfiguredThemeId;
         settings.Language = SelectedLanguage.ToString();
         settings.UICulture = CultureService.CurrentCode;
         settings.RecentFiles = RecentFiles.ToList();
@@ -745,6 +758,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         settings.SavedTabGroups = CaptureTabGroups();
         settings.SavedActiveTabGroupIndex = Math.Max(0, TabGroups.IndexOf(ActiveTabGroup));
         settings.ToolWindows = CaptureToolWindowLayout();
+        settings.ToolWindowSideOrientations = CaptureToolWindowSideOrientations();
+        SyncDockSizesToSettings();
         settings.AutoLoadedDependencyPaths = AutoLoadedDependencyPaths.ToList();
         Bookmarks.SyncToSettings();
         _settingsService.Save();
@@ -856,14 +871,26 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private async Task RefreshOpenBamlDocumentsAsync()
     {
         var open = AllDocuments.Where(d => d.Kind == CodeDocumentKind.Baml && d.Node is not null).ToList();
+        var previouslyActive = ActiveDocument;
+        CodeDocumentViewModel? reopenedActive = null;
         foreach (var doc in open)
         {
             var assembly = doc.Assembly;
             var node = doc.Node!;
+            var wasActive = ReferenceEquals(doc, previouslyActive);
             CloseDocumentInternal(doc, removeEmptyGroup: false);
-            try { await OpenResourceAsync(assembly, node, recordHistory: false); }
+            try
+            {
+                var reopened = await OpenResourceAsync(assembly, node, recordHistory: false);
+                if (wasActive)
+                    reopenedActive = reopened;
+            }
             catch { }
         }
+        if (reopenedActive is not null && IsDocumentOpen(reopenedActive))
+            ActivateDocument(reopenedActive);
+        else if (previouslyActive is not null && !open.Contains(previouslyActive) && IsDocumentOpen(previouslyActive))
+            ActivateDocument(previouslyActive);
     }
 
     private async Task RestoreSessionOnStartupAsync()
@@ -885,7 +912,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         foreach (var dep in settings.AutoLoadedDependencyPaths.Where(File.Exists).ToList())
         {
             if (Workspace.FindByPath(dep) is null)
-                await OpenAssemblyAsync(dep, showErrors: false);
+                await OpenAssemblyAsync(dep, showErrors: false, autoLoaded: true);
             if (!AutoLoadedDependencyPaths.Contains(dep, StringComparer.OrdinalIgnoreCase))
                 AutoLoadedDependencyPaths.Add(dep);
         }
@@ -1159,7 +1186,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             await OpenAssemblyAsync(file);
     }
 
-    public async Task<bool> OpenAssemblyAsync(string path, bool showErrors = true)
+    public async Task<bool> OpenAssemblyAsync(string path, bool showErrors = true, bool autoLoaded = false)
     {
         if (string.IsNullOrWhiteSpace(path))
             return false;
@@ -1176,6 +1203,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         StatusMessage = string.Format(Localization.T("Loading {0}…"), Path.GetFileName(path));
         try
         {
+            SetAssemblyAutoLoaded(path, autoLoaded);
             var loadOptions = CreateAssemblyLoadOptions();
             var assembly = await Task.Run(() => Workspace.LoadAssembly(path, loadOptions));
             Explorer.AddAssembly(assembly);
@@ -1699,35 +1727,43 @@ public sealed partial class MainWindowViewModel : ObservableObject
             var elementName = elementRef?.ElementName;
             var baml = _extensionHost.Get<IBamlDecompilerExtension>();
             ApplyBamlExtensionOptions(_settingsService.Current);
+            var bamlOptions = BuildBamlDecompilationOptions();
+            var disassembleBaml = bamlOptions.DisassembleBaml;
+            var bamlConcrete = baml as DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension;
             var isBamlCandidate = elementRef is null || elementRef.IsBaml;
-            if (isBamlCandidate && BamlAutoDecompileResources && baml is not null &&
-                baml.IsBamlResource(assembly, name, out var detectedEntry))
+            string? detectedEntry = null;
+            var isBamlResource = baml is not null && (bamlConcrete is not null
+                ? bamlConcrete.IsBamlResourceInModule(assembly, resourceModule, name, out detectedEntry)
+                : baml.IsBamlResource(assembly, name, out detectedEntry));
+            if (isBamlCandidate && BamlAutoDecompileResources && baml is not null && isBamlResource)
             {
                 try
                 {
                     var targetEntry = elementName ?? detectedEntry;
-                    var bamlResult = await Task.Run(() => baml.Decompile(assembly, name, targetEntry));
+                    var bamlResult = await Task.Run(() => bamlConcrete is not null
+                        ? bamlConcrete.DecompileInModule(assembly, resourceModule, name, targetEntry, bamlOptions)
+                        : baml.Decompile(assembly, name, targetEntry));
                     if (bamlResult.Success && !string.IsNullOrWhiteSpace(bamlResult.Xaml))
                     {
                         var xamlText = bamlResult.Xaml!;
-                        var highlightedXaml = await Task.Run(() => HighlightedDocument.Create(xamlText, CodeLanguage.Xml));
+                        var language = disassembleBaml ? CodeLanguage.Text : CodeLanguage.Xml;
+                        var highlightedXaml = await Task.Run(() => HighlightedDocument.Create(xamlText, language));
                         var effectiveEntry = bamlResult.EntryName ?? targetEntry ?? name;
                         var xamlName = effectiveEntry.Replace('/', '.').Replace('\\', '.');
-                        if (!xamlName.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase))
-                            xamlName += ".xaml";
+                        var outputExt = disassembleBaml ? ".baml" : ".xaml";
+                        if (!xamlName.EndsWith(outputExt, StringComparison.OrdinalIgnoreCase))
+                            xamlName += outputExt;
                         byte[]? rawBytes = null;
                         IReadOnlyList<BamlTooltipSpan>? tooltipSpans = null;
-                        if (baml is DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension concrete &&
-                            concrete.TryGetBamlEntryBytes(assembly, name, effectiveEntry, out var entryBytes, out _))
+                        if (bamlConcrete is not null &&
+                            bamlConcrete.TryGetBamlEntryBytesInModule(assembly, resourceModule, name, effectiveEntry, out var entryBytes, out _))
                         {
                             rawBytes = entryBytes;
-                            var options = BuildBamlDecompilationOptions();
                             tooltipSpans = await Task.Run(() =>
-                                concrete.GetTooltipReferences(assembly, entryBytes, xamlText, options.DisassembleBaml)
+                                bamlConcrete.GetTooltipReferencesForModule(assembly, resourceModule, entryBytes, xamlText, disassembleBaml)
                                     .Select(r => new BamlTooltipSpan(r.Line, r.Column, r.Length, r.Kind, r.Text))
                                     .ToList());
                         }
-                        var bamlKey = $"{assembly.Id}|baml|{name}|{elementName ?? detectedEntry}";
                         var bamlDoc = new CodeDocumentViewModel(
                             assembly, node, 0, CodeDocumentKind.Baml, xamlName, "XMLFile", highlightedXaml,
                             TimeSpan.Zero, toolTip: string.Format(Localization.T("BAML decompiled to XAML — {0} / {1}"), assembly.Name, name) + (effectiveEntry is null ? "" : $" / {effectiveEntry}"))
@@ -1737,14 +1773,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
                             BamlRawBytes = rawBytes,
                             BamlTypeName = bamlResult.TypeName,
                             BamlReferencedAssemblies = bamlResult.ReferencedAssemblies,
-                            BamlDisassemble = BuildBamlDecompilationOptions().DisassembleBaml,
+                            BamlDisassemble = disassembleBaml,
                             BamlTooltips = tooltipSpans,
                         };
-                        AddDocument(bamlDoc, bamlKey);
+                        AddDocument(bamlDoc, key);
                         if (recordHistory)
                             PushNavigation(previous, bamlDoc);
                         ActivateDocument(bamlDoc);
-                        StatusMessage = string.Format(Localization.T("Decompiled BAML resource {0} to XAML ({1:N0} lines)"), name, highlightedXaml.Lines.Count);
+                        StatusMessage = disassembleBaml
+                            ? string.Format(Localization.T("Disassembling BAML {0}"), effectiveEntry ?? name)
+                            : string.Format(Localization.T("Decompiled BAML resource {0} to XAML ({1:N0} lines)"), name, highlightedXaml.Lines.Count);
                         if (bamlResult.Warnings is { Count: > 0 })
                             Output.Add(string.Format(Localization.T("BAML decompiler warnings for {0}: {1}"), name, string.Join("; ", bamlResult.Warnings.Take(5))), OutputLevel.Warning);
                         return bamlDoc;
@@ -1767,7 +1805,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
             else
             {
-                var resource = assembly.Module.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, name, StringComparison.Ordinal));
+                var resource = (resourceModule ?? assembly.Module).Resources.FirstOrDefault(r => string.Equals(r.Name?.String, name, StringComparison.Ordinal));
                 if (resource is EmbeddedResource embedded)
                 {
                     byte[] bytes;
@@ -1889,7 +1927,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                     text = header.ToString();
                     return;
                 }
-                header.AppendLine("// " + ImageListStreamerSupport.ReadOnlyReason);
+                header.AppendLine("// " + ImageListStreamerSupport.ParseErrorReason);
             }
             else if (ResourceOperations.IsSerializedImageElement(opt))
             {
@@ -1981,10 +2019,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return false;
         var options = BuildBamlDecompilationOptions();
         options.DisassembleBaml = !doc.BamlDisassemble;
+        var documentModule = doc.Node?.Module ?? doc.Assembly.GetModuleForNode(doc.Node);
         try
         {
             var result = await Task.Run(() => baml is DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension concrete
-                ? concrete.DecompileBytes(doc.BamlRawBytes, doc.Assembly, options)
+                ? concrete.DecompileBytesForModule(doc.BamlRawBytes, doc.Assembly, documentModule, options)
                 : baml.DecompileBytes(doc.BamlRawBytes, doc.Assembly));
             if (!result.Success || string.IsNullOrWhiteSpace(result.Xaml))
             {
@@ -1998,7 +2037,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             if (baml is DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension concrete)
             {
                 var spans = await Task.Run(() =>
-                    concrete.GetTooltipReferences(doc.Assembly, doc.BamlRawBytes, result.Xaml, options.DisassembleBaml)
+                    concrete.GetTooltipReferencesForModule(doc.Assembly, documentModule, doc.BamlRawBytes, result.Xaml, options.DisassembleBaml)
                         .Select(r => new BamlTooltipSpan(r.Line, r.Column, r.Length, r.Kind, r.Text))
                         .ToList());
                 doc.BamlTooltips = spans;
@@ -2511,13 +2550,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
             _ = RunSearchAsync();
     }
 
-    public async Task RunSearchAsync()
+    public async Task RunSearchAsync(bool activatePanel = true)
     {
         var query = Search.Query.Trim();
         if (query.Length == 0)
             return;
+        await _searchGate.WaitAsync();
+        try
+        {
+        int searchGeneration = BeginSearchGeneration();
         Search.SetSearching();
-        ShowBottomDock(BottomDockTab.Search);
+        if (activatePanel)
+            ShowBottomDock(BottomDockTab.Search);
         StatusMessage = string.Format(Localization.T("Searching for \"{0}\"…"), query);
 
         LoadedAssembly? scopeAssembly = null;
@@ -2614,6 +2658,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         try
         {
             var response = await Task.Run(() => CoreExtensionFallbacks.Search.SearchAdvanced(Workspace, options));
+            if (!IsSearchGenerationCurrent(searchGeneration))
+                return;
             Search.SetResults(response, options.Target);
             var message = response.Error is not null
                 ? string.Format(Localization.T("Search \"{0}\": error — {1}"), query, response.Error)
@@ -2625,9 +2671,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
+            if (!IsSearchGenerationCurrent(searchGeneration))
+                return;
             Search.SetError(string.Format(Localization.T("Search failed: {0}"), ex.Message));
             Output.Add(string.Format(Localization.T("Search failed: {0}"), ex.Message), OutputLevel.Error);
             StatusMessage = string.Format(Localization.T("Search failed: {0}"), ex.Message);
+        }
+        }
+        finally
+        {
+            _searchGate.Release();
         }
     }
 
@@ -2989,6 +3042,40 @@ public sealed partial class MainWindowViewModel : ObservableObject
         await ExportAssemblyAsync(assembly, Explorer.SelectedNode?.Node.Module, target);
     }
 
+    /// <summary>Creates the Export to Project view model wired to workspace decompiler preferences and persisted settings.</summary>
+    public ExportToProjectViewModel CreateExportToProjectViewModel(LoadedAssembly assembly)
+    {
+        ArgumentNullException.ThrowIfNull(assembly);
+        var settings = _settingsService.Current;
+        var initialLanguage = SelectedLanguage == DecompilerLanguage.VisualBasic
+            ? ProjectExportLanguage.VisualBasic
+            : ProjectExportLanguage.CSharp;
+        var vm = new ExportToProjectViewModel(
+            new[] { assembly },
+            _dialogs,
+            BamlDecompiler,
+            initialProjectVersion: AppSettings.ParseExportToProjectVersion(settings.ExportToProjectVersion),
+            preferences: Workspace.Decompiler.Preferences,
+            numberOfThreads: Math.Max(1, Environment.ProcessorCount),
+            initialLanguage: initialLanguage);
+        vm.ExportCompleted += (_, _) => PersistExportToProjectSettings(vm.ProjectVersion);
+        return vm;
+    }
+
+    /// <summary>Persists the Export to Project project version (baseline ExportToProjectSettings).</summary>
+    public void PersistExportToProjectSettings(ProjectVersion projectVersion)
+    {
+        _settingsService.Current.ExportToProjectVersion = projectVersion.ToString();
+        try
+        {
+            _settingsService.Save();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Output.Add($"Could not save export settings: {ex.Message}", OutputLevel.Warning, "Export");
+        }
+    }
+
     private static string GetUniqueExportDirectory(string parent, string baseName)
     {
         var candidate = Path.Combine(parent, baseName);
@@ -3054,34 +3141,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public async Task<bool> ReloadAssemblyAsync(LoadedAssembly assembly)
     {
-        var path = assembly.Path;
-        if (!File.Exists(path))
-        {
-            var message = string.Format(Localization.T("{0} is in memory only; save it before reloading."), assembly.FileName);
-            Output.Add(message, OutputLevel.Warning);
-            StatusMessage = message;
-            RaiseCommandStates();
+        var reloaded = await ReloadAssemblyCoreAsync(assembly, promptToSave: true);
+        if (reloaded is null)
             return false;
-        }
-        var assemblyDocs = AllDocuments.Where(d => ReferenceEquals(d.Assembly, assembly)).ToList();
-        if (!await DocumentSaver.AskUserToSaveIfModifiedAsync(assemblyDocs, new[] { assembly }))
-            return false;
-        var snapshotTabs = CaptureOpenTabs();
-        var snapshotGroups = CaptureTabGroups();
-        int snapshotActiveGroup = Math.Max(0, TabGroups.IndexOf(ActiveTabGroup));
-        ClearMetadataHistory(assembly);
-        CloseAllDocumentsCore();
-        Explorer.RemoveAssembly(assembly);
-        Workspace.UnloadAssembly(assembly);
-        RemoveAssemblyFromNavigationHistory(assembly);
-        RaiseCommandStates();
-        var loaded = await OpenAssemblyAsync(path, showErrors: false);
-        if (loaded)
-        {
-            await RestoreTabsSnapshotAsync(snapshotTabs, snapshotGroups, snapshotActiveGroup);
-            Output.Add(string.Format(Localization.T("Reloaded {0}"), Path.GetFileName(path)), OutputLevel.Success);
-        }
-        return loaded;
+        Output.Add(string.Format(Localization.T("Reloaded {0}"), Path.GetFileName(reloaded.Path)), OutputLevel.Success);
+        return true;
     }
 
     // ---------------------------------------------------------------------
@@ -3274,6 +3338,33 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         if (doc.IsHex)
             return await SaveHexDocumentInteractiveAsync(doc);
+        if (doc.Kind == CodeDocumentKind.Baml && doc.BamlDisassemble)
+        {
+            if (!TryGetRawBamlDocumentBytes(doc, out var rawBytes))
+            {
+                await _dialogs.ShowMessageAsync(Localization.T("Save BAML"), Localization.T("BAML decompilation failed."), isError: true);
+                StatusMessage = Localization.T("BAML decompilation failed.");
+                return false;
+            }
+            var rawTitle = GetBamlSaveFilename(doc);
+            var rawExt = Path.GetExtension(rawTitle);
+            var rawPath = await _dialogs.PickSaveFileAsync(Localization.T("Save BAML"), rawTitle, string.IsNullOrEmpty(rawExt) ? ".baml" : rawExt);
+            if (string.IsNullOrWhiteSpace(rawPath))
+                return false;
+            try
+            {
+                await File.WriteAllBytesAsync(rawPath, rawBytes);
+                Output.Add(string.Format(Localization.T("Saved code to {0}"), rawPath), OutputLevel.Success);
+                StatusMessage = string.Format(Localization.T("Saved {0} to {1}"), rawTitle, rawPath);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                await _dialogs.ShowMessageAsync(Localization.T("Save BAML"), string.Format(Localization.T("Failed to save '{0}': {1}"), rawPath, ex.Message), isError: true);
+                StatusMessage = string.Format(Localization.T("Save BAML failed: {0}"), ex.Message);
+                return false;
+            }
+        }
         var saveTitle = doc.Title;
         var extension = Path.GetExtension(doc.Title);
         if (doc.Kind == CodeDocumentKind.Baml)
@@ -3292,7 +3383,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 _ => ".txt",
             };
         }
-        var path = await _dialogs.PickSaveFileAsync(doc.Kind == CodeDocumentKind.Baml && doc.BamlDisassemble ? Localization.T("Save BAML") : Localization.T("Save Code"), saveTitle, extension);
+        var path = await _dialogs.PickSaveFileAsync(Localization.T("Save Code"), saveTitle, extension);
         if (string.IsNullOrWhiteSpace(path))
             return false;
         try
@@ -3506,6 +3597,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void CloseAllAssembliesCore()
     {
         CloseAllDocumentsCore();
+        OnSearchWorkspaceCleared();
         Explorer.Clear();
         Workspace.Clear();
         _backStack.Clear();
@@ -3529,6 +3621,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var snapshotGroups = CaptureTabGroups();
         int snapshotActiveGroup = Math.Max(0, TabGroups.IndexOf(ActiveTabGroup));
         CloseAllDocumentsCore();
+        OnSearchWorkspaceCleared();
         Explorer.Clear();
         Workspace.Clear();
         _backStack.Clear();

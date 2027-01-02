@@ -26,8 +26,12 @@ namespace DnSpy.Extension.Debugger;
 /// </summary>
 public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebuggerService, IDapExtendedDebuggerService,
 	IDapFunctionBreakpointService, IDapModuleDebuggerService, IDapModuleLoadEventService, IDapThreadFreezeService,
-	IDapMemoryWriteService, IDapEvaluatorLanguageService, IDapHitCountResetService
+	IDapMemoryWriteService, IDapEvaluatorLanguageService, IDapHitCountResetService, IDapAttachRequestService,
+	IDapModuleBreakpointService, IDapReloadAllMethodBodiesService, IDebuggerConfigurationTarget, IDebuggerConfigurationHubAttacher
 {
+	private DebuggerConfigurationHub? _hub;
+	private readonly List<DapModuleBreakpointSpec> _pendingModuleBreakpoints = new();
+	private readonly Dictionary<BreakpointEventRequest, DapBreakpointSpec> _moduleFunctionRequests = new();
 	private const string StateRunning = "Running";
 	private const string StateStopped = "Stopped";
 	private const string StateExited = "Exited";
@@ -135,17 +139,27 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 		ObjectDisposedException.ThrowIf(_disposed, this);
 		ArgumentNullException.ThrowIfNull(request);
 		string engineId = DebugProgramEngines.IsKnown(request.DebugEngine) ? request.DebugEngine! : DebugProgramEngines.DotNetFramework;
+		bool isConnect = DebugProgramEngines.IsConnectEngine(engineId);
 		string programPath = request.ProgramPath;
-		if (string.IsNullOrWhiteSpace(programPath))
-			throw new ArgumentException("A program path is required.", nameof(request));
 		string fullPath;
-		try { fullPath = Path.GetFullPath(programPath); }
-		catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
-		{ throw new ArgumentException($"Invalid program path '{programPath}': {ex.Message}", nameof(request), ex); }
-		if (Directory.Exists(fullPath))
-			throw new FileNotFoundException($"The path '{programPath}' is a directory, not a program.", programPath);
-		if (!File.Exists(fullPath))
-			throw new FileNotFoundException($"Program not found: '{programPath}'.", programPath);
+		if (isConnect && (string.IsNullOrWhiteSpace(programPath) || !File.Exists(programPath)))
+		{
+			// Unity Connect / Mono connect attaches to an already-running debugger agent and does not
+			// require a program path; keep a synthetic target label for session reporting.
+			fullPath = string.IsNullOrWhiteSpace(programPath) ? "process:connect" : programPath;
+		}
+		else
+		{
+			if (string.IsNullOrWhiteSpace(programPath))
+				throw new ArgumentException("A program path is required.", nameof(request));
+			try { fullPath = Path.GetFullPath(programPath); }
+			catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+			{ throw new ArgumentException($"Invalid program path '{programPath}': {ex.Message}", nameof(request), ex); }
+			if (Directory.Exists(fullPath))
+				throw new FileNotFoundException($"The path '{programPath}' is a directory, not a program.", programPath);
+			if (!File.Exists(fullPath))
+				throw new FileNotFoundException($"Program not found: '{programPath}'.", programPath);
+		}
 
 		string? monoExe = ResolveMonoExecutable(request.MonoExecutablePath, engineId);
 		string workingDir = ResolveWorkingDirectory(request, fullPath);
@@ -280,19 +294,38 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 		}
 	}
 
-	public async Task<DebugSessionInfo> AttachAsync(int processId, CancellationToken cancellationToken = default)
+	public Task<DebugSessionInfo> AttachAsync(int processId, CancellationToken cancellationToken = default)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
 		if (processId <= 0)
 			throw new ArgumentOutOfRangeException(nameof(processId), "A positive process id is required.");
 		ProcessDetailsFromProc(processId, out string? path, out string? address, out int port, out string? engineId);
+		return AttachAsync(new DebuggerAttachRequest(processId, engineId ?? DebugProgramEngines.UnityConnect, address, port), cancellationToken);
+	}
+
+	public async Task<DebugSessionInfo> AttachAsync(DebuggerAttachRequest attachRequest, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		ArgumentNullException.ThrowIfNull(attachRequest);
+		int processId = attachRequest.ProcessId;
+		if (processId <= 0)
+			throw new ArgumentOutOfRangeException(nameof(attachRequest), "A positive process id is required.");
+		ProcessDetailsFromProc(processId, out string? path, out string? detectedAddress, out int detectedPort, out string? detectedEngine);
+		int? requestedPort = attachRequest.ConnectionPort is > 0 ? attachRequest.ConnectionPort : detectedPort > 0 ? detectedPort : null;
+		int? listeningPort = requestedPort is null ? TryFindListeningPortForPid(processId) : null;
+		int port = requestedPort ?? listeningPort ?? 55555;
+		string? address = !string.IsNullOrWhiteSpace(attachRequest.ConnectionAddress)
+			? attachRequest.ConnectionAddress
+			: detectedAddress ?? "127.0.0.1";
+		string? engineId = DebugProgramEngines.IsKnown(attachRequest.EngineId) ? attachRequest.EngineId : detectedEngine;
 		var request = new DapLaunchRequest(
 			path ?? $"process:{processId}",
 			DebugEngine: engineId ?? DebugProgramEngines.UnityConnect)
 		{
 			ConnectionAddress = address,
-			ConnectionPort = port > 0 ? port : 55555,
-			ProcessIsSuspended = false,
+			ConnectionPort = port,
+			ProcessIsSuspended = attachRequest.ProcessIsSuspended,
+			MonoExecutablePath = attachRequest.MonoExecutablePath,
 		};
 		await EnsureNoActiveSessionAsync().ConfigureAwait(false);
 		lock (_gate)
@@ -365,21 +398,7 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 		}
 	}
 
-	private DebuggerAdapterCapabilities BuildCapabilities() => new(
-		SupportsConditionalBreakpoints: true,
-		SupportsExceptionFilterOptions: false,
-		SupportsLogPoints: true,
-		SupportsFunctionBreakpoints: true,
-		SupportsSetVariable: true,
-		ExceptionFilters: new[] { new DebuggerExceptionFilter("caught", "Caught exceptions"), new DebuggerExceptionFilter("uncaught", "Uncaught exceptions") })
-	{
-		SupportsTerminateRequest = true,
-		SupportsModulesRequest = true,
-		SupportsReadMemoryRequest = false,
-		SupportsWriteMemoryRequest = false,
-		SupportsFreezeThread = false,
-		SupportsThawThread = false,
-	};
+	internal DebuggerAdapterCapabilities BuildCapabilities() => DebuggerEngineCapabilities.Mono();
 
 	private void ResetStartedTcs()
 	{
@@ -420,7 +439,11 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 	private static string ResolveWorkingDirectory(DapLaunchRequest request, string fullPath)
 	{
 		if (string.IsNullOrWhiteSpace(request.WorkingDirectory))
-			return Path.GetDirectoryName(fullPath) ?? Environment.CurrentDirectory;
+		{
+			string? dir = null;
+			try { dir = Path.GetDirectoryName(fullPath); } catch { }
+			return string.IsNullOrWhiteSpace(dir) ? Environment.CurrentDirectory : dir!;
+		}
 		string full = Path.GetFullPath(request.WorkingDirectory!);
 		if (!Directory.Exists(full))
 			throw new DirectoryNotFoundException($"Working directory not found: '{full}'.");
@@ -485,19 +508,27 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 		return null;
 	}
 
+	internal static IReadOnlyList<string> BuildMonoLaunchArguments(string targetPath, string address, int port, string? programArguments)
+	{
+		// Mono grammar: mono [options] targetPath [program args]. User program arguments always
+		// follow the target assembly, never before it.
+		var args = new List<string>
+		{
+			"--debug",
+			$"--debugger-agent=transport=dt_socket,server=y,address={address}:{port}",
+			targetPath,
+		};
+		if (!string.IsNullOrWhiteSpace(programArguments))
+			args.AddRange(CommandLineSplitter.Split(programArguments));
+		return args;
+	}
+
 	private static Process StartMonoProcess(string monoExe, string targetPath, DapLaunchRequest request, string workingDir,
 		Dictionary<string, string> env, string address, int port)
 	{
 		if (!File.Exists(monoExe))
 			throw new FileNotFoundException($"Mono executable was not found ('{monoExe}'). Install Mono or set MONO_PATH_EXE / MonoExecutablePath.", monoExe);
-		var args = new List<string>
-		{
-			"--debug",
-			$"--debugger-agent=transport=dt_socket,server=y,address={address}:{port}",
-		};
-		if (!string.IsNullOrWhiteSpace(request.Arguments))
-			args.AddRange(CommandLineSplitter.Split(request.Arguments));
-		args.Add(targetPath);
+		var args = BuildMonoLaunchArguments(targetPath, address, port, request.Arguments);
 		return StartProcess(monoExe, args, workingDir, env);
 	}
 
@@ -638,28 +669,79 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 			catch
 			{
 			}
-			try
+			ApplyExceptionRequestsLocked(vm);
+		}
+	}
+
+	/// <summary>
+	/// Enables only the exception event requests required by the current
+	/// <see cref="DapExceptionSettings"/>: uncaught exceptions are always requested unless
+	/// IgnoreUnhandledExceptions is set; caught exceptions are requested when break-on-all or any
+	/// per-type filter/condition is configured. Client-side filtering in HandleEventSetAsync
+	/// applies type/module conditions and ignores non-matching events.
+	/// </summary>
+	private void ApplyExceptionRequestsLocked(VirtualMachine vm)
+	{
+		try
+		{
+			if (_uncaughtExceptionRequest is not null)
+			{
+				try { _uncaughtExceptionRequest.Disable(); } catch { }
+				_uncaughtExceptionRequest = null;
+			}
+			if (_caughtExceptionRequest is not null)
+			{
+				try { _caughtExceptionRequest.Disable(); } catch { }
+				_caughtExceptionRequest = null;
+			}
+			DapExceptionSettings? settings;
+			lock (_gate) settings = _pendingExceptionSettings;
+			DapExceptionSettings effective = settings ?? new DapExceptionSettings(Array.Empty<string>());
+			bool needCaught = NeedsCaughtExceptionEvents(effective);
+			bool needUncaught = !effective.IgnoreUnhandledExceptions;
+			if (needUncaught)
 			{
 				var uncaught = vm.Version.AtLeast(2, 1)
 					? vm.CreateExceptionRequest(null, false, true)
 					: vm.CreateExceptionRequest(null, true, true);
 				uncaught.Enable();
 				_uncaughtExceptionRequest = uncaught;
-				if (vm.Version.AtLeast(2, 1))
-				{
-					var caught = vm.CreateExceptionRequest(null, true, false);
-					caught.Enable();
-					_caughtExceptionRequest = caught;
-				}
 			}
-			catch
+			if (needCaught && vm.Version.AtLeast(2, 1))
 			{
+				var caught = vm.CreateExceptionRequest(null, true, false);
+				caught.Enable();
+				_caughtExceptionRequest = caught;
 			}
+			_exceptionRequestsNeedResync = false;
 		}
+		catch (VMDisconnectedException)
+		{
+		}
+		catch (Exception)
+		{
+			_exceptionRequestsNeedResync = true;
+		}
+	}
+
+	internal static bool NeedsCaughtExceptionEvents(DapExceptionSettings settings)
+	{
+		if (settings.BreakOnAll)
+			return true;
+		if ((settings.Filters ?? Array.Empty<string>()).Any(f => !string.IsNullOrWhiteSpace(f) &&
+			!string.Equals(f, "uncaught", StringComparison.OrdinalIgnoreCase) &&
+			!string.Equals(f, "unhandled", StringComparison.OrdinalIgnoreCase)))
+			return true;
+		if (settings.FilterOptions is { Count: > 0 })
+			return true;
+		if (settings.Conditions is { Count: > 0 } && settings.Conditions.Any(c => c is not null && c.BreakWhenThrown))
+			return true;
+		return false;
 	}
 
 	private ExceptionEventRequest? _uncaughtExceptionRequest;
 	private ExceptionEventRequest? _caughtExceptionRequest;
+	private bool _exceptionRequestsNeedResync = true;
 
 	private async Task EventPumpLoopAsync(VirtualMachine vm, long sessionVersion)
 	{
@@ -704,11 +786,14 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 		string stopReason = "";
 		bool stop = false;
 		bool terminate = false;
+		string? stopModuleLoadText = null;
 		int exitCode = -1;
 		var moduleLoads = new List<DebuggerModuleInfo>();
 		var moduleUnloads = new List<string>();
 		var threadDeaths = new List<int>();
 		var loadedAssemblies = new List<AssemblyMirror>();
+		DapModuleBreakpointSpec? moduleLoadPauseSpec = null;
+		DebuggerModuleInfo? moduleLoadPauseInfo = null;
 		EventType? firstType = eventSet.Events.Length > 0 ? eventSet.Events[0].EventType : (EventType?)null;
 
 		foreach (var evt in eventSet.Events)
@@ -756,6 +841,27 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 							moduleLoads.Add(info);
 							if (asm is not null)
 								loadedAssemblies.Add(asm);
+							if (asm is not null)
+							{
+								var moduleSpecs = GetModuleBreakpointsSnapshot();
+								foreach (var spec in moduleSpecs)
+								{
+									if (!DapModuleBreakpointMatcher.Matches(spec, info.Name, info.Path, info))
+										continue;
+									if (spec.Kind == DapModuleBreakpointKind.PauseOnLoad)
+									{
+										if (moduleLoadPauseSpec is null)
+										{
+											moduleLoadPauseSpec = spec;
+											moduleLoadPauseInfo = info;
+										}
+									}
+									else
+									{
+										BindModuleFunctionBreakpoints(vm, asm, info, spec);
+									}
+								}
+							}
 						}
 						catch
 						{
@@ -845,9 +951,23 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 					if (evt is ExceptionEvent ex)
 					{
 						stoppedThread = ex.Thread;
-						stop = true;
-						stopReason = "exception";
-						stopException = ex;
+						ExceptionEventRequest? exRequest = null;
+						try { exRequest = ex.TryGetRequest() as ExceptionEventRequest; } catch { }
+						bool isUncaught = exRequest is not null && ReferenceEquals(exRequest, _uncaughtExceptionRequest);
+						if (ShouldStopOnMonoException(ex, isUncaught, out string? exType, out string? exModule))
+						{
+							stop = true;
+							stopReason = "exception";
+							stopException = ex;
+							_ = exType;
+							_ = exModule;
+						}
+						else if (isUncaught)
+						{
+							// Ignored unhandled exceptions still resume so the runtime can terminate
+							// the process normally.
+							stoppedThread ??= ex.Thread;
+						}
 					}
 					break;
 				}
@@ -898,6 +1018,14 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 		{
 			HandleTerminated(exitCode);
 			return;
+		}
+
+		if (moduleLoadPauseSpec is not null && !stop)
+		{
+			stop = true;
+			stopReason = "module load";
+			stoppedThread ??= eventSet.Events.Select(e => e.Thread).FirstOrDefault(t => t is not null) ?? _lastThread;
+			stopModuleLoadText = moduleLoadPauseInfo is null ? "Module loaded." : $"Module loaded: {moduleLoadPauseInfo.Name}";
 		}
 
 		if (stop)
@@ -953,6 +1081,7 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 				"pause" => "Paused",
 				"entry" => "Stopped at entry point",
 				"createProcess" => "Stopped at process creation",
+				"module load" => stopModuleLoadText ?? "Module loaded.",
 				"exception" => exceptionType is null ? "Exception thrown" : $"Exception thrown: {exceptionType}",
 				_ => stopReason
 			};
@@ -1010,39 +1139,41 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 	private bool ShouldStopAtBreakpoint(BreakpointEvent be)
 	{
 		int requestId;
-		try { requestId = be.TryGetRequest()?.GetId() ?? -1; } catch { requestId = -1; }
+		BreakpointEventRequest? request = null;
+		try { request = be.TryGetRequest() as BreakpointEventRequest; requestId = request?.GetId() ?? -1; } catch { requestId = -1; }
 		DapBreakpointSpec? spec = null;
+		string filePath = "";
 		if (requestId >= 0)
 		{
 			lock (_gate)
 			{
 				if (_specsById.TryGetValue(requestId, out var s))
 					spec = s;
+				_breakFileById.TryGetValue(requestId, out filePath!);
+				if (spec is null && request is not null && _functionRequests.TryGetValue(request, out var fspec))
+				{
+					spec = new DapBreakpointSpec(0, fspec.Condition, fspec.HitCondition, null, fspec.Enabled,
+						Filter: null, ConditionKind: DapBreakpointConditionKind.IsTrue, ContinueOnHit: true, Labels: fspec.Labels);
+				}
 			}
 		}
 		if (spec is null)
 			return true;
 		if (!spec.Enabled)
 			return false;
-		string key = GetBreakpointKey(spec, requestId);
-		int hit = 0;
-		lock (_gate)
-		{
-			_hitCounts.TryGetValue(key, out hit);
-			hit++;
-			_hitCounts[key] = hit;
-		}
-		if (!DapHitCount.IsSatisfied(spec.HitCondition, hit))
-			return false;
+		// Baseline order: enabled -> filter -> condition -> hit count -> tracepoint.
 		if (!string.IsNullOrWhiteSpace(spec.Filter))
 		{
-			var ctx = new DapFilterContext(Environment.MachineName, _pid, GetProcessName(), (ulong)GetThreadId(be.Thread), be.Thread?.Name);
+			string? threadName = null;
+			try { threadName = be.Thread?.Name; } catch { }
+			var ctx = new DapFilterContext(Environment.MachineName, _pid, GetProcessName(), (ulong)GetThreadId(be.Thread), threadName);
 			var result = DapBreakpointFilter.Evaluate(spec.Filter, ctx);
 			if (!result.Success)
 				EmitOutput($"Breakpoint filter error: {result.Error}\n", DebugOutputCategory.Debugger, "Breakpoint filter error");
 			else if (!result.Result)
 				return false;
 		}
+		string key = GetBreakpointKey(filePath, spec, requestId);
 		if (!string.IsNullOrWhiteSpace(spec.Condition) && be.Thread is not null)
 		{
 			var eval = EvaluateOnThread(be.Thread, spec.Condition!, requestId);
@@ -1060,7 +1191,8 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 					{
 						_whenChanged.TryGetValue(key, out string? previous);
 						_whenChanged[key] = value;
-						if (previous is not null && previous == value)
+						// Baseline WhenChanged skips the first hit (no previous value to compare).
+						if (previous is null || previous == value)
 							return false;
 					}
 				}
@@ -1070,6 +1202,15 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 				}
 			}
 		}
+		int hit;
+		lock (_gate)
+		{
+			_hitCounts.TryGetValue(key, out hit);
+			hit++;
+			_hitCounts[key] = hit;
+		}
+		if (!DapHitCount.IsSatisfied(spec.HitCondition, hit))
+			return false;
 		if (spec.IsTracepoint)
 		{
 			string message = ExpandTracepointMessage(be, spec.LogMessage!);
@@ -1080,8 +1221,17 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 		return true;
 	}
 
-	private static string GetBreakpointKey(DapBreakpointSpec spec, int requestId) =>
-		$"{spec.Line}|{spec.Condition}|{spec.HitCondition}|{spec.LogMessage}|{spec.Filter}|{requestId}";
+	private static string GetBreakpointKey(string filePath, DapBreakpointSpec spec, int requestId) =>
+		$"{filePath}\0{spec.Line}|{spec.Condition}|{spec.HitCondition}|{spec.LogMessage}|{spec.Filter}|{requestId}";
+
+	private void ClearHitCountsForKeyPrefixLocked(string filePath, int? line = null)
+	{
+		string prefix = filePath + "\0" + (line is int l ? l.ToString(CultureInfo.InvariantCulture) + "|" : "");
+		foreach (string key in _hitCounts.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).ToList())
+			_hitCounts.Remove(key);
+		foreach (string key in _whenChanged.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).ToList())
+			_whenChanged.Remove(key);
+	}
 
 	private static bool IsTruthy(string? value)
 	{
@@ -1189,10 +1339,19 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 	public async Task<IReadOnlyList<DebugBreakpointInfo>> SetBreakpointSpecsAsync(string filePath, IReadOnlyList<DapBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
+		var result = await SetBreakpointSpecsLocalAsync(filePath, breakpoints, cancellationToken).ConfigureAwait(false);
+		if (_hub is not null)
+			await _hub.PublishCodeBreakpointsAsync(this, filePath, breakpoints ?? Array.Empty<DapBreakpointSpec>(), cancellationToken).ConfigureAwait(false);
+		return result;
+	}
+
+	private async Task<IReadOnlyList<DebugBreakpointInfo>> SetBreakpointSpecsLocalAsync(string filePath, IReadOnlyList<DapBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+	{
 		string fullPath = SafeFullPath(filePath);
 		lock (_gate)
 		{
 			_pendingBreaks[fullPath] = breakpoints?.ToList() ?? new List<DapBreakpointSpec>();
+			ClearHitCountsForKeyPrefixLocked(fullPath);
 		}
 		VirtualMachine? vm;
 		lock (_gate) vm = _vm;
@@ -1206,9 +1365,18 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 	public async Task<IReadOnlyList<DebugBreakpointInfo>> SetFunctionBreakpointsAsync(IReadOnlyList<DapFunctionBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
+		var result = await SetFunctionBreakpointsLocalAsync(breakpoints, cancellationToken).ConfigureAwait(false);
+		if (_hub is not null)
+			await _hub.PublishFunctionBreakpointsAsync(this, breakpoints ?? Array.Empty<DapFunctionBreakpointSpec>(), cancellationToken).ConfigureAwait(false);
+		return result;
+	}
+
+	private async Task<IReadOnlyList<DebugBreakpointInfo>> SetFunctionBreakpointsLocalAsync(IReadOnlyList<DapFunctionBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+	{
 		lock (_gate)
 		{
 			_pendingFunctionBreaks[""] = breakpoints?.ToList() ?? new List<DapFunctionBreakpointSpec>();
+			ClearHitCountsForKeyPrefixLocked("");
 		}
 		VirtualMachine? vm;
 		lock (_gate) vm = _vm;
@@ -1225,6 +1393,144 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 		foreach (string file in files)
 			await BindBreakpointsForFileAsync(vm, file).ConfigureAwait(false);
 		await BindFunctionBreakpointsAsync(vm).ConfigureAwait(false);
+	}
+
+	private List<DapModuleBreakpointSpec> GetModuleBreakpointsSnapshot()
+	{
+		lock (_gate)
+			return _pendingModuleBreakpoints.ToList();
+	}
+
+	private void BindModuleFunctionBreakpoints(VirtualMachine vm, AssemblyMirror asm, DebuggerModuleInfo info, DapModuleBreakpointSpec spec)
+	{
+		try
+		{
+			IReadOnlyList<string> names = !string.IsNullOrWhiteSpace(spec.FunctionName)
+				? new[] { spec.FunctionName!.Trim() }
+				: ResolveMonoEntryFunctionNames(asm);
+			foreach (string name in names)
+			{
+				MethodMirror? method = ResolveMonoMethodByName(asm, name);
+				if (method is null)
+					continue;
+				BreakpointEventRequest req;
+				lock (_vmLock)
+				{
+					req = vm.CreateBreakpointRequest(method, 0);
+					req.Enable();
+				}
+				int bpId;
+				string file = "";
+				int line = 0;
+				try
+				{
+					var loc = method.Locations.FirstOrDefault();
+					if (loc is not null)
+					{
+						file = loc.SourceFile ?? "";
+						line = loc.LineNumber;
+					}
+				}
+				catch
+				{
+				}
+				lock (_gate)
+				{
+					bpId = _nextBreakpointId++;
+					_functionRequests[req] = new DapFunctionBreakpointSpec(name, Enabled: true);
+					_requestToId[req] = bpId;
+					_activeRequests.Add(req);
+					_breakInfos[bpId] = new DebugBreakpointInfo(bpId, file, line, true, null);
+				}
+				EmitOutput($"Module breakpoint for {info.Name}: bound function breakpoint '{name}'.\n", DebugOutputCategory.Module, "Module breakpoint bound");
+			}
+		}
+		catch (VMDisconnectedException)
+		{
+		}
+		catch (Exception ex)
+		{
+			EmitOutput($"Module breakpoint for {info.Name} failed: {ex.Message}\n", DebugOutputCategory.Module, "Module breakpoint failed");
+		}
+	}
+
+	private static IReadOnlyList<string> ResolveMonoEntryFunctionNames(AssemblyMirror asm)
+	{
+		var result = new List<string>();
+		try
+		{
+			byte[]? metadata = null;
+			try { metadata = asm.GetMetadataBlob(); } catch { }
+			if (metadata is null || metadata.Length == 0)
+			{
+				string? loc = null;
+				try { loc = asm.Location; } catch { }
+				if (!string.IsNullOrWhiteSpace(loc))
+					return DebuggerModuleEntryResolver.ResolveFunctionNames(loc);
+				return result;
+			}
+			using var module = dnlib.DotNet.ModuleDefMD.Load(metadata, new dnlib.DotNet.ModuleCreationOptions { TryToLoadPdbFromDisk = false });
+			var globalType = module.Types.FirstOrDefault(t => t.Name == "<Module>");
+			var cctor = globalType?.FindStaticConstructor();
+			if (cctor is not null)
+				result.Add("\u003cModule>\u003a\u003a.cctor");
+			var entry = module.EntryPoint;
+			if (entry is not null)
+				result.Add(FormatMonoFunctionName(entry));
+		}
+		catch
+		{
+		}
+		return result;
+	}
+
+	private static string FormatMonoFunctionName(dnlib.DotNet.MethodDef method)
+	{
+		var parts = new Stack<string>();
+		for (var type = method.DeclaringType; type is not null; type = type.DeclaringType)
+			parts.Push(type.Name?.String ?? "");
+		string typeName = string.Join(".", parts);
+		string ns = method.DeclaringType?.Namespace?.String ?? "";
+		if (ns.Length > 0)
+			typeName = ns + "." + typeName;
+		if (string.IsNullOrWhiteSpace(typeName))
+			typeName = "<Module>";
+		return typeName + "::" + method.Name;
+	}
+
+	private static MethodMirror? ResolveMonoMethodByName(AssemblyMirror asm, string name)
+	{
+		try
+		{
+			byte[]? metadata = null;
+			try { metadata = asm.GetMetadataBlob(); } catch { }
+			if (metadata is null || metadata.Length == 0)
+				return null;
+			using var module = dnlib.DotNet.ModuleDefMD.Load(metadata, new dnlib.DotNet.ModuleCreationOptions { TryToLoadPdbFromDisk = false });
+			foreach (var type in module.GetTypes())
+			{
+				foreach (var method in type.Methods)
+				{
+					string full = type.FullName + "::" + method.Name;
+					string withParams = full + "(" + string.Join(",", method.Parameters.Select(p => p.Type.FullName)) + ")";
+					string simple = method.Name.String;
+					if (string.Equals(simple, name, StringComparison.Ordinal) ||
+						string.Equals(full, name, StringComparison.Ordinal) ||
+						string.Equals(withParams, name, StringComparison.Ordinal) ||
+						string.Equals(method.FullName, name, StringComparison.Ordinal) ||
+						full.EndsWith("." + name, StringComparison.Ordinal) ||
+						(name.EndsWith(".cctor", StringComparison.Ordinal) && simple == ".cctor") ||
+						(name.EndsWith(".ctor", StringComparison.Ordinal) && simple == ".ctor"))
+					{
+						return asm.GetMethod(method.MDToken.Raw);
+					}
+				}
+			}
+		}
+		catch
+		{
+		}
+		return null;
 	}
 
 	private async Task BindBreakpointsForAssemblyAsync(VirtualMachine vm, AssemblyMirror? asm)
@@ -1433,6 +1739,7 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 				lock (_gate)
 				{
 					_functionRequests[req] = spec;
+					_requestToId[req] = bpId;
 					_activeRequests.Add(req);
 					_breakInfos[bpId] = info;
 				}
@@ -2205,12 +2512,14 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 			case ArrayMirror array:
 				try
 				{
+					int rank = array.Rank;
 					int length = Math.Min(array.Length, 10000);
 					for (int i = 0; i < length; i++)
 					{
 						Value? item = null;
 						try { item = array[i]; } catch { }
-						result.Add(MakeVariableInfo($"[{i}]", item, item is null ? null : GetValueTypeName(item)));
+						string label = rank <= 1 ? $"[{array.GetLowerBound(0) + i}]" : FormatArrayCoordinates(array, i);
+						result.Add(MakeVariableInfo(label, item, item is null ? null : GetValueTypeName(item)));
 					}
 				}
 				catch
@@ -2252,6 +2561,20 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 				}
 				break;
 		}
+	}
+
+	private static string FormatArrayCoordinates(ArrayMirror array, int linearIndex)
+	{
+		int rank = array.Rank;
+		var lengths = new int[rank];
+		var lowerBounds = new int[rank];
+		for (int d = 0; d < rank; d++)
+		{
+			lengths[d] = array.GetLength(d);
+			lowerBounds[d] = array.GetLowerBound(d);
+		}
+		var coords = DebuggerArrayIndexMath.ToCoordinates(lengths, lowerBounds, linearIndex);
+		return "[" + string.Join(",", coords) + "]";
 	}
 
 	private static IEnumerable<FieldInfoMirror> GetAllFields(TypeMirror? type)
@@ -2452,11 +2775,34 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 					om.SetValue(field, parsed);
 					return new DebugSetVariableResult(true, FormatValue(parsed), GetValueTypeName(parsed));
 				}
-				if (obj.Value is ArrayMirror arr && name.StartsWith("[") && name.EndsWith("]") &&
-					int.TryParse(name[1..^1], out int index) && index >= 0 && index < arr.Length)
+				if (obj.Value is ArrayMirror arr && name.StartsWith("[") && name.EndsWith("]"))
 				{
-					arr[index] = parsed;
-					return new DebugSetVariableResult(true, FormatValue(parsed), GetValueTypeName(parsed));
+					string inner = name[1..^1];
+					var parts = inner.Split(',', StringSplitOptions.TrimEntries);
+					if (parts.Length == arr.Rank)
+					{
+						var coords = new int[parts.Length];
+						bool allParsed = true;
+						for (int i = 0; i < parts.Length; i++)
+						{
+							if (!int.TryParse(parts[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out coords[i]))
+							{
+								allParsed = false;
+								break;
+							}
+						}
+						if (allParsed)
+						{
+							arr.SetValue(parsed, coords);
+							return new DebugSetVariableResult(true, FormatValue(parsed), GetValueTypeName(parsed));
+						}
+					}
+					if (parts.Length == 1 && int.TryParse(inner, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index) &&
+						index >= 0 && index < arr.Length)
+					{
+						arr[index] = parsed;
+						return new DebugSetVariableResult(true, FormatValue(parsed), GetValueTypeName(parsed));
+					}
 				}
 			}
 			return new DebugSetVariableResult(false, null, null, "The selected value cannot be modified.");
@@ -2471,13 +2817,116 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 	// Exception settings, module hooks, freeze/thaw, language, memory, hit counts
 	// ---------------------------------------------------------------------
 
-	public Task SetExceptionBreakpointsAsync(DapExceptionSettings settings, CancellationToken cancellationToken = default)
+	public async Task SetExceptionBreakpointsAsync(DapExceptionSettings settings, CancellationToken cancellationToken = default)
 	{
+		await SetExceptionBreakpointsLocalAsync(settings).ConfigureAwait(false);
+		if (_hub is not null)
+			await _hub.PublishExceptionSettingsAsync(this, settings, cancellationToken).ConfigureAwait(false);
+	}
+
+	private Task SetExceptionBreakpointsLocalAsync(DapExceptionSettings settings)
+	{
+		VirtualMachine? vm;
 		lock (_gate)
 		{
 			_pendingExceptionSettings = settings;
+			vm = _vm;
+		}
+		if (vm is not null)
+		{
+			lock (_vmLock)
+				ApplyExceptionRequestsLocked(vm);
+		}
+		else
+		{
+			lock (_gate)
+				_exceptionRequestsNeedResync = true;
 		}
 		return Task.CompletedTask;
+	}
+
+	public async Task SetModuleBreakpointsAsync(IReadOnlyList<DapModuleBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		await SetModuleBreakpointsLocalAsync(breakpoints).ConfigureAwait(false);
+		if (_hub is not null)
+			await _hub.PublishModuleBreakpointsAsync(this, breakpoints ?? Array.Empty<DapModuleBreakpointSpec>(), cancellationToken).ConfigureAwait(false);
+	}
+
+	private Task SetModuleBreakpointsLocalAsync(IReadOnlyList<DapModuleBreakpointSpec> breakpoints)
+	{
+		lock (_gate)
+		{
+			_pendingModuleBreakpoints.Clear();
+			if (breakpoints is not null)
+				_pendingModuleBreakpoints.AddRange(breakpoints.Where(b => b is not null));
+		}
+		return Task.CompletedTask;
+	}
+
+	public Task ApplyCodeBreakpointsFromHubAsync(string filePath, IReadOnlyList<DapBreakpointSpec> breakpoints, CancellationToken cancellationToken = default) =>
+		SetBreakpointSpecsLocalAsync(filePath, breakpoints, cancellationToken);
+
+	public Task ApplyFunctionBreakpointsFromHubAsync(IReadOnlyList<DapFunctionBreakpointSpec> breakpoints, CancellationToken cancellationToken = default) =>
+		SetFunctionBreakpointsLocalAsync(breakpoints, cancellationToken);
+
+	public Task ApplyModuleBreakpointsFromHubAsync(IReadOnlyList<DapModuleBreakpointSpec> breakpoints, CancellationToken cancellationToken = default) =>
+		SetModuleBreakpointsLocalAsync(breakpoints);
+
+	public Task ApplyExceptionSettingsFromHubAsync(DapExceptionSettings settings, CancellationToken cancellationToken = default) =>
+		SetExceptionBreakpointsLocalAsync(settings);
+
+	public void ImportConfigurationSnapshot(DebuggerConfigurationSnapshot snapshot)
+	{
+		ArgumentNullException.ThrowIfNull(snapshot);
+		lock (_gate)
+		{
+			foreach (var set in snapshot.CodeBreakpoints)
+				_pendingBreaks[SafeFullPath(set.FilePath)] = set.Breakpoints.ToList();
+			_pendingFunctionBreaks[""] = snapshot.FunctionBreakpoints.ToList();
+			_pendingModuleBreakpoints.Clear();
+			_pendingModuleBreakpoints.AddRange(snapshot.ModuleBreakpoints);
+			if (snapshot.ExceptionSettings is not null)
+			{
+				_pendingExceptionSettings = snapshot.ExceptionSettings;
+				_exceptionRequestsNeedResync = true;
+			}
+		}
+	}
+
+	public void AttachConfigurationHub(DebuggerConfigurationHub hub)
+	{
+		ArgumentNullException.ThrowIfNull(hub);
+		if (_hub is not null)
+			_hub.Unregister(this);
+		_hub = hub;
+		hub.Register(this);
+	}
+
+	public Task<DebugEngineOperationResult> ReloadAllMethodBodiesAsync(string? modulePath = null, CancellationToken cancellationToken = default) =>
+		Task.FromResult(new DebugEngineOperationResult(false, false,
+			"Reload All Method Bodies is not supported by the Mono soft debugger engine (the Mono soft debugger protocol has no method-body reload or Edit and Continue operation)."));
+
+	private bool ShouldStopOnMonoException(ExceptionEvent ex, bool isUncaught, out string? exceptionType, out string? exceptionModule)
+	{
+		exceptionType = null;
+		exceptionModule = null;
+		try { exceptionType = ex.Exception?.Type?.FullName; } catch { }
+		try
+		{
+			string? loc = null;
+			var frames = ex.Thread?.GetFrames();
+			if (frames is { Length: > 0 })
+				loc = frames[0].Method?.DeclaringType?.Assembly?.Location;
+			if (!string.IsNullOrWhiteSpace(loc))
+				exceptionModule = Path.GetFileName(loc);
+		}
+		catch
+		{
+		}
+		DapExceptionSettings? settings;
+		lock (_gate) settings = _pendingExceptionSettings;
+		return DapExceptionSettingsMatcher.ShouldBreak(settings, exceptionType, isUncaught, exceptionModule);
 	}
 
 	public async Task<DebugThreadFreezeResult> FreezeThreadAsync(int threadId, CancellationToken cancellationToken = default)
@@ -2496,20 +2945,13 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 	{
 		lock (_gate)
 		{
-			if (filePath is null)
+			if (string.IsNullOrWhiteSpace(filePath))
 			{
 				_hitCounts.Clear();
 				_whenChanged.Clear();
 				return;
 			}
-			foreach (string key in _hitCounts.Keys.Where(k => k.StartsWith(line?.ToString(CultureInfo.InvariantCulture) ?? "", StringComparison.Ordinal) || string.IsNullOrEmpty(line?.ToString())).ToList())
-			{
-				if (line is null || key.StartsWith(line.Value.ToString(CultureInfo.InvariantCulture) + "|", StringComparison.Ordinal))
-				{
-					_hitCounts.Remove(key);
-					_whenChanged.Remove(key);
-				}
-			}
+			ClearHitCountsForKeyPrefixLocked(SafeFullPath(filePath), line);
 		}
 	}
 
@@ -2581,63 +3023,195 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 
 	private static int? TryFindListenerPid(int port)
 	{
-		if (!OperatingSystem.IsLinux())
-			return null;
-		try
+		if (OperatingSystem.IsLinux())
 		{
-			const string tcp = "/proc/net/tcp";
-			if (!File.Exists(tcp))
-				return null;
-			string? targetInode = null;
-			foreach (string line in File.ReadLines(tcp).Skip(1))
+			try
 			{
-				var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-				if (parts.Length < 10)
-					continue;
-				string local = parts[1];
-				int colon = local.IndexOf(':');
-				if (colon < 0)
-					continue;
-				if (!int.TryParse(local[(colon + 1)..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int p) || p != port)
-					continue;
-				if (parts[3] != "0A") // LISTEN
-					continue;
-				targetInode = parts[9];
-				break;
-			}
-			if (targetInode is null)
-				return null;
-			string socketLink = "socket:[" + targetInode + "]";
-			foreach (string procDir in Directory.EnumerateDirectories("/proc"))
-			{
-				string name = Path.GetFileName(procDir);
-				if (!int.TryParse(name, out int pid))
-					continue;
-				try
+				string? targetInode = null;
+				foreach (string tcp in new[] { "/proc/net/tcp", "/proc/net/tcp6" })
 				{
-					foreach (string fd in Directory.EnumerateFileSystemEntries(Path.Combine(procDir, "fd")))
+					if (!File.Exists(tcp))
+						continue;
+					foreach (string line in File.ReadLines(tcp).Skip(1))
 					{
-						try
+						var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+						if (parts.Length < 10)
+							continue;
+						string local = parts[1];
+						int colon = local.IndexOf(':');
+						if (colon < 0)
+							continue;
+						if (!int.TryParse(local[(colon + 1)..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int p) || p != port)
+							continue;
+						if (parts[3] != "0A") // LISTEN
+							continue;
+						targetInode = parts[9];
+						break;
+					}
+					if (targetInode is not null)
+						break;
+				}
+				if (targetInode is null)
+					return null;
+				string socketLink = "socket:[" + targetInode + "]";
+				foreach (string procDir in Directory.EnumerateDirectories("/proc"))
+				{
+					string name = Path.GetFileName(procDir);
+					if (!int.TryParse(name, out int pid))
+						continue;
+					try
+					{
+						foreach (string fd in Directory.EnumerateFileSystemEntries(Path.Combine(procDir, "fd")))
 						{
-							string? target = new FileInfo(fd).LinkTarget;
-							if (target == socketLink)
-								return pid;
-						}
-						catch
-						{
+							try
+							{
+								string? target = new FileInfo(fd).LinkTarget;
+								if (target == socketLink)
+									return pid;
+							}
+							catch
+							{
+							}
 						}
 					}
-				}
-				catch
-				{
+					catch
+					{
+					}
 				}
 			}
+			catch
+			{
+			}
+			return null;
 		}
-		catch
+		if (OperatingSystem.IsWindows())
 		{
+			foreach (var (portCandidate, pid) in EnumerateWindowsTcpListeners())
+			{
+				if (portCandidate == port)
+					return pid;
+			}
 		}
 		return null;
 	}
+
+	internal static int? TryFindListeningPortForPid(int pid)
+	{
+		if (pid <= 0)
+			return null;
+		if (OperatingSystem.IsLinux())
+		{
+			try
+			{
+				var inodes = new HashSet<string>(StringComparer.Ordinal);
+				string procDir = "/proc/" + pid.ToString(CultureInfo.InvariantCulture);
+				if (!Directory.Exists(procDir))
+					return null;
+				foreach (string fd in Directory.EnumerateFileSystemEntries(Path.Combine(procDir, "fd")))
+				{
+					try
+					{
+						string? target = new FileInfo(fd).LinkTarget;
+						if (target is not null && target.StartsWith("socket:[", StringComparison.Ordinal))
+							inodes.Add(target);
+					}
+					catch
+					{
+					}
+				}
+				if (inodes.Count == 0)
+					return null;
+				var ports = new List<int>();
+				foreach (string tcp in new[] { "/proc/net/tcp", "/proc/net/tcp6" })
+				{
+					if (!File.Exists(tcp))
+						continue;
+					foreach (string line in File.ReadLines(tcp).Skip(1))
+					{
+						var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+						if (parts.Length < 10 || parts[3] != "0A")
+							continue;
+						if (!inodes.Contains("socket:[" + parts[9] + "]"))
+							continue;
+						int colon = parts[1].IndexOf(':');
+						if (colon < 0)
+							continue;
+						if (!int.TryParse(parts[1][(colon + 1)..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int p))
+							continue;
+						if (!ports.Contains(p))
+							ports.Add(p);
+					}
+				}
+				if (ports.Count == 0)
+					return null;
+				return ports.Contains(55555) ? 55555 : ports[0];
+			}
+			catch
+			{
+				return null;
+			}
+		}
+		if (OperatingSystem.IsWindows())
+		{
+			int? fallback = null;
+			foreach (var (port, owner) in EnumerateWindowsTcpListeners())
+			{
+				if (owner != pid)
+					continue;
+				if (port == 55555)
+					return port;
+				fallback ??= port;
+			}
+			return fallback;
+		}
+		return null;
+	}
+
+	private readonly record struct WinTcpListener(int Port, int OwningPid);
+
+	private static IEnumerable<WinTcpListener> EnumerateWindowsTcpListeners()
+	{
+		const int AF_INET = 2;
+		const int TCP_TABLE_OWNER_PID_LISTENER = 3;
+		int size = 0;
+		GetExtendedTcpTable(IntPtr.Zero, ref size, false, AF_INET, TCP_TABLE_OWNER_PID_LISTENER, 0);
+		if (size <= 0)
+			yield break;
+		IntPtr buffer = System.Runtime.InteropServices.Marshal.AllocHGlobal(size);
+		try
+		{
+			uint result = GetExtendedTcpTable(buffer, ref size, false, AF_INET, TCP_TABLE_OWNER_PID_LISTENER, 0);
+			if (result != 0)
+				yield break;
+			int count = System.Runtime.InteropServices.Marshal.ReadInt32(buffer);
+			IntPtr row = buffer + 4;
+			int rowSize = System.Runtime.InteropServices.Marshal.SizeOf<MibTcpRowOwnerPid>();
+			for (int i = 0; i < count; i++)
+			{
+				var item = System.Runtime.InteropServices.Marshal.PtrToStructure<MibTcpRowOwnerPid>(row + i * rowSize);
+				int port = (int)(((item.LocalPort & 0xFF) << 8) | ((item.LocalPort >> 8) & 0xFF));
+				yield return new WinTcpListener(port, unchecked((int)item.OwningPid));
+			}
+		}
+		finally
+		{
+			System.Runtime.InteropServices.Marshal.FreeHGlobal(buffer);
+		}
+	}
+
+	[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+	private struct MibTcpRowOwnerPid
+	{
+		public uint State;
+		public uint LocalAddress;
+		public uint LocalPort;
+		public uint RemoteAddress;
+		public uint RemotePort;
+		public uint OwningPid;
+	}
+
+	[System.Runtime.InteropServices.DllImport("iphlpapi.dll", SetLastError = true)]
+	private static extern uint GetExtendedTcpTable(IntPtr pTcpTable, ref int pdwSize, [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)] bool bOrder, int ulAf, int tableClass, uint reserved);
 
 	private static void ProcessDetailsFromProc(int pid, out string? path, out string? address, out int port, out string? engineId)
 	{
@@ -2651,18 +3225,36 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 			{
 				path = ProcFs.TryGetProcessName(pid);
 				string cmdline = File.Exists($"/proc/{pid}/cmdline") ? File.ReadAllText($"/proc/{pid}/cmdline").Replace('\0', ' ') : "";
-				var m = System.Text.RegularExpressions.Regex.Match(cmdline, @"--debugger-agent=[^\s]*?address=([^,\s]+):(\d+)");
-				if (m.Success)
-				{
-					address = m.Groups[1].Value;
-					if (int.TryParse(m.Groups[2].Value, out int parsedPort))
-						port = parsedPort;
-				}
+				var agent = DebuggerProcessClassifier.ParseDebuggerAgent(cmdline);
+				if (!string.IsNullOrWhiteSpace(agent.Address) && agent.Address is not null)
+					address = agent.Address!;
+				if (agent.Port is int parsedPort)
+					port = parsedPort;
 				string? exe = null;
 				try { exe = new FileInfo($"/proc/{pid}/exe").LinkTarget; } catch { }
 				if (!string.IsNullOrWhiteSpace(exe))
 					path = exe;
-				engineId = !string.IsNullOrWhiteSpace(cmdline) && cmdline.Contains("Unity", StringComparison.OrdinalIgnoreCase) ? DebugProgramEngines.UnityConnect : DebugProgramEngines.DotNetFramework;
+				// Prefer the owned listening port when the command line didn't reveal it.
+				if (agent.Port is null && TryFindListeningPortForPid(pid) is int listening)
+					port = listening;
+				engineId = !string.IsNullOrWhiteSpace(cmdline) && cmdline.Contains("Unity", StringComparison.OrdinalIgnoreCase)
+					? DebugProgramEngines.UnityConnect
+					: DebugProgramEngines.DotNetFramework;
+			}
+			else
+			{
+				var details = DebuggerExtension.TryInspectProcess(pid);
+				if (details is not null)
+				{
+					path = details.FileName;
+					if (!string.IsNullOrWhiteSpace(details.DebuggerAgentAddress))
+						address = details.DebuggerAgentAddress!;
+					if (details.DebuggerAgentPort is int p && p > 0)
+						port = p;
+					engineId = details.DetectedEngineId ?? (details.IsUnity ? DebugProgramEngines.UnityConnect : DebugProgramEngines.DotNetFramework);
+				}
+				if (TryFindListeningPortForPid(pid) is int listeningPort)
+					port = listeningPort;
 			}
 		}
 		catch
@@ -2804,6 +3396,7 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 		if (_disposed)
 			return;
 		_disposed = true;
+		_hub?.Unregister(this);
 		try { _lifetime.Cancel(); } catch { }
 		var vm = _vm;
 		var process = _process;

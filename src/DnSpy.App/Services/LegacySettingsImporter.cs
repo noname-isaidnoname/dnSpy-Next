@@ -13,6 +13,7 @@ public sealed class LegacySettingsImportResult
     public string SourcePath { get; set; } = "";
     public int SectionsRead { get; set; }
     public int PropertiesApplied { get; set; }
+    public int ExtensionSectionsImported { get; set; }
     public List<string> Warnings { get; set; } = new();
 
     public string Summary => Imported
@@ -65,6 +66,7 @@ public static class LegacySettingsImporter
     private static readonly Guid SearchSettingsGuid = new("68377C1D-228A-4317-AB10-11796F6DEB18");
     private static readonly Guid TabUiSettingsGuid = new("EB2D9511-93B9-4985-BB99-1758BF2A5ADE");
     private static readonly Guid OutputServiceSettingsGuid = new("64414B81-EF07-4DA1-9D21-1F625A6E0080");
+    private static readonly Guid ExportToProjectSettingsGuid = new("EF5C4F77-AC84-413B-93AB-4773F0013514");
 
     private static readonly Guid SerializedDecompileTabContentGuid = new("DE0390B0-747C-4F53-9CFF-1D10B93DD5DD");
     private static readonly Guid SerializedAboutTabContentGuid = new("1C931C0F-D968-4664-B22D-87287A226EEC");
@@ -175,7 +177,7 @@ public static class LegacySettingsImporter
         }
     }
 
-    public static LegacySettingsImportResult ImportFile(string xmlPath, AppSettings settings)
+    public static LegacySettingsImportResult ImportFile(string xmlPath, AppSettings settings, LegacySettingsService? legacySettings = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         if (string.IsNullOrWhiteSpace(xmlPath))
@@ -191,10 +193,10 @@ public static class LegacySettingsImporter
             failed.Warnings.Add(string.Format(Localization.T("Could not read legacy settings '{0}': {1}"), xmlPath, ex.Message));
             return failed;
         }
-        return ImportDocument(doc, xmlPath, settings);
+        return ImportDocument(doc, xmlPath, settings, legacySettings);
     }
 
-    public static LegacySettingsImportResult ImportDocument(XDocument doc, string sourcePath, AppSettings settings)
+    public static LegacySettingsImportResult ImportDocument(XDocument doc, string sourcePath, AppSettings settings, LegacySettingsService? legacySettings = null)
     {
         ArgumentNullException.ThrowIfNull(doc);
         ArgumentNullException.ThrowIfNull(settings);
@@ -217,6 +219,8 @@ public static class LegacySettingsImporter
             if (!Guid.TryParse(section.Name, out var guid))
                 continue;
             ApplySection(guid, section, settings, result);
+            if (legacySettings is not null && !IsKnownBuiltInSection(guid))
+                MigrateExtensionSection(guid, section, legacySettings, result);
         }
         // Backwards-compatible pseudo format used by an earlier importer: <section guid="..."><attribute name="...">value</attribute></section>
         foreach (var element in root.Elements().Where(e => string.Equals(e.Name.LocalName, "section", StringComparison.OrdinalIgnoreCase)))
@@ -235,9 +239,44 @@ public static class LegacySettingsImporter
             foreach (var attr in attrs)
                 sec.Attributes[attr.Name] = attr.Value;
             ApplySection(guid, sec, settings, result);
+            if (legacySettings is not null && !IsKnownBuiltInSection(guid))
+                MigrateExtensionSection(guid, sec, legacySettings, result);
         }
         ApplyDerived(settings);
         return result.Build(imported: true);
+    }
+
+    private static bool IsKnownBuiltInSection(Guid guid) =>
+        guid == AppSettingsGuid || guid == UiSettingsGuid || guid == DocumentTreeViewSettingsGuid ||
+        guid == TabServiceSettingsGuid || guid == TabServiceLoaderGuid || guid == ThemeSettingsGuid ||
+        guid == ThemeFontSettingsGuid || guid == CultureSettingsGuid || guid == UpdateServiceGuid ||
+        guid == RecentFilesGuid || guid == DecompilerLanguageGuid || guid == CSharpDecompilerSettingsGuid ||
+        guid == ILDecompilerSettingsGuid || guid == BookmarkSettingsGuid || guid == BookmarkDisplaySettingsGuid ||
+        guid == BookmarkSyntaxSettingsGuid || guid == DebuggerSettingsGuid || guid == DebuggerBreakpointsGuid ||
+        guid == DebuggerModuleBreakpointsGuid || guid == DebuggerExceptionsGuid || guid == DebuggerWatchGuid ||
+        guid == DebuggerCallStackGuid || guid == DebuggerOutputLoggerGuid || guid == AnalyzerSettingsGuid ||
+        guid == StringSearcherSettingsGuid || guid == SearchSettingsGuid || guid == TabUiSettingsGuid ||
+        guid == OutputServiceSettingsGuid || guid == ExportToProjectSettingsGuid;
+
+    private static void MigrateExtensionSection(Guid guid, LegacySection section, LegacySettingsService legacySettings, ImportResultBuilder result)
+    {
+        var target = new LegacySettingsSection(guid.ToString("D"));
+        foreach (var attr in section.Attributes)
+            target.SetRaw(attr.Key, attr.Value);
+        foreach (var child in section.Sections)
+            target.AddChild(ConvertExtensionChild(child));
+        legacySettings.ImportSection(guid, target);
+        result.IncrementExtensionSectionsImported();
+    }
+
+    private static LegacySettingsSection ConvertExtensionChild(LegacySection section)
+    {
+        var target = new LegacySettingsSection(section.Name);
+        foreach (var attr in section.Attributes)
+            target.SetRaw(attr.Key, attr.Value);
+        foreach (var child in section.Sections)
+            target.AddChild(ConvertExtensionChild(child));
+        return target;
     }
 
     private static void ApplyDerived(AppSettings settings)
@@ -254,6 +293,7 @@ public static class LegacySettingsImporter
         public int SectionsRead { get => _result.SectionsRead; set => _result.SectionsRead = value; }
         public int PropertiesApplied { get => _result.PropertiesApplied; set => _result.PropertiesApplied = value; }
         public List<string> Warnings => _result.Warnings;
+        public void IncrementExtensionSectionsImported() => _result.ExtensionSectionsImported++;
         public LegacySettingsImportResult Build(bool imported)
         {
             _result.Imported = imported;
@@ -323,8 +363,13 @@ public static class LegacySettingsImporter
         else if (guid == ThemeSettingsGuid)
         {
             var themeGuid = GetGuid(section, "ThemeGuid");
-            if (themeGuid is { } tg && OldThemeGuids.TryGetValue(tg, out var theme))
-                Apply(settings, "Theme", theme, result);
+            if (themeGuid is { } tg)
+            {
+                if (OldThemeGuids.TryGetValue(tg, out var theme))
+                    Apply(settings, "Theme", theme, result);
+                else
+                    Apply(settings, "Theme", tg.ToString("D"), result);
+            }
             SetBool(section, "ShowAllThemes", v => settings.ShowAllThemes = v, result);
         }
         else if (guid == CultureSettingsGuid)
@@ -444,6 +489,21 @@ public static class LegacySettingsImporter
             SetBool(section, "HexadecimalNumbers", v => settings.CSharpHexadecimalNumbers = v, result);
             SetBool(section, "EmitCalliAsInvocationExpression", v => settings.CSharpEmitCalliAsInvocationExpression = v, result);
             SetBool(section, "InsertParenthesesForReadability", v => settings.CSharpInsertParenthesesForReadability = v, result);
+            SetBool(section, "ObjectOrCollectionInitializers", v => settings.CSharpObjectOrCollectionInitializers = v, result);
+            SetBool(section, "IntroduceIncrementAndDecrement", v => settings.CSharpIntroduceIncrementAndDecrement = v, result);
+            SetBool(section, "MakeAssignmentExpressions", v => settings.CSharpMakeAssignmentExpressions = v, result);
+            SetBool(section, "AlwaysGenerateExceptionVariableForCatchBlocksUnlessTypeIsObject", v => settings.CSharpAlwaysGenerateExceptionVariableForCatchBlocksUnlessTypeIsObject = v, result);
+            SetBool(section, "RemoveNewDelegateClass", v => settings.CSharpRemoveNewDelegateClass = v, result);
+            if (section.Get("MaxArrayElements") is { } maxArray && TryInt(maxArray, out var maxArrayValue))
+            {
+                settings.CSharpMaxArrayElements = Math.Max(1, maxArrayValue);
+                result.PropertiesApplied++;
+            }
+            if (section.Get("MaxStringLength") is { } maxString && TryInt(maxString, out var maxStringValue))
+            {
+                settings.CSharpMaxStringLength = Math.Max(1, maxStringValue);
+                result.PropertiesApplied++;
+            }
         }
         else if (guid == ILDecompilerSettingsGuid)
         {
@@ -458,6 +518,11 @@ public static class LegacySettingsImporter
                 Apply(settings, "ILShowSequencePoints", showPdb, result);
             }
             SetBool(section, "HexadecimalNumbers", v => settings.ILHexadecimalNumbers = v, result);
+            if (section.Get("MaxStringLength") is { } ilMaxString && TryInt(ilMaxString, out var ilMaxStringValue))
+            {
+                settings.ILMaxStringLength = Math.Max(1, ilMaxStringValue);
+                result.PropertiesApplied++;
+            }
         }
         else if (guid == ThemeFontSettingsGuid)
         {
@@ -587,17 +652,27 @@ public static class LegacySettingsImporter
         {
             // Persisted only; no direct equivalent needed yet (selected output pane/tab defaults are recreated).
         }
+        else if (guid == ExportToProjectSettingsGuid)
+        {
+            if (section.Get("ProjectVersion") is { } projectVersion)
+            {
+                var parsed = AppSettings.ParseExportToProjectVersion(projectVersion);
+                Apply(settings, "ExportToProjectVersion", parsed.ToString(), result);
+            }
+        }
     }
 
     private static void ApplyFontSettings(LegacySection section, AppSettings settings, ImportResultBuilder result)
     {
-        var themeGuid = GetGuid(new LegacySection { Attributes = { ["ThemeGuid"] = settings.Theme switch
-        {
-            "Blue" => "61AA341E-281D-4154-985F-C81E9269034B",
-            "Light" => "B3D71E74-C353-4206-9AD1-05847BE95CBE",
-            "hc" or "HighContrast" => "D0EA082A-BF0D-439F-B396-547C29D97E37",
-            _ => "64EFBB2C-0ACA-467C-8389-9FA350376F3F",
-        } } }, "ThemeGuid") ?? Guid.Empty;
+        var themeGuid = Guid.TryParse(settings.Theme, out var customThemeGuid) && !OldThemeGuids.ContainsKey(customThemeGuid)
+            ? customThemeGuid
+            : GetGuid(new LegacySection { Attributes = { ["ThemeGuid"] = settings.Theme switch
+            {
+                "Blue" => "61AA341E-281D-4154-985F-C81E9269034B",
+                "Light" => "B3D71E74-C353-4206-9AD1-05847BE95CBE",
+                "hc" or "HighContrast" => "D0EA082A-BF0D-439F-B396-547C29D97E37",
+                _ => "64EFBB2C-0ACA-467C-8389-9FA350376F3F",
+            } } }, "ThemeGuid") ?? Guid.Empty;
         foreach (var category in section.SectionsNamed("ThemeFontSettings"))
         {
             var name = category.Get("name") ?? "";
@@ -674,22 +749,38 @@ public static class LegacySettingsImporter
                 "3" => "Bottom",
                 _ => "Bottom",
             };
-            foreach (var guid in tw.SectionsNamed("Group").SelectMany(g => g.SectionsNamed("Content")).Select(c => c.Get("g")))
+            var isHorizontal = !TryBool(tw.Get("is-horizontal"), out var horizontal) || horizontal;
+            var orientation = isHorizontal ? "Horizontal" : "Vertical";
+            var activeGroupIndex = TryInt(tw.Get("index"), out var groupIndexValue) ? groupIndexValue : 0;
+            var groupSections = tw.SectionsNamed("Group").ToList();
+            for (var groupOrder = 0; groupOrder < groupSections.Count; groupOrder++)
             {
-                if (string.IsNullOrWhiteSpace(guid) || !OldToolWindowGuids.TryGetValue(guid!, out var id))
-                    continue;
-                if (existing.TryGetValue(id, out var state))
+                var groupSection = groupSections[groupOrder];
+                var activeTabIndex = TryInt(groupSection.Get("index"), out var tabIndexValue) ? tabIndexValue : 0;
+                var contents = groupSection.SectionsNamed("Content").Select(c => c.Get("g")).ToList();
+                for (var contentIndex = 0; contentIndex < contents.Count; contentIndex++)
                 {
-                    state.Side = side;
-                    state.Visible = true;
+                    var guid = contents[contentIndex];
+                    if (string.IsNullOrWhiteSpace(guid) || !OldToolWindowGuids.TryGetValue(guid!, out var id))
+                        continue;
+                    if (!existing.TryGetValue(id, out var state))
+                    {
+                        state = new SavedToolWindowState { Id = id, Side = side, Visible = true };
+                        existing[id] = state;
+                        settings.ToolWindows.Add(state);
+                    }
+                    else
+                    {
+                        state.Side = side;
+                        state.Visible = true;
+                    }
+                    state.Orientation = orientation;
+                    state.GroupIndex = groupOrder;
+                    state.GroupOrder = groupOrder;
+                    state.IsActive = contentIndex == activeTabIndex;
+                    state.GroupActive = groupOrder == activeGroupIndex;
+                    result.PropertiesApplied++;
                 }
-                else
-                {
-                    state = new SavedToolWindowState { Id = id, Side = side, Visible = true };
-                    existing[id] = state;
-                    settings.ToolWindows.Add(state);
-                }
-                result.PropertiesApplied++;
             }
         }
         // Old saved explicit tool-window locations.

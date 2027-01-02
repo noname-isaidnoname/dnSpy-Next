@@ -821,20 +821,23 @@ public sealed class McpBaselineToolsTests
 				Assert.Contains("true", forced.RootElement.GetProperty("return_behavior").GetString());
 			}
 
+			// Save As above adopted the output path as the live assembly path (matching baseline Save As
+			// semantics), so a subsequent no-output save overwrites patchedPath and backs it up.
 			var saveOriginalText = await ReadJsonToolAsync(server, "save_assembly",
 				Args(("assembly_name", "DnSpy.SampleLibrary")));
 			string? backupPath;
 			using (var savedOriginal = ParseJson(saveOriginalText))
 			{
-				Assert.Equal(Path.GetFullPath(copyPath), savedOriginal.RootElement.GetProperty("saved_to").GetString());
+				Assert.Equal(Path.GetFullPath(patchedPath), savedOriginal.RootElement.GetProperty("saved_to").GetString());
 				backupPath = savedOriginal.RootElement.GetProperty("backup_path").GetString();
 			}
 			Assert.False(string.IsNullOrEmpty(backupPath));
 			Assert.True(File.Exists(backupPath));
 			Assert.EndsWith(".bak", backupPath, StringComparison.Ordinal);
+			Assert.StartsWith(Path.GetFullPath(patchedPath), backupPath, StringComparison.OrdinalIgnoreCase);
 
 			var forcedContext = new CollectibleLoadContext();
-			var forcedAssembly = forcedContext.LoadFromAssemblyPath(copyPath);
+			var forcedAssembly = forcedContext.LoadFromAssemblyPath(patchedPath);
 			try
 			{
 				var item = CreateWorkItem(forcedAssembly, priorityValue: 0);

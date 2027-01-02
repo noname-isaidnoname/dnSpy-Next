@@ -300,8 +300,20 @@ public sealed class CodeDocumentViewModel : ObservableObject
                 value.DirtyChanged += (_, _) => IsModified = value.IsDirty;
         }
     }
-    /// <summary>PE/metadata structure map for hex documents (tooltips/references).</summary>
-    public HexStructureMap? StructureMap { get; set; }
+    private HexStructureMap? _structureMap;
+    /// <summary>PE/metadata structure map for hex documents (tooltips/references). Built lazily so memory-mapped hex files stay unmaterialized until needed.</summary>
+    public HexStructureMap? StructureMap
+    {
+        get
+        {
+            if (_structureMap is null && HexDocument is { } hex)
+                _structureMap = HexStructureMap.TryBuild(Assembly, hex.Bytes);
+            return _structureMap;
+        }
+        set => _structureMap = value;
+    }
+    /// <summary>The structure map without forcing it to build (keeps memory-mapped files unmaterialized on view attach).</summary>
+    public HexStructureMap? StructureMapIfBuilt => _structureMap;
     /// <summary>Pending byte offset to reveal in a hex document when its view is attached.</summary>
     public long? PendingHexOffset { get; set; }
     /// <summary>Current hex view selection snapshot (updated by CodeDocumentView for save-selection).</summary>
@@ -319,7 +331,15 @@ public sealed class CodeDocumentViewModel : ObservableObject
     public bool BamlDisassemble
     {
         get => _bamlDisassemble;
-        set => SetProperty(ref _bamlDisassemble, value);
+        set
+        {
+            if (SetProperty(ref _bamlDisassemble, value))
+            {
+                OnPropertyChanged(nameof(DisassembleBaml));
+                OnPropertyChanged(nameof(CodeLanguage));
+                OnPropertyChanged(nameof(DisplayLanguage));
+            }
+        }
     }
     public bool DisassembleBaml
     {
@@ -424,7 +444,7 @@ public sealed class CodeDocumentViewModel : ObservableObject
         _ => null,
     };
 
-    public CodeLanguage CodeLanguage => Kind.ToCodeLanguage();
+    public CodeLanguage CodeLanguage => Kind == CodeDocumentKind.Baml && BamlDisassemble ? DnSpy.Core.Text.CodeLanguage.Text : Kind.ToCodeLanguage();
 
     public string DisplayLanguage => Kind switch
     {
@@ -432,7 +452,7 @@ public sealed class CodeDocumentViewModel : ObservableObject
         CodeDocumentKind.IL => "IL",
         CodeDocumentKind.Mixed => Localization.T("IL with C#"),
         CodeDocumentKind.VisualBasic => "VB",
-        CodeDocumentKind.Baml => "XAML",
+        CodeDocumentKind.Baml => BamlDisassemble ? Localization.T("Disassembly") : "XAML",
         CodeDocumentKind.Metadata => Localization.T("Metadata"),
         CodeDocumentKind.Hex => Localization.T("Hex"),
         _ => Localization.T("Text"),

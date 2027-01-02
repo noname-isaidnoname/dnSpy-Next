@@ -21,7 +21,13 @@
     <ProjectReference Include="..\..\src\LegacyCompat\System.ComponentModel.Composition\System.ComponentModel.Composition.csproj" />
     <ProjectReference Include="..\..\src\LegacyCompat\dnSpy.Contracts.Logic\dnSpy.Contracts.Logic.csproj" />
     <ProjectReference Include="..\..\src\LegacyCompat\dnSpy.Contracts.DnSpy\dnSpy.Contracts.DnSpy.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\Microsoft.VisualStudio.CoreUtility\Microsoft.VisualStudio.CoreUtility.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\Microsoft.VisualStudio.Text.Data\Microsoft.VisualStudio.Text.Data.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\Microsoft.VisualStudio.Text.Logic\Microsoft.VisualStudio.Text.Logic.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\Microsoft.VisualStudio.Text.UI\Microsoft.VisualStudio.Text.UI.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\Microsoft.VisualStudio.Text.UI.Wpf\Microsoft.VisualStudio.Text.UI.Wpf.csproj" />
     <ProjectReference Include="..\..\src\DnSpy.Core\DnSpy.Core.csproj" />
     <ProjectReference Include="..\..\samples\DnSpy.SampleLibrary\DnSpy.SampleLibrary.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\System.Windows.Forms\System.Windows.Forms.csproj" />
   </ItemGroup>
 </Project>

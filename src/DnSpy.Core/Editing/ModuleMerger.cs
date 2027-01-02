@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Reflection.PortableExecutable;
+using System.Text;
 using dnlib.DotNet;
 using dnlib.DotNet.Emit;
 using dnlib.DotNet.MD;
@@ -30,6 +31,7 @@ public sealed class ModuleMerger
 		public Dictionary<EventDef, EventDef> EventMap { get; } = new();
 		public Dictionary<GenericParam, GenericParam> GenericParamMap { get; } = new();
 		public HashSet<TypeDef> MergedExistingTypes { get; } = new();
+		public List<string> Warnings { get; } = new();
 		public int ImportedTypes;
 		public int ImportedResources;
 	}
@@ -107,10 +109,15 @@ public sealed class ModuleMerger
 				PdbFileOrData = sourcePdb,
 			};
 			using var sourceModule = ModuleDefMD.Load(sourceModuleBytes, sourceOptions);
+			var earlyWarnings = new List<string>();
+			if (targetClone.PdbState is null && sourceModule.PdbState is not null)
+				CreatePortablePdbStateFromSource(targetClone, sourceModule, earlyWarnings);
 			if (IsNonSupportedMerge(target, sourceModule))
 				return MetadataEditResult.Fail($"Can't merge with {sourceModule.Assembly} because it's a dependency");
 			var summary = MergeInto(targetClone, sourceModule);
-			var (bytes, pdbBytes) = SerializeCloneWithPdb(targetClone);
+			var warnings = new List<string>(earlyWarnings);
+			warnings.AddRange(summary.Warnings);
+			var (bytes, pdbBytes) = SerializeCloneWithPdb(targetClone, warnings);
 			var checkOptions = new ModuleCreationOptions { TryToLoadPdbFromDisk = false, PdbFileOrData = pdbBytes };
 			using (var check = ModuleDefMD.Load(bytes, checkOptions))
 			{
@@ -118,7 +125,7 @@ public sealed class ModuleMerger
 					return MetadataEditResult.Fail("Merged module failed validation.");
 			}
 			target.ReplaceEditedModule(bytes, pdbBytes);
-			return MetadataEditResult.Ok(null, $"Merged {summary.ImportedTypes} type(s), {summary.ImportedResources} resource(s)", bytes);
+			return MetadataEditResult.Ok(null, $"Merged {summary.ImportedTypes} type(s), {summary.ImportedResources} resource(s)", bytes, warnings);
 		}
 		catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
 		{
@@ -126,7 +133,7 @@ public sealed class ModuleMerger
 		}
 	}
 
-	/// <summary>Reads a portable PDB next to <paramref name="modulePath"/> or embedded in <paramref name="moduleBytes"/>.</summary>
+	/// <summary>Reads a portable or Windows PDB next to <paramref name="modulePath"/> or an embedded portable PDB in <paramref name="moduleBytes"/>.</summary>
 	public static byte[]? TryReadPdb(byte[] moduleBytes, string? modulePath = null)
 	{
 		if (!string.IsNullOrWhiteSpace(modulePath))
@@ -137,7 +144,7 @@ public sealed class ModuleMerger
 				if (File.Exists(pdbPath))
 				{
 					var bytes = File.ReadAllBytes(pdbPath);
-					if (IsPortablePdb(bytes))
+					if (IsSupportedPdb(bytes))
 						return bytes;
 				}
 			}
@@ -159,7 +166,7 @@ public sealed class ModuleMerger
 				if (File.Exists(pdbPath))
 				{
 					var bytes = File.ReadAllBytes(pdbPath);
-					if (IsPortablePdb(bytes))
+					if (IsSupportedPdb(bytes))
 						return bytes;
 				}
 			}
@@ -170,8 +177,33 @@ public sealed class ModuleMerger
 		return TryReadEmbeddedPdb(moduleBytes);
 	}
 
+	private static readonly byte[] WindowsPdbMagic = Encoding.ASCII.GetBytes("Microsoft C/C++ MSF 7.00\r\n");
+
 	private static bool IsPortablePdb(byte[] bytes) =>
 		bytes.Length >= 4 && BitConverter.ToUInt32(bytes, 0) == 0x424A5342;
+
+	private static bool IsWindowsPdb(byte[] bytes) =>
+		bytes.Length >= WindowsPdbMagic.Length && bytes.AsSpan(0, WindowsPdbMagic.Length).SequenceEqual(WindowsPdbMagic);
+
+	private static bool IsSupportedPdb(byte[] bytes) => IsPortablePdb(bytes) || IsWindowsPdb(bytes);
+
+	private static void CreatePortablePdbStateFromSource(ModuleDef target, ModuleDef source, List<string> warnings)
+	{
+		try
+		{
+			target.CreatePdbState(dnlib.DotNet.Pdb.PdbFileKind.PortablePDB);
+			if (target.PdbState is not { } targetPdb || source.PdbState is not { } sourcePdb)
+				return;
+			targetPdb.UserEntryPoint = null;
+			foreach (var doc in sourcePdb.Documents)
+				targetPdb.Add(doc);
+		}
+		catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
+		{
+			target.SetPdbState(null);
+			warnings.Add($"Portable PDB sequences could not be initialized from the source PDB: {ex.Message}");
+		}
+	}
 
 	private static byte[]? TryReadEmbeddedPdb(byte[] peBytes)
 	{
@@ -209,7 +241,7 @@ public sealed class ModuleMerger
 		return null;
 	}
 
-	private static (byte[] ModuleBytes, byte[]? PdbBytes) SerializeCloneWithPdb(ModuleDef module)
+	private static (byte[] ModuleBytes, byte[]? PdbBytes) SerializeCloneWithPdb(ModuleDef module, List<string> warnings)
 	{
 		using var stream = new MemoryStream();
 		var options = new ModuleWriterOptions(module)
@@ -221,9 +253,16 @@ public sealed class ModuleMerger
 		MemoryStream? pdbStream = null;
 		if (module.PdbState is not null)
 		{
-			pdbStream = new MemoryStream();
-			options.WritePdb = true;
-			options.PdbStream = pdbStream;
+			if (module.PdbState.PdbFileKind == dnlib.DotNet.Pdb.PdbFileKind.WindowsPDB && !OperatingSystem.IsWindows())
+			{
+				warnings.Add($"Windows PDB symbols for '{module.Name}' cannot be written on this platform; the merged module was serialized without updated PDB symbols.");
+			}
+			else
+			{
+				pdbStream = new MemoryStream();
+				options.WritePdb = true;
+				options.PdbStream = pdbStream;
+			}
 		}
 		module.Write(stream, options);
 		if (stream.Length == 0)
@@ -305,7 +344,7 @@ public sealed class ModuleMerger
 
 		// Resources.
 		ImportResources(ctx);
-		return new MergeSummary(ctx.ImportedTypes, ctx.ImportedResources, Array.Empty<string>());
+		return new MergeSummary(ctx.ImportedTypes, ctx.ImportedResources, ctx.Warnings.ToArray());
 	}
 
 	private static string GetUniqueTopLevelName(TypeDef sourceType, HashSet<string> used)
@@ -688,14 +727,14 @@ public sealed class ModuleMerger
 		foreach (var iface in source.Interfaces)
 		{
 			var newIface = new InterfaceImplUser(ctx.Target.UpdateRowId(importer.Import(iface.Interface)));
-			CopyCustomAttributes(ctx, iface.CustomAttributes, newIface.CustomAttributes);
+			CopyCustomAttributes(ctx, iface.CustomAttributes, newIface.CustomAttributes, $"interface '{iface.Interface?.FullName}' on type '{source.FullName}'");
 			target.Interfaces.Add(newIface);
 		}
 		FillGenericParams(ctx, source.GenericParameters, target.GenericParameters);
 		target.CustomAttributes.Clear();
 		target.DeclSecurities.Clear();
-		CopyCustomAttributes(ctx, source.CustomAttributes, target.CustomAttributes);
-		CopyDeclSecurities(ctx, source.DeclSecurities, target.DeclSecurities);
+		CopyCustomAttributes(ctx, source.CustomAttributes, target.CustomAttributes, $"type '{source.FullName}'");
+		CopyDeclSecurities(ctx, source.DeclSecurities, target.DeclSecurities, $"type '{source.FullName}'");
 		FillTypeMembers(ctx, source, target);
 	}
 
@@ -742,10 +781,10 @@ public sealed class ModuleMerger
 				if (c.Constraint is null)
 					continue;
 				var constraint = new GenericParamConstraintUser(ctx.Target.UpdateRowId(ctx.Importer.Import(c.Constraint)));
-				CopyCustomAttributes(ctx, c.CustomAttributes, constraint.CustomAttributes);
+				CopyCustomAttributes(ctx, c.CustomAttributes, constraint.CustomAttributes, $"generic parameter constraint on '{src.Name}'");
 				dst.GenericParamConstraints.Add(constraint);
 			}
-			CopyCustomAttributes(ctx, src.CustomAttributes, dst.CustomAttributes);
+			CopyCustomAttributes(ctx, src.CustomAttributes, dst.CustomAttributes, $"generic parameter '{src.Name}'");
 		}
 	}
 
@@ -763,24 +802,26 @@ public sealed class ModuleMerger
 			ctx.Target.UpdateRowId(p);
 			if (param.HasConstant && param.Constant is not null)
 				p.Constant = ctx.Target.UpdateRowId(new ConstantUser(param.Constant.Value, param.Constant.Type));
-			if (param.HasFieldMarshal && param.MarshalType is not null)
-				p.MarshalType = CopyMarshalType(ctx, param.MarshalType);
-			CopyCustomAttributes(ctx, param.CustomAttributes, p.CustomAttributes);
+			if (param.MarshalType is not null)
+				p.MarshalType = CopyMarshalType(ctx, param.MarshalType, $"parameter '{param.Name}' of method '{source.FullName}'");
+			CopyCustomAttributes(ctx, param.CustomAttributes, p.CustomAttributes, $"parameter '{param.Name}' of method '{source.FullName}'");
 			target.ParamDefs.Add(p);
 		}
 		target.Parameters.UpdateParameterTypes();
 		FillGenericParams(ctx, source.GenericParameters, target.GenericParameters);
 		target.CustomAttributes.Clear();
 		target.DeclSecurities.Clear();
-		CopyCustomAttributes(ctx, source.CustomAttributes, target.CustomAttributes);
-		CopyDeclSecurities(ctx, source.DeclSecurities, target.DeclSecurities);
+		CopyCustomAttributes(ctx, source.CustomAttributes, target.CustomAttributes, $"method '{source.FullName}'");
+		CopyDeclSecurities(ctx, source.DeclSecurities, target.DeclSecurities, $"method '{source.FullName}'");
 		if (source.ExportInfo is not null)
 			target.ExportInfo = new MethodExportInfo(source.ExportInfo.Name, source.ExportInfo.Ordinal, source.ExportInfo.Options);
 		if (source.ImplMap is not null)
 		{
-			var modRef = FindOrCreateModuleRef(ctx.Target, source.ImplMap.Module?.Name?.String ?? "");
-			if (modRef is not null)
-				target.ImplMap = ctx.Target.UpdateRowId(new ImplMapUser(modRef, source.ImplMap.Name, source.ImplMap.Attributes));
+			var moduleName = source.ImplMap.Module?.Name?.String ?? "";
+			if (moduleName.Length == 0)
+				throw new InvalidOperationException($"P/Invoke method '{source.FullName}' has no module reference.");
+			var modRef = FindOrCreateModuleRef(ctx.Target, moduleName);
+			target.ImplMap = ctx.Target.UpdateRowId(new ImplMapUser(modRef, source.ImplMap.Name, source.ImplMap.Attributes));
 		}
 		foreach (var ovr in source.Overrides)
 		{
@@ -814,8 +855,8 @@ public sealed class ModuleMerger
 		target.Constant = source.HasConstant && source.Constant is not null
 			? ctx.Target.UpdateRowId(new ConstantUser(source.Constant.Value, source.Constant.Type))
 			: null;
-		target.MarshalType = source.HasFieldMarshal && source.MarshalType is not null
-			? CopyMarshalType(ctx, source.MarshalType)
+		target.MarshalType = source.MarshalType is not null
+			? CopyMarshalType(ctx, source.MarshalType, $"field '{source.FullName}'")
 			: null;
 		target.FieldOffset = source.FieldOffset;
 		if (source.HasFieldRVA)
@@ -830,14 +871,16 @@ public sealed class ModuleMerger
 		}
 		if (source.ImplMap is not null)
 		{
-			var modRef = FindOrCreateModuleRef(ctx.Target, source.ImplMap.Module?.Name?.String ?? "");
-			if (modRef is not null)
-				target.ImplMap = ctx.Target.UpdateRowId(new ImplMapUser(modRef, source.ImplMap.Name, source.ImplMap.Attributes));
+			var moduleName = source.ImplMap.Module?.Name?.String ?? "";
+			if (moduleName.Length == 0)
+				throw new InvalidOperationException($"P/Invoke field '{source.FullName}' has no module reference.");
+			var modRef = FindOrCreateModuleRef(ctx.Target, moduleName);
+			target.ImplMap = ctx.Target.UpdateRowId(new ImplMapUser(modRef, source.ImplMap.Name, source.ImplMap.Attributes));
 		}
-		CopyCustomAttributes(ctx, source.CustomAttributes, target.CustomAttributes);
+		CopyCustomAttributes(ctx, source.CustomAttributes, target.CustomAttributes, $"field '{source.FullName}'");
 	}
 
-	private static MarshalType? CopyMarshalType(MergeContext ctx, MarshalType src)
+	private static MarshalType CopyMarshalType(MergeContext ctx, MarshalType src, string owner)
 	{
 		try
 		{
@@ -859,22 +902,22 @@ public sealed class ModuleMerger
 			case InterfaceMarshalType @interface:
 				return new InterfaceMarshalType(@interface.NativeType, @interface.IidParamIndex);
 			default:
+				if (src.GetType() != typeof(MarshalType))
+					throw new NotSupportedException($"Unsupported marshal descriptor type '{src.GetType().Name}'.");
 				return new MarshalType(src.NativeType);
 			}
 		}
-		catch
+		catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
 		{
-			return null;
+			throw new InvalidOperationException($"Failed to import marshal descriptor on {owner}: {ex.Message}", ex);
 		}
 	}
 
 	private static ITypeDefOrRef? ImportCaTypeOrNull(MergeContext ctx, ITypeDefOrRef? type) =>
 		type is null ? null : ctx.Importer.Import(type);
 
-	private static ModuleRef? FindOrCreateModuleRef(ModuleDef target, string name)
+	private static ModuleRef FindOrCreateModuleRef(ModuleDef target, string name)
 	{
-		if (string.IsNullOrEmpty(name))
-			return null;
 		var existing = target.GetModuleRefs().FirstOrDefault(m => string.Equals(m.Name?.String, name, StringComparison.Ordinal));
 		if (existing is not null)
 			return existing;
@@ -899,7 +942,7 @@ public sealed class ModuleMerger
 		foreach (var m in source.OtherMethods)
 			if (ctx.MethodMap.TryGetValue(m, out var mapped)) { target.OtherMethods.Add(mapped); mapped.IsOther = true; }
 		target.CustomAttributes.Clear();
-		CopyCustomAttributes(ctx, source.CustomAttributes, target.CustomAttributes);
+		CopyCustomAttributes(ctx, source.CustomAttributes, target.CustomAttributes, $"property '{source.FullName}'");
 	}
 
 	private static void FillEvent(MergeContext ctx, EventDef source, EventDef target)
@@ -913,7 +956,7 @@ public sealed class ModuleMerger
 		foreach (var m in source.OtherMethods)
 			if (ctx.MethodMap.TryGetValue(m, out var mapped)) { target.OtherMethods.Add(mapped); mapped.IsOther = true; }
 		target.CustomAttributes.Clear();
-		CopyCustomAttributes(ctx, source.CustomAttributes, target.CustomAttributes);
+		CopyCustomAttributes(ctx, source.CustomAttributes, target.CustomAttributes, $"event '{source.FullName}'");
 	}
 
 	private static CilBody CopyCilBody(MergeContext ctx, MethodDef sourceMethod, MethodDef targetMethod, CilBody sourceBody)
@@ -1013,10 +1056,11 @@ public sealed class ModuleMerger
 		}
 	}
 
-	private static void CopyCustomAttributes(MergeContext ctx, IList<CustomAttribute> source, IList<CustomAttribute> target)
+	private static void CopyCustomAttributes(MergeContext ctx, IList<CustomAttribute> source, IList<CustomAttribute> target, string owner)
 	{
 		foreach (var ca in source)
 		{
+			var attributeName = ca.TypeFullName ?? "<unknown>";
 			try
 			{
 				ICustomAttributeType? ctor = null;
@@ -1029,7 +1073,7 @@ public sealed class ModuleMerger
 				else if (ca.Constructor is MethodSpec ms)
 					ctor = ctx.Target.UpdateRowId(ctx.Importer.Import(ms)) as ICustomAttributeType;
 				if (ctor is null)
-					continue;
+					throw new InvalidOperationException("The attribute constructor could not be mapped.");
 				var raw = ca.RawData;
 				if (ca.IsRawBlob || (raw is not null && raw.Length > 0))
 				{
@@ -1040,12 +1084,16 @@ public sealed class ModuleMerger
 					var args = new List<CAArgument>();
 					foreach (var arg in ca.ConstructorArguments)
 					{
+						if (arg.Type is null)
+							throw new InvalidOperationException("A constructor argument has no type.");
 						var type = ctx.Importer.Import(arg.Type);
 						args.Add(new CAArgument(type, ImportCaValue(ctx, arg.Value)));
 					}
 					var named = new List<CANamedArgument>();
 					foreach (var na in ca.NamedArguments)
 					{
+						if (na.Type is null)
+							throw new InvalidOperationException($"Named argument '{na.Name}' has no type.");
 						var type = ctx.Importer.Import(na.Type);
 						var value = na.Argument is { } caArg ? caArg.Value : na.Value;
 						named.Add(new CANamedArgument(na.IsField, type, na.Name, new CAArgument(type, ImportCaValue(ctx, value))));
@@ -1053,9 +1101,9 @@ public sealed class ModuleMerger
 					target.Add(new CustomAttribute(ctor, args, named));
 				}
 			}
-			catch
+			catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
 			{
-				// Skip malformed attribute that cannot be imported.
+				throw new InvalidOperationException($"Failed to import custom attribute '{attributeName}' on {owner}: {ex.Message}", ex);
 			}
 		}
 	}
@@ -1082,7 +1130,7 @@ public sealed class ModuleMerger
 		}
 	}
 
-	private static void CopyDeclSecurities(MergeContext ctx, IList<DeclSecurity> source, IList<DeclSecurity> target)
+	private static void CopyDeclSecurities(MergeContext ctx, IList<DeclSecurity> source, IList<DeclSecurity> target, string owner)
 	{
 		foreach (var ds in source)
 		{
@@ -1091,26 +1139,27 @@ public sealed class ModuleMerger
 				var attrs = new List<SecurityAttribute>();
 				foreach (var sa in ds.SecurityAttributes)
 				{
-					var type = sa.AttributeType is null ? null : ctx.Importer.Import(sa.AttributeType);
-					if (type is null)
-						continue;
+					if (sa.AttributeType is null)
+						throw new InvalidOperationException("A security attribute has no attribute type.");
+					var type = ctx.Importer.Import(sa.AttributeType);
 					var newSa = new SecurityAttribute(type);
 					foreach (var na in sa.NamedArguments)
 					{
-						var sig = na.Type is null ? null : ctx.Importer.Import(na.Type);
-						if (sig is null)
-							continue;
+						if (na.Type is null)
+							throw new InvalidOperationException($"Named argument '{na.Name}' has no type.");
+						var sig = ctx.Importer.Import(na.Type);
 						var value = na.Argument is { } caArg ? caArg.Value : na.Value;
 						newSa.NamedArguments.Add(new CANamedArgument(na.IsField, sig, na.Name, new CAArgument(sig, ImportCaValue(ctx, value))));
 					}
 					attrs.Add(newSa);
 				}
 				var imported = ctx.Target.UpdateRowId(new DeclSecurityUser(ds.Action, attrs));
-				CopyCustomAttributes(ctx, ds.CustomAttributes, imported.CustomAttributes);
+				CopyCustomAttributes(ctx, ds.CustomAttributes, imported.CustomAttributes, $"declarative security on {owner}");
 				target.Add(imported);
 			}
-			catch
+			catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
 			{
+				throw new InvalidOperationException($"Failed to import declarative security on {owner}: {ex.Message}", ex);
 			}
 		}
 	}
@@ -1118,26 +1167,30 @@ public sealed class ModuleMerger
 	private static void ImportResources(MergeContext ctx)
 	{
 		// Baseline ModuleImporter.ImportResources imports every source resource; duplicate names
-		// are preserved so metadata stays faithful to the merged source assembly.
+		// are preserved so metadata stays faithful to the merged source assembly, but are reported
+		// as durable warnings because duplicate manifest-resource names are ambiguous at runtime.
+		var seenResourceNames = new HashSet<string>(ctx.Target.Resources.Select(r => r.Name?.String ?? ""), StringComparer.Ordinal);
 		foreach (var resource in ctx.Source.Resources)
 		{
+			var owner = $"resource '{resource.Name}'";
 			try
 			{
-				Resource? imported = resource switch
+				if (!seenResourceNames.Add(resource.Name?.String ?? ""))
+					ctx.Warnings.Add($"Resource '{resource.Name}' was imported with a duplicate name; the merged module contains multiple resources with that name.");
+				Resource imported = resource switch
 				{
 					EmbeddedResource er => new EmbeddedResource(er.Name, er.CreateReader().ToArray(), er.Attributes),
 					AssemblyLinkedResource alr => new AssemblyLinkedResource(alr.Name, ImportAssemblyRef(ctx, alr.Assembly), alr.Attributes),
 					LinkedResource lr => ImportLinkedResource(ctx, lr),
-					_ => null,
+					_ => throw new NotSupportedException($"Unsupported resource type '{resource.GetType().Name}'."),
 				};
-				if (imported is null)
-					continue;
-				CopyCustomAttributes(ctx, resource.CustomAttributes, imported.CustomAttributes);
+				CopyCustomAttributes(ctx, resource.CustomAttributes, imported.CustomAttributes, owner);
 				ctx.Target.Resources.Add(imported);
 				ctx.ImportedResources++;
 			}
-			catch
+			catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
 			{
+				throw new InvalidOperationException($"Failed to import {owner}: {ex.Message}", ex);
 			}
 		}
 	}
@@ -1148,7 +1201,7 @@ public sealed class ModuleMerger
 		if (lr.File is not null)
 		{
 			file = ctx.Target.UpdateRowId(new FileDefUser(lr.File.Name, lr.File.Flags, lr.File.HashValue ?? Array.Empty<byte>()));
-			CopyCustomAttributes(ctx, lr.File.CustomAttributes, file.CustomAttributes);
+			CopyCustomAttributes(ctx, lr.File.CustomAttributes, file.CustomAttributes, $"linked resource file '{lr.File.Name}'");
 		}
 		return new LinkedResource(lr.Name, file, lr.Attributes) { Hash = lr.Hash };
 	}

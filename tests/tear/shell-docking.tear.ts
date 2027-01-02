@@ -17,11 +17,13 @@ type Act =
   | { op: "saveReload" }
   | { op: "setRepl"; language: "C#" | "VB"; code: string };
 type SnapItem = { id: string; side: string; visible: boolean; active: boolean; groupIndex: number };
-type SnapGroup = { side: string; order: number; active: boolean; activeId: string | null; items: string[] };
+type SnapGroup = { side: string; order: number; active: boolean; activeId: string | null; size: number; items: string[] };
 type Snap = {
   ok: boolean;
   items: SnapItem[];
   groups: SnapGroup[];
+  orientations: Record<string, string>;
+  sideSizes: Record<string, number>;
   activeId: string | null;
   activeGroupSide: string | null;
   csharpCode: string;
@@ -40,9 +42,11 @@ interface State {
 function layoutSignature(snap: Snap): string {
   const groups = [...snap.groups]
     .sort((a, b) => (a.side + ":" + a.order).localeCompare(b.side + ":" + b.order))
-    .map(g => `${g.side}:${g.order}:${g.items.join(",")}`);
+    .map(g => `${g.side}:${g.order}:${g.size.toFixed(2)}:${g.items.join(",")}`);
   const hidden = snap.items.filter(i => !i.visible).map(i => `${i.id}:${i.side}`).sort();
-  return groups.join("|") + "||" + hidden.join(",");
+  const orientations = Object.keys(snap.orientations ?? {}).sort().map(k => `${k}:${snap.orientations[k]}`).join(",");
+  const sideSizes = Object.keys(snap.sideSizes ?? {}).sort().map(k => `${k}:${snap.sideSizes[k].toFixed(1)}`).join(",");
+  return groups.join("|") + "||" + hidden.join(",") + "||" + orientations + "||" + sideSizes;
 }
 
 const shell = host<{ harness: Harness }, Act, Snap, Snap>({

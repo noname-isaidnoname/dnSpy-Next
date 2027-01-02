@@ -627,6 +627,74 @@ public sealed class ExportSaveDialogTests
         }
     }
 
+
+    [AvaloniaFact]
+    public async Task ExportDialog_WiresWorkspacePreferencesThreadsAndPersistsProjectVersion()
+    {
+        ApplyDarkTheme();
+        var profile = CreateTempDir("dnspy-export-profile");
+        var target = CreateTempDir("dnspy-export-parity");
+        try
+        {
+            var settingsService = new SettingsService(profile);
+            settingsService.Load();
+            settingsService.Current.ExportToProjectVersion = nameof(ProjectVersion.VS2019);
+            settingsService.Save();
+            var main = new MainWindowViewModel(settingsService, new HeadlessDialogService(), suppressStartupRestore: true);
+            try
+            {
+                var assembly = main.Workspace.LoadAssembly(SamplePath);
+                var prefs = main.Workspace.Decompiler.Preferences;
+                prefs.ShowTokenAndRvaComments = false;
+                prefs.IndentationString = "  ";
+                prefs.HexadecimalNumbers = true;
+                var vm = main.CreateExportToProjectViewModel(assembly);
+                Assert.Equal(ProjectVersion.VS2019, vm.ProjectVersion);
+                Assert.Same(prefs, vm.Preferences);
+                Assert.True(vm.NumberOfThreads >= 1);
+
+                var options = vm.BuildOptions();
+                Assert.Same(prefs, options.Preferences);
+                Assert.Equal(vm.NumberOfThreads, options.NumberOfThreads);
+                vm.NumberOfThreads = 3;
+                Assert.Equal(3, vm.BuildOptions().NumberOfThreads);
+
+                vm.ProjectVersion = ProjectVersion.VS2022;
+                vm.Directory = target;
+                vm.SolutionFilename = "Prefs.sln";
+                vm.UseSdkStyleProjectFormat = true;
+                vm.DecompileXaml = false;
+                var result = await vm.ExportAsync();
+                Assert.NotNull(result);
+                Assert.True(result!.Success, string.Join(Environment.NewLine, result.Errors));
+                Assert.Empty(result.Errors);
+
+                Assert.Equal(nameof(ProjectVersion.VS2022), settingsService.Current.ExportToProjectVersion);
+                var reloaded = new SettingsService(profile).Load();
+                Assert.Equal(nameof(ProjectVersion.VS2022), reloaded.ExportToProjectVersion);
+                Assert.Contains("VisualStudioVersion = 17.0.31903.59", File.ReadAllText(result.SolutionFile!));
+                var taskBoard = File.ReadAllText(Path.Combine(result.ProjectDirectory,
+                    result.Files.First(f => f.EndsWith("TaskBoard.cs", StringComparison.OrdinalIgnoreCase))));
+                Assert.DoesNotContain("// Token: 0x", taskBoard);
+                Assert.Contains("\n  public", taskBoard);
+                Assert.Contains("0x64", taskBoard);
+
+                settingsService.Current.ExportToProjectVersion = "bogus";
+                settingsService.Current.Normalize();
+                Assert.Equal(nameof(ProjectVersion.VS2010), settingsService.Current.ExportToProjectVersion);
+            }
+            finally
+            {
+                main.Workspace.Dispose();
+            }
+        }
+        finally
+        {
+            TryDelete(profile);
+            TryDelete(target);
+        }
+    }
+
     [AvaloniaFact]
     public async Task SaveModuleDialog_PickFile_UpdatesFileName()
     {

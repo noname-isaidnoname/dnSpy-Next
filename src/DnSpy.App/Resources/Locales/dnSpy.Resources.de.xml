@@ -3337,7 +3337,7 @@ Der Filter kann in den Assembly-Explorer-Optionen geändert werden.</value>
     <value>Debug-Werkzeug</value>
   </data>
   <data name="Recreated_0455" xml:space="preserve">
-    <value>Standardwerte beim Öffnen des interaktiven netcoredbg-Debuggers. Wertformatierung, Sortierung, Filterung compilererzeugter Elemente, Hervorhebung geänderter Variablen, Just My Code, Stopp beim Einstieg und Ausgabeprotokollierung sind mit dem Debuggerfenster verbunden; die übrigen Basisoptionen werden im Debugger-Einstellungsmodell für die Engine-Parität gespeichert.</value>
+    <value>Standardwerte beim Start einer Debugsitzung mit den mitgelieferten Engines .NET (netcoredbg DAP), .NET Framework (CorDebug oder Mono), Unity und Unity Connect. Deaktivierte Optionen bleiben aus Kompatibilitätsgründen erhalten, da keine mitgelieferte Engine diesen Schalter bereitstellt; Optionen mit enginespezifischem Verhalten sind unten beschrieben.</value>
   </data>
   <data name="Recreated_0456" xml:space="preserve">
     <value>Beim Start standardmäßig am Einstieg anhalten</value>
@@ -3364,7 +3364,7 @@ Der Filter kann in den Assembly-Explorer-Optionen geändert werden.</value>
     <value>Debuggererkennung deaktivieren</value>
   </data>
   <data name="Recreated_0464" xml:space="preserve">
-    <value>Gespeicherte Basis-Anti-Debug-Optionen; der netcoredbg-DAP-Adapter installiert keine nativen Windows-Hooks.</value>
+    <value>Die Erkennung verwalteter Debugger zu verhindern gilt für den Mono/Unity-Soft-Debugger. Native Anti-Debug-Hooks (IsDebuggerPresent, CheckRemoteDebuggerPresent, NtRaiseHardError, CloseHandle) werden von den mitgelieferten Engines nicht installiert und bleiben aus Kompatibilitätsgründen erhalten.</value>
   </data>
   <data name="Recreated_0465" xml:space="preserve">
     <value>IsDebuggerPresent</value>
@@ -3490,7 +3490,7 @@ Der Filter kann in den Assembly-Explorer-Optionen geändert werden.</value>
     <value>Sprache: C# / IL / VB</value>
   </data>
   <data name="Recreated_0506" xml:space="preserve">
-    <value>Nur die gebündelte .NET-Engine (netcoredbg DAP) ist verfügbar; andere Basis-Debug-Engines werden im Dialog „Programm debuggen“ als nicht verfügbar aufgeführt.</value>
+    <value>Im Dialog „Programm debuggen“ sind alle vier Debug-Engines verfügbar: .NET (netcoredbg DAP), .NET Framework (Windows CorDebug oder Mono-Soft-Debugger unter Unix), Unity und Unity Connect. Die Verfügbarkeit hängt von der Zielplattform ab.</value>
   </data>
   <data name="Recreated_0507" xml:space="preserve">
     <value>BAML-Dekompilierer</value>
@@ -3520,7 +3520,7 @@ Der Filter kann in den Assembly-Explorer-Optionen geändert werden.</value>
     <value>Fehlerkommentare in XAML ausgeben</value>
   </data>
   <data name="Recreated_0516" xml:space="preserve">
-    <value>Formatierungsoptionen werden beim nächsten Dekompilieren einer BAML-Ressource angewendet. Der Umschalter „Disassemblieren“ im BAML-Dokumentkontextmenü und der Speicherer für XAML/BAML bleiben zukünftige Arbeit.</value>
+    <value>Formatierungsoptionen werden beim nächsten Dekompilieren einer BAML-Ressource oder beim Anwenden der Einstellungen auf geöffnete BAML-Dokumente wirksam.</value>
   </data>
   <data name="Recreated_0517" xml:space="preserve">
     <value>Schriftart und Zeilenumbruch für Eingabe- und Ausgabebereich von C# Interactive.</value>
@@ -4663,13 +4663,13 @@ Der Filter kann in den Assembly-Explorer-Optionen geändert werden.</value>
     <value>Vom netcoredbg-Adapter nicht unterstützt.</value>
   </data>
   <data name="Recreated_0922" xml:space="preserve">
-    <value>Eigenschaftsauswertung, Funktionsaufrufe und Zeichenfolgenkonvertierung werden vom netcoredbg-Adapter nicht unterstützt.</value>
+    <value>Eigenschafts-/Funktionsauswertung und Zeichenfolgenumwandlung werden von den Mono- und CorDebug-Evaluatoren unterstützt; bei netcoredbg DAP wirken sie als clientseitige Beschränkungen für die Auswertung im Variablenfenster (Methodenaufrufe oder ToString()-Aufrufe werden bei deaktivierter Option abgelehnt, Felder und einfache Werte werden weiterhin angezeigt).</value>
   </data>
   <data name="Recreated_0923" xml:space="preserve">
     <value>Clientseitige Schritt-Schleife: springt aus Eigenschafts-/Operatormethoden heraus.</value>
   </data>
   <data name="Recreated_0924" xml:space="preserve">
-    <value>DAP-Konsolenausgabeaufzeichnung: Wenn deaktiviert, wird Programm-stdout/stderr nicht angezeigt oder gespiegelt.</value>
+    <value>Die Erfassung von Programm-Stdout/-Stderr ist bei allen mitgelieferten Debug-Engines immer aktiviert; diese Basisoption bleibt aus Kompatibilitätsgründen erhalten.</value>
   </data>
   <data name="Recreated_0925" xml:space="preserve">
     <value>Clientseitige Schritt-Schleife.</value>

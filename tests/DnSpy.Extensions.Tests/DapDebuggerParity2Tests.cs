@@ -402,4 +402,24 @@ public sealed class DapDebuggerParity2Tests
 		await service.TerminateAsync();
 		Assert.Empty(service.Modules);
 	}
+
+	[Fact]
+	public async Task ModuleBreakpoint_PauseOnLoad_BreaksBeforeEntry_AndReloadAllMethodBodiesWorks()
+	{
+		if (!OperatingSystem.IsLinux())
+			return;
+		using var service = new DapDebuggerService();
+		await service.SetModuleBreakpointsAsync(new[]
+		{
+			new DapModuleBreakpointSpec("DnSpy.SampleConsole.dll", Kind: DapModuleBreakpointKind.PauseOnLoad),
+		});
+		var stop = await WaitForStoppedAsync(service, () => service.LaunchAsync(new DapLaunchRequest(
+			SampleAssemblyPath, WorkingDirectory: Path.GetDirectoryName(SampleAssemblyPath))));
+		Assert.Equal("module load", stop.Reason);
+		Assert.Contains("DnSpy.SampleConsole.dll", stop.Text ?? "", StringComparison.Ordinal);
+		Assert.True(service.AdapterCapabilities.SupportsReloadAllMethodBodies);
+		var reload = await service.ReloadAllMethodBodiesAsync();
+		Assert.True(reload.Success, reload.Error);
+		await service.TerminateAsync();
+	}
 }

@@ -809,6 +809,315 @@ public sealed class SaveResourcesParityAppTests
 		}
 	}
 
+	private static bool PathsEqual(string? a, string? b) =>
+		!string.IsNullOrEmpty(a) && !string.IsNullOrEmpty(b) &&
+		string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
+
+	private static void MakeHexNamespaceEdit(CodeDocumentViewModel hexDoc)
+	{
+		var bytes = hexDoc.HexDocument!.Bytes;
+		var needle = Encoding.ASCII.GetBytes("\0DnSpy.SampleLibrary\0");
+		int offset = -1;
+		for (int i = 0; i <= bytes.Length - needle.Length; i++)
+		{
+			bool match = true;
+			for (int j = 0; j < needle.Length; j++)
+				if (bytes[i + j] != needle[j]) { match = false; break; }
+			if (match) { offset = i + 1; break; }
+		}
+		Assert.True(offset >= 0, "Sample assembly namespace string not found.");
+		Assert.NotEqual((byte)'E', bytes[offset]);
+		Assert.True(hexDoc.HexDocument.SetByte(offset, (byte)'E'));
+		Assert.True(hexDoc.HexDocument.IsDirty);
+		Assert.True(hexDoc.IsModified);
+	}
+
+	[AvaloniaFact]
+	public async Task SaveAssemblyIl_Success_ReloadsWithoutPrompt_AndPreservesBackupAndUnrelatedTabs()
+	{
+		using var session = new Session();
+		var vm = session.Vm;
+		var assembly = await session.LoadSampleCopyAsync("IlSuccess.dll");
+		var other = await session.LoadSampleCopyAsync("IlSuccessOther.dll");
+		var otherDoc = (await vm.OpenEntityAsync(other, other.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!, DecompilerLanguage.CSharp, forceNewTab: true))!;
+		Assert.NotNull(otherDoc);
+		var ilDoc = await vm.OpenAssemblyIlEditorAsync(assembly);
+		Assert.NotNull(ilDoc);
+		Assert.True(ilDoc!.IsEditableIl);
+		var originalBytes = await File.ReadAllBytesAsync(assembly.Path);
+		ilDoc.EditableText += "\n// tear-save-il\n";
+		Assert.True(ilDoc.IsModified);
+		int prompts = session.Dialogs.SaveChangesCalls.Count;
+
+		Assert.True(await vm.SaveAssemblyIlAsync());
+
+		Assert.Equal(prompts, session.Dialogs.SaveChangesCalls.Count);
+		var savedBytes = await File.ReadAllBytesAsync(assembly.Path);
+		Assert.False(savedBytes.SequenceEqual(originalBytes));
+		Assert.Equal(originalBytes, await File.ReadAllBytesAsync(assembly.Path + ".bak"));
+		var reloaded = vm.Workspace.Assemblies.Single(a => PathsEqual(a.Path, assembly.Path));
+		Assert.NotSame(assembly, reloaded);
+		Assert.False(reloaded.IsDirty);
+		Assert.False(reloaded.HasInMemoryEdits);
+		Assert.False(vm.IsDocumentOpen(ilDoc));
+		Assert.True(vm.IsDocumentOpen(otherDoc));
+		var restoredIl = vm.AllDocuments.SingleOrDefault(d => d.IsEditableIl && ReferenceEquals(d.Assembly, reloaded));
+		Assert.NotNull(restoredIl);
+		Assert.False(restoredIl!.IsModified);
+		Assert.Contains(vm.Output.Entries, e => e.Level == OutputLevel.Success && e.Message.Contains("Assembled and applied IL", StringComparison.Ordinal));
+	}
+
+	[AvaloniaFact]
+	public async Task SaveAssemblyIl_ReloadFailure_RestoresBackupAndPreservesWorkspaceTabsAndDocument()
+	{
+		using var session = new Session();
+		var vm = session.Vm;
+		var assembly = await session.LoadSampleCopyAsync("IlFailure.dll");
+		var other = await session.LoadSampleCopyAsync("IlFailureOther.dll");
+		var otherDoc = (await vm.OpenEntityAsync(other, other.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!, DecompilerLanguage.CSharp, forceNewTab: true))!;
+		var ilDoc = await vm.OpenAssemblyIlEditorAsync(assembly);
+		Assert.NotNull(ilDoc);
+		var originalBytes = await File.ReadAllBytesAsync(assembly.Path);
+		ilDoc!.EditableText += "\n// tear-save-il-fail\n";
+		int prompts = session.Dialogs.SaveChangesCalls.Count;
+		vm.ReloadAssemblyLoaderOverride = _ => throw new InvalidDataException("simulated IL reload failure");
+		try
+		{
+			Assert.False(await vm.SaveAssemblyIlAsync());
+			Assert.Equal(prompts, session.Dialogs.SaveChangesCalls.Count);
+			Assert.Equal(originalBytes, await File.ReadAllBytesAsync(assembly.Path));
+			Assert.Equal(originalBytes, await File.ReadAllBytesAsync(assembly.Path + ".bak"));
+			Assert.Same(assembly, vm.Workspace.Assemblies.Single(a => PathsEqual(a.Path, assembly.Path)));
+			Assert.True(vm.IsDocumentOpen(ilDoc));
+			Assert.True(ilDoc.IsModified);
+			Assert.True(vm.IsDocumentOpen(otherDoc));
+			Assert.False(assembly.HasInMemoryEdits);
+			Assert.False(assembly.IsDirty);
+			Assert.Contains(vm.Output.Entries, e => e.Level == OutputLevel.Error && e.Message.Contains("could not be loaded", StringComparison.Ordinal));
+		}
+		finally
+		{
+			vm.ReloadAssemblyLoaderOverride = null;
+		}
+	}
+
+	[AvaloniaFact]
+	public async Task ReloadAssembly_Failure_PreservesTargetAndUnrelatedTabsAtomically()
+	{
+		using var session = new Session();
+		var vm = session.Vm;
+		var assembly = await session.LoadSampleCopyAsync("ReloadFail.dll");
+		var other = await session.LoadSampleCopyAsync("ReloadFailOther.dll");
+		Assert.True(new MetadataEditor().CreateType(assembly, new TypeDefOptions { Namespace = "ReloadNs", Name = "Added" }).Success);
+		var docA = (await vm.OpenEntityAsync(assembly, assembly.FindTypeNode("ReloadNs.Added")!, DecompilerLanguage.CSharp, forceNewTab: true))!;
+		var docB = (await vm.OpenEntityAsync(other, other.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!, DecompilerLanguage.CSharp, forceNewTab: true))!;
+		var tabGroupCount = vm.TabGroups.Count;
+		int prompts = session.Dialogs.SaveChangesCalls.Count;
+		session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.DontSave);
+		await File.WriteAllBytesAsync(assembly.Path, new byte[] { 1, 2, 3, 4 });
+		try
+		{
+			Assert.False(await vm.ReloadAssemblyAsync(assembly));
+		}
+		finally
+		{
+			// Leave the file valid for session cleanup, though the assembly remains live in memory.
+		}
+		Assert.Equal(prompts + 1, session.Dialogs.SaveChangesCalls.Count);
+		Assert.Same(assembly, vm.Workspace.Assemblies.Single(a => ReferenceEquals(a, assembly)));
+		Assert.True(assembly.IsDirty);
+		Assert.True(assembly.HasInMemoryEdits);
+		Assert.NotNull(assembly.FindTypeNode("ReloadNs.Added"));
+		Assert.True(vm.IsDocumentOpen(docA));
+		Assert.True(vm.IsDocumentOpen(docB));
+		Assert.Equal(tabGroupCount, vm.TabGroups.Count);
+	}
+
+	[AvaloniaFact]
+	public async Task ReloadAssembly_Success_KeepsUnrelatedTabsAndSplitGroups()
+	{
+		using var session = new Session();
+		var vm = session.Vm;
+		var assemblyA = await session.LoadSampleCopyAsync("ReloadSplitA.dll");
+		var assemblyB = await session.LoadSampleCopyAsync("ReloadSplitB.dll");
+		var docA = (await vm.OpenEntityAsync(assemblyA, assemblyA.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!, DecompilerLanguage.CSharp, forceNewTab: true))!;
+		vm.NewHorizontalTabGroupCommand.Execute(null);
+		Dispatcher.UIThread.RunJobs();
+		var groupA = vm.ActiveTabGroup;
+		Assert.Contains(docA, groupA.Documents);
+		vm.ActivateTabGroup(vm.TabGroups[0]);
+		var docB = (await vm.OpenEntityAsync(assemblyB, assemblyB.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!, DecompilerLanguage.CSharp, forceNewTab: true))!;
+		var groupB = vm.ActiveTabGroup;
+		Assert.Equal(2, vm.TabGroups.Count);
+		Assert.Same(groupB, vm.ActiveTabGroup);
+
+		Assert.True(await vm.ReloadAssemblyAsync(assemblyA));
+
+		Assert.Equal(2, vm.TabGroups.Count);
+		Assert.Same(groupB, vm.ActiveTabGroup);
+		Assert.True(vm.IsDocumentOpen(docB));
+		Assert.Same(groupB, vm.FindTabGroupForDocument(docB));
+		Assert.False(vm.IsDocumentOpen(docA));
+		var reloaded = vm.Workspace.Assemblies.Single(a => PathsEqual(a.Path, assemblyA.Path));
+		Assert.NotSame(assemblyA, reloaded);
+		var newDocA = vm.AllDocuments.Single(d => ReferenceEquals(d.Assembly, reloaded));
+		Assert.Same(groupA, vm.FindTabGroupForDocument(newDocA));
+		Assert.Same(newDocA, groupA.ActiveDocument);
+	}
+
+	[AvaloniaFact]
+	public async Task SaveAssemblyAs_DifferentPath_ExistingAssembly_AdoptsPathAndRefreshesState()
+	{
+		using var session = new Session();
+		var vm = session.Vm;
+		var assembly = await session.LoadSampleCopyAsync("SaveAsExisting.dll");
+		var originalPath = assembly.Path;
+		Assert.True(new MetadataEditor().CreateType(assembly, new TypeDefOptions { Namespace = "SaveNs", Name = "Added" }).Success);
+		var doc = (await vm.OpenEntityAsync(assembly, assembly.FindTypeNode("SaveNs.Added")!, DecompilerLanguage.CSharp, forceNewTab: true))!;
+		var targetPath = Path.Combine(session.TempDir, "SaveAsExisting-Copy.dll");
+		Assert.True(await vm.SaveAssemblyToPathAsync(assembly, targetPath));
+
+		Assert.True(File.Exists(targetPath));
+		Assert.Equal(Path.GetFullPath(targetPath), assembly.Path);
+		Assert.False(assembly.IsDirty);
+		Assert.False(assembly.HasInMemoryEdits);
+		Assert.Same(assembly, vm.Workspace.FindByPath(targetPath));
+		Assert.Null(vm.Workspace.FindByPath(originalPath));
+		Assert.Contains(vm.Explorer.Roots, r => ReferenceEquals(r.Node.Assembly, assembly));
+		Assert.True(vm.IsDocumentOpen(doc));
+		Assert.True(await vm.ReloadAssemblyAsync(assembly));
+		var reloaded = vm.Workspace.Assemblies.Single();
+		Assert.Equal(Path.GetFullPath(targetPath), reloaded.Path);
+		int prompts = session.Dialogs.SaveChangesCalls.Count;
+		Assert.True(await vm.CloseAssemblyAsync(reloaded));
+		Assert.Equal(prompts, session.Dialogs.SaveChangesCalls.Count);
+		Assert.Empty(vm.Workspace.Assemblies);
+	}
+
+	[AvaloniaFact]
+	public async Task SaveAssemblyAs_DifferentPath_NewCreatedAssembly_AdoptsPathAndClosesWithoutPrompt()
+	{
+		using var session = new Session();
+		var vm = session.Vm;
+		var virtualPath = Path.Combine(session.TempDir, "CreatedVirtual.dll");
+		var savedPath = Path.Combine(session.TempDir, "CreatedSaved.dll");
+		var assembly = await vm.CreateAssemblyAsync("CreatedSave", virtualPath);
+		Assert.NotNull(assembly);
+		Assert.True(new MetadataEditor().CreateType(assembly!, new TypeDefOptions { Namespace = "CreatedNs", Name = "Added" }).Success);
+		Assert.False(File.Exists(virtualPath));
+		var optionsPath = Path.Combine(session.TempDir, "CreatedOptions.dll");
+		var options = ModuleSaveOptions.CreateDefault(assembly!.Module);
+		Assert.True(await vm.SaveAssemblyWithOptionsAsync(assembly, optionsPath, options));
+
+		Assert.True(File.Exists(optionsPath));
+		Assert.Equal(Path.GetFullPath(optionsPath), assembly.Path);
+		Assert.False(assembly.IsDirty);
+		Assert.False(assembly.HasInMemoryEdits);
+		Assert.Same(assembly, vm.Workspace.FindByPath(optionsPath));
+		Assert.Null(vm.Workspace.FindByPath(virtualPath));
+		Assert.Contains(vm.Explorer.Roots, r => ReferenceEquals(r.Node.Assembly, assembly));
+
+		// A second Save As to yet another path rebinds again and remains clean.
+		Assert.True(await vm.SaveAssemblyToPathAsync(assembly, savedPath));
+		Assert.Equal(Path.GetFullPath(savedPath), assembly.Path);
+		Assert.Null(vm.Workspace.FindByPath(optionsPath));
+		Assert.Same(assembly, vm.Workspace.FindByPath(savedPath));
+		int prompts = session.Dialogs.SaveChangesCalls.Count;
+		Assert.True(await vm.CloseAssemblyAsync(assembly));
+		Assert.Equal(prompts, session.Dialogs.SaveChangesCalls.Count);
+		Assert.Empty(vm.Workspace.Assemblies);
+	}
+
+	[AvaloniaFact]
+	public async Task SaveHex_SamePath_ClearsDirtyAndRefreshesDocs()
+	{
+		using var session = new Session();
+		var vm = session.Vm;
+		var assembly = await session.LoadSampleCopyAsync("HexSame.dll");
+		var decompiled = (await vm.OpenEntityAsync(assembly, assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!, DecompilerLanguage.CSharp, forceNewTab: true))!;
+		var hexDoc = await vm.OpenHexAsync(assembly, forceNewTab: true);
+		Assert.NotNull(hexDoc);
+		Assert.True(vm.IsDocumentOpen(decompiled));
+		MakeHexNamespaceEdit(hexDoc!);
+		var expectedBytes = hexDoc!.HexDocument!.Bytes.ToArray();
+		Assert.True(await vm.SaveHexDocumentToPathAsync(hexDoc, assembly.Path));
+
+		Assert.Equal(expectedBytes, await File.ReadAllBytesAsync(assembly.Path));
+		Assert.Same(assembly, vm.Workspace.Assemblies.Single());
+		Assert.Equal(Path.GetFullPath(assembly.Path), assembly.Path);
+		Assert.False(assembly.IsDirty);
+		Assert.False(assembly.HasInMemoryEdits);
+		Assert.Null(assembly.GetInMemoryModuleBytes());
+		Assert.Equal(Path.GetFullPath(assembly.Path), hexDoc.HexDocument.Path);
+		Assert.False(hexDoc.HexDocument.IsDirty);
+		Assert.False(hexDoc.IsModified);
+		Assert.Same(hexDoc, vm.ActiveDocument);
+		Assert.False(vm.IsDocumentOpen(decompiled));
+		var refreshed = vm.AllDocuments.Single(d => !ReferenceEquals(d, hexDoc) && ReferenceEquals(d.Assembly, assembly) && d.Kind == CodeDocumentKind.CSharp);
+		Assert.Contains("EnSpy.SampleLibrary", refreshed.Text);
+	}
+
+	[AvaloniaFact]
+	public async Task SaveHex_DifferentPath_AdoptsPathClearsStateAndRefreshesHistory()
+	{
+		using var session = new Session();
+		var vm = session.Vm;
+		var assembly = await session.LoadSampleCopyAsync("HexOther.dll");
+		var originalPath = assembly.Path;
+		var decompiled = (await vm.OpenEntityAsync(assembly, assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!, DecompilerLanguage.CSharp, forceNewTab: true))!;
+		var hexDoc = await vm.OpenHexAsync(assembly, forceNewTab: true);
+		Assert.NotNull(hexDoc);
+		Assert.True(vm.IsDocumentOpen(decompiled));
+		MakeHexNamespaceEdit(hexDoc!);
+		var expectedBytes = hexDoc!.HexDocument!.Bytes.ToArray();
+		var targetPath = Path.Combine(session.TempDir, "sub", "HexOther-Saved.dll");
+		Assert.True(await vm.SaveHexDocumentToPathAsync(hexDoc, targetPath));
+
+		Assert.Equal(expectedBytes, await File.ReadAllBytesAsync(targetPath));
+		Assert.Equal(Path.GetFullPath(targetPath), assembly.Path);
+		Assert.Equal(Path.GetFullPath(targetPath), assembly.GetModulePath(assembly.Module));
+		Assert.False(assembly.IsDirty);
+		Assert.False(assembly.HasInMemoryEdits);
+		Assert.Null(assembly.GetInMemoryModuleBytes());
+		Assert.Same(assembly, vm.Workspace.FindByPath(targetPath));
+		Assert.Null(vm.Workspace.FindByPath(originalPath));
+		Assert.Equal(Path.GetFullPath(targetPath), hexDoc.HexDocument.Path);
+		Assert.False(hexDoc.HexDocument.IsDirty);
+		Assert.False(hexDoc.IsModified);
+		Assert.False(vm.IsDocumentOpen(decompiled));
+		var refreshed = vm.AllDocuments.Single(d => !ReferenceEquals(d, hexDoc) && ReferenceEquals(d.Assembly, assembly) && d.Kind == CodeDocumentKind.CSharp);
+		Assert.Contains("EnSpy.SampleLibrary", refreshed.Text);
+		Assert.Contains(vm.Explorer.Roots, r => ReferenceEquals(r.Node.Assembly, assembly));
+		Assert.False(vm.UndoMetadataEditCommand.CanExecute(null));
+	}
+
+	[AvaloniaFact]
+	public async Task SaveHex_InvalidModule_FailureLeavesAssemblyPathStateAndDocumentDirty()
+	{
+		using var session = new Session();
+		var vm = session.Vm;
+		var assembly = await session.LoadSampleCopyAsync("HexInvalid.dll");
+		var originalPath = assembly.Path;
+		var hexDoc = await vm.OpenHexAsync(assembly, forceNewTab: true);
+		Assert.NotNull(hexDoc);
+		var bytes = hexDoc!.HexDocument!.Bytes;
+		Assert.True(hexDoc.HexDocument.SetByte(0, 0));
+		Assert.True(hexDoc.HexDocument.SetByte(1, 0));
+		Assert.True(hexDoc.HexDocument.IsDirty);
+		var targetPath = Path.Combine(session.TempDir, "InvalidTarget.dll");
+
+		Assert.False(await vm.SaveHexDocumentToPathAsync(hexDoc, targetPath));
+
+		Assert.False(File.Exists(targetPath));
+		Assert.Equal(Path.GetFullPath(originalPath), assembly.Path);
+		Assert.Same(assembly, vm.Workspace.FindByPath(originalPath));
+		Assert.False(assembly.IsDirty);
+		Assert.False(assembly.HasInMemoryEdits);
+		Assert.Equal(Path.GetFullPath(originalPath), hexDoc.HexDocument.Path);
+		Assert.True(hexDoc.HexDocument.IsDirty);
+		Assert.True(hexDoc.IsModified);
+	}
+
 	private static async Task<CodeDocumentViewModel?> OpenResourceElementDocAsync(MainWindowViewModel vm, LoadedAssembly assembly, string resourceName, string elementName)
 	{
 		var node = FindElementNode(assembly, resourceName, elementName);

@@ -1,4 +1,5 @@
 #if WINDOWS
+using System.Globalization;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
@@ -22,6 +23,7 @@ internal sealed class CorDebugModuleSymbols
 	private readonly Dictionary<int, List<LocalScope>> _scopesByMethod = new();
 	private readonly Dictionary<string, List<(int MethodToken, SequencePoint Point)>> _byDocument = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, List<(int MethodToken, SequencePoint Point)>> _byFileName = new(StringComparer.OrdinalIgnoreCase);
+	private string _moduleDirectory = "";
 
 	public bool HasSymbols { get; private set; }
 	public string? SymbolFile { get; private set; }
@@ -79,6 +81,7 @@ internal sealed class CorDebugModuleSymbols
 			using var provider = MetadataReaderProvider.FromPortablePdbStream(pdbStream);
 			var pdb = provider.GetMetadataReader();
 			string moduleDirectory = Path.GetDirectoryName(modulePath) ?? "";
+		_moduleDirectory = moduleDirectory;
 
 			foreach (var methodHandle in metadata.MethodDefinitions)
 			{
@@ -288,12 +291,119 @@ internal sealed class CorDebugModuleSymbols
 			_byMethod[methodToken] = list;
 		}
 		list.Add(point);
+		AddDocumentPoint(methodToken, point);
+	}
+
+	/// <summary>
+	/// Applies an Edit-and-Continue PDB delta and/or line-update payload to this module's source
+	/// mapping so frames and breakpoints after ApplyChanges resolve against the edited sequence
+	/// points. Portable PDB delta metadata is parsed when present; otherwise/also line updates in
+	/// the textual format <c>token|offset|documentPath|line|column</c> (one per line) are applied.
+	/// </summary>
+	public void ApplyDelta(byte[]? pdbDelta, byte[]? lineUpdates)
+	{
+		bool changed = false;
+		if (pdbDelta is { Length: > 0 })
+		{
+			try
+			{
+				using var provider = MetadataReaderProvider.FromPortablePdbImage(System.Collections.Immutable.ImmutableArray.Create(pdbDelta));
+				var pdb = provider.GetMetadataReader();
+				foreach (var handle in pdb.MethodDebugInformation)
+				{
+					int token = MetadataTokens.GetToken(handle.ToDefinitionHandle());
+					var info = pdb.GetMethodDebugInformation(handle);
+					var points = new List<SequencePoint>();
+					foreach (var sp in info.GetSequencePoints())
+					{
+						if (sp.IsHidden)
+							continue;
+						var document = pdb.GetDocument(sp.Document);
+						string docPath = NormalizeDocumentPath(pdb.GetString(document.Name), _moduleDirectory);
+						if (string.IsNullOrWhiteSpace(docPath))
+							continue;
+						points.Add(new SequencePoint(sp.Offset, docPath, sp.StartLine, sp.StartColumn));
+					}
+					if (points.Count == 0)
+						continue;
+					ReplaceMethodPoints(token, points);
+					changed = true;
+				}
+			}
+			catch (BadImageFormatException)
+			{
+				// Delta PDBs in some Roslyn versions use the incremental EnC PDB layout; line updates
+				// (or the existing mapping) remain available below.
+			}
+			catch (InvalidOperationException)
+			{
+			}
+		}
+		if (lineUpdates is { Length: > 0 })
+		{
+			foreach (var update in DebuggerEnCLineUpdateParser.Parse(lineUpdates, _moduleDirectory))
+			{
+				string docPath = NormalizeDocumentPath(update.DocumentPath, _moduleDirectory);
+				AddOrUpdatePoint(update.MethodToken, new SequencePoint(update.Offset, docPath, update.Line, update.Column));
+				changed = true;
+			}
+		}
+		if (changed)
+			HasSymbols = true;
+	}
+
+	private void ReplaceMethodPoints(int token, List<SequencePoint> points)
+	{
+		RemoveMethodPoints(token);
+		foreach (var point in points)
+			AddPoint(token, point);
+	}
+
+	private void AddOrUpdatePoint(int token, SequencePoint point)
+	{
+		if (!_byMethod.TryGetValue(token, out var list))
+		{
+			AddPoint(token, point);
+			return;
+		}
+		int index = list.FindIndex(p => p.Offset == point.Offset);
+		if (index < 0)
+		{
+			AddPoint(token, point);
+			return;
+		}
+		var old = list[index];
+		list[index] = point;
+		RemoveDocumentPoint(old, token);
+		AddDocumentPoint(token, point);
+	}
+
+	private void RemoveMethodPoints(int token)
+	{
+		if (!_byMethod.TryGetValue(token, out var oldPoints))
+			return;
+		foreach (var old in oldPoints)
+			RemoveDocumentPoint(old, token);
+		_byMethod.Remove(token);
+	}
+
+	private void RemoveDocumentPoint(SequencePoint point, int token)
+	{
+		if (_byDocument.TryGetValue(point.DocumentPath, out var docList))
+			docList.RemoveAll(e => e.MethodToken == token && e.Point.Offset == point.Offset && e.Point.Line == point.Line);
+		string fileName = Path.GetFileName(point.DocumentPath);
+		if (!string.IsNullOrEmpty(fileName) && _byFileName.TryGetValue(fileName, out var fileList))
+			fileList.RemoveAll(e => e.MethodToken == token && e.Point.Offset == point.Offset && e.Point.Line == point.Line);
+	}
+
+	private void AddDocumentPoint(int token, SequencePoint point)
+	{
 		if (!_byDocument.TryGetValue(point.DocumentPath, out var docList))
 		{
 			docList = new List<(int, SequencePoint)>();
 			_byDocument[point.DocumentPath] = docList;
 		}
-		docList.Add((methodToken, point));
+		docList.Add((token, point));
 		string fileName = Path.GetFileName(point.DocumentPath);
 		if (!string.IsNullOrEmpty(fileName))
 		{
@@ -302,7 +412,7 @@ internal sealed class CorDebugModuleSymbols
 				fileList = new List<(int, SequencePoint)>();
 				_byFileName[fileName] = fileList;
 			}
-			fileList.Add((methodToken, point));
+			fileList.Add((token, point));
 		}
 	}
 

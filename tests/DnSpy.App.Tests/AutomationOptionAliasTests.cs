@@ -29,4 +29,71 @@ public sealed class AutomationOptionAliasTests
         Assert.Equal("/tmp/script3.txt", modern.AutomationScript);
         Assert.True(modern.AutomationNoExit);
     }
+
+    [Fact]
+    public void AppOptions_UnknownExtensionArgumentsMatchClassicForms()
+    {
+        var parsed = AppOptions.Parse(["--my-ext:value", "--my-flag", "-x:1", "--my-ext:ignored", "sample.dll"]);
+        Assert.Equal("value", parsed.UserArgs["--my-ext"]);
+        Assert.True(parsed.UserArgs.ContainsKey("--my-flag"));
+        Assert.Equal("", parsed.UserArgs["--my-flag"]);
+        Assert.Equal("1", parsed.UserArgs["-x"]);
+        Assert.Contains("/", parsed.Files[0]);
+        Assert.Single(parsed.Files);
+
+        // Known options that require values still fail as real usage errors.
+        Assert.Throws<ArgumentException>(() => AppOptions.Parse(["--profile"]));
+        Assert.Throws<ArgumentException>(() => AppOptions.Parse(["--extension-directory"]));
+    }
+
+    [Fact]
+    public void AppOptions_UnknownExtensionArgumentsCoverColonEqualsBareAndTerminatorForms()
+    {
+        var parsed = AppOptions.Parse(
+        [
+            "--colon:value:with:colons",
+            "--equals=value=with=equals",
+            "--bare",
+            "-short",
+            "-short-colon:7",
+            "--colon:ignored-second-value",
+            "--",
+            "--after-terminator:value",
+            "file.dll",
+        ]);
+        Assert.Equal("value:with:colons", parsed.UserArgs["--colon"]);
+        Assert.Equal("value=with=equals", parsed.UserArgs["--equals"]);
+        Assert.True(parsed.UserArgs.ContainsKey("--bare"));
+        Assert.Equal("", parsed.UserArgs["--bare"]);
+        Assert.Equal("", parsed.UserArgs["-short"]);
+        Assert.Equal("7", parsed.UserArgs["-short-colon"]);
+        Assert.DoesNotContain("--after-terminator", parsed.UserArgs.Keys);
+        Assert.Equal(2, parsed.Files.Count);
+        Assert.EndsWith("--after-terminator:value", parsed.Files[0]);
+        Assert.EndsWith("file.dll", parsed.Files[1]);
+    }
+
+    [Fact]
+    public void AppOptions_SearchForAndSearchInUseBaselineAliases()
+    {
+        var parsed = AppOptions.Parse(["--search", "TaskBoard", "--search-for", "method", "--search-in", "selected-files"]);
+        Assert.Equal("TaskBoard", parsed.Search);
+        Assert.Equal("method", parsed.SearchFor);
+        Assert.Equal("selected-files", parsed.SearchIn);
+        Assert.True(AppOptions.TryMapSearchForKind("m", out var method) && method == 15);
+        Assert.True(AppOptions.TryMapSearchForKind("type", out var type) && type == 1);
+        Assert.True(AppOptions.TryMapSearchForKind("asm", out var assembly) && assembly == 4);
+        Assert.True(AppOptions.TryMapSearchForKind("lit", out var literal) && literal == 21);
+        Assert.True(AppOptions.TryMapSearchForKind("pm-loc", out var paramLocal) && paramLocal == 25);
+        Assert.False(AppOptions.TryMapSearchForKind("no-such-kind", out _));
+        Assert.True(AppOptions.TryMapSearchInScope("a", out var all) && all == 0);
+        Assert.True(AppOptions.TryMapSearchInScope("all-files", out var allFiles) && allFiles == 0);
+        Assert.True(AppOptions.TryMapSearchInScope("sel", out var selected) && selected == 1);
+        Assert.True(AppOptions.TryMapSearchInScope("selected-files", out selected) && selected == 1);
+        Assert.True(AppOptions.TryMapSearchInScope("same-dir", out var sameDir) && sameDir == 2);
+        Assert.True(AppOptions.TryMapSearchInScope("folder", out var folder) && folder == 2);
+        Assert.True(AppOptions.TryMapSearchInScope("sel-type", out var selectedType) && selectedType == 3);
+        Assert.True(AppOptions.TryMapSearchInScope("type", out selectedType) && selectedType == 3);
+        Assert.False(AppOptions.TryMapSearchInScope("no-such-scope", out _));
+    }
 }

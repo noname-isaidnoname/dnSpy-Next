@@ -6,6 +6,8 @@ using System.Xml.Linq;
 using ICSharpCode.Decompiler;
 using ICSharpCode.Decompiler.CSharp;
 using ICSharpCode.Decompiler.CSharp.ProjectDecompiler;
+using ICSharpCode.Decompiler.CSharp.Syntax;
+using ICSharpCode.Decompiler.CSharp.Transforms;
 using ICSharpCode.Decompiler.DebugInfo;
 using ICSharpCode.Decompiler.Metadata;
 using ICSharpCode.Decompiler.TypeSystem;
@@ -210,7 +212,7 @@ public sealed class ProjectExporter
             {
                 var resolver = CreateResolver(assembly, exportModule);
                 var settings = CreateSettings(options);
-                var classifier = new SharedFrameworkClassifier(resolver);
+                var classifier = new SharedFrameworkClassifier(resolver, options.UserGacPaths);
                 IProjectFileWriter writer = options.UseSdkStyleProjectFormat
                     ? ProjectFileWriterSdkStyle.Default
                     : new LegacyProjectFileWriter(options.ProjectVersion, rootNamespace, dontReferenceStdLib: options.DontReferenceStdLib);
@@ -229,6 +231,7 @@ public sealed class ProjectExporter
 
                 var decompiler = new OptionsProjectDecompiler(
                     assembly,
+                    exportModule,
                     options,
                     settings,
                     resolver,
@@ -410,7 +413,9 @@ public sealed class ProjectExporter
     {
         try
         {
-            return Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories).Count();
+            return Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories)
+                .Concat(Directory.EnumerateFiles(directory, "*.vb", SearchOption.AllDirectories))
+                .Count();
         }
         catch
         {
@@ -592,14 +597,54 @@ public sealed class ProjectExporter
     private sealed class SharedFrameworkClassifier : AssemblyReferenceClassifier
     {
         private readonly UniversalAssemblyResolver _resolver;
+        private readonly string[] _userGacPaths;
 
-        public SharedFrameworkClassifier(UniversalAssemblyResolver resolver) => _resolver = resolver;
+        public SharedFrameworkClassifier(UniversalAssemblyResolver resolver, IReadOnlyList<string>? userGacPaths = null)
+        {
+            _resolver = resolver;
+            _userGacPaths = (userGacPaths ?? Array.Empty<string>())
+                .Where(p => !string.IsNullOrWhiteSpace(p))
+                .Select(p =>
+                {
+                    try { return Path.GetFullPath(p); }
+                    catch { return p; }
+                })
+                .ToArray();
+        }
 
         public override bool IsSharedAssembly(IAssemblyReference reference, out string runtimePack)
         {
             var result = _resolver.IsSharedAssembly(reference, out var pack);
             runtimePack = pack ?? string.Empty;
             return result;
+        }
+
+        public override bool IsGacAssembly(IAssemblyReference reference)
+        {
+            if (base.IsGacAssembly(reference))
+                return true;
+            if (_userGacPaths.Length == 0)
+                return false;
+            try
+            {
+                var resolved = _resolver.Resolve(reference);
+                var fileName = resolved?.FileName;
+                if (string.IsNullOrEmpty(fileName))
+                    return false;
+                var fullPath = Path.GetFullPath(fileName);
+                foreach (var dir in _userGacPaths)
+                {
+                    var prefix = dir.EndsWith(Path.DirectorySeparatorChar) ? dir : dir + Path.DirectorySeparatorChar;
+                    if (fullPath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
+            {
+                // Unresolved references are not user GAC references; the writer emits them without a HintPath.
+                return false;
+            }
+            return false;
         }
     }
 
@@ -625,6 +670,31 @@ public sealed class ProjectExporter
         public void Report(T value) => _handler(value);
     }
 
+    /// <summary>Runs the shared dnSpy AST post-processing (hex literals, qualification, etc.) on project sources.</summary>
+    private sealed class DecompilerPreferencesAstTransform : IAstTransform
+    {
+        private readonly DecompilerPreferences _preferences;
+        private readonly DecompilerSettings _settings;
+
+        public DecompilerPreferencesAstTransform(DecompilerPreferences preferences, DecompilerSettings settings)
+        {
+            _preferences = preferences;
+            _settings = settings;
+        }
+
+        public void Run(AstNode rootNode, TransformContext context)
+        {
+            for (var node = rootNode; node is not null; node = node.Parent)
+            {
+                if (node is SyntaxTree tree)
+                {
+                    DecompilerAstPostProcessor.Apply(tree, _preferences, _settings);
+                    return;
+                }
+            }
+        }
+    }
+
     /// <summary>
     /// WholeProjectDecompiler subclass exposing project GUID control, optional resource/BAML
     /// handling and warning collection.
@@ -637,7 +707,9 @@ public sealed class ProjectExporter
     private sealed class OptionsProjectDecompiler : WholeProjectDecompiler
     {
         private readonly LoadedAssembly _assembly;
+        private readonly ModuleDef _exportModule;
         private readonly ProjectExportOptions _options;
+        private readonly DecompilerSettings _settings;
         private readonly string _rootNamespace;
         private readonly List<string> _warnings;
         private readonly List<string> _extraReferences;
@@ -646,6 +718,7 @@ public sealed class ProjectExporter
 
         public OptionsProjectDecompiler(
             LoadedAssembly assembly,
+            ModuleDef exportModule,
             ProjectExportOptions options,
             DecompilerSettings settings,
             ICSharpCode.Decompiler.Metadata.IAssemblyResolver assemblyResolver,
@@ -661,7 +734,9 @@ public sealed class ProjectExporter
             : base(settings, projectGuid, assemblyResolver, projectWriter, assemblyReferenceClassifier, debugInfoProvider: null)
         {
             _assembly = assembly;
+            _exportModule = exportModule;
             _options = options;
+            _settings = settings;
             _rootNamespace = rootNamespace;
             _warnings = warnings;
             _extraReferences = extraReferences;
@@ -673,21 +748,46 @@ public sealed class ProjectExporter
         protected override CSharpDecompiler CreateDecompiler(DecompilerTypeSystem ts)
         {
             var decompiler = base.CreateDecompiler(ts);
-            DecompilerService.ConfigureDecompiler(decompiler, _options.Preferences ?? new DecompilerPreferences());
+            var preferences = _options.Preferences ?? new DecompilerPreferences();
+            DecompilerService.ConfigureDecompiler(decompiler, preferences);
+            if (_options.Language == ProjectExportLanguage.CSharp)
+                decompiler.AstTransforms.Add(new DecompilerPreferencesAstTransform(preferences, _settings));
             return decompiler;
         }
 
         protected override IEnumerable<ProjectItemInfo> WriteResourceFilesInProject(MetadataFile module)
         {
-            if (!_options.UnpackResources)
-                yield break;
-
-            var srcModule = _assembly.Module;
+            var srcModule = _exportModule;
             var projectDir = Path.GetFullPath(TargetDirectory);
             var filenameCreator = new ProjectFilenameCreator(projectDir, _rootNamespace);
             var nameCreator = new ProjectResourceNameCreator(srcModule, filenameCreator);
+            if (!_options.UnpackResources)
+            {
+                // Baseline keeps embedded resources even when unpacking is disabled: they are
+                // written as raw files and included as EmbeddedResource items.
+                foreach (var resource in srcModule.Resources.OrderBy(r => r.Name?.String, StringComparer.OrdinalIgnoreCase).ToList())
+                {
+                    _cancellationToken.ThrowIfCancellationRequested();
+                    if (resource is not EmbeddedResource embedded)
+                        continue;
+                    byte[] bytes;
+                    try
+                    {
+                        bytes = embedded.CreateReader().ToArray();
+                    }
+                    catch (Exception ex)
+                    {
+                        _warnings.Add($"Could not read resource '{resource.Name}': {ex.Message}");
+                        continue;
+                    }
+                    var name = resource.Name?.String ?? "resource";
+                    foreach (var item in WriteRawEmbedded(nameCreator, name, bytes, resource))
+                        yield return item;
+                }
+                yield break;
+            }
             var splashName = ProjectNetUtils.GetSplashScreenImageName(srcModule);
-            var satellites = FindSatelliteModules(_assembly);
+            var satellites = FindSatelliteModules(_assembly, _exportModule);
 
             try
             {
@@ -969,13 +1069,14 @@ public sealed class ProjectExporter
             }
         }
 
-        private static List<(string Culture, ModuleDefMD Module)> FindSatelliteModules(LoadedAssembly assembly)
+        private static List<(string Culture, ModuleDefMD Module)> FindSatelliteModules(LoadedAssembly assembly, ModuleDef module)
         {
             var result = new List<(string Culture, ModuleDefMD Module)>();
-            var asm = assembly.Assembly;
+            var asm = module.Assembly;
             if (asm?.Name is null)
                 return result;
-            var baseDir = Path.GetDirectoryName(assembly.Path);
+            var modulePath = module == assembly.Module ? assembly.Path : assembly.GetModulePath(module);
+            var baseDir = Path.GetDirectoryName(modulePath);
             if (string.IsNullOrEmpty(baseDir) || !Directory.Exists(baseDir))
                 return result;
             var assemblyName = asm.Name.String;

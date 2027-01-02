@@ -641,3 +641,232 @@ public static class DisassemblyPreviewFormatter
         return first + "\n" + second;
     }
 }
+
+/// <summary>Kind of a row produced by <see cref="DisassemblyPresentation"/>.</summary>
+public enum DisassemblyRowKind
+{
+    Instruction,
+    Label,
+    Blank,
+}
+
+/// <summary>Raw disassembly instruction input for <see cref="DisassemblyPresentation.Build"/>.</summary>
+public sealed record DisassemblyInput(
+    ulong Address,
+    string Instruction,
+    byte[]? Bytes = null,
+    string? Symbol = null,
+    string? Location = null,
+    string? IlInstruction = null,
+    bool IsManagedIL = false);
+
+/// <summary>One rendered row for a real disassembly pane/list.</summary>
+public sealed record DisassemblyRow(
+    DisassemblyRowKind Kind,
+    string AddressText,
+    string BytesText,
+    string InstructionText,
+    string SymbolText,
+    string LabelText,
+    string DisplayText,
+    bool ShowAddressColumn,
+    bool ShowBytesColumn);
+
+/// <summary>
+/// Turns real decoded instructions (native or managed IL) into display rows honoring every
+/// Disassembler General display option: address/bytes columns, labels, empty lines between basic
+/// blocks and optional IL-code comments.
+/// </summary>
+public static class DisassemblyPresentation
+{
+    /// <summary>True when the mnemonic ends a basic block so the next instruction starts a new one.</summary>
+    public static bool IsBasicBlockTerminator(string? instructionText)
+    {
+        if (string.IsNullOrWhiteSpace(instructionText))
+            return false;
+        var text = instructionText.TrimStart();
+        int end = 0;
+        while (end < text.Length && (char.IsLetterOrDigit(text[end]) || text[end] == '_'))
+            end++;
+        if (end == 0)
+            return false;
+        var mnemonic = text[..end].ToLowerInvariant();
+        if (mnemonic.StartsWith('j') && mnemonic != "jecxz" && mnemonic != "jrcxz")
+            return true;
+        return mnemonic is "jecxz" or "jrcxz" or "ret" or "retq" or "retn" or "retf" or "call" or "callq"
+            or "loop" or "loope" or "loopne" or "loopz" or "loopnz" or "syscall" or "sysenter" or "int"
+            or "int3" or "hlt" or "ud2" or "iret" or "iretd" or "iretq" or "br" or "brtrue" or "brfalse"
+            or "switch" or "leave" or "throw" or "endfinally" or "endfilter" or "rethrow" or "tail.";
+    }
+
+    private static string FormatAddress(ulong address, DisassemblerSettings settings)
+    {
+        var style = settings.ActiveStyle;
+        if (style.NumberBase != DisassemblyNumberBase.Hexadecimal)
+        {
+            try
+            {
+                return address.ToString();
+            }
+            catch
+            {
+                // fall through to hex
+            }
+        }
+        return (style.UppercaseHex ? "0x" + address.ToString("X") : "0x" + address.ToString("x"));
+    }
+
+    private static string FormatBytes(byte[]? bytes, DisassemblerSettings settings)
+    {
+        if (bytes is null || bytes.Length == 0)
+            return "";
+        var upper = settings.ActiveStyle.UppercaseHex;
+        var sb = new StringBuilder(bytes.Length * 3);
+        for (int i = 0; i < bytes.Length; i++)
+        {
+            if (i > 0)
+                sb.Append(' ');
+            sb.Append(bytes[i].ToString(upper ? "X2" : "x2"));
+        }
+        return sb.ToString();
+    }
+
+    private static string ComposeDisplay(string address, string bytes, string instruction, string symbol)
+    {
+        if (address.Length == 0 && bytes.Length == 0)
+            return symbol.Length == 0 ? instruction : instruction + "  " + symbol;
+        var sb = new StringBuilder();
+        if (address.Length > 0)
+            sb.Append(address).Append("  ");
+        if (bytes.Length > 0)
+            sb.Append(bytes.PadRight(24)).Append("  ");
+        sb.Append(instruction);
+        if (symbol.Length > 0)
+            sb.Append("  ").Append(symbol);
+        return sb.ToString();
+    }
+
+    /// <summary>Builds display rows for native instructions from a disassembler consumer.</summary>
+    public static IReadOnlyList<DisassemblyRow> Build(IEnumerable<DisassemblyInput> instructions, DisassemblerSettings? settings = null)
+    {
+        settings ??= new DisassemblerSettings();
+        var rows = new List<DisassemblyRow>();
+        if (instructions is null)
+            return rows;
+        bool showAddress = settings.ShowInstructionAddress;
+        bool showBytes = settings.ShowInstructionBytes;
+        bool first = true;
+        string? previousInstruction = null;
+        foreach (var instruction in instructions)
+        {
+            if (instruction is null)
+                continue;
+            if (instruction.IsManagedIL)
+            {
+                AppendManagedIlRows(rows, instruction, settings);
+                first = false;
+                continue;
+            }
+            bool startsBlock = first || IsBasicBlockTerminator(previousInstruction);
+            if (!first && startsBlock && settings.EmptyLineBetweenBasicBlocks)
+                rows.Add(new DisassemblyRow(DisassemblyRowKind.Blank, "", "", "", "", "", "", showAddress, showBytes));
+            if (settings.AddLabels && (startsBlock || !string.IsNullOrWhiteSpace(instruction.Symbol)))
+            {
+                var label = !string.IsNullOrWhiteSpace(instruction.Symbol)
+                    ? instruction.Symbol!
+                    : $"loc_{instruction.Address:X}";
+                rows.Add(new DisassemblyRow(DisassemblyRowKind.Label, "", "", "", "", label, label + ":", showAddress, showBytes));
+            }
+            var address = showAddress ? FormatAddress(instruction.Address, settings) : "";
+            var bytes = showBytes ? FormatBytes(instruction.Bytes, settings) : "";
+            var instructionText = instruction.Instruction ?? "";
+            if (settings.ShowILCode && !string.IsNullOrWhiteSpace(instruction.IlInstruction))
+                instructionText += "  // " + instruction.IlInstruction;
+            var symbol = instruction.Symbol ?? instruction.Location ?? "";
+            if (string.IsNullOrWhiteSpace(symbol))
+                symbol = "";
+            rows.Add(new DisassemblyRow(
+                DisassemblyRowKind.Instruction,
+                address,
+                bytes,
+                instructionText,
+                symbol,
+                "",
+                ComposeDisplay(address, bytes, instructionText, symbol),
+                showAddress,
+                showBytes));
+            previousInstruction = instructionText;
+            first = false;
+        }
+        return rows;
+    }
+
+    private static void AppendManagedIlRows(List<DisassemblyRow> rows, DisassemblyInput input, DisassemblerSettings settings)
+    {
+        var raw = input.Instruction ?? "";
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            rows.Add(new DisassemblyRow(DisassemblyRowKind.Blank, "", "", "", "", "", "", settings.ShowInstructionAddress, settings.ShowInstructionBytes));
+            return;
+        }
+        string? label = null;
+        string instruction = raw.Trim();
+        if (instruction.StartsWith("IL_", StringComparison.OrdinalIgnoreCase))
+        {
+            int colon = instruction.IndexOf(':');
+            if (colon > 3)
+            {
+                label = instruction[..colon];
+                instruction = instruction[(colon + 1)..].TrimStart();
+            }
+        }
+        bool startsBlock = input.Address == 0 || IsBasicBlockTerminator(input.IlInstruction);
+        if (startsBlock && settings.AddLabels && label is not null)
+            rows.Add(new DisassemblyRow(DisassemblyRowKind.Label, "", "", "", "", label, label + ":", settings.ShowInstructionAddress, settings.ShowInstructionBytes));
+        var address = "";
+        if (settings.ShowInstructionAddress)
+            address = label ?? (input.Address != 0 ? FormatAddress(input.Address, settings) : "");
+        var bytes = settings.ShowInstructionBytes ? FormatBytes(input.Bytes, settings) : "";
+        var text = instruction;
+        if (settings.ShowILCode && !string.IsNullOrWhiteSpace(input.IlInstruction))
+            text += "  // " + input.IlInstruction;
+        rows.Add(new DisassemblyRow(
+            DisassemblyRowKind.Instruction,
+            address,
+            bytes,
+            text,
+            input.Symbol ?? "",
+            "",
+            ComposeDisplay(address, bytes, text, input.Symbol ?? ""),
+            settings.ShowInstructionAddress,
+            settings.ShowInstructionBytes));
+    }
+
+    /// <summary>Builds display rows for managed IL disassembly text, honoring labels/blocks options.</summary>
+    public static IReadOnlyList<DisassemblyRow> BuildManagedIL(string ilText, DisassemblerSettings? settings = null)
+    {
+        settings ??= new DisassemblerSettings();
+        var rows = new List<DisassemblyRow>();
+        if (string.IsNullOrEmpty(ilText))
+            return rows;
+        var lines = ilText.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n');
+        bool first = true;
+        string? previousInstruction = null;
+        foreach (var line in lines)
+        {
+            if (line.Length == 0 && first)
+                continue;
+            bool blockStart = first || IsBasicBlockTerminator(previousInstruction);
+            if (!first && blockStart && settings.EmptyLineBetweenBasicBlocks && line.Trim().Length > 0)
+                rows.Add(new DisassemblyRow(DisassemblyRowKind.Blank, "", "", "", "", "", "", settings.ShowInstructionAddress, settings.ShowInstructionBytes));
+            AppendManagedIlRows(rows, new DisassemblyInput(0, line, IsManagedIL: true), settings);
+            var trimmed = line.TrimStart();
+            int colon = trimmed.IndexOf(':');
+            previousInstruction = colon >= 0 && trimmed.StartsWith("IL_", StringComparison.OrdinalIgnoreCase)
+                ? trimmed[(colon + 1)..].TrimStart()
+                : trimmed;
+            first = false;
+        }
+        return rows;
+    }
+}

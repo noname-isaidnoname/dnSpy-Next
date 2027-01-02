@@ -488,8 +488,12 @@ public sealed class OutputPanelViewModel : ObservableObject
 			if (_currentEntry is not null)
 				_currentEntry.IsCurrent = true;
 			OnPropertyChanged(nameof(CurrentEntry));
+			OnPropertyChanged(nameof(CurrentEntryMessage));
 		}
 	}
+
+	/// <summary>Plain message of <see cref="CurrentEntry"/> (used by reference/related-keyword highlighting).</summary>
+	public string CurrentEntryMessage => _currentEntry?.Message ?? "";
 
 	public bool ShowVirtualSpace
 	{
@@ -894,13 +898,22 @@ public sealed class SearchPanelViewModel : ObservableObject
 	private SearchResultItemViewModel? _selectedItem;
 	private CancellationTokenSource? _liveSearchCts;
 	private TimeSpan _liveSearchDelay = TimeSpan.FromMilliseconds(500);
+	private readonly HashSet<LoadedAssembly> _subscribedAssemblies = new();
+	private string _scopeSignature = "";
+	private bool _scopeSignatureInitialized;
 
 	public SearchPanelViewModel(MainWindowViewModel main)
 	{
 		_main = main;
 		SearchCommand = new AsyncRelayCommand(() => _main.RunSearchAsync(), _ => !IsSearching && !string.IsNullOrWhiteSpace(Query));
 		ClearCommand = new RelayCommand(Clear, () => HasSearched || HasResults);
-		try { LoadFromSettings(_main.Settings); } catch { }
+		LoadFromSettings(_main.Settings);
+		_main.Workspace.AssemblyLoaded += OnWorkspaceAssemblyLoaded;
+		_main.Workspace.AssemblyUnloaded += OnWorkspaceAssemblyUnloaded;
+		_main.Explorer.SelectionChanged += OnExplorerSelectionChanged;
+		foreach (var assembly in _main.Workspace.Assemblies)
+			SubscribeAssembly(assembly);
+		RefreshScopeSignature();
 	}
 
 	/// <summary>Loads persisted search panel options without triggering a live search or save.</summary>
@@ -908,10 +921,10 @@ public sealed class SearchPanelViewModel : ObservableObject
 	{
 		if (settings is null)
 			return;
+		bool hadActiveSearch = HasSearched && !string.IsNullOrWhiteSpace(_query);
 		_loadingSettings = true;
 		try
 		{
-			_query = "";
 			_matchCase = settings.SearchMatchCase;
 			_useRegex = settings.SearchUseRegex;
 			_wholeWord = settings.SearchWholeWord;
@@ -940,6 +953,9 @@ public sealed class SearchPanelViewModel : ObservableObject
 		OnPropertyChanged(nameof(ScopeIndex));
 		OnPropertyChanged(nameof(SelectedScope));
 		OnPropertyChanged(nameof(SyntaxHighlight));
+		RefreshScopeSignature();
+		if (hadActiveSearch)
+			RestartForOptionChange();
 	}
 
 	private void PersistSettings()
@@ -992,7 +1008,16 @@ public sealed class SearchPanelViewModel : ObservableObject
 			{
 				SearchCommand.RaiseCanExecuteChanged();
 				OnPropertyChanged(nameof(CanSearch));
-				ScheduleLiveSearch();
+				if (string.IsNullOrWhiteSpace(_query))
+				{
+					CancelPendingLiveSearch();
+					_main.InvalidatePendingSearch();
+					ClearResultsOnly();
+				}
+				else
+				{
+					ScheduleLiveSearch();
+				}
 			}
 		}
 	}
@@ -1136,7 +1161,8 @@ public sealed class SearchPanelViewModel : ObservableObject
 			{
 				OnPropertyChanged(nameof(SelectedScope));
 				PersistSettings();
-				ScheduleLiveSearch();
+				RefreshScopeSignature();
+				RestartForOptionChange();
 			}
 		}
 	}
@@ -1236,6 +1262,163 @@ public sealed class SearchPanelViewModel : ObservableObject
 		_ = RunLiveSearchAsync(cts);
 	}
 
+	private void RestartForOptionChange()
+	{
+		if (_loadingSettings)
+			return;
+		CancelPendingLiveSearch();
+		if (string.IsNullOrWhiteSpace(Query))
+		{
+			if (Groups.Count > 0 || HasSearched || IsSearching)
+			{
+				_main.InvalidatePendingSearch();
+				ClearResultsOnly();
+			}
+			return;
+		}
+		_ = _main.RunSearchAsync(activatePanel: false);
+	}
+
+	/// <summary>Restarts an active search after the assembly model, workspace or scoped selection changed.</summary>
+	internal void RestartForWorkspaceChange()
+	{
+		if (_loadingSettings)
+			return;
+		RefreshScopeSignature();
+		RestartForOptionChange();
+	}
+
+	/// <summary>Baseline SearchService.OnClose: hiding/removing the Search tool window clears it.</summary>
+	internal void OnToolWindowHidden() => Clear();
+
+	internal void ResetForWorkspaceClear()
+	{
+		CancelPendingLiveSearch();
+		_main.InvalidatePendingSearch();
+		bool hadQuery = _query.Length > 0;
+		_query = "";
+		if (hadQuery)
+		{
+			OnPropertyChanged(nameof(Query));
+			SearchCommand.RaiseCanExecuteChanged();
+			OnPropertyChanged(nameof(CanSearch));
+		}
+		ClearResultsOnly();
+		RefreshScopeSignature();
+	}
+
+	private void SubscribeAssembly(LoadedAssembly assembly)
+	{
+		if (_subscribedAssemblies.Add(assembly))
+			assembly.TreeChanged += OnAssemblyTreeChanged;
+	}
+
+	private void UnsubscribeAssembly(LoadedAssembly assembly)
+	{
+		if (_subscribedAssemblies.Remove(assembly))
+			assembly.TreeChanged -= OnAssemblyTreeChanged;
+	}
+
+	private static void RunOnUi(Action action)
+	{
+		if (Dispatcher.UIThread.CheckAccess())
+			action();
+		else
+			Dispatcher.UIThread.Post(action);
+	}
+
+	private void OnAssemblyTreeChanged(object? sender, EventArgs e) => RunOnUi(RestartForWorkspaceChange);
+
+	private void OnWorkspaceAssemblyLoaded(object? sender, LoadedAssembly assembly)
+	{
+		RunOnUi(() =>
+		{
+			SubscribeAssembly(assembly);
+			if (!_main.IsAssemblyAutoLoaded(assembly))
+				RestartForWorkspaceChange();
+			else
+				RefreshScopeSignature();
+		});
+	}
+
+	private void OnWorkspaceAssemblyUnloaded(object? sender, LoadedAssembly assembly)
+	{
+		RunOnUi(() =>
+		{
+			UnsubscribeAssembly(assembly);
+			RestartForWorkspaceChange();
+		});
+	}
+
+	private void OnExplorerSelectionChanged(object? sender, TreeNodeViewModel? node)
+	{
+		var signature = ComputeScopeSignature();
+		if (!_scopeSignatureInitialized)
+		{
+			_scopeSignature = signature;
+			_scopeSignatureInitialized = true;
+			return;
+		}
+		if (string.Equals(_scopeSignature, signature, StringComparison.Ordinal))
+			return;
+		_scopeSignature = signature;
+		if (SelectedScope != SearchScope.AllAssemblies)
+			RestartForOptionChange();
+	}
+
+	private void RefreshScopeSignature()
+	{
+		_scopeSignature = ComputeScopeSignature();
+		_scopeSignatureInitialized = true;
+	}
+
+	private string ComputeScopeSignature()
+	{
+		switch (SelectedScope)
+		{
+			case SearchScope.CurrentAssembly:
+			{
+				var assembly = ResolveScopeAssembly();
+				return assembly is null ? "none" : assembly.Id + "|" + assembly.Path;
+			}
+			case SearchScope.SameFolder:
+			{
+				var assembly = ResolveScopeAssembly();
+				if (assembly is null || string.IsNullOrWhiteSpace(assembly.Path) || !File.Exists(assembly.Path))
+					return "none";
+				return Path.GetDirectoryName(assembly.Path) ?? "";
+			}
+			case SearchScope.SelectedType:
+			{
+				var node = FindSelectedTypeNode();
+				return node is null ? "none" : node.Assembly.Id + "|" + node.Token;
+			}
+			default:
+				return "all";
+		}
+	}
+
+	private LoadedAssembly? ResolveScopeAssembly()
+	{
+		if (_main.Explorer.SelectedNode is { IsPlaceholder: false } selected)
+			return selected.Node.Assembly;
+		return _main.CurrentAssembly;
+	}
+
+	private AssemblyTreeNode? FindSelectedTypeNode()
+	{
+		AssemblyTreeNode? start = _main.Explorer.SelectedNode is { IsPlaceholder: false } selected ? selected.Node : null;
+		start ??= _main.ActiveDocument?.Node;
+		if (start is null && _main.ActiveDocument is { EntityToken: not 0 } doc)
+			start = AssemblyTreeLookup.FindNodeByToken(doc.Assembly, doc.EntityToken);
+		for (var node = start; node is not null; node = node.Parent)
+		{
+			if (node.Kind == AssemblyNodeKind.Type)
+				return node;
+		}
+		return null;
+	}
+
 	private async Task RunLiveSearchAsync(CancellationTokenSource cts)
 	{
 		try
@@ -1272,8 +1455,14 @@ public sealed class SearchPanelViewModel : ObservableObject
 	{
 		CancelPendingLiveSearch();
 		IsSearching = true;
+		Groups.Clear();
+		SelectedItem = null;
+		Truncated = false;
+		ResultCount = 0;
+		HasSearched = false;
 		Status = string.Format(Localization.T("Searching for \"{0}\"…"), Query);
 		ElapsedText = "";
+		NotifyResultsChanged();
 	}
 
 	public void SetResults(AdvancedSearchResponse response, SearchTargetKind target)
@@ -1358,22 +1547,41 @@ public sealed class SearchPanelViewModel : ObservableObject
 	{
 		IsSearching = false;
 		HasSearched = true;
+		Groups.Clear();
+		SelectedItem = null;
+		Truncated = false;
+		ElapsedText = "";
 		ResultCount = 0;
 		Status = message;
 		NotifyResultsChanged();
 	}
 
-	public void Clear()
+	private void ClearResultsOnly()
 	{
-		CancelPendingLiveSearch();
 		Groups.Clear();
 		HasSearched = false;
+		IsSearching = false;
 		Truncated = false;
 		ElapsedText = "";
 		ResultCount = 0;
 		SelectedItem = null;
 		Status = Localization.T("Search loaded assemblies by type, member or string literal.");
 		NotifyResultsChanged();
+	}
+
+	public void Clear()
+	{
+		CancelPendingLiveSearch();
+		_main.InvalidatePendingSearch();
+		bool hadQuery = _query.Length > 0;
+		_query = "";
+		if (hadQuery)
+		{
+			OnPropertyChanged(nameof(Query));
+			SearchCommand.RaiseCanExecuteChanged();
+			OnPropertyChanged(nameof(CanSearch));
+		}
+		ClearResultsOnly();
 	}
 
 	private void NotifyResultsChanged()

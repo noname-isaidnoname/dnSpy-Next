@@ -471,8 +471,8 @@ public sealed class ImageListSettingsViewModel : ObservableObject
 		try
 		{
 			var name = string.IsNullOrWhiteSpace(Name) ? "my.ImageStream" : Name.Trim();
-			var options = ImageListStreamerCodec.CreateResourceElementOptions(name, width, height, ColorDepth, background,
-				Images.Select(i => i.Bgra), compressed: false);
+			var options = ImageListStreamerCodec.CreateResourceElementOptionsFromFrames(name, width, height, ColorDepth, background,
+				Images.Select(i => (i.Bgra, i.Width, i.Height)), compressed: false);
 			if (_original is not null)
 			{
 				var validation = ResourceOperations.ValidateElementUpdate(_original, options);

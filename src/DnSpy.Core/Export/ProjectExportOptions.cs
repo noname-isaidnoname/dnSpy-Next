@@ -96,7 +96,10 @@ public sealed class ProjectExportOptions
     /// <summary>Generate SDK-style projects when true; classic/legacy csproj format when false.</summary>
     public bool UseSdkStyleProjectFormat { get; set; }
 
-    /// <summary>Extract embedded resources into files. When false resources are skipped.</summary>
+    /// <summary>
+    /// Extract and unpack embedded resources (containers to .resx/BAML to .xaml). When false,
+    /// embedded resources are still written as raw files and included as EmbeddedResource items.
+    /// </summary>
     public bool UnpackResources { get; set; } = true;
 
     /// <summary>Convert .resources containers into .resx files (requires <see cref="UnpackResources"/>).</summary>
@@ -110,6 +113,12 @@ public sealed class ProjectExportOptions
 
     /// <summary>Base MSBuild project GUID. Multiple modules derive consecutive GUIDs from it.</summary>
     public Guid? ProjectGuid { get; set; }
+
+    /// <summary>
+    /// User GAC directories. References resolving inside these directories are treated as GAC
+    /// references and do not get a HintPath, matching the baseline exporter.
+    /// </summary>
+    public IReadOnlyList<string> UserGacPaths { get; set; } = Array.Empty<string>();
 
     /// <summary>Do not add references to the standard library (core library).</summary>
     public bool DontReferenceStdLib { get; set; }

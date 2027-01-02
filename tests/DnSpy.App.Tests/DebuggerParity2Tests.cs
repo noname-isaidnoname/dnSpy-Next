@@ -751,7 +751,7 @@ public sealed class DebuggerParity2Tests
 		});
 		Assert.True(customItem.HasConditions);
 		Assert.Equal("Module name equals 'My.dll' And Module name not equals 'Other.dll'", customItem.ConditionsText);
-		Assert.Contains("netcoredbg", customItem.ConditionsToolTip);
+		Assert.Contains("active debug engine", customItem.ConditionsToolTip);
 
 		var editVm = new EditExceptionConditionsViewModel(customItem.Conditions);
 		Assert.Equal(2, editVm.Conditions.Count);
@@ -858,8 +858,8 @@ public sealed class DebuggerParity2Tests
 		Assert.Equal("No", vm.Items[0].OptimizedText);
 		Assert.Equal("Yes", vm.Items[0].UserCodeText);
 		Assert.Equal("1.0.0.0", vm.Items[0].VersionText);
-		Assert.Contains("E_NOTIMPL", vm.SourceNote);
-		Assert.Contains("0x80004001", vm.SourceNote);
+		Assert.Contains("Modules are collected from the active debug engine", vm.SourceNote);
+		Assert.Contains("module", vm.SourceNote, StringComparison.OrdinalIgnoreCase);
 		Assert.Contains("-n", vm.SearchHelpText);
 
 		vm.FilterText = "-n Sample";

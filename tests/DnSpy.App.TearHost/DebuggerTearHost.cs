@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using Avalonia.Threading;
 using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
+using DnSpy.Core;
 using DnSpy.Extensions;
 
 namespace DnSpy.App.TearHost;
@@ -100,6 +101,68 @@ internal static class DebuggerTearHost
 					_vm.ActiveProcess = _vm.Processes[Math.Clamp(index, 0, _vm.Processes.Count - 1)];
 				Pump();
 				return Snapshot();
+			case "dbgUpdateSettings":
+				UpdateSettings(request);
+				Pump();
+				return Snapshot();
+			case "dbgSetEvaluatorLanguage":
+				Ensure();
+				_vm!.SelectedEvaluatorLanguage = request["language"]?.GetValue<string>() ?? "C#";
+				Pump();
+				return Snapshot();
+			case "dbgStoreProgramOptions":
+				StoreProgramOptions(request);
+				Pump();
+				return Snapshot();
+			case "dbgDisassemble":
+				Ensure();
+				WaitTask(_vm!.DisassembleAtAsync((ulong)request["address"]!.GetValue<long>(), request["count"]?.GetValue<int>() ?? 4, "tear"));
+				Pump();
+				return Snapshot();
+			case "dbgUpdateDisassembler":
+				UpdateDisassemblerSettings(request);
+				Pump();
+				return Snapshot();
+			case "dbgShowFrameDisassembly":
+				Ensure();
+				WaitTask(_vm!.ShowDisassemblyForCurrentFrameAsync());
+				Pump();
+				return Snapshot();
+			case "dbgToggleModules":
+				Ensure();
+				_vm!.ShowModulesPane = request["value"]?.GetValue<bool>() ?? true;
+				Pump();
+				return Snapshot();
+			case "dbgAddModule":
+				AddModule(request);
+				Pump();
+				return Snapshot();
+			case "dbgAddModuleBreakpoint":
+				AddModuleBreakpoint(request);
+				Pump();
+				return Snapshot();
+			case "dbgEditModuleBreakpoint":
+				EditModuleBreakpoint(request);
+				Pump();
+				return Snapshot();
+			case "dbgAttachRequest":
+				AttachRequest(request);
+				return Snapshot();
+			case "dbgReloadAllMethodBodies": {
+				Ensure();
+				WaitTask(_vm!.ReloadAllMethodBodiesAsync(request["module"]?.GetValue<string>()));
+				Pump();
+				return Snapshot();
+			}
+			case "dbgMakeObjectId":
+				MakeObjectId(request["name"]?.GetValue<string>() ?? "obj");
+				return Snapshot();
+			case "dbgDeleteObjectId":
+				DeleteObjectId();
+				return Snapshot();
+			case "dbgEvaluate":
+				Evaluate(request["expression"]?.GetValue<string>() ?? "$1");
+				return Snapshot();
 			case "dbgSnapshot":
 				return Snapshot();
 			default:
@@ -114,6 +177,7 @@ internal static class DebuggerTearHost
 		_main = null;
 		_extension = null;
 		_exportedXml = "";
+		DisassemblerSettingsStore.Reset();
 		_profile = Path.Combine(Path.GetTempPath(), "dnspy-tear-debugger-" + Environment.ProcessId);
 		try { if (Directory.Exists(_profile)) Directory.Delete(_profile, true); } catch { }
 		Directory.CreateDirectory(_profile);
@@ -158,6 +222,150 @@ internal static class DebuggerTearHost
 	{
 		Ensure();
 		WaitTask(_vm!.AddBreakpointAsync(file, line));
+		Pump();
+	}
+
+	private static void UpdateSettings(JsonObject request)
+	{
+		Ensure();
+		var current = _main!.SettingsService!.Current;
+		var changed = current.Clone();
+		if (request["useHex"] is { } useHex) changed.DebuggerUseHexadecimal = useHex.GetValue<bool>();
+		if (request["digitSeparators"] is { } sep) changed.DebuggerUseDigitSeparators = sep.GetValue<bool>();
+		if (request["syntaxHighlight"] is { } syntax) changed.DebuggerSyntaxHighlight = syntax.GetValue<bool>();
+		if (request["hideDeprecatedError"] is { } hide) changed.DebuggerHideDeprecatedError = hide.GetValue<bool>();
+		if (request["callStackShowModuleNames"] is { } csm) changed.DebuggerCallStackShowModuleNames = csm.GetValue<bool>();
+		if (request["callStackShowFunctionOffset"] is { } cso) changed.DebuggerCallStackShowFunctionOffset = cso.GetValue<bool>();
+		if (request["outputStdout"] is { } stdout) changed.DebuggerOutputShowProgramStdout = stdout.GetValue<bool>();
+		if (request["stopAtEntryDefault"] is { } stop) changed.DebuggerStopAtEntryDefault = stop.GetValue<bool>();
+		if (request["runtime"] is { } runtime) changed.DebuggerRuntimeSelection = runtime.GetValue<string>();
+		if (request["language"] is { } language)
+		{
+			string lang = language.GetValue<string>();
+			string runtimeKey = string.IsNullOrWhiteSpace(changed.DebuggerRuntimeSelection) ? ".NET" : changed.DebuggerRuntimeSelection;
+			changed.DebuggerRuntimeLanguages[runtimeKey] = lang;
+			changed.DebuggerEvaluatorLanguage = lang;
+		}
+		_main.ApplySettings(changed);
+	}
+
+	private static void MakeObjectId(string name)
+	{
+		Ensure();
+		var node = FlattenVariables(_vm!.RootVariables).FirstOrDefault(n => n.Name == name)
+			?? FlattenVariables(_vm.RootVariables).FirstOrDefault(n => n.IsValueNode && !n.IsPlaceholder);
+		if (node is null)
+			return;
+		_vm.SelectedVariable = node;
+		WaitTask(_vm.MakeObjectIdAsync(node));
+		Pump();
+	}
+
+	private static void DeleteObjectId()
+	{
+		Ensure();
+		var node = FlattenVariables(_vm!.RootVariables).FirstOrDefault(n => n.ObjectId is not null)
+			?? _vm.SelectedVariable;
+		if (node is null)
+			return;
+		WaitTask(_vm.DeleteObjectIdAsync(node));
+		Pump();
+	}
+
+	private static void Evaluate(string expression)
+	{
+		Ensure();
+		WaitTask(_vm!.EvaluateAsync(expression));
+		Pump();
+	}
+
+	private static void StoreProgramOptions(JsonObject request)
+	{
+		Ensure();
+		string path = request["path"]?.GetValue<string>() ?? "/tear/UnityPlayer.exe";
+		_main!.DebuggerProgramOptionsCache.Store(path, new DebugProgramCachedOptions(
+			"--tear", "/tear", null, DapBreakAtKind.EntryPoint, "11.0.1",
+			request["engine"]?.GetValue<string>() ?? DebugProgramEngines.UnityConnect,
+			false, null, null, 7)
+		{
+			ConnectionAddress = request["address"]?.GetValue<string>() ?? "127.0.0.1",
+			ConnectionPort = request["port"]?.GetValue<int>() ?? 55555,
+			ProcessIsSuspended = request["suspended"]?.GetValue<bool>() ?? true,
+			MonoExecutablePath = request["mono"]?.GetValue<string>() ?? "/usr/bin/mono",
+		});
+		_main.SaveSettings();
+	}
+
+	private static void UpdateDisassemblerSettings(JsonObject request)
+	{
+		var settings = DisassemblerSettingsStore.Current;
+		if (request["syntax"] is { } syntax && Enum.TryParse<DisassemblySyntaxStyle>(syntax.GetValue<string>(), true, out var style))
+			settings.SyntaxStyle = style;
+		if (request["showAddress"] is { } showAddress) settings.ShowInstructionAddress = showAddress.GetValue<bool>();
+		if (request["showBytes"] is { } showBytes) settings.ShowInstructionBytes = showBytes.GetValue<bool>();
+		if (request["addLabels"] is { } labels) settings.AddLabels = labels.GetValue<bool>();
+		if (request["blankLines"] is { } blanks) settings.EmptyLineBetweenBasicBlocks = blanks.GetValue<bool>();
+		if (request["showILCode"] is { } il) settings.ShowILCode = il.GetValue<bool>();
+		DisassemblerSettingsStore.Update(settings);
+	}
+
+	private static void AddModule(JsonObject request)
+	{
+		if (_extension is null)
+			return;
+		var service = ActiveService();
+		string name = request["name"]?.GetValue<string>() ?? "TearSample.dll";
+		string path = request["path"]?.GetValue<string>() ?? "/tear/" + name;
+		service.ModuleItems.Add(new DebuggerModuleInfo(
+			request["id"]?.GetValue<string>() ?? name,
+			name,
+			path,
+			"Symbols loaded.",
+			false,
+			true,
+			"1.0",
+			Address: (ulong)(request["address"]?.GetValue<long>() ?? 0x1000),
+			Size: (ulong)(request["size"]?.GetValue<long>() ?? 0x1000),
+			IsDynamic: false,
+			AppDomainName: request["domain"]?.GetValue<string>() ?? "Default",
+			ProcessName: request["process"]?.GetValue<string>() ?? "app",
+			LoadOrder: request["order"]?.GetValue<int>() ?? 1));
+		service.RaiseModulesChanged();
+	}
+
+	private static void AddModuleBreakpoint(JsonObject request)
+	{
+		Ensure();
+		var row = _vm!.ModuleBreakpoints.Add();
+		row.NamePattern = request["name"]?.GetValue<string>() ?? "*.dll";
+		row.ProcessName = request["process"]?.GetValue<string>() ?? "";
+		row.AppDomainName = request["domain"]?.GetValue<string>() ?? "";
+		row.Order = request["order"]?.GetValue<int>() ?? 0;
+	}
+
+	private static void EditModuleBreakpoint(JsonObject request)
+	{
+		Ensure();
+		int index = Math.Clamp(request["index"]?.GetValue<int>() ?? 0, 0, Math.Max(0, _vm!.ModuleBreakpoints.Items.Count - 1));
+		if (_vm.ModuleBreakpoints.Items.Count == 0)
+			return;
+		var row = _vm.ModuleBreakpoints.Items[index];
+		if (request["name"] is { } name) row.NamePattern = name.GetValue<string>();
+		if (request["process"] is { } process) row.ProcessName = process.GetValue<string>();
+		if (request["domain"] is { } domain) row.AppDomainName = domain.GetValue<string>();
+	}
+
+	private static void AttachRequest(JsonObject request)
+	{
+		Ensure();
+		var attach = new DebuggerAttachRequest(
+			request["pid"]?.GetValue<int>() ?? 4321,
+			request["engine"]?.GetValue<string>() ?? DebugProgramEngines.UnityConnect,
+			request["address"]?.GetValue<string>() ?? "127.0.0.1",
+			request["port"]?.GetValue<int>() ?? 55555,
+			request["suspended"]?.GetValue<bool>() ?? true,
+			request["mono"]?.GetValue<string>() ?? "/usr/bin/mono");
+		WaitTask(_vm!.AttachAsync(attach));
 		Pump();
 	}
 
@@ -216,7 +424,81 @@ internal static class DebuggerTearHost
 			["visibleBreakpointCount"] = vm.VisibleBreakpoints.Count,
 			["visibleBreakpointLines"] = new JsonArray(vm.VisibleBreakpoints.Select(b => (JsonNode?)JsonValue.Create(b.Line)).ToArray()),
 			["selectedLines"] = new JsonArray(vm.SelectedBreakpoints.Select(b => (JsonNode?)JsonValue.Create(b.Line)).ToArray()),
+			["useHex"] = _main!.SettingsService!.Current.DebuggerUseHexadecimal,
+			["digitSeparators"] = _main.SettingsService.Current.DebuggerUseDigitSeparators,
+			["syntaxHighlight"] = vm.SyntaxHighlight,
+			["hideDeprecatedError"] = vm.HideDeprecatedError,
+			["callStackShowModuleNames"] = vm.CallStackShowModuleNames,
+			["showProgramStdout"] = vm.ShowProgramStdout,
+			["selectedLanguage"] = vm.SelectedEvaluatorLanguage,
+			["runtimeSelection"] = _main.SettingsService.Current.DebuggerRuntimeSelection,
+			["runtimeLanguages"] = new JsonObject(_main.SettingsService.Current.DebuggerRuntimeLanguages.Select(p => new KeyValuePair<string, JsonNode?>(p.Key, JsonValue.Create(p.Value))).ToArray()),
+			["stopAtEntry"] = vm.StopAtEntry,
+			["variableTexts"] = new JsonArray(FlattenVariables(vm.RootVariables).Where(n => n.IsValueNode && !n.IsPlaceholder).Select(n => (JsonNode?)JsonValue.Create(n.DisplayText)).ToArray()),
+			["stackCount"] = vm.StackFrames.Count,
+			["stackTexts"] = new JsonArray(vm.StackFrames.Select(f => (JsonNode?)JsonValue.Create(f.DisplayText)).ToArray()),
+			["cacheAddress"] = _main.SettingsService.Current.DebuggerProgramOptions.LastOrDefault()?.ConnectionAddress,
+			["cachePort"] = _main.SettingsService.Current.DebuggerProgramOptions.LastOrDefault()?.ConnectionPort,
+			["cacheSuspended"] = _main.SettingsService.Current.DebuggerProgramOptions.LastOrDefault()?.ProcessIsSuspended ?? false,
+			["cacheMono"] = _main.SettingsService.Current.DebuggerProgramOptions.LastOrDefault()?.MonoExecutablePath,
+			["cacheEngine"] = _main.SettingsService.Current.DebuggerProgramOptions.LastOrDefault()?.EngineId,
+			["disassemblyShowAddress"] = vm.DisassemblyShowAddressColumn,
+			["disassemblyShowBytes"] = vm.DisassemblyShowBytesColumn,
+			["disassemblerShowAddress"] = DisassemblerSettingsStore.Current.ShowInstructionAddress,
+			["disassemblerShowBytes"] = DisassemblerSettingsStore.Current.ShowInstructionBytes,
+			["disassemblerAddLabels"] = DisassemblerSettingsStore.Current.AddLabels,
+			["disassemblerBlankLines"] = DisassemblerSettingsStore.Current.EmptyLineBetweenBasicBlocks,
+			["disassemblerShowILCode"] = DisassemblerSettingsStore.Current.ShowILCode,
+			["disassemblerSyntax"] = DisassemblerSettingsStore.Current.SyntaxStyle.ToString(),
+			["disassemblyStatus"] = vm.DisassemblyStatusText,
+			["disassemblyManagedIL"] = vm.DisassemblyIsManagedIL,
+			["disassemblyCount"] = vm.DisassemblyLines.Count,
+			["disassemblyRows"] = new JsonArray(vm.DisassemblyLines.Select(l => (JsonNode?)new JsonObject {
+				["kind"] = l.Kind.ToString(),
+				["address"] = l.AddressText,
+				["bytes"] = l.BytesText,
+				["instruction"] = l.InstructionText,
+				["symbol"] = l.SymbolText,
+				["display"] = l.DisplayText,
+			}).ToArray()),
+			["modulesPane"] = vm.ShowModulesPane,
+			["modulesVmPresent"] = vm.ModulesViewModel is not null,
+			["moduleCount"] = vm.ModulesViewModel?.Items.Count ?? 0,
+			["moduleNames"] = new JsonArray((vm.ModulesViewModel is { } modulesVmSnapshot ? modulesVmSnapshot.Items : (IEnumerable<ModuleRowViewModel>)Array.Empty<ModuleRowViewModel>()).Select(m => (JsonNode?)JsonValue.Create(m.Name)).ToArray()),
+			["moduleBreakpoints"] = new JsonArray((vm.ModulesViewModel is { } modulesVmBp ? modulesVmBp.ModuleBreakpoints.Items : vm.ModuleBreakpoints.Items).Select(b => (JsonNode?)new JsonObject {
+				["name"] = b.NamePattern,
+				["process"] = b.ProcessName,
+				["domain"] = b.AppDomainName,
+				["enabled"] = b.Enabled,
+			}).ToArray()),
+			["lastAttachPid"] = active.LastAttachRequest?.ProcessId,
+			["lastAttachEngine"] = active.LastAttachRequest?.EngineId,
+			["lastAttachAddress"] = active.LastAttachRequest?.ConnectionAddress,
+			["lastAttachPort"] = active.LastAttachRequest?.ConnectionPort,
+			["lastAttachSuspended"] = active.LastAttachRequest?.ProcessIsSuspended,
+			["lastAttachMono"] = active.LastAttachRequest?.MonoExecutablePath,
+			["reloadAllCalls"] = new JsonArray(active.ReloadAllCalls.Select(p => (JsonNode?)JsonValue.Create(p)).ToArray()),
+			["canReloadAll"] = vm.CanReloadAllMethodBodies,
+			["objectIds"] = new JsonArray(FlattenVariables(vm.RootVariables).Where(n => n.ObjectId is not null).Select(n => (JsonNode?)new JsonObject {
+				["id"] = n.ObjectId!.Value,
+				["name"] = n.Name,
+				["display"] = n.DisplayText,
+			}).ToArray()),
+			["objectIdCount"] = vm.ObjectIdCount,
+			["evaluateSuccess"] = vm.HasEvaluateResult && !vm.IsEvaluateError,
+			["evaluateResult"] = vm.EvaluateResultText,
+			["evaluateIsError"] = vm.IsEvaluateError,
 		};
+	}
+
+	private static IEnumerable<VariableNodeViewModel> FlattenVariables(IEnumerable<VariableNodeViewModel> nodes)
+	{
+		foreach (var node in nodes)
+		{
+			yield return node;
+			foreach (var child in FlattenVariables(node.Children))
+				yield return child;
+		}
 	}
 
 	private static void Pump()
@@ -262,10 +544,23 @@ internal static class DebuggerTearHost
 		}
 	}
 
-	private sealed class FakeEngineService : IAdvancedDapDebuggerService, IDapMemoryWriteService
+	private sealed class FakeEngineService : IAdvancedDapDebuggerService, IDapExtendedDebuggerService, IDapMemoryWriteService,
+		IDapAttachRequestService, IDapReloadAllMethodBodiesService, IDapModuleDebuggerService
 	{
 		private int _sessionSequence;
 		private int _breakpointSequence;
+		public event EventHandler? ModulesChanged;
+		public List<DebuggerModuleInfo> ModuleItems { get; } = new();
+		public IReadOnlyList<DebuggerModuleInfo> Modules => ModuleItems;
+		public void RaiseModulesChanged() => ModulesChanged?.Invoke(this, EventArgs.Empty);
+		public DebuggerAttachRequest? LastAttachRequest { get; private set; }
+		public List<string?> ReloadAllCalls { get; } = new();
+		public List<DebugDisassemblyInstruction> DisassemblyInstructions { get; } = new();
+		public List<DebugVariableInfo> Locals { get; } = new()
+		{
+			new("obj", "Tear.Obj", "Tear.Obj", 101, true),
+			new("num", "1", "int", 0, false),
+		};
 		public event EventHandler<DebugStopEvent>? Stopped;
 		public event EventHandler? Continued;
 		public event EventHandler<string>? OutputReceived;
@@ -280,6 +575,7 @@ internal static class DebuggerTearHost
 		{
 			SupportsReadMemoryRequest = true,
 			SupportsWriteMemoryRequest = true,
+			SupportsReloadAllMethodBodies = true,
 		};
 		public byte[] MemoryBytes { get; private set; } = { 0x4D, 0x5A, 0x90, 0x00, 0x03, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0xFF, 0xFE, 0xFD, 0xFC };
 		public List<DebugMemoryWriteResult> Writes { get; } = new();
@@ -302,7 +598,13 @@ internal static class DebuggerTearHost
 			Stopped?.Invoke(this, new DebugStopEvent("entry", 7, "Stopped at entry"));
 			return Task.FromResult(CurrentSession!);
 		}
-		public Task<DebugSessionInfo> AttachAsync(int processId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+		public Task<DebugSessionInfo> AttachAsync(int processId, CancellationToken cancellationToken = default) => AttachAsync(new DebuggerAttachRequest(processId), cancellationToken);
+		public Task<DebugSessionInfo> AttachAsync(DebuggerAttachRequest request, CancellationToken cancellationToken = default)
+		{
+			LastAttachRequest = request;
+			CurrentSession = new DebugSessionInfo("tear-attach", request.ProcessId, "process:" + request.ProcessId, "Running", DateTimeOffset.UtcNow);
+			return Task.FromResult(CurrentSession);
+		}
 		public Task<IReadOnlyList<DebugBreakpointInfo>> SetBreakpointsAsync(string filePath, IReadOnlyList<int> lines, CancellationToken cancellationToken = default) =>
 			Task.FromResult<IReadOnlyList<DebugBreakpointInfo>>(lines.Select(line => MakeBreakpoint(filePath, line, true)).ToList());
 		public Task<IReadOnlyList<DebugBreakpointInfo>> SetBreakpointSpecsAsync(string filePath, IReadOnlyList<DapBreakpointSpec> breakpoints, CancellationToken cancellationToken = default) =>
@@ -321,10 +623,56 @@ internal static class DebuggerTearHost
 			Task.FromResult<IReadOnlyList<DebugThreadInfo>>(new[] { new DebugThreadInfo(7, "Main Thread", 1, "Main", "Running", "Tear.cs:1 Main", "Tear", CurrentSession?.ProcessId ?? 0) });
 		public Task<IReadOnlyList<DebugStackFrameInfo>> GetStackTraceAsync(int threadId, CancellationToken cancellationToken = default) =>
 			Task.FromResult<IReadOnlyList<DebugStackFrameInfo>>(new[] { new DebugStackFrameInfo(1, "Tear.Program.Main()", "/tear/Tear.cs", 1, 1, "Tear", false, "0x1000", "m", 0, 0x1000) });
-		public Task<IReadOnlyList<DebugScopeInfo>> GetScopesAsync(int frameId, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<DebugScopeInfo>>(Array.Empty<DebugScopeInfo>());
-		public Task<IReadOnlyList<DebugVariableInfo>> GetVariablesAsync(int variablesReference, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<DebugVariableInfo>>(Array.Empty<DebugVariableInfo>());
+		public Task<IReadOnlyList<DebugScopeInfo>> GetScopesAsync(int frameId, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<DebugScopeInfo>>(new[] { new DebugScopeInfo("Locals", 100, false) });
+		public Task<IReadOnlyList<DebugVariableInfo>> GetVariablesAsync(int variablesReference, CancellationToken cancellationToken = default) =>
+			Task.FromResult<IReadOnlyList<DebugVariableInfo>>(variablesReference == 100 ? Locals.ToArray() : Array.Empty<DebugVariableInfo>());
 		public Task<DebugEvaluateResult> EvaluateAsync(int frameId, string expression, CancellationToken cancellationToken = default) => Task.FromResult(new DebugEvaluateResult(true, "1", "int", 0, null));
 		public Task TerminateAsync(CancellationToken cancellationToken = default) { IsStopped = false; CurrentSession = CurrentSession! with { State = "Exited" }; return Task.CompletedTask; }
+		public Task<DebugMemoryReadResult> ReadMemoryAsync(ulong address, int count, CancellationToken cancellationToken = default)
+		{
+			if (address >= MemoryBase)
+			{
+				long offset = (long)(address - MemoryBase);
+				if (offset < MemoryBytes.Length)
+				{
+					int available = (int)Math.Min(Math.Max(1, count), MemoryBytes.Length - offset);
+					var bytes = new byte[available];
+					Buffer.BlockCopy(MemoryBytes, (int)offset, bytes, 0, available);
+					return Task.FromResult(new DebugMemoryReadResult(true, bytes, address, null, false, "Fake memory"));
+				}
+			}
+			return Task.FromResult(new DebugMemoryReadResult(false, Array.Empty<byte>(), address, "Unmapped fake address", false, "Fake memory"));
+		}
+		public Task<DebugDisassemblyResult> DisassembleAsync(ulong address, int instructionCount = 32, CancellationToken cancellationToken = default)
+		{
+			var source = DisassemblyInstructions.Count > 0
+				? DisassemblyInstructions
+				: new List<DebugDisassemblyInstruction>
+				{
+					new(address, "ret", new byte[] { 0xC3 }),
+					new(address + 1, "mov eax, 1", new byte[] { 0xB8, 0x01, 0x00, 0x00, 0x00 }),
+				};
+			var result = source.Take(Math.Max(1, instructionCount)).ToList();
+			return Task.FromResult(new DebugDisassemblyResult(true, result, Source: "Tear disassembler"));
+		}
+		public Task<DebugInstructionPointerResult> ResolveInstructionPointerAsync(int threadId, int frameIndex, DebugStackFrameInfo frame, CancellationToken cancellationToken = default) =>
+			Task.FromResult(new DebugInstructionPointerResult(false, 0, null, "no native instruction pointer"));
+		public Task<DebugModuleRangesResult> GetModuleRangesAsync(CancellationToken cancellationToken = default) =>
+			Task.FromResult(new DebugModuleRangesResult(true, ModuleItems.Where(m => m.Address is not null && m.Size is not null)
+				.Select(m => new DebugModuleRangeInfo(m.Address!.Value, m.Size!.Value, m.Path)).ToList()));
+		public Task<DebugGotoTargetsResult> GotoTargetsAsync(string filePath, int line, int? column = null, CancellationToken cancellationToken = default) =>
+			Task.FromResult(new DebugGotoTargetsResult(false, Array.Empty<DebugGotoTargetInfo>(), "unsupported", true));
+		public Task<DebugSetNextStatementResult> SetNextStatementAsync(int threadId, string filePath, int line, int? column = null, CancellationToken cancellationToken = default) =>
+			Task.FromResult(new DebugSetNextStatementResult(false, null, "unsupported", true));
+		public Task<DebugEngineOperationResult> UnwindToFrameAsync(int threadId, int frameId, CancellationToken cancellationToken = default) =>
+			Task.FromResult(new DebugEngineOperationResult(false, false, "unsupported"));
+		public Task<DebugEngineOperationResult> ApplyEditAndContinueAsync(IReadOnlyList<DebugManagedEdit> edits, CancellationToken cancellationToken = default) =>
+			Task.FromResult(new DebugEngineOperationResult(false, false, "unsupported"));
+		public Task<DebugEngineOperationResult> ReloadAllMethodBodiesAsync(string? modulePath = null, CancellationToken cancellationToken = default)
+		{
+			ReloadAllCalls.Add(modulePath);
+			return Task.FromResult(new DebugEngineOperationResult(true, true));
+		}
 		public Task<DebugMemoryWriteResult> WriteMemoryAsync(ulong address, byte[] bytes, CancellationToken cancellationToken = default)
 		{
 			long offset = address >= MemoryBase ? (long)(address - MemoryBase) : 0;

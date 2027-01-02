@@ -28,6 +28,12 @@ public sealed partial class MainWindowViewModel
     private HexValueFormat _hexValueFormat = HexValueFormat.HexByte;
     private bool _hexInsertMode;
     private string _hexSearchStatus = string.Empty;
+    private string _hexSearchString = string.Empty;
+    private string _hexReplaceString = string.Empty;
+    private bool _hexSearchMatchCase;
+    private bool _hexSearchBigEndian;
+    private int _hexSearchDataKindIndex;
+    private bool _hexSearchReplaceMode;
     private bool _hexUseRelativePositions;
     private long _hexBasePosition;
     private int _hexOffsetBitSize;
@@ -54,6 +60,98 @@ public sealed partial class MainWindowViewModel
     {
         get => _hexSearchStatus;
         set => SetProperty(ref _hexSearchStatus, value ?? string.Empty);
+    }
+
+    /// <summary>Persisted hex search query (baseline SearchSettings).</summary>
+    public string HexSearchString
+    {
+        get => _hexSearchString;
+        set
+        {
+            value ??= string.Empty;
+            if (SetProperty(ref _hexSearchString, value))
+                PersistHexSearchSetting(s => s.HexSearchString = value);
+        }
+    }
+
+    /// <summary>Persisted hex replace string.</summary>
+    public string HexReplaceString
+    {
+        get => _hexReplaceString;
+        set
+        {
+            value ??= string.Empty;
+            if (SetProperty(ref _hexReplaceString, value))
+                PersistHexSearchSetting(s => s.HexReplaceString = value);
+        }
+    }
+
+    public bool HexSearchMatchCase
+    {
+        get => _hexSearchMatchCase;
+        set
+        {
+            if (SetProperty(ref _hexSearchMatchCase, value))
+                PersistHexSearchSetting(s => s.HexSearchMatchCase = value);
+        }
+    }
+
+    public bool HexSearchBigEndian
+    {
+        get => _hexSearchBigEndian;
+        set
+        {
+            if (SetProperty(ref _hexSearchBigEndian, value))
+                PersistHexSearchSetting(s => s.HexSearchBigEndian = value);
+        }
+    }
+
+    public int HexSearchDataKindIndex
+    {
+        get => _hexSearchDataKindIndex;
+        set
+        {
+            var index = Math.Clamp(value, 0, HexSearchCatalog.DataKinds.Length - 1);
+            if (!SetProperty(ref _hexSearchDataKindIndex, index))
+                return;
+            OnPropertyChanged(nameof(HexSearchDataKind));
+            PersistHexSearchSetting(s => s.HexSearchDataKind = HexSearchDataKind.ToString());
+        }
+    }
+
+    public HexDataKind HexSearchDataKind
+    {
+        get => HexSearchCatalog.FromIndex(_hexSearchDataKindIndex);
+        set => HexSearchDataKindIndex = HexSearchCatalog.IndexOf(value);
+    }
+
+    public IReadOnlyList<HexDataKindInfo> HexSearchDataKinds => HexSearchCatalog.DataKinds;
+
+    public IReadOnlyList<string> HexSearchDataKindItems { get; } = HexSearchCatalog.DataKinds
+        .Select(d => string.IsNullOrEmpty(d.InputGestureText) ? d.DisplayName : d.DisplayName + " " + d.InputGestureText)
+        .ToArray();
+
+    /// <summary>True when the hex search bar shows its replace row.</summary>
+    public bool HexSearchReplaceMode
+    {
+        get => _hexSearchReplaceMode;
+        set => SetProperty(ref _hexSearchReplaceMode, value);
+    }
+
+    public void ToggleHexSearchReplaceMode() => HexSearchReplaceMode = !HexSearchReplaceMode;
+
+    private void PersistHexSearchSetting(Action<AppSettings> update)
+    {
+        try
+        {
+            update(_settingsService.Current);
+            if (!_applyingSettings)
+                SaveSettings();
+        }
+        catch
+        {
+            // Persisting search state must never break editing/searching.
+        }
     }
 
     public int HexBytesPerRow
@@ -380,22 +478,60 @@ public sealed partial class MainWindowViewModel
         SetBusy(true, string.Format(Localization.T("Reading bytes of {0}…"), assembly.FileName));
         try
         {
-            var bytes = overrideBytes ?? await Task.Run(() =>
+            long? resolvedOffset = offset;
+            var title = customTitle ?? assembly.FileName + ".hex";
+            byte[]? bytes = overrideBytes;
+            HexDocument? hexDocument = null;
+            HexStructureMap? structureMap = null;
+            bool memoryMapped = false;
+
+            if (bytes is null)
             {
                 var edited = assembly.GetInMemoryModuleBytes();
-                return edited ?? File.ReadAllBytes(assembly.Path);
-            });
-            if (offset is null && token is { } tok)
-            {
-                if (HexAddressing.TryTokenToFileOffset(bytes, tok, out long tokOffset, out _))
-                    offset = tokOffset;
+                if (edited is not null)
+                    bytes = edited;
+                else if (UseMemoryMappedIO && File.Exists(assembly.Path))
+                {
+                    try
+                    {
+                        hexDocument = await Task.Run(() => HexDocument.FromFile(assembly.Path, useMemoryMappedIO: true, title));
+                        memoryMapped = hexDocument.IsMemoryMapped;
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or PlatformNotSupportedException)
+                    {
+                        hexDocument = null;
+                        memoryMapped = false;
+                    }
+                }
+                if (hexDocument is null)
+                {
+                    bytes = await Task.Run(() => edited ?? File.ReadAllBytes(assembly.Path));
+                    memoryMapped = false;
+                }
             }
-            if (offset is null && rva is not null)
-                offset = HexAddressing.RvaToFileOffset(bytes, rva.Value);
-            long startOffset = Math.Max(0, offset ?? 0);
-            var title = customTitle ?? assembly.FileName + ".hex";
-            var hexDocument = HexDocument.FromBytes(bytes, title, assembly.Path);
-            var structureMap = await Task.Run(() => HexStructureMap.TryBuild(assembly, bytes));
+
+            if (hexDocument is null)
+            {
+                bytes ??= Array.Empty<byte>();
+                hexDocument = HexDocument.FromBytes(bytes, title, assembly.Path);
+            }
+
+            if (resolvedOffset is null && (token is not null || rva is not null))
+            {
+                // Resolve token/RVA mappings against the document's bytes; this only materializes
+                // the array while the document source stays memory-mapped for navigation/rendering.
+                bytes ??= hexDocument.Bytes;
+                if (token is { } tok && HexAddressing.TryTokenToFileOffset(bytes, tok, out long tokOffset, out _))
+                    resolvedOffset = tokOffset;
+                if (resolvedOffset is null && rva is not null)
+                    resolvedOffset = HexAddressing.RvaToFileOffset(bytes, rva.Value);
+            }
+            long startOffset = Math.Max(0, resolvedOffset ?? 0);
+            if (!memoryMapped)
+            {
+                bytes ??= hexDocument.Bytes;
+                structureMap = await Task.Run(() => HexStructureMap.TryBuild(assembly, bytes));
+            }
             var doc = new CodeDocumentViewModel(
                 assembly, assembly.Tree, 0, CodeDocumentKind.Hex, title, "ModuleFile",
                 HighlightedDocument.Create(string.Empty, CodeLanguage.Text), TimeSpan.Zero,
@@ -438,7 +574,7 @@ public sealed partial class MainWindowViewModel
             SeedHistoryForNewDocument(doc, previous, recordHistory, replacedActive, isLatest);
             if (isLatest)
                 ActivateDocument(doc);
-            StatusMessage = string.Format(Localization.T("Opened hex view for {0} ({1:N0} bytes)"), assembly.FileName, bytes.Length);
+            StatusMessage = string.Format(Localization.T("Opened hex view for {0} ({1:N0} bytes)"), assembly.FileName, hexDocument.Length);
             return doc;
         }
         catch (Exception ex)
@@ -508,11 +644,14 @@ public sealed partial class MainWindowViewModel
             return false;
         try
         {
-            var bytes = hex.Bytes;
-            bool isAssembly = !string.IsNullOrEmpty(hex.Path) &&
-                Path.GetExtension(hex.Path).ToLowerInvariant() is ".dll" or ".exe" or ".netmodule";
-            bool targetIsAssembly = Path.GetExtension(targetPath).ToLowerInvariant() is ".dll" or ".exe" or ".netmodule";
-            if ((isAssembly || targetIsAssembly) && doc.Assembly is not null)
+            var bytes = hex.Bytes.ToArray();
+            var previousHexPath = hex.Path;
+            var assembly = doc.Assembly;
+            bool sourceIsModule = !string.IsNullOrEmpty(previousHexPath) &&
+                Path.GetExtension(previousHexPath).ToLowerInvariant() is ".dll" or ".exe" or ".netmodule";
+            bool targetIsModule = Path.GetExtension(targetPath).ToLowerInvariant() is ".dll" or ".exe" or ".netmodule";
+            bool validateModule = assembly is not null && (sourceIsModule || targetIsModule);
+            if (validateModule)
             {
                 ModuleDefMD? validated = null;
                 try
@@ -540,14 +679,31 @@ public sealed partial class MainWindowViewModel
                 File.Move(temp, fullTarget, overwrite: true);
             else
                 File.Move(temp, fullTarget);
+
+            bool applyToAssembly = assembly is not null && targetIsModule;
+            var previousAssemblyPath = assembly?.Path ?? "";
+            ScopedTabSnapshot? refreshSnapshot = null;
+            bool selectedInAssembly = false;
+            NodeSelection? selectedNode = null;
+            var selectedVm = Explorer.SelectedNode;
+            if (applyToAssembly)
+            {
+                selectedInAssembly = selectedVm is { IsPlaceholder: false } && ReferenceEquals(selectedVm.Node.Assembly, assembly);
+                if (selectedInAssembly)
+                    selectedNode = DescribeNode(selectedVm!.Node);
+                refreshSnapshot = CaptureScopedTabs(assembly!, includeModifiedEditableIl: false, exclude: doc, cleanOnly: true);
+            }
+
             hex.Path = fullTarget;
             hex.MarkSaved();
             doc.MarkCodeSaved();
-            if ((isAssembly || targetIsAssembly) && doc.Assembly is not null)
+            if (applyToAssembly && assembly is not null)
             {
                 try
                 {
-                    doc.Assembly.ReplaceEditedModule(bytes);
+                    assembly.ReplaceEditedModule(bytes);
+                    assembly.MarkSaved(fullTarget);
+                    await OnAssemblyReplacedByHexAsync(assembly, previousAssemblyPath, previousHexPath ?? "", fullTarget, doc, refreshSnapshot, selectedVm, selectedInAssembly, selectedNode);
                 }
                 catch (Exception ex)
                 {
@@ -564,6 +720,78 @@ public sealed partial class MainWindowViewModel
             Output.Add(StatusMessage, OutputLevel.Error);
             return false;
         }
+    }
+
+    private static void RemapScopedSnapshotPaths(ScopedTabSnapshot snapshot, string previousPath, string newPath)
+    {
+        string Map(string? path) =>
+            !string.IsNullOrWhiteSpace(path) && PathsEqual(path, previousPath) ? newPath : path ?? "";
+        foreach (var entry in snapshot.Tabs)
+        {
+            entry.Tab.AssemblyPath = Map(entry.Tab.AssemblyPath);
+            foreach (var nav in entry.Tab.BackHistory)
+                nav.AssemblyPath = Map(nav.AssemblyPath);
+            foreach (var nav in entry.Tab.ForwardHistory)
+                nav.AssemblyPath = Map(nav.AssemblyPath);
+        }
+    }
+
+    private async Task OnAssemblyReplacedByHexAsync(
+        LoadedAssembly assembly,
+        string previousAssemblyPath,
+        string previousHexPath,
+        string savedPath,
+        CodeDocumentViewModel savedDoc,
+        ScopedTabSnapshot? refreshSnapshot,
+        TreeNodeViewModel? selectedVm,
+        bool selectedInAssembly,
+        NodeSelection? selectedNode)
+    {
+        ClearMetadataHistory(assembly);
+        RemoveAssemblyFromNavigationHistory(assembly);
+        var currentPath = assembly.Path;
+        bool pathChanged = !PathsEqual(previousAssemblyPath, currentPath);
+        if (pathChanged)
+        {
+            foreach (var entry in Bookmarks.Items.Where(b => PathsEqual(b.AssemblyPath, previousAssemblyPath)).ToList())
+                entry.AssemblyPath = currentPath;
+            assembly.RefreshTree();
+        }
+        if (refreshSnapshot is not null)
+        {
+            if (pathChanged)
+                RemapScopedSnapshotPaths(refreshSnapshot, previousAssemblyPath, currentPath);
+            foreach (var sourceDoc in refreshSnapshot.Tabs.Select(t => t.Source).Distinct().ToList())
+                CloseDocumentInternal(sourceDoc, removeEmptyGroup: false);
+        }
+        Explorer.ReplaceAssembly(assembly, selectedInAssembly && selectedNode is not null ? FindSelectionNode(assembly, selectedNode) : null);
+        if (selectedVm is null)
+            Explorer.SelectedNode = null;
+        else if (!selectedInAssembly)
+            Explorer.SelectNode(selectedVm.Node);
+
+        var moduleBytes = assembly.GetInMemoryModuleBytes() ?? File.ReadAllBytes(assembly.Path);
+        foreach (var other in AllDocuments.Where(d => d.Kind == CodeDocumentKind.Hex && ReferenceEquals(d.Assembly, assembly) && !ReferenceEquals(d, savedDoc)).ToList())
+        {
+            if (other.HexDocument is not { } otherHex)
+                continue;
+            if (PathsEqual(otherHex.Path, previousAssemblyPath) || PathsEqual(otherHex.Path, previousHexPath))
+                otherHex.Path = savedPath;
+            if (!otherHex.IsDirty && !otherHex.Bytes.AsSpan().SequenceEqual(moduleBytes))
+            {
+                otherHex.Bytes = moduleBytes.ToArray();
+                other.MarkCodeSaved();
+            }
+            other.StructureMap = HexStructureMap.TryBuild(assembly, otherHex.IsDirty ? otherHex.Bytes : moduleBytes);
+        }
+        if (savedDoc.HexDocument is { } savedHex)
+            savedDoc.StructureMap = HexStructureMap.TryBuild(assembly, savedHex.Bytes);
+        if (refreshSnapshot is not null && refreshSnapshot.Tabs.Count > 0)
+            await RestoreScopedTabsAsync(assembly, refreshSnapshot);
+        OnPropertyChanged(nameof(CurrentAssembly));
+        UpdateWindowTitle();
+        UpdateDocumentInfo();
+        RaiseCommandStates();
     }
 
     /// <summary>Saves the selected hex bytes to a binary file (Ctrl+Alt+S).</summary>

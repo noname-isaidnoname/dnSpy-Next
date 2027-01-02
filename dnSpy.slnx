@@ -13,6 +13,12 @@
     <Project Path="src/LegacyCompat/System.ComponentModel.Composition/System.ComponentModel.Composition.csproj" />
     <Project Path="src/LegacyCompat/dnSpy.Contracts.Logic/dnSpy.Contracts.Logic.csproj" />
     <Project Path="src/LegacyCompat/dnSpy.Contracts.DnSpy/dnSpy.Contracts.DnSpy.csproj" />
+    <Project Path="src/LegacyCompat/Microsoft.VisualStudio.CoreUtility/Microsoft.VisualStudio.CoreUtility.csproj" />
+    <Project Path="src/LegacyCompat/Microsoft.VisualStudio.Text.Data/Microsoft.VisualStudio.Text.Data.csproj" />
+    <Project Path="src/LegacyCompat/Microsoft.VisualStudio.Text.Logic/Microsoft.VisualStudio.Text.Logic.csproj" />
+    <Project Path="src/LegacyCompat/Microsoft.VisualStudio.Text.UI/Microsoft.VisualStudio.Text.UI.csproj" />
+    <Project Path="src/LegacyCompat/Microsoft.VisualStudio.Text.UI.Wpf/Microsoft.VisualStudio.Text.UI.Wpf.csproj" />
+    <Project Path="src/LegacyCompat/System.Windows.Forms/System.Windows.Forms.csproj" />
   </Folder>
   <Folder Name="/src/Extensions/">
     <Project Path="src/Extensions/DnSpy.Extension.Analyzer/DnSpy.Extension.Analyzer.csproj" />

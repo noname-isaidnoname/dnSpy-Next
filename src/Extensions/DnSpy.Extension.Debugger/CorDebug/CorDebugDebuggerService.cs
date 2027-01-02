@@ -18,8 +18,15 @@ namespace DnSpy.Extension.Debugger;
 /// </summary>
 public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerService, IDapExtendedDebuggerService, IDapMemoryWriteService,
 	IDapEvaluatorLanguageService, IDapModuleDebuggerService, IDapFunctionBreakpointService, IDapModuleLoadEventService,
-	IDapThreadFreezeService, IDapHitCountResetService, IDapExpressionDebuggerService
+	IDapThreadFreezeService, IDapHitCountResetService, IDapExpressionDebuggerService, IDapAttachRequestService,
+	IDapModuleBreakpointService, IDapReloadAllMethodBodiesService, IDebuggerConfigurationTarget, IDebuggerConfigurationHubAttacher
 {
+	private DebuggerConfigurationHub? _hub;
+	private readonly List<DapModuleBreakpointSpec> _pendingModuleBreakpoints = new();
+	private CorDebugFunctionBreakpoint? _breakAtEntryBreakpoint;
+	private int _breakAtEntryThreadId;
+	private bool _breakAtEntryPending;
+	private string? _breakAtEntryReason;
 	private const string StateRunning = "Running";
 	private const string StateStopped = "Stopped";
 	private const string StateExited = "Exited";
@@ -45,6 +52,7 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 	private string _evaluatorLanguage = "C#";
 	private bool _propertyEvalAndFunctionCalls = true;
 	private bool _useStringConversionFunction = true;
+	private bool _justMyCode;
 	private DapExceptionSettings _exceptionSettings = new(Array.Empty<string>());
 	private readonly List<DapExceptionConditionSpec> _exceptionConditions = new();
 	private DebugSessionInfo? _currentSession;
@@ -71,6 +79,7 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 	private IReadOnlyList<DebugBreakpointInfo>? _currentHitBreakpoints;
 	private string? _currentExceptionType;
 	private string? _currentExceptionMessage;
+	private string? _programModulePath;
 	private Stream? _stdoutStream;
 	private Stream? _stderrStream;
 	private Task? _stdoutPump;
@@ -134,20 +143,7 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 	public event EventHandler? ModulesChanged;
 	public event EventHandler<DebuggerModuleInfo>? ModuleLoaded;
 
-	public DebuggerAdapterCapabilities AdapterCapabilities { get; } = new(
-		SupportsConditionalBreakpoints: true,
-		SupportsExceptionFilterOptions: true,
-		SupportsLogPoints: true,
-		SupportsFunctionBreakpoints: true,
-		SupportsSetVariable: true)
-	{
-		SupportsSetExpression = true,
-		SupportsTerminateRequest = true,
-		SupportsModulesRequest = true,
-		SupportsReadMemoryRequest = true,
-		SupportsWriteMemoryRequest = true,
-		SupportsDisassembleRequest = true,
-	};
+	public DebuggerAdapterCapabilities AdapterCapabilities { get; } = DebuggerEngineCapabilities.CorDebug();
 
 	public DebugSessionInfo? CurrentSession
 	{
@@ -342,10 +338,13 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 
 		_stopAtEntry = request.EffectiveStopAtEntry;
 		_breakAt = request.BreakAt;
-		_breakAtCreateProcess = request.BreakAt == DapBreakAtKind.CreateProcess || request.StopAtEntry;
+		_breakAtCreateProcess = request.BreakAt == DapBreakAtKind.CreateProcess;
+		_breakAtEntryPending = _stopAtEntry && !_breakAtCreateProcess;
+		_programModulePath = fullProgramPath;
 		_evaluatorLanguage = string.IsNullOrWhiteSpace(request.EvaluatorLanguage) ? "C#" : request.EvaluatorLanguage!;
 		_propertyEvalAndFunctionCalls = request.PropertyEvalAndFunctionCalls;
 		_useStringConversionFunction = request.UseStringConversionFunction;
+		_justMyCode = request.JustMyCode;
 
 		return await EngineAsync(() => LaunchCore(fullProgramPath, request, cancellationToken)).ConfigureAwait(false);
 	}
@@ -440,15 +439,21 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 			_currentSession = session;
 			_stopped = false;
 		}
-		_breakAtCreateProcess = _breakAtCreateProcess || request.BreakAt != DapBreakAtKind.DontBreak;
 		return session;
 	}
 
 	private static CorDebugCreateProcessFlags CorDebugCreateProcessExtraFlags() => CorDebugCreateProcessFlags.DEBUG_NO_SPECIAL_OPTIONS;
 
-	public async Task<DebugSessionInfo> AttachAsync(int processId, CancellationToken cancellationToken = default)
+	public Task<DebugSessionInfo> AttachAsync(int processId, CancellationToken cancellationToken = default) =>
+		AttachAsync(new DebuggerAttachRequest(processId, DebugProgramEngines.DotNetFramework), cancellationToken);
+
+	public async Task<DebugSessionInfo> AttachAsync(DebuggerAttachRequest attachRequest, CancellationToken cancellationToken = default)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
+		ArgumentNullException.ThrowIfNull(attachRequest);
+		int processId = attachRequest.ProcessId;
+		if (processId <= 0)
+			throw new ArgumentOutOfRangeException(nameof(attachRequest), "A positive process id is required.");
 		return await EngineAsync(() =>
 		{
 			cancellationToken.ThrowIfCancellationRequested();
@@ -589,6 +594,9 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 		_nextModuleLoadOrder = 0;
 		_nextFrameId = 1;
 		_nextVariablesReference = 0x1000;
+		_breakAtEntryBreakpoint = null;
+		_breakAtEntryPending = false;
+		_programModulePath = null;
 		closeOutputPumps();
 		CloseProcessHandle();
 		_process = null;
@@ -666,6 +674,8 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 		callback.OnLogMessage += (_, e) => _dispatcher.Post(() => { EmitOutput(e.Message + "\n", DebugOutputCategory.Debugger); ContinueAfterCallback(); });
 		callback.OnEvalComplete += (_, e) => CompletePendingFuncEval(null);
 		callback.OnEvalException += (_, e) => CompletePendingFuncEval("Evaluation threw an exception.");
+		callback.OnFunctionRemapOpportunity += (_, e) => _dispatcher.Post(() => HandleFunctionRemapOpportunity(e.Thread, e.OldILOffset));
+		callback.OnFunctionRemapComplete += (_, e) => _dispatcher.Post(() => ContinueAfterCallback());
 		// ICorDebug stops the process at every managed callback until Continue is called.
 		// Specific handlers above decide when to hold and when to resume; every other callback
 		// kind is transparent to the session and must be resumed immediately.
@@ -687,6 +697,8 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 			CorDebugManagedCallbackKind.LogMessage,
 			CorDebugManagedCallbackKind.EvalComplete,
 			CorDebugManagedCallbackKind.EvalException,
+			CorDebugManagedCallbackKind.FunctionRemapOpportunity,
+			CorDebugManagedCallbackKind.FunctionRemapComplete,
 		};
 		callback.OnAnyEvent += (_, e) =>
 		{
@@ -711,7 +723,7 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 			UpdateSession(CurrentSession with { ProcessId = pid }, raiseEvent: true);
 		if (_breakAtCreateProcess)
 		{
-				StopExecution("entry", 0, "Stopped at process creation.", null);
+			StopExecution("entry", 0, "Stopped at process creation.", null);
 		}
 		else
 		{
@@ -772,17 +784,107 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 
 	private void HandleLoadModule(CorDebugModule module, CorDebugAppDomain? appDomain)
 	{
+		bool pauseOnModuleLoad = false;
 		try
 		{
 			_appDomain ??= appDomain;
-			RegisterModule(module, appDomain);
+			var info = RegisterModule(module, appDomain);
 			BindBreakpointsForModule(module);
+			if (_breakAtEntryPending && info is not null && IsProgramModule(info.Path))
+				BindBreakAtEntryBreakpoint(module);
+			if (info is not null)
+				pauseOnModuleLoad = BindModuleBreakpointsOnLoad(module, info);
 		}
 		catch (Exception ex)
 		{
 			EmitOutput("Module load handling failed: " + ex.Message + "\n", DebugOutputCategory.Debugger);
 		}
+		if (pauseOnModuleLoad)
+		{
+			int threadId = 0;
+			try { threadId = _process?.Threads.FirstOrDefault()?.Id ?? _stoppedThreadId; } catch { }
+			StopExecution("module load", threadId, "Module loaded.", null);
+			return;
+		}
 		ContinueAfterCallback();
+	}
+
+	private bool IsProgramModule(string? modulePath)
+	{
+		if (string.IsNullOrWhiteSpace(modulePath) || string.IsNullOrWhiteSpace(_programModulePath))
+			return false;
+		return stringsEqual(NormalizePath(modulePath!), NormalizePath(_programModulePath!));
+	}
+
+	private void BindBreakAtEntryBreakpoint(CorDebugModule module)
+	{
+		string modulePath = "";
+		try { modulePath = module.Name; } catch { }
+		var entries = DebuggerModuleEntryResolver.Resolve(modulePath);
+		ModuleEntryMethod? chosen = null;
+		if (_breakAt == DapBreakAtKind.ModuleCctorOrEntryPoint)
+			chosen = entries.FirstOrDefault(e => e.IsModuleCctor);
+		chosen ??= entries.FirstOrDefault(e => !e.IsModuleCctor);
+		if (chosen is null || chosen.Value.Token == 0)
+		{
+			_breakAtEntryPending = false;
+			return;
+		}
+		try
+		{
+			var function = module.GetFunctionFromToken(chosen.Value.Token);
+			var code = function.ILCode;
+			if (code is null)
+				return;
+			var bp = code.CreateBreakpoint(0);
+			bp.Activate(true);
+			_activeBreakpoints.Add(bp);
+			_breakAtEntryBreakpoint = bp;
+			_breakAtEntryPending = false;
+			_breakAtEntryReason = chosen.Value.IsModuleCctor && _breakAt == DapBreakAtKind.ModuleCctorOrEntryPoint
+				? "Stopped at module .cctor or entry point."
+				: "Stopped at entry point.";
+		}
+		catch (Exception ex)
+		{
+			EmitOutput("Break at entry failed: " + ex.Message + "\n", DebugOutputCategory.Debugger);
+		}
+	}
+
+	private bool BindModuleBreakpointsOnLoad(CorDebugModule module, DebuggerModuleInfo info)
+	{
+		List<DapModuleBreakpointSpec> specs;
+		lock (_gate)
+			specs = _pendingModuleBreakpoints.ToList();
+		bool pause = false;
+		foreach (var spec in specs.OrderBy(s => s.Order))
+		{
+			if (!DapModuleBreakpointMatcher.Matches(spec, info.Name, info.Path, info))
+				continue;
+			if (spec.Kind == DapModuleBreakpointKind.PauseOnLoad)
+			{
+				pause = true;
+				continue;
+			}
+			IReadOnlyList<string> names = !string.IsNullOrWhiteSpace(spec.FunctionName)
+				? new[] { spec.FunctionName!.Trim() }
+				: DebuggerModuleEntryResolver.ResolveFunctionNames(info.Path);
+			foreach (string name in names)
+			{
+				var state = new FunctionBreakpointState
+				{
+					Id = _nextBreakpointId++,
+					FunctionName = name,
+					Spec = new DapBreakpointSpec(0, Enabled: true),
+				};
+				_functionBreakpoints.Add(state);
+				var symbols = _symbolsByModule.TryGetValue(NormalizePath(info.Path), out var sym) ? sym : CorDebugModuleSymbols.Load(module);
+				BindFunction(state, module, symbols);
+				if (state.Verified)
+					EmitOutput($"Module breakpoint for {info.Name}: bound function breakpoint '{name}'.\n", DebugOutputCategory.Module);
+			}
+		}
+		return pause;
 	}
 
 	private void HandleUnloadModule(CorDebugModule module)
@@ -811,8 +913,18 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 
 	private void HandleBreakpoint(CorDebugBreakpoint breakpoint, CorDebugThread? thread)
 	{
+		if (_stopped)
+			return;
 		int threadId = 0;
 		try { threadId = thread?.Id ?? 0; } catch { }
+		if (ReferenceEquals(breakpoint, _breakAtEntryBreakpoint))
+		{
+			try { _breakAtEntryBreakpoint.Activate(false); } catch { }
+			_activeBreakpoints.Remove(_breakAtEntryBreakpoint);
+			_breakAtEntryBreakpoint = null;
+			StopExecution("entry", threadId, _breakAtEntryReason ?? "Stopped at entry point.", null);
+			return;
+		}
 		BreakpointBinding? binding = null;
 		if (breakpoint is CorDebugFunctionBreakpoint functionBreakpoint)
 		{
@@ -835,26 +947,51 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 			return;
 		}
 		var state = binding.State;
-		state.HitCount++;
 		var spec = state.Spec;
-		if (!string.IsNullOrWhiteSpace(spec.HitCondition) && !HitConditionMatches(spec.HitCondition!, state.HitCount, out _))
+		if (!spec.Enabled)
 		{
 			ContinueAfterCallback();
 			return;
 		}
+		// Baseline order: enabled -> filter -> condition -> hit count -> tracepoint.
+		if (!string.IsNullOrWhiteSpace(spec.Filter))
+		{
+			string processName = TryGetProcessName();
+			string? threadName = null;
+			try { threadName = thread is null ? null : ResolveThreadName(thread); } catch { }
+			var context = new DapFilterContext(Environment.MachineName, TryGetProcessId(_process), processName,
+				threadId > 0 ? (ulong)threadId : ulong.MaxValue, threadName);
+			var filterResult = DapBreakpointFilter.Evaluate(spec.Filter, context);
+			if (!filterResult.Success)
+			{
+				EmitOutput("Breakpoint filter error: " + (filterResult.Error ?? "unknown error") + "\n", DebugOutputCategory.Debugger);
+			}
+			else if (!filterResult.Result)
+			{
+				ContinueAfterCallback();
+				return;
+			}
+		}
+		FrameHandle? frameHandle = null;
+		CorDebugFrame? rawFrame = null;
+		void EnsureFrame()
+		{
+			if (frameHandle is not null || rawFrame is not null)
+				return;
+			rawFrame = TryGetTopFrame(thread);
+			if (rawFrame is null)
+				return;
+			var built = BuildFrameInfo(rawFrame, out var createdHandle);
+			if (built is not null)
+			{
+				createdHandle.Thread = thread;
+				createdHandle.ThreadId = threadId;
+				frameHandle = createdHandle;
+			}
+		}
 		if (!string.IsNullOrWhiteSpace(spec.Condition))
 		{
-			var rawFrame = TryGetTopFrame(thread);
-			FrameHandle? frameHandle = null;
-			if (rawFrame is not null)
-			{
-				var built = BuildFrameInfo(rawFrame, out var createdHandle);
-				if (built is not null)
-				{
-					createdHandle.Thread = thread;
-					frameHandle = createdHandle;
-				}
-			}
+			EnsureFrame();
 			var eval = EvaluateForFrame(frameHandle, spec.Condition!, _evaluatorLanguage);
 			if (!eval.Success)
 			{
@@ -862,22 +999,29 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 				StopExecution("breakpoint", threadId, "Breakpoint condition error.", new[] { state.ToInfo() });
 				return;
 			}
-			bool truthy = IsTruthy(eval);
 			bool stop;
 			if (spec.ConditionKind == DapBreakpointConditionKind.WhenChanged)
 			{
-				stop = !string.Equals(state.LastConditionResult, eval.Result, StringComparison.Ordinal);
+				// Baseline WhenChanged skips the first hit (no previous value to compare).
+				stop = state.LastConditionResult is not null &&
+					!string.Equals(state.LastConditionResult, eval.Result, StringComparison.Ordinal);
 				state.LastConditionResult = eval.Result;
 			}
 			else
 			{
-				stop = truthy;
+				stop = IsTruthy(eval);
 			}
 			if (!stop)
 			{
 				ContinueAfterCallback();
 				return;
 			}
+		}
+		state.HitCount++;
+		if (!DapHitCount.IsSatisfied(spec.HitCondition, state.HitCount))
+		{
+			ContinueAfterCallback();
+			return;
 		}
 		if (!string.IsNullOrWhiteSpace(spec.LogMessage))
 		{
@@ -913,12 +1057,16 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 
 	private void HandleException1(CorDebugThread? thread, bool unhandled)
 	{
+		if (_stopped)
+			return;
 		int threadId = 0;
 		try { threadId = thread?.Id ?? 0; } catch { }
 		string? type = null;
 		string? message = null;
+		string? module = null;
 		TryDescribeCurrentException(thread, out type, out message);
-		if (ShouldStopOnException(type, "unhandled", unhandled))
+		try { module = TryGetModuleName(thread, null); } catch { }
+		if (ShouldStopOnException(type, unhandled, module, isUserUnhandled: false))
 			StopExecution("exception", threadId, $"Exception thrown: {type ?? "unknown"}", null, type, message);
 		else
 			ContinueAfterCallback();
@@ -926,23 +1074,58 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 
 	private void HandleException2(CorDebugThread? thread, CorDebugFrame? frame, int offset, CorDebugExceptionCallbackType eventType, CorDebugExceptionFlags flags)
 	{
+		if (_stopped)
+			return;
 		int threadId = 0;
 		try { threadId = thread?.Id ?? 0; } catch { }
-		if (eventType == CorDebugExceptionCallbackType.DEBUG_EXCEPTION_USER_FIRST_CHANCE ||
-			eventType == CorDebugExceptionCallbackType.DEBUG_EXCEPTION_FIRST_CHANCE)
+		if (eventType == CorDebugExceptionCallbackType.DEBUG_EXCEPTION_FIRST_CHANCE ||
+			eventType == CorDebugExceptionCallbackType.DEBUG_EXCEPTION_USER_FIRST_CHANCE ||
+			eventType == CorDebugExceptionCallbackType.DEBUG_EXCEPTION_UNHANDLED)
 		{
 			string? type = null;
 			string? message = null;
+			string? module = null;
 			TryDescribeCurrentException(thread, out type, out message);
-			string filterKind = eventType == CorDebugExceptionCallbackType.DEBUG_EXCEPTION_USER_FIRST_CHANCE ? "user-unhandled" : "unhandled";
-			bool isUnhandled = eventType != CorDebugExceptionCallbackType.DEBUG_EXCEPTION_FIRST_CHANCE;
-			if (ShouldStopOnException(type, filterKind, isUnhandled))
+			try { module = TryGetModuleName(thread, frame); } catch { }
+			bool isUnhandled = eventType == CorDebugExceptionCallbackType.DEBUG_EXCEPTION_UNHANDLED;
+			bool isUserUnhandled = eventType == CorDebugExceptionCallbackType.DEBUG_EXCEPTION_USER_FIRST_CHANCE;
+			if (ShouldStopOnException(type, isUnhandled, module, isUserUnhandled))
 			{
 				StopExecution("exception", threadId, $"Exception thrown: {type ?? "unknown"}", null, type, message);
 				return;
 			}
 		}
 		ContinueAfterCallback();
+	}
+
+	private string? TryGetModuleName(CorDebugThread? thread, CorDebugFrame? frame)
+	{
+		try
+		{
+			if (frame is not null)
+			{
+				string modulePath = frame.Function.Module.Name;
+				if (!string.IsNullOrWhiteSpace(modulePath))
+					return Path.GetFileName(modulePath);
+			}
+		}
+		catch
+		{
+		}
+		try
+		{
+			var active = thread?.ActiveFrame;
+			if (active is not null)
+			{
+				string modulePath = active.Function.Module.Name;
+				if (!string.IsNullOrWhiteSpace(modulePath))
+					return Path.GetFileName(modulePath);
+			}
+		}
+		catch
+		{
+		}
+		return null;
 	}
 
 	private void HandleExceptionStop(int threadId, string reason, string text, IReadOnlyList<DebugBreakpointInfo>? breakpoints, string? exceptionType = null, string? exceptionMessage = null)
@@ -965,9 +1148,29 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 		ContinueAfterCallback();
 	}
 
+	private void HandleFunctionRemapOpportunity(CorDebugThread? thread, int oldILOffset)
+	{
+		if (_stopped)
+			return;
+		try
+		{
+			var frame = thread?.ActiveFrame;
+			if (frame is CorDebugILFrame ilFrame)
+			{
+				ilFrame.RemapFunction(oldILOffset);
+				ClearInspectionCaches();
+			}
+		}
+		catch (Exception ex)
+		{
+			EmitOutput("Function remap failed: " + ex.Message + "\n", DebugOutputCategory.Debugger);
+		}
+		ContinueAfterCallback();
+	}
+
 	private void ContinueAfterCallback()
 	{
-		if (_process is null || _processExited)
+		if (_stopped || _process is null || _processExited)
 			return;
 		RequestContinue();
 	}
@@ -1063,7 +1266,7 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 	// -----------------------------------------------------------------
 	// Modules and breakpoints
 	// -----------------------------------------------------------------
-	private void RegisterModule(CorDebugModule module, CorDebugAppDomain? appDomain)
+	private DebuggerModuleInfo? RegisterModule(CorDebugModule module, CorDebugAppDomain? appDomain)
 	{
 		string path;
 		try { path = module.Name ?? ""; } catch { path = ""; }
@@ -1095,8 +1298,9 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 		lock (_gate)
 		{
 			loadOrder = ++_nextModuleLoadOrder;
-			if (_moduleInfos.Any(m => string.Equals(NormalizePath(m.Path), normalized, StringComparison.OrdinalIgnoreCase)))
-				return;
+			var existing = _moduleInfos.FirstOrDefault(m => string.Equals(NormalizePath(m.Path), normalized, StringComparison.OrdinalIgnoreCase));
+			if (existing is not null)
+				return existing;
 		}
 		string id = "cordebug:" + (string.IsNullOrEmpty(normalized) ? loadOrder.ToString(CultureInfo.InvariantCulture) : normalized);
 		var info = new DebuggerModuleInfo(
@@ -1123,6 +1327,7 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 			try { ModuleLoaded?.Invoke(this, info); } catch { }
 		}
 		RaiseModulesChanged();
+		return info;
 	}
 
 	private static bool stringsEqual(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
@@ -1139,7 +1344,7 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 
 		foreach (var state in _sourceBreakpoints)
 		{
-			if (state.Bound.Count > 0)
+			if (state.Bound.Count > 0 || !state.Spec.Enabled)
 				continue;
 			var offsets = symbols.FindLineOffsets(state.FilePath, state.Line);
 			if (offsets.Count == 0)
@@ -1148,7 +1353,7 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 		}
 		foreach (var state in _functionBreakpoints)
 		{
-			if (state.Bound.Count > 0)
+			if (state.Bound.Count > 0 || !state.Spec.Enabled)
 				continue;
 			BindFunction(state, module, symbols);
 		}
@@ -1191,6 +1396,11 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 
 	private void BindFunction(FunctionBreakpointState state, CorDebugModule module, CorDebugModuleSymbols symbols)
 	{
+		if (!state.Spec.Enabled)
+		{
+			state.Message = "Disabled";
+			return;
+		}
 		string modulePath = NormalizePath(module.Name);
 		var metaData = GetMetaDataForModule(modulePath);
 		if (metaData is null || string.IsNullOrWhiteSpace(state.FunctionName))
@@ -1227,7 +1437,15 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 	public Task<IReadOnlyList<DebugBreakpointInfo>> SetBreakpointsAsync(string filePath, IReadOnlyList<int> lines, CancellationToken cancellationToken = default) =>
 		SetBreakpointSpecsAsync(filePath, lines.Select(line => new DapBreakpointSpec(line)).ToList(), cancellationToken);
 
-	public Task<IReadOnlyList<DebugBreakpointInfo>> SetBreakpointSpecsAsync(string filePath, IReadOnlyList<DapBreakpointSpec> breakpoints, CancellationToken cancellationToken = default) =>
+	public async Task<IReadOnlyList<DebugBreakpointInfo>> SetBreakpointSpecsAsync(string filePath, IReadOnlyList<DapBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+	{
+		var result = await SetBreakpointSpecsLocalAsync(filePath, breakpoints, cancellationToken).ConfigureAwait(false);
+		if (_hub is not null)
+			await _hub.PublishCodeBreakpointsAsync(this, filePath, breakpoints ?? Array.Empty<DapBreakpointSpec>(), cancellationToken).ConfigureAwait(false);
+		return result;
+	}
+
+	private Task<IReadOnlyList<DebugBreakpointInfo>> SetBreakpointSpecsLocalAsync(string filePath, IReadOnlyList<DapBreakpointSpec> breakpoints, CancellationToken cancellationToken = default) =>
 		EngineAsync<IReadOnlyList<DebugBreakpointInfo>>(() =>
 		{
 			cancellationToken.ThrowIfCancellationRequested();
@@ -1249,6 +1467,13 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 					Line = spec.Line,
 					Spec = spec,
 				};
+				if (!spec.Enabled)
+				{
+					state.Message = "Disabled";
+					_sourceBreakpoints.Add(state);
+					results.Add(state.ToInfo());
+					continue;
+				}
 				_sourceBreakpoints.Add(state);
 				// Bind against all already loaded modules.
 				foreach (var kv in _symbolsByModule)
@@ -1298,7 +1523,15 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 		binding.State.Verified = false;
 	}
 
-	public Task<IReadOnlyList<DebugBreakpointInfo>> SetFunctionBreakpointsAsync(IReadOnlyList<DapFunctionBreakpointSpec> breakpoints, CancellationToken cancellationToken = default) =>
+	public async Task<IReadOnlyList<DebugBreakpointInfo>> SetFunctionBreakpointsAsync(IReadOnlyList<DapFunctionBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+	{
+		var result = await SetFunctionBreakpointsLocalAsync(breakpoints, cancellationToken).ConfigureAwait(false);
+		if (_hub is not null)
+			await _hub.PublishFunctionBreakpointsAsync(this, breakpoints ?? Array.Empty<DapFunctionBreakpointSpec>(), cancellationToken).ConfigureAwait(false);
+		return result;
+	}
+
+	private Task<IReadOnlyList<DebugBreakpointInfo>> SetFunctionBreakpointsLocalAsync(IReadOnlyList<DapFunctionBreakpointSpec> breakpoints, CancellationToken cancellationToken = default) =>
 		EngineAsync<IReadOnlyList<DebugBreakpointInfo>>(() =>
 		{
 			cancellationToken.ThrowIfCancellationRequested();
@@ -1323,6 +1556,12 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 					Spec = new DapBreakpointSpec(0, spec.Condition, spec.HitCondition, null, spec.Enabled, Labels: spec.Labels),
 				};
 				_functionBreakpoints.Add(state);
+				if (!spec.Enabled)
+				{
+					state.Message = "Disabled";
+					results.Add(state.ToInfo());
+					continue;
+				}
 				foreach (var kv in _symbolsByModule)
 				{
 					if (!_modulesByPath.TryGetValue(kv.Key, out var module))
@@ -1336,38 +1575,156 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 			return results;
 		});
 
-	public Task SetExceptionBreakpointsAsync(DapExceptionSettings settings, CancellationToken cancellationToken = default) =>
+	public async Task SetExceptionBreakpointsAsync(DapExceptionSettings settings, CancellationToken cancellationToken = default)
+	{
+		await SetExceptionBreakpointsLocalAsync(settings, cancellationToken).ConfigureAwait(false);
+		if (_hub is not null)
+			await _hub.PublishExceptionSettingsAsync(this, settings, cancellationToken).ConfigureAwait(false);
+	}
+
+	private Task SetExceptionBreakpointsLocalAsync(DapExceptionSettings settings, CancellationToken cancellationToken = default) =>
 		EngineAsync(() =>
 		{
 			_exceptionSettings = settings ?? new DapExceptionSettings(Array.Empty<string>());
+			_exceptionConditions.Clear();
+			if (_exceptionSettings.Conditions is not null)
+				_exceptionConditions.AddRange(_exceptionSettings.Conditions.Where(c => c is not null));
 		});
 
-	private bool ShouldStopOnException(string? typeName, string filterKind, bool unhandled)
+	private bool ShouldStopOnException(string? typeName, bool unhandled, string? thrownModule, bool isUserUnhandled)
 	{
-		var filters = _exceptionSettings.Filters ?? Array.Empty<string>();
-		if (filters.Count == 0)
-			filters = _exceptionSettings.FilterOptions?.Select(o => o.FilterId).ToArray() ?? Array.Empty<string>();
-		if (filters.Count == 0)
-			return false;
-		foreach (string filter in filters)
+		return DapExceptionSettingsMatcher.ShouldBreak(_exceptionSettings, typeName, unhandled, thrownModule, exceptionDefiningModule: null, isUserUnhandled: isUserUnhandled);
+	}
+
+	public async Task SetModuleBreakpointsAsync(IReadOnlyList<DapModuleBreakpointSpec> breakpoints, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		await SetModuleBreakpointsLocalAsync(breakpoints).ConfigureAwait(false);
+		if (_hub is not null)
+			await _hub.PublishModuleBreakpointsAsync(this, breakpoints ?? Array.Empty<DapModuleBreakpointSpec>(), cancellationToken).ConfigureAwait(false);
+	}
+
+	private Task SetModuleBreakpointsLocalAsync(IReadOnlyList<DapModuleBreakpointSpec> breakpoints) =>
+		EngineAsync(() =>
 		{
-			if (string.IsNullOrWhiteSpace(filter))
-				continue;
-			if (string.Equals(filter, "all", StringComparison.OrdinalIgnoreCase))
-				return true;
-			if (string.Equals(filter, "unhandled", StringComparison.OrdinalIgnoreCase) ||
-				string.Equals(filter, "user-unhandled", StringComparison.OrdinalIgnoreCase))
+			lock (_gate)
 			{
-				if (unhandled || filterKind == "user-unhandled")
-					return true;
-				continue;
+				_pendingModuleBreakpoints.Clear();
+				if (breakpoints is not null)
+					_pendingModuleBreakpoints.AddRange(breakpoints.Where(b => b is not null));
 			}
-			if (typeName is not null && (string.Equals(typeName, filter, StringComparison.OrdinalIgnoreCase) ||
-				typeName.StartsWith(filter, StringComparison.OrdinalIgnoreCase) ||
-				typeName.EndsWith("." + filter, StringComparison.OrdinalIgnoreCase)))
-				return true;
+			foreach (var kv in _modulesByPath)
+			{
+				var info = CurrentModuleInfo(kv.Key);
+				if (info is not null)
+					BindModuleFunctionBreakpoints(kv.Value, info);
+			}
+		});
+
+	private DebuggerModuleInfo? CurrentModuleInfo(string normalizedPath)
+	{
+		lock (_gate)
+			return _moduleInfos.FirstOrDefault(m => string.Equals(NormalizePath(m.Path), normalizedPath, StringComparison.OrdinalIgnoreCase));
+	}
+
+	private void BindModuleFunctionBreakpoints(CorDebugModule module, DebuggerModuleInfo info)
+	{
+		List<DapModuleBreakpointSpec> specs;
+		lock (_gate)
+			specs = _pendingModuleBreakpoints.ToList();
+		foreach (var spec in specs.OrderBy(s => s.Order))
+		{
+			if (spec.Kind != DapModuleBreakpointKind.FunctionBreakpoint ||
+				!DapModuleBreakpointMatcher.Matches(spec, info.Name, info.Path, info))
+				continue;
+			IReadOnlyList<string> names = !string.IsNullOrWhiteSpace(spec.FunctionName)
+				? new[] { spec.FunctionName!.Trim() }
+				: DebuggerModuleEntryResolver.ResolveFunctionNames(info.Path);
+			foreach (string name in names)
+			{
+				if (_functionBreakpoints.Any(f => string.Equals(f.FunctionName, name, StringComparison.Ordinal) && f.Spec.Enabled && f.Verified))
+					continue;
+				var state = new FunctionBreakpointState
+				{
+					Id = _nextBreakpointId++,
+					FunctionName = name,
+					Spec = new DapBreakpointSpec(0, Enabled: true),
+				};
+				_functionBreakpoints.Add(state);
+				var symbols = _symbolsByModule.TryGetValue(NormalizePath(info.Path), out var sym) ? sym : CorDebugModuleSymbols.Load(module);
+				BindFunction(state, module, symbols);
+				if (state.Verified)
+					EmitOutput($"Module breakpoint for {info.Name}: bound function breakpoint '{name}'.\n", DebugOutputCategory.Module);
+			}
 		}
-		return false;
+	}
+
+	public Task ApplyCodeBreakpointsFromHubAsync(string filePath, IReadOnlyList<DapBreakpointSpec> breakpoints, CancellationToken cancellationToken = default) =>
+		SetBreakpointSpecsLocalAsync(filePath, breakpoints, cancellationToken);
+
+	public Task ApplyFunctionBreakpointsFromHubAsync(IReadOnlyList<DapFunctionBreakpointSpec> breakpoints, CancellationToken cancellationToken = default) =>
+		SetFunctionBreakpointsLocalAsync(breakpoints, cancellationToken);
+
+	public Task ApplyModuleBreakpointsFromHubAsync(IReadOnlyList<DapModuleBreakpointSpec> breakpoints, CancellationToken cancellationToken = default) =>
+		SetModuleBreakpointsLocalAsync(breakpoints);
+
+	public Task ApplyExceptionSettingsFromHubAsync(DapExceptionSettings settings, CancellationToken cancellationToken = default) =>
+		SetExceptionBreakpointsLocalAsync(settings, cancellationToken);
+
+	public void ImportConfigurationSnapshot(DebuggerConfigurationSnapshot snapshot)
+	{
+		ArgumentNullException.ThrowIfNull(snapshot);
+		_dispatcher.Post(() =>
+		{
+			foreach (var set in snapshot.CodeBreakpoints)
+			{
+				string normalized = NormalizePath(set.FilePath);
+				var existing = _sourceBreakpoints.Where(s => string.Equals(NormalizePath(s.FilePath), normalized, StringComparison.OrdinalIgnoreCase)).ToList();
+				foreach (var state in existing)
+				{
+					RemoveSourceBreakpointState(state);
+					_sourceBreakpoints.Remove(state);
+				}
+				foreach (var spec in set.Breakpoints)
+				{
+					var state = new SourceBreakpointState
+					{
+						Id = _nextBreakpointId++,
+						FilePath = normalized,
+						Line = spec.Line,
+						Spec = spec,
+					};
+					if (!spec.Enabled)
+						state.Message = "Disabled";
+					_sourceBreakpoints.Add(state);
+				}
+			}
+			foreach (var spec in snapshot.FunctionBreakpoints)
+			{
+				var state = new FunctionBreakpointState
+				{
+					Id = _nextBreakpointId++,
+					FunctionName = spec.Name,
+					Spec = new DapBreakpointSpec(0, spec.Condition, spec.HitCondition, null, spec.Enabled, Labels: spec.Labels),
+				};
+				if (!spec.Enabled)
+					state.Message = "Disabled";
+				_functionBreakpoints.Add(state);
+			}
+			_pendingModuleBreakpoints.Clear();
+			_pendingModuleBreakpoints.AddRange(snapshot.ModuleBreakpoints);
+			if (snapshot.ExceptionSettings is not null)
+				_exceptionSettings = snapshot.ExceptionSettings;
+		});
+	}
+
+	public void AttachConfigurationHub(DebuggerConfigurationHub hub)
+	{
+		ArgumentNullException.ThrowIfNull(hub);
+		if (_hub is not null)
+			_hub.Unregister(this);
+		_hub = hub;
+		hub.Register(this);
 	}
 
 	public void ResetHitCounts(string? filePath = null, int? line = null)
@@ -1414,7 +1771,7 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 			var stepper = thread.CreateStepper();
 			try
 			{
-				stepper.SetJMC(false);
+				stepper.SetJMC(_justMyCode);
 				stepper.SetInterceptMask(CorDebugIntercept.INTERCEPT_NONE);
 				stepper.SetUnmappedStopMask(CorDebugUnmappedStop.STOP_NONE);
 				stepper.SetRangeIL(true);
@@ -1538,10 +1895,17 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 		{
 			if (!_frames.TryGetValue(frameId, out var handle))
 				return Array.Empty<DebugScopeInfo>();
-			int reference = _nextVariablesReference++;
-			_variableReferences[reference] = () => BuildVariableList(handle);
-			_variableTargets[reference] = handle;
-			return new[] { new DebugScopeInfo("Locals", reference, false) };
+			int localsReference = _nextVariablesReference++;
+			_variableReferences[localsReference] = () => BuildLocalsList(handle);
+			_variableTargets[localsReference] = handle;
+			int argumentsReference = _nextVariablesReference++;
+			_variableReferences[argumentsReference] = () => BuildArgumentsList(handle);
+			_variableTargets[argumentsReference] = handle;
+			return new[]
+			{
+				new DebugScopeInfo("Locals", localsReference, false),
+				new DebugScopeInfo("Arguments", argumentsReference, false),
+			};
 		});
 
 	public Task<IReadOnlyList<DebugVariableInfo>> GetVariablesAsync(int variablesReference, CancellationToken cancellationToken = default) =>
@@ -1636,6 +2000,8 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 	// Placeholders implemented in CorDebugValueFormatter.cs partial.
 	private partial DebugEvaluateResult EvaluateForFrame(FrameHandle? frame, string expression, string language);
 	private partial List<DebugVariableInfo> BuildVariableList(FrameHandle frame);
+	private partial List<DebugVariableInfo> BuildLocalsList(FrameHandle frame);
+	private partial List<DebugVariableInfo> BuildArgumentsList(FrameHandle frame);
 	private partial IReadOnlyList<DebugVariableInfo> BuildChildren(CorDebugValue value);
 	private partial DebugVariableInfo CreateVariableInfo(string name, CorDebugValue? value);
 	private partial (string Value, string Type) FormatValueDescriptor(CorDebugValue value);
@@ -1850,6 +2216,88 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 	public Task<DebugEngineOperationResult> UnwindToFrameAsync(int threadId, int frameId, CancellationToken cancellationToken = default) =>
 		Task.FromResult(new DebugEngineOperationResult(false, false, "ICorDebug does not expose unwinding to an arbitrary frame."));
 
+	private void RemapActiveFramesForModule(string normalizedModulePath, int methodToken)
+	{
+		try
+		{
+			foreach (var thread in EnumerateThreadsSafe())
+			{
+				CorDebugFrame? active = null;
+				try { active = thread.ActiveFrame; } catch { }
+				if (active is not CorDebugILFrame ilFrame)
+					continue;
+				try
+				{
+					var module = ilFrame.Function.Module;
+					if (!string.Equals(NormalizePath(module.Name), normalizedModulePath, StringComparison.OrdinalIgnoreCase))
+						continue;
+					if (methodToken != 0 && ilFrame.Function.Token != methodToken)
+						continue;
+					int offset = ilFrame.IP.pnOffset;
+					ilFrame.RemapFunction(offset);
+				}
+				catch
+				{
+					// A frame not currently at a remappable sequence point is remapped by the runtime's
+					// FunctionRemapOpportunity callback when execution reaches the next sequence point.
+				}
+			}
+		}
+		catch
+		{
+		}
+	}
+
+	public Task<DebugEngineOperationResult> ReloadAllMethodBodiesAsync(string? modulePath = null, CancellationToken cancellationToken = default) =>
+		EngineAsync(() =>
+		{
+			if (_process is null || _processExited)
+				return new DebugEngineOperationResult(false, true, "No active debug session.");
+			int refreshed = 0;
+			foreach (var kv in _symbolsByModule.ToList())
+			{
+				if (!string.IsNullOrWhiteSpace(modulePath) &&
+					!string.Equals(NormalizePath(kv.Key), NormalizePath(modulePath), StringComparison.OrdinalIgnoreCase))
+					continue;
+				var symbols = CorDebugModuleSymbols.Load(_modulesByPath[kv.Key]);
+				_symbolsByModule[kv.Key] = symbols;
+				refreshed++;
+			}
+			if (refreshed == 0)
+				return new DebugEngineOperationResult(false, true, "No loaded module matched for Reload All Method Bodies.");
+			ClearInspectionCaches();
+			foreach (var state in _sourceBreakpoints)
+			{
+				foreach (var bp in state.Bound)
+				{
+					try { bp.Activate(false); } catch { }
+					_activeBreakpoints.Remove(bp);
+				}
+				if (!state.Spec.Enabled)
+					continue;
+				state.Bound.Clear();
+				state.Verified = false;
+				state.Message = null;
+			}
+			foreach (var state in _functionBreakpoints)
+			{
+				foreach (var bp in state.Bound)
+				{
+					try { bp.Activate(false); } catch { }
+					_activeBreakpoints.Remove(bp);
+				}
+				if (!state.Spec.Enabled)
+					continue;
+				state.Bound.Clear();
+				state.Verified = false;
+				state.Message = null;
+			}
+			_breakpointBindings.Clear();
+			foreach (var module in _modulesByPath.Values)
+				BindBreakpointsForModule(module);
+			return new DebugEngineOperationResult(true, true, null);
+		});
+
 	public Task<DebugEngineOperationResult> ApplyEditAndContinueAsync(IReadOnlyList<DebugManagedEdit> edits, CancellationToken cancellationToken = default) =>
 		EngineAsync(() =>
 		{
@@ -1874,6 +2322,10 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 					var hr = module.TryApplyChanges(edit.MetadataDelta.Length, metadataPtr, edit.IlDelta.Length, ilPtr);
 					if (hr != HRESULT.S_OK)
 						return new DebugEngineOperationResult(false, true, "ICorDebugModule2::ApplyChanges failed: " + hr);
+					if (_symbolsByModule.TryGetValue(path, out var symbols))
+						symbols.ApplyDelta(edit.PdbDelta, edit.LineUpdates);
+					ClearInspectionCaches();
+					RemapActiveFramesForModule(path, edit.MethodToken);
 					applied++;
 				}
 				catch (Exception ex)
@@ -1930,6 +2382,7 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 		if (_disposed)
 			return;
 		_disposed = true;
+		_hub?.Unregister(this);
 		try
 		{
 			_dispatcher.Post(() =>
@@ -2641,7 +3094,8 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 				try { functionOffset = nativeFrame.IP; } catch { }
 			}
 			int id = _nextFrameId++;
-			var info = new DebugStackFrameInfo(id, functionName, sourcePath, line, column, modulePath, IsOptimized: false,
+			string moduleFileName = Path.GetFileName(modulePath);
+			var info = new DebugStackFrameInfo(id, functionName, sourcePath, line, column, moduleFileName, IsOptimized: false,
 				InstructionPointerReference: instructionPointer is { } ip ? "0x" + ip.ToString("X", CultureInfo.InvariantCulture) : null,
 				ModuleId: "cordebug:" + modulePath, FunctionOffset: functionOffset, InstructionPointer: instructionPointer);
 			return info;

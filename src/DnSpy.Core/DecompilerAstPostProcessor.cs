@@ -45,6 +45,108 @@ public static class DecompilerAstPostProcessor
 
         if (!preferences.EmitCalliAsInvocationExpression)
             RewriteCalliInvocations(tree);
+
+        if (preferences.AlwaysGenerateExceptionVariableForCatchBlocksUnlessTypeIsObject)
+            EnsureCatchVariables(tree);
+
+        if (preferences.RemoveNewDelegateClass)
+            RemoveNewDelegateClasses(tree);
+
+        if (preferences.MaxStringLength > 0)
+            LimitStringLengths(tree, preferences.MaxStringLength);
+
+        if (preferences.MaxArrayElements > 0)
+            DecomposeLongArrayInitializers(tree, preferences.MaxArrayElements);
+    }
+
+    // ---- AlwaysGenerateExceptionVariableForCatchBlocksUnlessTypeIsObject ----
+    private static void EnsureCatchVariables(SyntaxTree tree)
+    {
+        foreach (var clause in tree.DescendantsAndSelf.OfType<CatchClause>().ToList())
+        {
+            if (clause.Type is null || !string.IsNullOrEmpty(clause.VariableName))
+                continue;
+            var typeName = clause.Type.ToString();
+            if (typeName is "object" or "Object" or "System.Object" or "dynamic")
+                continue;
+            clause.VariableName = "ex";
+        }
+    }
+
+    // ---- RemoveNewDelegateClass ----
+    private static void RemoveNewDelegateClasses(SyntaxTree tree)
+    {
+        foreach (var assignment in tree.DescendantsAndSelf.OfType<AssignmentExpression>().ToList())
+        {
+            if (assignment.Operator is not (AssignmentOperatorType.Add or AssignmentOperatorType.Subtract))
+                continue;
+            if (assignment.Right is not ObjectCreateExpression oc || oc.Arguments.Count != 1 || oc.Initializer is not null)
+                continue;
+            if (!IsDelegateType(oc.Type))
+                continue;
+            assignment.Right = (Expression)oc.Arguments.First().Clone();
+        }
+    }
+
+    private static bool IsDelegateType(AstType type)
+    {
+        if (type.GetResolveResult() is TypeResolveResult resolve && resolve.Type.Kind == TypeKind.Delegate)
+            return true;
+        var name = type.ToString();
+        return name is "Action" or "Func" or "EventHandler" or "Predicate" or "Comparison"
+            || name.StartsWith("Action<", StringComparison.Ordinal)
+            || name.StartsWith("Func<", StringComparison.Ordinal)
+            || name.StartsWith("EventHandler<", StringComparison.Ordinal);
+    }
+
+    // ---- MaxStringLength ----
+    private const string TruncatedStringMarker = "[...string is too long...]";
+
+    private static void LimitStringLengths(SyntaxTree tree, int maxLength)
+    {
+        foreach (var primitive in tree.DescendantsAndSelf.OfType<PrimitiveExpression>().ToList())
+        {
+            if (primitive.Value is string value && value.Length > maxLength)
+                primitive.Value = value[..maxLength] + TruncatedStringMarker;
+        }
+    }
+
+    // ---- MaxArrayElements ----
+    private static void DecomposeLongArrayInitializers(SyntaxTree tree, int maxElements)
+    {
+        foreach (var statement in tree.DescendantsAndSelf.OfType<VariableDeclarationStatement>().ToList())
+        {
+            if (statement.Variables.Count != 1)
+                continue;
+            var variable = statement.Variables.First();
+            if (variable.Initializer is not ArrayCreateExpression arrayCreate ||
+                arrayCreate.Initializer is not ArrayInitializerExpression initializer)
+                continue;
+            var elements = initializer.Elements.ToList();
+            if (elements.Count <= maxElements)
+                continue;
+            if (statement.Parent is not BlockStatement block)
+                continue;
+            var identifier = variable.Name;
+            if (string.IsNullOrWhiteSpace(identifier))
+                continue;
+
+            var sized = (ArrayCreateExpression)arrayCreate.Clone();
+            sized.Initializer = null;
+            sized.AdditionalArraySpecifiers.Clear();
+            sized.Arguments.Clear();
+            sized.Arguments.Add(new PrimitiveExpression(elements.Count));
+            variable.Initializer = sized;
+
+            Statement previous = statement;
+            for (var i = 0; i < elements.Count; i++)
+            {
+                var target = new IndexerExpression(new IdentifierExpression(identifier), new PrimitiveExpression(i));
+                var assignment = new ExpressionStatement(new AssignmentExpression(target, (Expression)elements[i].Clone()));
+                block.Statements.InsertAfter(previous, assignment);
+                previous = assignment;
+            }
+        }
     }
 
     // ---- EmitCalliAsInvocationExpression ----

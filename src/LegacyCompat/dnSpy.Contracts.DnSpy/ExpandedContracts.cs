@@ -101,6 +101,23 @@ namespace dnSpy.Contracts.Controls
         public static readonly Guid GUID_ANALYZER_TREEVIEW = new("6C62342D-8CBE-4EC4-9E05-828DDCCFE934");
         public static readonly Guid GUID_SEARCH_CONTROL = new("D2699C68-1A08-4522-9A2D-C5DF6002F5FC");
         public static readonly Guid GUID_OUTPUT_CONTROL = new("0DD9693D-DA25-40A0-A9AC-4393D5819969");
+        public static readonly Guid GUID_SEARCH_LISTBOX = new("651FC97F-A9A7-4649-97AC-FC942168E6E2");
+        public static readonly Guid GUID_DEBUGGER_CODEBREAKPOINTS_CONTROL = new("00EC8F82-086C-4305-A07D-CC43CB035905");
+        public static readonly Guid GUID_DEBUGGER_CODEBREAKPOINTS_LISTVIEW = new("E178917C-199C-4A99-95F9-9724806E528F");
+        public static readonly Guid GUID_DEBUGGER_MODULEBREAKPOINTS_CONTROL = new("D64862B4-6282-4579-BE84-41B1D629F980");
+        public static readonly Guid GUID_DEBUGGER_MODULEBREAKPOINTS_LISTVIEW = new("DAB850F0-BA82-454E-9C00-2EF9C12CCF7F");
+        public static readonly Guid GUID_DEBUGGER_CALLSTACK_CONTROL = new("D0EDBB27-8367-4806-BB03-03B6990A7D32");
+        public static readonly Guid GUID_DEBUGGER_CALLSTACK_LISTVIEW = new("7E39E2DD-666C-4309-867E-9460D97361D2");
+        public static readonly Guid GUID_DEBUGGER_EXCEPTIONS_CONTROL = new("FD139D3D-2C84-40C1-B088-11BD99840956");
+        public static readonly Guid GUID_DEBUGGER_EXCEPTIONS_LISTVIEW = new("02BC921F-A601-456A-8C4F-84256C34A2A0");
+        public static readonly Guid GUID_DEBUGGER_THREADS_CONTROL = new("19AB4CCD-65AB-46B1-9855-79BDABBCDFFB");
+        public static readonly Guid GUID_DEBUGGER_THREADS_LISTVIEW = new("44EB5AF6-D9D3-44AD-ABB0-288C6F95EE29");
+        public static readonly Guid GUID_DEBUGGER_MODULES_CONTROL = new("131B8A8D-771B-46DE-A8D4-20D4BBEBF2B1");
+        public static readonly Guid GUID_DEBUGGER_MODULES_LISTVIEW = new("F91D9EA8-614D-4B36-AE27-B4EA541F6992");
+        public static readonly Guid GUID_DEBUGGER_PROCESSES_CONTROL = new("418382F3-596E-485E-BF56-6FAF156EAA34");
+        public static readonly Guid GUID_DEBUGGER_PROCESSES_LISTVIEW = new("A26EA8A2-64EE-4311-B365-789C26D86711");
+        public static readonly Guid GUID_DEBUGGER_MEMORY_CONTROL = new("D638F6E0-EA1E-4E2C-9969-A14751C800D1");
+        public static readonly Guid GUID_DEBUGGER_MEMORY_WPFHEXVIEWHOST = new("9A82A54B-B5FC-4EA4-B825-45DD32C1695D");
     }
 
     public interface IWpfCommands
@@ -152,16 +169,26 @@ namespace dnSpy.Contracts.Menus
 
 namespace dnSpy.Contracts.Documents
 {
-    public interface IDsDocument
+    public interface IDsDocument : IAnnotations
     {
-        string? Filename { get; }
-        bool IsAutoLoaded { get; }
+        DsDocumentInfo? SerializedDocument => null;
+        IDsDocumentNameKey Key => new FilenameKey(Filename ?? string.Empty);
+        dnlib.DotNet.AssemblyDef? AssemblyDef => null;
+        dnlib.DotNet.ModuleDef? ModuleDef => null;
+        dnlib.PE.IPEImage? PEImage => (ModuleDef as dnlib.DotNet.ModuleDefMD)?.Metadata?.PEImage;
+        string? Filename { get => null; set { } }
+        bool IsAutoLoaded { get => false; set { } }
+        TList<IDsDocument> Children => new TList<IDsDocument>();
+        bool ChildrenLoaded => false;
+    }
+
+    public interface IDsDocument2 : IDsDocument
+    {
+        void OnAdded() { }
     }
 
     public interface IDsDotNetDocument : IDsDocument
     {
-        dnlib.DotNet.AssemblyDef? AssemblyDef { get; }
-        dnlib.DotNet.ModuleDef? ModuleDef { get; }
     }
 }
 
@@ -172,25 +199,48 @@ namespace dnSpy.Contracts.Documents.TreeView
         public IDsDocument Document { get; }
         protected DsDocumentNode(IDsDocument? document) => Document = document ?? new LegacyDocumentInfo();
         public override NodePathName NodePathName => new(Guid, (Document.Filename ?? string.Empty).ToUpperInvariant());
+        public override FilterType GetFilterType(IDocumentTreeNodeFilter filter) => filter.GetResult(Document).FilterType;
     }
 
     internal sealed class LegacyDocumentInfo : IDsDotNetDocument
     {
-        public string? Filename { get; init; }
-        public bool IsAutoLoaded { get; init; }
+        public string? Filename { get; set; }
+        public bool IsAutoLoaded { get; set; }
         public dnlib.DotNet.AssemblyDef? AssemblyDef { get; init; }
         public dnlib.DotNet.ModuleDef? ModuleDef { get; init; }
     }
 
     public interface IDocumentTreeView
     {
+        IDsDocumentService DocumentService => throw new NotSupportedException();
         ITreeView TreeView { get; }
         IDotNetImageService DotNetImageService { get; }
         dnSpy.Contracts.Controls.IWpfCommands WpfCommands { get; }
+        event EventHandler<NotifyDocumentTreeViewCollectionChangedEventArgs>? CollectionChanged { add { } remove { } }
+        event EventHandler<EventArgs>? NodesTextChanged { add { } remove { } }
         event EventHandler<DocumentTreeNodeActivatedEventArgs>? NodeActivated;
         event EventHandler<TreeViewSelectionChangedEventArgs>? SelectionChanged;
         bool RaiseNodeActivated(DocumentTreeNodeData node);
         DsDocumentNode? FindNode(IDsDocument? document);
+        DsDocumentNode CreateNode(DsDocumentNode? owner, IDsDocument document) => throw new NotSupportedException();
+        void Remove(IEnumerable<DsDocumentNode> nodes) { }
+        DocumentTreeNodeData? FindNode(object? @ref) => null;
+        IDocumentTreeNodeGroups DocumentTreeNodeGroups => throw new NotSupportedException();
+        void AddNode(DsDocumentNode documentNode, int index) { }
+        void Dispose() { }
+        NamespaceNode Create(string name) => throw new NotSupportedException();
+        TypeNode Create(dnlib.DotNet.TypeDef type) => throw new NotSupportedException();
+        TypeNode CreateNested(dnlib.DotNet.TypeDef type) => throw new NotSupportedException();
+        MethodNode Create(dnlib.DotNet.MethodDef method) => throw new NotSupportedException();
+        FieldNode Create(dnlib.DotNet.FieldDef field) => throw new NotSupportedException();
+        PropertyNode Create(dnlib.DotNet.PropertyDef property) => throw new NotSupportedException();
+        EventNode Create(dnlib.DotNet.EventDef @event) => throw new NotSupportedException();
+        MethodNode CreateProperty(dnlib.DotNet.MethodDef method) => throw new NotSupportedException();
+        MethodNode CreateEvent(dnlib.DotNet.MethodDef method) => throw new NotSupportedException();
+        AssemblyReferenceNode Create(dnlib.DotNet.AssemblyRef asmRef, dnlib.DotNet.ModuleDef module) => throw new NotSupportedException();
+        ModuleReferenceNode Create(dnlib.DotNet.ModuleRef moduleRef) => throw new NotSupportedException();
+        AssemblyDocumentNode CreateAssembly(IDsDotNetDocument document) => throw new NotSupportedException();
+        ModuleDocumentNode CreateModule(IDsDotNetDocument document) => throw new NotSupportedException();
         AssemblyDocumentNode? FindNode(dnlib.DotNet.AssemblyDef? assembly);
         ModuleDocumentNode? FindNode(dnlib.DotNet.ModuleDef? module);
         TypeNode? FindNode(dnlib.DotNet.TypeDef? type);
@@ -219,24 +269,36 @@ namespace dnSpy.Contracts.Documents.Tabs.DocViewer
     {
         public object? Reference { get; }
         public string? Text { get; }
-        public TextReference(object? reference, string? text = null)
+        public bool IsDefinition { get; }
+        public TextReference(object? reference, string? text = null, bool isDefinition = false)
         {
             Reference = reference;
             Text = text;
+            IsDefinition = isDefinition;
         }
     }
 
     public interface IDocumentViewer
     {
         DocumentTabContent? Content { get; }
+        IDocumentTab? DocumentTab => null;
         string? Title { get; }
         string? Text { get; }
         object? UIObject { get; }
+        Microsoft.VisualStudio.Text.Editor.ITextCaret? Caret => null;
+        dnSpy.Contracts.Text.Editor.IDsWpfTextView? TextView => null;
+        dnSpy.Contracts.Text.SpanDataCollection<ReferenceInfo> ReferenceCollection => dnSpy.Contracts.Text.SpanDataCollection<ReferenceInfo>.Empty;
+        dnSpy.Contracts.Text.SpanData<ReferenceInfo>? SelectedReference => null;
+        IEnumerable<dnSpy.Contracts.Text.SpanData<ReferenceInfo>> GetSelectedReferences() => Array.Empty<dnSpy.Contracts.Text.SpanData<ReferenceInfo>>();
+        void MoveCaretToPosition(int position, MoveCaretOptions options) { }
+        void ShowCancelButton(string text, Action onClick) { }
+        void HideCancelButton() { }
     }
 }
 
 namespace dnSpy.Contracts.Documents.Tabs
 {
+    using dnSpy.Contracts.Tabs;
     public interface IDocumentTab
     {
         DocumentTabContent Content { get; }
@@ -248,6 +310,9 @@ namespace dnSpy.Contracts.Documents.Tabs
         void Show(DocumentTabContent tabContent, object? uiState, Action<ShowTabContentEventArgs>? onShown);
         void TrySetFocus();
         void Close();
+        void AsyncExec(Action<CancellationTokenSource> onExecuting, Action onExecuted, Action<IAsyncShowResult>? onShown = null) { }
+        void FollowReference(object? @ref, bool newTab = false, Action<ShowTabContentEventArgs>? onShown = null) { }
+        bool IsAsyncExecInProgress => false;
     }
 
     public interface IDocumentTabService
@@ -265,6 +330,11 @@ namespace dnSpy.Contracts.Documents.Tabs
         void Close(IDocumentTab tab);
         void CloseAll();
         DocumentTabContent? TryCreateContent(DocumentTreeNodeData[] nodes);
+        void FollowReference(object? @ref, bool newTab = false, bool useNewTabGroup = false, Action<ShowTabContentEventArgs>? onShown = null) { }
+        void RefreshModifiedDocument(IDsDocument document) { }
+        event EventHandler<NotifyDocumentCollectionChangedEventArgs>? DocumentCollectionChanged { add { } remove { } }
+        event EventHandler<DocumentModifiedEventArgs>? DocumentModified { add { } remove { } }
+        ITabGroupService TabGroupService => throw new NotSupportedException();
     }
 
     public static class DocumentTabExtensions

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Windows.Input;
+using dnlib.DotNet;
 using DnSpy.App.Services;
 using DnSpy.Core;
 using DnSpy.Extensions;
@@ -59,7 +60,10 @@ public sealed class ExportToProjectViewModel : ObservableObject
         Func<IReadOnlyList<LoadedAssembly>, ProjectExportOptions, IProgress<ProjectExportProgress>?, CancellationToken, Task<ProjectExportResult>>? exportAsync = null,
         Action<string>? openProject = null,
         ProjectVersion initialProjectVersion = ProjectVersion.VS2010,
-        ProjectExportBamlDecompiler? bamlCallback = null)
+        ProjectExportBamlDecompiler? bamlCallback = null,
+        DecompilerPreferences? preferences = null,
+        int numberOfThreads = 0,
+        ProjectExportLanguage initialLanguage = ProjectExportLanguage.CSharp)
     {
         _assemblies = assemblies ?? throw new ArgumentNullException(nameof(assemblies));
         ProjectVersionNames = Enum.GetNames<ProjectVersion>();
@@ -70,12 +74,15 @@ public sealed class ExportToProjectViewModel : ObservableObject
         _bamlCallback = bamlCallback ?? CreateBamlCallback(bamlDecompiler);
         _canDecompileBaml = _bamlCallback is not null;
         _decompileXaml = _canDecompileBaml;
+        Preferences = preferences;
+        NumberOfThreads = numberOfThreads;
+        _dontReferenceStdLib = assemblies.Any(a => a.Assembly?.IsCorLib() == true);
         _solutionFilename = ProjectExportValidator.DefaultSolutionFilename(assemblies);
         _projectGuidText = Guid.NewGuid().ToString("D");
         _projectVersionIndex = Array.IndexOf(ProjectVersionNames, initialProjectVersion.ToString());
         if (_projectVersionIndex < 0)
             _projectVersionIndex = Array.IndexOf(ProjectVersionNames, ProjectVersion.VS2010.ToString());
-        _languageIndex = 0;
+        _languageIndex = initialLanguage == ProjectExportLanguage.VisualBasic ? 1 : 0;
         _filesToExportMessage = ProjectExportValidator.CreateFilesToExportMessage(assemblies.Count);
 
         PickDestDirCommand = new AsyncRelayCommand(PickDestDirAsync, () => CanEditSettings);
@@ -86,6 +93,10 @@ public sealed class ExportToProjectViewModel : ObservableObject
     }
 
     public IReadOnlyList<LoadedAssembly> Assemblies => _assemblies;
+    /// <summary>Decompiler options applied to the generated project (workspace preferences in the app).</summary>
+    public DecompilerPreferences? Preferences { get; set; }
+    /// <summary>Worker thread count for project decompilation; zero or negative uses the processor count.</summary>
+    public int NumberOfThreads { get; set; }
     public string[] ProjectVersionNames { get; }
     public string[] LanguageNames { get; }
     public string FilesToExportMessage
@@ -404,6 +415,8 @@ public sealed class ExportToProjectViewModel : ObservableObject
             Language = LanguageIndex == 1 ? ProjectExportLanguage.VisualBasic : ProjectExportLanguage.CSharp,
             OpenProject = OpenProject,
             IncludeDebugInfo = true,
+            Preferences = Preferences,
+            NumberOfThreads = NumberOfThreads,
         };
     }
 

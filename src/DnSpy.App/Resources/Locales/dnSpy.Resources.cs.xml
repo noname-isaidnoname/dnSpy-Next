@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -3337,7 +3337,7 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Ladicí program</value>
   </data>
   <data name="Recreated_0455" xml:space="preserve">
-    <value>Výchozí hodnoty použité při otevírání interaktivního ladicího programu netcoredbg. Formátování hodnot, řazení, filtrování položek generovaných kompilátorem, zvýrazňování změněných proměnných, Just My Code, zastavení při vstupu a protokolování výstupu jsou propojeny s oknem Ladicí program; zbývající základní možnosti jsou uloženy v modelu nastavení ladicího programu pro shodu s modulem.</value>
+    <value>Výchozí hodnoty při spuštění relace ladění s dodávanými moduly .NET (netcoredbg DAP), .NET Framework (CorDebug nebo Mono), Unity a Unity Connect. Zakázané možnosti jsou ponechány kvůli kompatibilitě se základním nastavením, protože žádný dodávaný engine toto přepnutí nepodporuje; možnosti s chováním závislým na enginu jsou popsány níže.</value>
   </data>
   <data name="Recreated_0456" xml:space="preserve">
     <value>Při spuštění ve výchozím nastavení zastavit na vstupu</value>
@@ -3364,7 +3364,7 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Zakázat detekci ladicího programu</value>
   </data>
   <data name="Recreated_0464" xml:space="preserve">
-    <value>Uložené základní možnosti proti ladění; adaptér DAP netcoredbg neinstaluje nativní háčky Windows.</value>
+    <value>Prevence detekce spravovaného ladicího programu platí pro soft ladicí program Mono/Unity. Nativní anti-debug hooky (IsDebuggerPresent, CheckRemoteDebuggerPresent, NtRaiseHardError, CloseHandle) dodávané engine neinstalují a jsou ponechány pro kompatibilitu nastavení.</value>
   </data>
   <data name="Recreated_0465" xml:space="preserve">
     <value>IsDebuggerPresent</value>
@@ -3490,7 +3490,7 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Jazyk: C# / IL / VB</value>
   </data>
   <data name="Recreated_0506" xml:space="preserve">
-    <value>K dispozici je pouze přibalený modul .NET (netcoredbg DAP); ostatní základní ladicí moduly jsou v dialogu Ladit program uvedeny jako nedostupné.</value>
+    <value>V dialogu Ladicí program jsou dostupné všechny čtyři ladicí enginy: .NET (netcoredbg DAP), .NET Framework (Windows CorDebug nebo Mono soft debugger na Unixu), Unity a Unity Connect. Dostupnost závisí na cílové platformě.</value>
   </data>
   <data name="Recreated_0507" xml:space="preserve">
     <value>Dekompilátor BAML</value>
@@ -3520,7 +3520,7 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Vypisovat chybové komentáře v XAML</value>
   </data>
   <data name="Recreated_0516" xml:space="preserve">
-    <value>Možnosti formátování se použijí při příští dekompilaci prostředku BAML. Přepínač Disassemble v kontextové nabídce dokumentu BAML a ukladač XAML/BAML zůstávají budoucí prací.</value>
+    <value>Možnosti formátování se projeví při příštím dekompilování prostředku BAML nebo při použití nastavení na otevřené dokumenty BAML.</value>
   </data>
   <data name="Recreated_0517" xml:space="preserve">
     <value>Písmo a zalamování vstupního a výstupního panelu C# Interactive.</value>
@@ -4663,13 +4663,13 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Adaptér netcoredbg tuto funkci nepodporuje.</value>
   </data>
   <data name="Recreated_0922" xml:space="preserve">
-    <value>Vyhodnocování vlastností, volání funkcí a převod řetězců nejsou adaptérem netcoredbg podporovány.</value>
+    <value>Vyhodnocování vlastností/funkcí a převod řetězců respektují evaluátory Mono a CorDebug; u netcoredbg DAP fungují jako klientská omezení vyhodnocování v okně proměnných (volání metod nebo ToString() se při vypnutí odmítnou, zatímco pole a prosté hodnoty se stále zobrazují).</value>
   </data>
   <data name="Recreated_0923" xml:space="preserve">
     <value>Klientská smyčka krokování: vystoupí z metod vlastností/operátorů.</value>
   </data>
   <data name="Recreated_0924" xml:space="preserve">
-    <value>Zachytávání výstupu konzoly DAP: když je vypnuto, stdout/stderr programu není zobrazen ani zrcadlen.</value>
+    <value>Zachytávání stdout/stderr programu je u všech dodávaných ladicích enginů vždy zapnuté; tato základní možnost je ponechána pro kompatibilitu nastavení.</value>
   </data>
   <data name="Recreated_0925" xml:space="preserve">
     <value>Klientská smyčka krokování.</value>

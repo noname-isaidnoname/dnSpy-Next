@@ -244,6 +244,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         _isLoading = _service is not null;
 
         _main.PropertyChanged += OnMainPropertyChanged;
+        _main.Settings.Changed += OnAppSettingsChanged;
         InitializationTask = InitializeCoreAsync();
     }
 
@@ -286,6 +287,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         _isLoading = _service is not null;
 
         _main.PropertyChanged += OnMainPropertyChanged;
+        _main.Settings.Changed += OnAppSettingsChanged;
         InitializationTask = InitializeCoreAsync();
     }
 
@@ -314,6 +316,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         _service = ResolveService(main, language);
         _isLoading = _service is not null;
         _main.PropertyChanged += OnMainPropertyChanged;
+        _main.Settings.Changed += OnAppSettingsChanged;
         InitializationTask = InitializeCoreAsync();
     }
 
@@ -416,40 +419,47 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     public int TargetLine => _sourceDocument?.TargetLine ?? 1;
     public int TargetColumn => _sourceDocument?.TargetColumn ?? 1;
 
-    public string EditorFontFamily => _main.CodeEditorEffectiveFontFamily;
-    public double EditorFontSize => _main.CodeEditorEffectiveFontSize;
-    public bool ShowLineNumbers => _main.CodeEditorShowLineNumbers;
-    public bool WordWrap => _main.CodeEditorWordWrap;
-    public bool HighlightCurrentLine => _main.CodeEditorHighlightCurrentLine;
-    public int TabSize => _main.CodeEditorTabSize;
-    public int IndentationSize => _main.CodeEditorIndentationSize;
-    public bool ConvertTabsToSpaces => _main.CodeEditorConvertTabsToSpaces;
-    public bool AllowScrollBelowDocument => _main.CodeEditorAllowScrollBelowDocument;
-    public bool ShowSpaces => _main.CodeEditorShowSpaces;
-    public bool ShowTabs => _main.CodeEditorShowTabs;
-    public bool ShowEndOfLine => _main.CodeEditorShowEndOfLine;
-    public bool EnableHyperlinks => _main.CodeEditorEnableHyperlinks;
-    public bool MouseWheelZoomEnabled => _main.CodeEditorMouseWheelZoom;
-    public bool ShowZoomControl => _main.CodeEditorShowZoomControl;
-    public bool LineSeparators => _main.CodeEditorLineSeparators;
-    public bool UseVirtualSpace => _main.CodeEditorUseVirtualSpace;
-    public int HorizontalScrollBarVisibility => _main.CodeEditorHorizontalScrollBarVisibility;
-    public int VerticalScrollBarVisibility => _main.CodeEditorVerticalScrollBarVisibility;
-    public int BlockStructureLineKind => _main.CodeEditorBlockStructureLineKind;
-    public bool SelectionMargin => _main.CodeEditorSelectionMargin;
-    public bool HighlightReferences => _main.CodeEditorHighlightReferences;
-    public bool DisplayUrlsAsHyperlinks => _main.CodeEditorDisplayUrlsAsHyperlinks;
-    public bool WordWrapVisualGlyphs => _main.CodeEditorWordWrapVisualGlyphs;
-    public bool HighlightRelatedKeywords => _main.CodeEditorHighlightRelatedKeywords;
-    public bool BraceMatching => _main.CodeEditorBraceMatching;
-    public bool ShowBlockStructure => _main.CodeEditorShowBlockStructure;
-    public bool CompressEmptyOrWhitespaceLines => _main.CodeEditorCompressEmptyOrWhitespaceLines;
-    public bool CompressNonLetterLines => _main.CodeEditorCompressNonLetterLines;
-    public bool MinimumLineSpacing => _main.CodeEditorMinimumLineSpacing;
-    public bool GlyphMargin => _main.CodeEditorGlyphMargin;
-    public bool CutOrCopyBlankLineIfNoSelection => _main.CodeEditorCutOrCopyBlankLineIfNoSelection;
-    public bool ForceClearTypeIfNeeded => _main.CodeEditorForceClearTypeIfNeeded;
+    private AppSettings VbSettings => _main.Settings;
+
+    public string EditorFontFamily => IsVisualBasic
+        ? (string.IsNullOrWhiteSpace(VbSettings.CodeEditorVbFontFamily) ? _main.EditorFontFamily : VbSettings.CodeEditorVbFontFamily)
+        : _main.CodeEditorEffectiveFontFamily;
+    public double EditorFontSize => IsVisualBasic
+        ? (VbSettings.CodeEditorVbFontSize > 0 ? VbSettings.CodeEditorVbFontSize : _main.EditorFontSize)
+        : _main.CodeEditorEffectiveFontSize;
+    public bool ShowLineNumbers => IsVisualBasic ? VbSettings.CodeEditorVbShowLineNumbers : _main.CodeEditorShowLineNumbers;
+    public bool WordWrap => IsVisualBasic ? VbSettings.CodeEditorVbWordWrap : _main.CodeEditorWordWrap;
+    public bool HighlightCurrentLine => IsVisualBasic ? VbSettings.CodeEditorVbHighlightCurrentLine : _main.CodeEditorHighlightCurrentLine;
+    public int TabSize => IsVisualBasic ? VbSettings.CodeEditorVbTabSize : _main.CodeEditorTabSize;
+    public int IndentationSize => IsVisualBasic ? VbSettings.CodeEditorVbIndentationSize : _main.CodeEditorIndentationSize;
+    public bool ConvertTabsToSpaces => IsVisualBasic ? VbSettings.CodeEditorVbConvertTabsToSpaces : _main.CodeEditorConvertTabsToSpaces;
+    public bool AllowScrollBelowDocument => IsVisualBasic ? VbSettings.CodeEditorVbAllowScrollBelowDocument : _main.CodeEditorAllowScrollBelowDocument;
+    public bool ShowSpaces => IsVisualBasic ? VbSettings.CodeEditorVbShowSpaces : _main.CodeEditorShowSpaces;
+    public bool ShowTabs => IsVisualBasic ? VbSettings.CodeEditorVbShowTabs : _main.CodeEditorShowTabs;
+    public bool ShowEndOfLine => IsVisualBasic ? VbSettings.CodeEditorVbShowEndOfLine : _main.CodeEditorShowEndOfLine;
+    public bool EnableHyperlinks => IsVisualBasic ? VbSettings.CodeEditorVbEnableHyperlinks : _main.CodeEditorEnableHyperlinks;
+    public bool MouseWheelZoomEnabled => IsVisualBasic ? VbSettings.CodeEditorVbMouseWheelZoom : _main.CodeEditorMouseWheelZoom;
+    public bool ShowZoomControl => IsVisualBasic ? VbSettings.CodeEditorVbShowZoomControl : _main.CodeEditorShowZoomControl;
+    public bool LineSeparators => IsVisualBasic ? VbSettings.CodeEditorVbLineSeparators : _main.CodeEditorLineSeparators;
+    public bool UseVirtualSpace => IsVisualBasic ? VbSettings.CodeEditorVbUseVirtualSpace : _main.CodeEditorUseVirtualSpace;
+    public int HorizontalScrollBarVisibility => IsVisualBasic ? VbSettings.CodeEditorVbHorizontalScrollBarVisibility : _main.CodeEditorHorizontalScrollBarVisibility;
+    public int VerticalScrollBarVisibility => IsVisualBasic ? VbSettings.CodeEditorVbVerticalScrollBarVisibility : _main.CodeEditorVerticalScrollBarVisibility;
+    public int BlockStructureLineKind => IsVisualBasic ? VbSettings.CodeEditorVbBlockStructureLineKind : _main.CodeEditorBlockStructureLineKind;
+    public bool SelectionMargin => IsVisualBasic ? VbSettings.CodeEditorVbSelectionMargin : _main.CodeEditorSelectionMargin;
+    public bool HighlightReferences => IsVisualBasic ? VbSettings.CodeEditorVbHighlightReferences : _main.CodeEditorHighlightReferences;
+    public bool DisplayUrlsAsHyperlinks => IsVisualBasic ? VbSettings.CodeEditorVbDisplayUrlsAsHyperlinks : _main.CodeEditorDisplayUrlsAsHyperlinks;
+    public bool WordWrapVisualGlyphs => IsVisualBasic ? VbSettings.CodeEditorVbWordWrapVisualGlyphs : _main.CodeEditorWordWrapVisualGlyphs;
+    public bool HighlightRelatedKeywords => IsVisualBasic ? VbSettings.CodeEditorVbHighlightRelatedKeywords : _main.CodeEditorHighlightRelatedKeywords;
+    public bool BraceMatching => IsVisualBasic ? VbSettings.CodeEditorVbBraceMatching : _main.CodeEditorBraceMatching;
+    public bool ShowBlockStructure => IsVisualBasic ? VbSettings.CodeEditorVbShowBlockStructure : _main.CodeEditorShowBlockStructure;
+    public bool CompressEmptyOrWhitespaceLines => IsVisualBasic ? VbSettings.CodeEditorVbCompressEmptyOrWhitespaceLines : _main.CodeEditorCompressEmptyOrWhitespaceLines;
+    public bool CompressNonLetterLines => IsVisualBasic ? VbSettings.CodeEditorVbCompressNonLetterLines : _main.CodeEditorCompressNonLetterLines;
+    public bool MinimumLineSpacing => IsVisualBasic ? VbSettings.CodeEditorVbMinimumLineSpacing : _main.CodeEditorMinimumLineSpacing;
+    public bool GlyphMargin => IsVisualBasic ? VbSettings.CodeEditorVbGlyphMargin : _main.CodeEditorGlyphMargin;
+    public bool CutOrCopyBlankLineIfNoSelection => IsVisualBasic ? VbSettings.CodeEditorVbCutOrCopyBlankLineIfNoSelection : _main.CodeEditorCutOrCopyBlankLineIfNoSelection;
+    public bool ForceClearTypeIfNeeded => IsVisualBasic ? VbSettings.CodeEditorVbForceClearTypeIfNeeded : _main.CodeEditorForceClearTypeIfNeeded;
     public CSharpCompileOptions CompileOptions => CreateCompileOptionsWithReferences();
+    public VisualBasicCompileOptions VisualBasicCompileOptions => CreateVisualBasicCompileOptionsWithReferences();
     public bool AutoCompileEnabled => _main.AutoCompileEnabled;
     public int AutoCompileDelayMilliseconds => _main.AutoCompileDelayMilliseconds;
     public Task AutoCompileTask => _autoCompileTask;
@@ -920,6 +930,25 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         return options;
     }
 
+    private VisualBasicCompileOptions CreateVisualBasicCompileOptionsWithReferences()
+    {
+        var options = _main.CreateVisualBasicCompileOptions();
+        if (AdditionalReferences.Count > 0)
+            options = options with { AdditionalReferencePaths = AdditionalReferences.ToList() };
+        return options;
+    }
+
+    private (ICSharpEditorService Service, CSharpCompileOptions Options) CreateServiceRequest()
+    {
+        var service = _service ?? throw new InvalidOperationException("The code editor service is unavailable.");
+        if (service is VisualBasicEditorAdapter vb)
+        {
+            var vbOptions = CreateVisualBasicCompileOptionsWithReferences();
+            return (vb.WithOptions(vbOptions), new CSharpCompileOptions { AdditionalReferencePaths = vbOptions.AdditionalReferencePaths });
+        }
+        return (service, CreateCompileOptionsWithReferences());
+    }
+
     private CSharpSourceDocument CreateMainDocument(string mainText, string? generatedText)
     {
         var baseline = _sourceDocument ?? new CSharpSourceDocument(SourceFileName, mainText);
@@ -1005,15 +1034,15 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         {
             linked = CancellationTokenSource.CreateLinkedTokenSource(_lifetimeCts.Token, cancellationToken);
             var docs = BuildCompletionDocuments(text ?? "");
-            var options = CreateCompileOptionsWithReferences();
-            var items = await service.GetCompletionsAsync(
+            var request = CreateServiceRequest();
+            var items = await request.Service.GetCompletionsAsync(
                 _assembly,
                 _typeToken ?? 0,
                 docs,
                 line,
                 column,
                 linked.Token,
-                options);
+                request.Options);
             return items ?? Array.Empty<CSharpCompletionItem>();
         }
         catch (OperationCanceledException)
@@ -1047,9 +1076,9 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         {
             linked = CancellationTokenSource.CreateLinkedTokenSource(_lifetimeCts.Token, cancellationToken);
             var docs = BuildCompletionDocuments(text ?? "");
-            var options = CreateCompileOptionsWithReferences();
-            return await service.GetSignatureHelpAsync(
-                _assembly, _typeToken ?? 0, docs, line, column, linked.Token, options);
+            var request = CreateServiceRequest();
+            return await request.Service.GetSignatureHelpAsync(
+                _assembly, _typeToken ?? 0, docs, line, column, linked.Token, request.Options);
         }
         catch (OperationCanceledException)
         {
@@ -1082,9 +1111,9 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         {
             linked = CancellationTokenSource.CreateLinkedTokenSource(_lifetimeCts.Token, cancellationToken);
             var docs = BuildCompletionDocuments(text ?? "");
-            var options = CreateCompileOptionsWithReferences();
-            return await service.GetQuickInfoAsync(
-                _assembly, _typeToken ?? 0, docs, line, column, linked.Token, options);
+            var request = CreateServiceRequest();
+            return await request.Service.GetQuickInfoAsync(
+                _assembly, _typeToken ?? 0, docs, line, column, linked.Token, request.Options);
         }
         catch (OperationCanceledException)
         {
@@ -1181,13 +1210,14 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     /// </summary>
     private void StartBackgroundPrewarm(CSharpSourceDocument originalDocument)
     {
-        var service = _service;
-        if (service is null || Mode == EditCodeMode.EditAssembly)
+        if (_service is null || Mode == EditCodeMode.EditAssembly)
             return;
+        var request = CreateServiceRequest();
+        var service = request.Service;
+        var options = request.Options;
         var assembly = _assembly;
         var token = _typeToken ?? 0;
         var docs = BuildCompileDocuments();
-        var options = CreateCompileOptionsWithReferences();
         _ = Task.Run(async () =>
         {
             try
@@ -1349,7 +1379,8 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             StatusText = Localization.T("Compiling…");
 
             var docs = BuildCompileDocuments();
-            return (ok: true, docs, token: _typeToken ?? 0, service: (ICSharpEditorService?)_service, options: (CSharpCompileOptions?)CreateCompileOptionsWithReferences());
+            var request = CreateServiceRequest();
+            return (ok: true, docs, token: _typeToken ?? 0, service: (ICSharpEditorService?)request.Service, options: (CSharpCompileOptions?)request.Options);
         });
 
         if (!start.ok || start.service is null)
@@ -1574,6 +1605,29 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(FilterWarnings));
     }
 
+    private static readonly string[] VbEditorOptionPropertyNames =
+    [
+        nameof(EditorFontFamily), nameof(EditorFontSize), nameof(ShowLineNumbers), nameof(WordWrap),
+        nameof(HighlightCurrentLine), nameof(TabSize), nameof(IndentationSize), nameof(ConvertTabsToSpaces),
+        nameof(AllowScrollBelowDocument), nameof(ShowSpaces), nameof(ShowTabs), nameof(ShowEndOfLine),
+        nameof(EnableHyperlinks), nameof(MouseWheelZoomEnabled), nameof(ShowZoomControl), nameof(LineSeparators),
+        nameof(UseVirtualSpace), nameof(HorizontalScrollBarVisibility), nameof(VerticalScrollBarVisibility),
+        nameof(BlockStructureLineKind), nameof(SelectionMargin), nameof(HighlightReferences),
+        nameof(DisplayUrlsAsHyperlinks), nameof(WordWrapVisualGlyphs), nameof(HighlightRelatedKeywords),
+        nameof(BraceMatching), nameof(ShowBlockStructure), nameof(CompressEmptyOrWhitespaceLines),
+        nameof(CompressNonLetterLines), nameof(MinimumLineSpacing), nameof(GlyphMargin),
+        nameof(CutOrCopyBlankLineIfNoSelection), nameof(ForceClearTypeIfNeeded),
+    ];
+
+    private void OnAppSettingsChanged(object? sender, EventArgs e)
+    {
+        if (!IsVisualBasic)
+            return;
+        foreach (var propertyName in VbEditorOptionPropertyNames)
+            OnPropertyChanged(propertyName);
+        OnPropertyChanged(nameof(VisualBasicCompileOptions));
+    }
+
     private void OnMainPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(MainWindowViewModel.CodeEditorEffectiveFontFamily) or
@@ -1770,7 +1824,8 @@ public sealed class EditCodeWindowViewModel : ObservableObject
                 StatusText = Localization.T("Auto compiling…");
 
                 var docs = BuildCompileDocuments();
-                return (ok: true, docs, token: _typeToken ?? 0, service: (ICSharpEditorService?)_service, options: (CSharpCompileOptions?)CreateCompileOptionsWithReferences());
+                var request = CreateServiceRequest();
+                return (ok: true, docs, token: _typeToken ?? 0, service: (ICSharpEditorService?)request.Service, options: (CSharpCompileOptions?)request.Options);
             });
             if (!start.ok || start.service is null)
                 return;
@@ -1865,6 +1920,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             return;
         _disposed = true;
         _main.PropertyChanged -= OnMainPropertyChanged;
+        _main.Settings.Changed -= OnAppSettingsChanged;
         CancelAutoCompile();
         try
         {

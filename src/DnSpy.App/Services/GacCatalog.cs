@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using DnSpy.Core;
 
 namespace DnSpy.App.Services;
 
@@ -46,60 +47,13 @@ public static class GacCatalog
 {
     private static readonly Regex Gac2Regex = new(@"^([^_]+)_([^_]*)_([a-fA-F0-9]{16})$", RegexOptions.Compiled);
     private static readonly Regex Gac4Regex = new(@"^v[^_]+_([^_]+)_([^_]*)_([a-fA-F0-9]{16})$", RegexOptions.Compiled);
-    private static readonly Regex MonoGacRegex = new(@"^([^_]+)(?:_([^_]*))?__([a-fA-F0-9]{16})$", RegexOptions.Compiled);
+    private static readonly Regex MonoGacRegex = new(@"^([^_]+)(?:_([^_]*))?_+([a-fA-F0-9]{16})$", RegexOptions.Compiled);
     private static readonly string[] GacSubDirs64 = { "GAC_MSIL", "GAC_64", "GAC_32", "GAC" };
     private static readonly string[] GacSubDirs32 = { "GAC_MSIL", "GAC_32", "GAC_64", "GAC" };
     private static readonly string[] GacSubDirsV2 = { "GAC_MSIL", "GAC_32", "GAC_64", "GAC" };
 
     /// <summary>Returns the directory roots of classic .NET Framework/Mono GACs (e.g. %WINDIR%\assembly).</summary>
-    public static IReadOnlyList<string> GetClassicGacRoots()
-    {
-        var roots = new List<string>();
-        void Add(string? path)
-        {
-            if (string.IsNullOrWhiteSpace(path))
-                return;
-            try
-            {
-                var full = Path.GetFullPath(path);
-                if (Directory.Exists(full) && !roots.Contains(full, StringComparer.OrdinalIgnoreCase))
-                    roots.Add(full);
-            }
-            catch { }
-        }
-
-        if (OperatingSystem.IsWindows())
-        {
-            var windir = Environment.GetEnvironmentVariable("WINDIR");
-            if (string.IsNullOrWhiteSpace(windir))
-                windir = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-            if (!string.IsNullOrWhiteSpace(windir))
-            {
-                Add(Path.Combine(windir, "assembly"));
-                Add(Path.Combine(windir, "Microsoft.NET", "assembly"));
-            }
-        }
-        // Mono GAC roots (also allows tests/imports to point at a fixture via MONO_GAC_PREFIX).
-        var monoPrefix = Environment.GetEnvironmentVariable("MONO_GAC_PREFIX");
-        if (!string.IsNullOrWhiteSpace(monoPrefix))
-        {
-            foreach (var prefix in monoPrefix.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
-            {
-                var trimmed = prefix.Trim();
-                if (trimmed.Length == 0)
-                    continue;
-                Add(Path.Combine(trimmed, "lib", "mono", "gac"));
-                Add(Path.Combine(trimmed, "lib", "mono"));
-            }
-        }
-        Add("/usr/lib/mono/gac");
-        Add("/usr/lib/mono");
-        // Test/override hook for a synthetic classic GAC tree on any platform.
-        var fixture = Environment.GetEnvironmentVariable("DNSPY_CLASSIC_GAC_DIR");
-        if (!string.IsNullOrWhiteSpace(fixture))
-            Add(fixture);
-        return roots;
-    }
+    public static IReadOnlyList<string> GetClassicGacRoots() => ClassicGacCatalog.GetRoots();
 
     public static IReadOnlyList<string> GetGacSubDirectories()
     {
@@ -315,21 +269,38 @@ public static class GacCatalog
 
     private static IEnumerable<GacCatalogEntry> EnumerateClassicGacAssemblies()
     {
+        var yieldedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var root in GetClassicGacRoots())
         {
-            foreach (var sub in GacSubDirs64)
+            foreach (var subDir in GetGacSubDirectories(root))
             {
-                var subDir = Path.Combine(root, sub);
-                if (!Directory.Exists(subDir))
-                    continue;
                 foreach (var entry in EnumerateGacAssembliesIn(subDir, useMonoVersionRegex: false))
-                    yield return entry;
+                {
+                    if (yieldedPaths.Add(entry.Path))
+                        yield return entry;
+                }
             }
-            // Real Mono GAC layout: <root>/<AssemblyName>/<version>__<publicKeyToken>/<Assembly>.dll.
+            // Real Mono GAC layout: <root>/<AssemblyName>/<version>_<culture>_<publicKeyToken>/<Assembly>.dll.
             // GetClassicGacRoots adds both <prefix>/lib/mono/gac and <prefix>/lib/mono; non-GAC
             // directories underneath those roots don't match the version-directory pattern.
             foreach (var entry in EnumerateGacAssembliesIn(root, useMonoVersionRegex: true))
-                yield return entry;
+            {
+                if (yieldedPaths.Add(entry.Path))
+                    yield return entry;
+            }
+        }
+    }
+
+    private static IEnumerable<string> GetGacSubDirectories(string root)
+    {
+        IEnumerable<string> dirs;
+        try { dirs = Directory.EnumerateDirectories(root); } catch { yield break; }
+        foreach (var dir in dirs.OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
+        {
+            var name = Path.GetFileName(dir);
+            if (string.Equals(name, "gac", StringComparison.OrdinalIgnoreCase) ||
+                GacSubDirs64.Any(s => string.Equals(name, s, StringComparison.OrdinalIgnoreCase)))
+                yield return dir;
         }
     }
 
@@ -394,35 +365,9 @@ public static class GacCatalog
     {
         if (string.IsNullOrWhiteSpace(assemblyFullName))
             return null;
-        string simpleName;
-        string? version = null;
-        string? pkt = null;
-        try
-        {
-            var asmName = new AssemblyName(assemblyFullName);
-            simpleName = asmName.Name ?? "";
-            version = asmName.Version?.ToString();
-            var token = asmName.GetPublicKeyToken();
-            if (token is { Length: > 0 })
-                pkt = Convert.ToHexString(token).ToLowerInvariant();
-        }
-        catch
-        {
-            simpleName = assemblyFullName.Split(',', 2)[0].Trim();
-            if (simpleName.Length == 0)
-                return null;
-        }
-        foreach (var entry in EnumerateClassicGacAssemblies())
-        {
-            if (!string.Equals(entry.Name, simpleName, StringComparison.OrdinalIgnoreCase))
-                continue;
-            if (!string.IsNullOrEmpty(version) && !string.Equals(entry.Version, version, StringComparison.OrdinalIgnoreCase))
-                continue;
-            if (!string.IsNullOrEmpty(pkt) && !string.Equals(entry.PublicKeyToken, pkt, StringComparison.OrdinalIgnoreCase))
-                continue;
-            return entry.Path;
-        }
-        return null;
+        // File-list entries are full identities when available; use exact matching for those and
+        // highest-version matching for simple names (shared with the CLI's classic GAC catalog).
+        return ClassicGacCatalog.FindInGac(assemblyFullName, Array.Empty<string>(), includeSystemRoots: true, exactVersion: true);
     }
 
     public static IReadOnlyList<(string Name, IReadOnlyList<string> Files)> GetFileLists()
@@ -522,7 +467,7 @@ public static class GacCatalog
                 continue;
             try
             {
-                foreach (var file in Directory.EnumerateFiles(dir, "*.FileList.xml", SearchOption.TopDirectoryOnly)
+                foreach (var file in Directory.EnumerateFiles(dir, "*.xml", SearchOption.TopDirectoryOnly)
                     .OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
                 {
                     if (seen.Add(file))
@@ -631,17 +576,38 @@ public static class GacCatalog
             var root = doc.Root;
             if (root is null || root.Name != "FileList")
                 return false;
+            var listDir = Path.GetDirectoryName(filename) ?? "";
+            var isRedistList = string.Equals(Path.GetFileName(listDir), "RedistList", StringComparison.OrdinalIgnoreCase);
+            var baseDir = isRedistList ? Path.GetDirectoryName(listDir) : listDir;
             name = (string?)root.Attribute("name") ?? (string?)root.Attribute("Name");
             if (string.IsNullOrWhiteSpace(name))
             {
-                // FrameworkList.xml: derive a friendly name from the parent directory chain.
-                var parent = Path.GetDirectoryName(Path.GetDirectoryName(filename));
-                name = string.IsNullOrWhiteSpace(parent) ? Path.GetFileNameWithoutExtension(filename) : Path.GetFileName(parent);
+                // FrameworkList.xml: derive a friendly name from the framework version directory.
+                if (isRedistList && !string.IsNullOrWhiteSpace(baseDir))
+                    name = Path.GetFileName(baseDir);
+                else
+                    name = Path.GetFileNameWithoutExtension(filename);
             }
-            var baseDir = Path.GetDirectoryName(Path.GetDirectoryName(filename));
             foreach (var file in root.Elements("File"))
             {
-                var entryName = (string?)file.Attribute("name") ?? (string?)file.Attribute("AssemblyName");
+                var entryName = (string?)file.Attribute("name");
+                if (string.IsNullOrWhiteSpace(entryName))
+                {
+                    var assemblyName = (string?)file.Attribute("AssemblyName");
+                    if (!string.IsNullOrWhiteSpace(assemblyName))
+                    {
+                        var version = (string?)file.Attribute("Version");
+                        var culture = (string?)file.Attribute("Culture");
+                        var token = (string?)file.Attribute("PublicKeyToken");
+                        entryName = assemblyName;
+                        if (!string.IsNullOrWhiteSpace(version))
+                            entryName += ", Version=" + version;
+                        if (!string.IsNullOrWhiteSpace(culture))
+                            entryName += ", Culture=" + culture;
+                        if (!string.IsNullOrWhiteSpace(token))
+                            entryName += ", PublicKeyToken=" + token;
+                    }
+                }
                 if (string.IsNullOrWhiteSpace(entryName))
                     continue;
                 var type = ((string?)file.Attribute("type") ?? "gac").Trim();
@@ -654,10 +620,12 @@ public static class GacCatalog
                 {
                     // "AssemblyFullName|path"
                     var parts = entryName!.Split('|', 2);
-                    if (parts.Length == 2 && File.Exists(parts[1]))
-                        resolved = parts[1];
-                    else
-                        resolved = FindInClassicGac(parts[0]) ?? FindNextTo(baseDir, parts[0]);
+                    var path = parts.Length == 2
+                        ? (Path.IsPathRooted(parts[1]) ? parts[1] : (baseDir is not null ? Path.Combine(baseDir, parts[1]) : parts[1]))
+                        : null;
+                    resolved = FindInClassicGac(parts[0])
+                        ?? (path is not null && File.Exists(path) ? path : null)
+                        ?? FindNextTo(baseDir, parts[0]);
                 }
                 else if (string.Equals(type, "user-file", StringComparison.OrdinalIgnoreCase))
                 {

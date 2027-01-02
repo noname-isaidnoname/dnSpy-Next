@@ -83,7 +83,7 @@ public sealed class LoadedAssembly : IDisposable
     }
 
     public string Id { get; }
-    public string Path { get; }
+    public string Path { get; private set; }
     /// <summary>True when the assembly module was opened with memory-mapped IO.</summary>
     public bool LoadedWithMemoryMappedIO { get; internal set; }
     public string FileName => System.IO.Path.GetFileName(Path);
@@ -93,7 +93,10 @@ public sealed class LoadedAssembly : IDisposable
     public IReadOnlyList<ModuleDefMD> Modules => _modules;
     public IReadOnlyList<ModuleDefMD> AdditionalModules => _modules.Count <= 1 ? Array.Empty<ModuleDefMD>() : _modules.Skip(1).ToArray();
     public AssemblyTreeNode Tree { get; private set; }
-    public IReadOnlyList<string> SearchDirectories { get; }
+    public IReadOnlyList<string> SearchDirectories { get; private set; }
+
+    /// <summary>Notifies the owning workspace that the assembly now represents a file at a new path.</summary>
+    internal Action<LoadedAssembly, string, string>? PathChangedHandler { get; set; }
 
     /// <summary>Raised after the explorer tree is rebuilt (for example after a metadata rename).</summary>
     public event EventHandler? TreeChanged;
@@ -129,6 +132,65 @@ public sealed class LoadedAssembly : IDisposable
     {
         HasInMemoryEdits = false;
         _moduleImages = null;
+    }
+
+    /// <summary>
+    /// Marks the loaded assembly as persisted at <paramref name="savedPath"/>: the live module now
+    /// matches the file on disk, so dirty/in-memory flags clear and the assembly adopts the saved
+    /// path (updating module locations and the owning workspace index).
+    /// </summary>
+    public void MarkSaved(string savedPath)
+    {
+        if (string.IsNullOrWhiteSpace(savedPath))
+            throw new ArgumentException("Save path is required.", nameof(savedPath));
+        var fullPath = System.IO.Path.GetFullPath(savedPath);
+        UpdatePathCore(fullPath);
+        HasInMemoryEdits = false;
+        _moduleImages = null;
+        IsDirty = false;
+    }
+
+    private void UpdatePathCore(string fullPath)
+    {
+        if (string.Equals(Path, fullPath, StringComparison.OrdinalIgnoreCase))
+            return;
+        var oldPath = Path;
+        Path = fullPath;
+        var newDirectory = System.IO.Path.GetDirectoryName(fullPath) ?? ".";
+        for (var i = 0; i < _modules.Count; i++)
+        {
+            var module = _modules[i];
+            string newModulePath;
+            if (i == 0)
+            {
+                newModulePath = fullPath;
+            }
+            else
+            {
+                var previousPath = GetModulePath(module);
+                var fileName = System.IO.Path.GetFileName(previousPath);
+                if (string.IsNullOrWhiteSpace(fileName))
+                    fileName = System.IO.Path.GetFileName(ComputeAdditionalModulePath(fullPath, module));
+                newModulePath = System.IO.Path.Combine(newDirectory, fileName!);
+            }
+            _modulePaths[module] = newModulePath;
+            try
+            {
+                module.Location = newModulePath;
+            }
+            catch
+            {
+                // Location is informational; module path tracking above remains authoritative.
+            }
+        }
+        if (!SearchDirectories.Any(d => string.Equals(d, newDirectory, StringComparison.OrdinalIgnoreCase)))
+        {
+            var updated = SearchDirectories.ToList();
+            if (System.IO.Directory.Exists(newDirectory))
+                updated.Add(newDirectory);
+            SearchDirectories = updated;
+        }
+        PathChangedHandler?.Invoke(this, oldPath, fullPath);
     }
 
     /// <summary>

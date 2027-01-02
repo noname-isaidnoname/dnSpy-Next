@@ -38,7 +38,7 @@
             <Grid ColumnDefinitions="*,Auto" Margin="10,0">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2" Padding="6,1" VerticalAlignment="Center">
-                        <TextBlock Text="C#" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                        <TextBlock x:Name="LanguageBadge" Text="{Binding LanguageDisplayName}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
                     </Border>
                     <TextBlock Text="{Binding ModeDescription}" VerticalAlignment="Center"
                                Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />

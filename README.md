@@ -12,7 +12,7 @@ An independent cross-platform rebuild of [dnSpy](https://github.com/dnSpy/dnSpy)
 - **Roslyn IntelliSense**: completion opens while typing identifiers/`.`/`?.` (or Ctrl+Space/Ctrl+J): instance-member filtering, icon + name list, 16 category filter toggles with `Alt+<key>` access keys, separate syntax-highlighted signature/return-type/XML-doc description panel, commit characters, Enter rules, suggestion mode, MRU, live filtering, Up/Down/PageUp/PageDown, Enter/Tab/click accept, Escape dismissal, plus **Signature Help** (`(`, `,`, Ctrl+Shift+Space, overload cycling) and **Quick Info** (hover or Ctrl+K, Ctrl+I).
 - **Code viewer with navigation**: syntax-highlighted read-only document view with **word wrap enabled by default**, line numbers, mouse selection/drag, copy, Find/Replace (`Ctrl+F`, `Ctrl+H`, Replace Next/All, regex capture expansion, undo/redo, true incremental search `Ctrl+I`), **Ctrl+click go-to-definition**, **brace matching/Ctrl+]/Ctrl+Shift+] select-to-brace**, hover symbol and number-literal tooltips, **Ctrl+G Go to Line**, **Go to MD Token (Ctrl+D)** and **Go to MD Table Row (Ctrl+Shift+D)** dialogs, Go to Entry Point/Global Cctor, zoom dropdown + Ctrl+wheel + shortcuts, code context menu actions (New Tab, Edit Type, Analyze, Search MSDN, etc.) and themes.
 - **Search, find & analysis**: workspace search with baseline kinds/locations, match-any-term, `/regex/` syntax, framework/compiler-generated/resource options, live 500 ms search, 10,000-result cap, and result context menus; in-document find/replace/incremental search; multi-root analyzer with extended categories (overrides, fields read/write, instantiations, exposed-by, extension methods, attributes, raised-by) and context actions; Output sources with timestamps/line numbers/save; and a full C# Interactive REPL (history, `#help/#clear/#reset/#r/#load`, save/copy code).
-- **Live debugging**: integrated interactive Debugger window powered by the vendored **netcoredbg** Debug Adapter Protocol engine: Debug Program dialog (debug engine/runtime version/break-at/environment editor/args/working dir/validation/recent programs), Attach to Process dialog (7 columns, prefix filters), Breakpoint Settings (condition Is true/When changed, hit count operators, client-side filter expressions, tracepoints with continue-or-stop, enabled), Exception Settings (categories, conditions, COM/HRESULT code lookup, specific CLR types, break-on-all), Modules window, continue/pause/step over/into/out, detach/restart/start without debugging, threads, call stack, locals/variables tree with Edit Value/Copy/Add to Watch, watches, categorized output toggles, debugger options (hex/digit formatting, local sorting, compiler-generated filtering, changed-value highlighting, Just My Code), and keyboard shortcuts.
+- **Live debugging**: integrated interactive Debugger window backed by real **netcoredbg DAP**, **Mono** soft-debugger and Windows **CorDebug** engines (all four baseline debug engines: .NET, .NET Framework, Unity and Unity Connect): Debug Program dialog (debug engine/runtime version/break-at/environment editor/args/working dir/validation/recent programs, Unity Connect reconnect persistence), full-metadata Attach to Process dialog (7 columns, prefix filters), Breakpoint Settings (condition Is true/When changed, hit count operators, client-side filter expressions, tracepoints with continue-or-stop, enabled, function and module breakpoints), Exception Settings (categories, conditions, COM/HRESULT code lookup, specific CLR types, break-on-all), docked Modules tool pane with module/process/AppDomain editing, continue/pause/step over/into/out, detach/restart/start without debugging, threads, call stack with IP/offset display, locals/variables tree with Edit Value/Copy/Add to Watch/Object IDs, watches, categorized output toggles, live-propagated debugger options (hex/digit formatting, syntax highlighting, local sorting, compiler-generated/deprecated filtering, changed-value highlighting, Just My Code), per-engine disassembly pane honoring MASM/NASM/GAS and content display options, and keyboard shortcuts.
 - **Member metadata comments**: decompiled C# and IL show `// Token: 0x… RID: … RVA: … File Offset: …` comments before types/members by default (toggle in Decompiler C#/IL settings).
 - **Visual Basic decompilation**: native AST-to-VB output with VB token comments, `.vb` documents, syntax highlighting, language selection/history, whole-module output and Visual Basic project export.
 - **Create and edit assemblies**: **Create Assembly…** and **Create NetModule…** dialogs with live validation and virtual paths, editable C# classes/methods, metadata editing, IL round-tripping, Save As/Save Module/Save All.
@@ -20,7 +20,7 @@ An independent cross-platform rebuild of [dnSpy](https://github.com/dnSpy/dnSpy)
 - **Tabs, history and summaries**: single-click opens in the active tab, Ctrl+click opens a new tab, opening a member shows its whole declaring type and jumps to the member, Back/Forward history is per tab, container nodes open summary documents, Ctrl+T clones the active tab, and horizontal/vertical tab groups split the document area (move/merge/close via Window and tab context menus).
 - **Rich settings**: baseline-style settings tree (Environment General/Fonts, Decompiler C#/IL, Compiler Auto Compile/C#/Visual Basic, Code Editor, Text Viewer, Output Window, Assembly Explorer, Debugger, BAML Decompiler, REPL, Background Image, Disassembler, Extensions, MCP Server, About) whose options are wired to real behavior: ICSharpCode.Decompiler C#/IL settings, Roslyn C#/Visual Basic compiler options, auto-compile delay, full Code Editor/Text Viewer/Output/REPL pages (General, Scroll Bars, Tabs, Advanced), command-line and display defaults, UI/Output/Hex/editor fonts, High Contrast theme (revealed by Show all themes), per-target background image profiles (viewer, REPL, code editor, output, hex) with files/folders, placement, stretch, margins, offsets, zoom, random order and interval, MASM/NASM/GAS x86 code style options consumed by the disassembler, memory-mapped IO toggle, MCP log clipboard copy, explorer token display, BAML auto-decompile, and debugger stop-at-entry default.
 - **C# Interactive**: stateful Roslyn scripting REPL with variables persisting across submissions.
-- **Extensions**: MEF-style native extension host with rebuilt Analyzer, String Searcher, AsmEditor, Scripting, BAML Decompiler, Debugger, MCP, and Example extensions, plus a classic dnSpy `.x.dll` compatibility host (menus and live context menus, toolbar buttons and programmatic toolbar objects, closable tool windows, tree nodes, document factories, decompilers, interactive settings pages, message-box/input prompts, host services, command-line handlers, old `.dntheme` files and programmatic WPF-control UI adapters; classic XAML/BAML visual loading is not portable).
+- **Extensions**: MEF-style native extension host with rebuilt Analyzer, String Searcher, AsmEditor, Scripting, BAML Decompiler, Debugger, MCP, and Example extensions, plus a classic dnSpy `.x.dll` compatibility host (menus and live context menus, toolbar buttons and programmatic toolbar objects, closable tool windows, tree nodes, document factories, decompilers, interactive settings pages, message-box/input prompts, host services, command-line handlers, old `.dntheme` files, programmatic WPF-control UI adapters, and a real classic XAML/BAML loader for embedded extension `.xaml`/`.g.resources` controls with bindings, events, windows/dialogs and MessageBox routing to the host; classic WinForms file/folder dialogs route to the host dialog service; existing classic Example1/Example2 and bundled `.x.dll` extensions load against the rebuilt `dnSpy.Contracts.*`, `Microsoft.VisualStudio.*` and WPF facade shims).
 - **Old settings import**: first-run migration of classic `dnSpy.xml` (themes including High Contrast, fonts, language, layout, file lists, open tabs with node paths/caret positions/zoom, bookmarks, debugger settings/breakpoints/exceptions/watches and decompiler options) plus `--import-settings <path>`.
 - **Windows parity**: JIT-debug launch/attach (`-e`/`--jdinfo`), File ▸ Restart as Administrator (save prompt before elevation, abort on cancel), classic .NET Framework/Mono GAC, reference-assembly and FileLists scanning (native DLLs filtered), and Environment ▸ General Windows Explorer integration.
 - **Localization**: App UI strings (dialogs, panels, menus, status/error messages, tooltips and dynamic settings pages) resolve through `Localization.T`/`DynamicResource` catalog keys. English and 14 locale catalogs (`cs`, `de`, `es-ES`, `fa`, `fr`, `hu`, `it`, `pt-BR`, `pt-PT`, `ru`, `tr`, `uk`, `vi`, `zh-CN`) have complete 5,146-key/placeholder parity enforced by catalog tests.
@@ -102,19 +102,38 @@ under `artifacts/release/` with `SHA256SUMS`. The Windows publish vendors the up
 dnSpy [assemblies...] [options]
 
   --theme <dark|light|blue>     Start with a specific visual theme
-  --language <csharp|il|vb>     Default decompiler output language
+  -l, --language <lang>         Default decompiler output language (csharp, il, vb or GUID)
+  --culture <culture>           UI culture (e.g. de, fr, es-ES)
+  --settings [pagekey]          Open Settings (optionally on a page key)
+  --settings-file <path>        Use a settings file (JSON, or baseline dnSpy.xml import)
+  --import-settings <dnSpy.xml> Import old dnSpy XML settings into this profile
+  --multiple                    Start a new instance even when single-instance is enabled
+  --dont-activate               Do not activate the running instance
   --select <type-or-member>     Open a type or member immediately
+  --new-tab                     Open a new empty tab
   --analyze <type-or-member>    Run call-graph analysis for a type or member
   --search <query>              Search types, members and strings in loaded assemblies
+  --search-for <type>           Search type (type, method, field, class, namespace, literal, ...)
+  --search-in <location>        Search location (all, selected, folder, type)
   --find <query>                Open find-in-document in the active document
   --metadata [assembly]         Open the metadata overview
   --module [assembly]           Decompile the whole module into a document
   --export <directory>          Export the current assembly to a C# or Visual Basic project
+  --dont-load-files             Do not open files passed on the command line
+  --full-screen / --not-full-screen
+  --show-tool-window <spec> / --hide-tool-window <spec>
+  --show-startup-time           Report startup time in the Output window
+  --extension-directory <dir>   Load extra extension assemblies from a directory
+  -p, --pid <pid>               Attach the debugger to the process id
+  -pn, --process-name <name>    Attach the debugger to the first matching process
+  -e <event> / --jdinfo <addr>  Windows JIT-debug invocation flags (AeDebug; hex --jdinfo)
   --screenshot <file.png>       Save a window screenshot and exit
   --width <px> --height <px>    Window size
   --profile <directory>         Use an isolated settings/recent-files profile
   --automation <script.txt>     Run a UI automation script (see docs/AUTOMATION.md)
   --automate <script.txt>       Baseline alias (also --automate:<script> / --automate-noexit)
+  --automation-noexit           Keep the window open after the automation script
+  --name:value / --name / -name Forward custom arguments to classic extensions
   --version / --help
 ```
 
@@ -122,7 +141,7 @@ dnSpy [assemblies...] [options]
 
 ### Open and browse
 
-`File > Open Assembly…` (Ctrl+O) or drag files onto the window. The explorer lists namespaces, types and members with icons and metadata tokens (`@02000007`). Single-click any type or member to open it in the active tab; **Ctrl+click** opens a new tab. Opening a member decompiles its whole declaring type and jumps to the member; use the toolbar language switch or the context menu to open it as C#, IL or VB. **Metadata** opens an overview of assembly headers, references, resources and hashes; **Export to Project…** opens a baseline-style dialog (folder, solution creation, VS version, project GUID, unpack resources/.resx/BAML-to-XAML, SDK-style vs legacy csproj, progress and error/warning logs) and emits a buildable C# or Visual Basic project/solution. **Save Module…** writes the in-memory assembly with dnlib metadata/PE/Cor20 writer options.
+`File > Open Assembly…` (Ctrl+O) or drag files onto the window. The explorer lists namespaces, types and members with icons and metadata tokens (`@02000007`). Single-click any type or member to open it in the active tab; **Ctrl+click** opens a new tab. Opening a member decompiles its whole declaring type and jumps to the member; use the toolbar language switch or the context menu to open it as C#, IL or VB. **Metadata** opens an overview of assembly headers, references, resources and hashes; **Export to Project…** opens a baseline-style dialog (folder, solution creation, VS version, project GUID, unpack resources/.resx/BAML-to-XAML, SDK-style vs legacy csproj, progress and error/warning logs) and emits a buildable C# or Visual Basic project/solution using the current decompiler preferences; the selected VS version is remembered in settings. **Save Module…** writes the in-memory assembly with dnlib metadata/PE/Cor20 writer options.
 
 ### Edit in C#
 
@@ -191,7 +210,7 @@ Open embedded resources from the metadata view. WPF `.baml` records and `.g.reso
 | **BAML Decompiler** | Converts WPF BAML records and `.g.resources` bundles to XAML. |
 | **Debugger** | netcoredbg DAP service (launch, attach, breakpoints, stepping, stacks, scopes, variables, evaluate) plus process/session diagnostics. |
 | **Scripting** | Stateful Roslyn C# Interactive engine. |
-| **MCP** | Stdio JSON-RPC Model Context Protocol server with 44 tools (`dnspy-cli mcp`): assembly/type/member inspection, decompilation/disassembly, xrefs, overrides, attributes, constants and string literals, Unity message finder, Harmony/BepInEx templates, method IL patching (`force_return`, `nop_method`, `revert_method_il`), symbol renaming and assembly saving. |
+| **MCP** | Stdio JSON-RPC Model Context Protocol server with 44 tools and six embedded BepInEx documentation resources (`dnspy-cli mcp`), plus an optional loopback-only in-app HTTP/SSE host (Settings > MCP Server); protocol versions `2025-06-18`/`2025-03-26`/`2024-11-05` are negotiated. Tools cover assembly/type/member inspection, C#/VB/IL decompilation/disassembly, xrefs, overrides, attributes, constants and string literals, Unity message finder, Harmony/BepInEx templates, method IL patching (`force_return`, `nop_method`, `revert_method_il`), symbol renaming, C#/VB project export and assembly saving. |
 | **Examples** | Minimal sample extensions demonstrating the extension contracts. |
 
 ## CLI (`dnspy-cli`)
@@ -199,17 +218,20 @@ Open embedded resources from the metadata view. WPF `.baml` records and `.g.reso
 ```text
 dnspy-cli info <assembly> [--json]
 dnspy-cli list <assembly> [--types | --members] [--namespace <ns>] [--search <substr>]
-dnspy-cli decompile <assembly> (--type <T> | --method <T::M> | --token <0x...> | --whole) [-l csharp|vb|il] [--spaces N] [--option key=value] [-o <file>]
-dnspy-cli il <assembly> (--type <T> | --method <T::M> | --token <0x...> | --whole) [--spaces N] [--option key=value] [-o <file>]
+dnspy-cli decompile <assembly> (--type <T> | --method <T::M> | --field <T::F> | --property <T::P> | --event <T::E> | --token <0x...> | --whole) [-l csharp|vb|il] [--spaces N] [--option key=value] [-o <file>]
+dnspy-cli il <assembly> (--type <T> | --method <T::M> | --field <T::F> | --property <T::P> | --event <T::E> | --token <0x...> | --whole) [-l il] [--spaces N] [--option key=value] [-o <file>]
 dnspy-cli metadata <assembly> [-o <file>]
 dnspy-cli search <assembly> <query> [--kind all|types|members|strings] [--case] [--regex] [--whole] [--limit N] [--json]
 dnspy-cli analyze <assembly> <target> [--json]
-dnspy-cli export <assembly> -o <directory> [--lang csharp|vb] [--sdk-project] [--threads N] [--spaces N] [--no-resources]
+dnspy-cli export <assembly-or-dir-or-glob ...> -o <directory> [--lang csharp|vb] [--sdk-project] [--no-sln]
+    [--sln-name <name>] [--slnx] [--vs <year>] [--project-guid <guid>] [--threads N] [--spaces N]
+    [--option key=value] [--no-resources] [--no-resx] [--no-baml] [--no-stdlib] [--recursive]
+    [--asm-path <dir>...] [--gac-file <assembly>...] [--user-gac <paths>] [--no-gac]
 dnspy-cli tokens <assembly> [--type <Namespace.Type>]
 dnspy-cli mcp [--quiet] [--preload <path>]... [--env NAME=VALUE]... [--profile <dir>] [assembly-or-directory ...]
 ```
 
-See `src/DnSpy.Cli/README.md` for target syntax, JSON schemas, exit codes, decompiler `--option`/legacy dnSpy.Console flags, `--spaces`, `--threads`, Visual Basic export and MCP details. `dnspy-cli mcp` starts an MCP server over stdio; the desktop app also hosts the streamable HTTP/SSE MCP server configured in Settings > Extensions > MCP.
+See `src/DnSpy.Cli/README.md` for target syntax, JSON schemas, exit codes, decompiler `--option`/legacy dnSpy.Console flags, classic GAC lookup (`--gac-file`, `--user-gac`, `--no-gac`), `--spaces`, `--threads`, Visual Basic export and MCP details. `dnspy-cli mcp` starts an MCP server over stdio (44 tools and six BepInEx documentation resources); the desktop app also hosts the loopback-only streamable HTTP/SSE MCP server configured in Settings > MCP Server.
 
 ## Keyboard shortcuts
 
@@ -252,11 +274,11 @@ The test suites cover metadata round-trips, decompilation, search/analysis/expor
 
 - C# edits are applied in memory and saved with the assembly writer; no PDB is regenerated. Deleting a member sanitizes in-module references (direct IL calls become `nop`, dangling member refs remain metadata-valid); cross-module references to deleted members are not rewritten. Compiler-generated nested types are reused by family/renamed or removed when unreachable, and metadata row holes are compacted after deletions (so remaining tokens can shift after delete; undo restores exact bytes).
 - Metadata editing preserves existing custom attributes/security/impl-map/marshal values on edit but the dialogs do not expose editors for all of them; deleting entities still referenced by remaining metadata/IL is rejected without mutating.
-- MCP is exposed over stdio (`dnspy-cli mcp`) and through the optional loopback-only in-app HTTP/SSE host in Settings > Extensions > MCP.
+- MCP is exposed over stdio (`dnspy-cli mcp`) and through the optional loopback-only in-app HTTP/SSE host in Settings > MCP Server; prompts and sampling are not implemented.
 - BAML decompilation covers common WPF records; rare record kinds fall back to warnings.
 - Ctrl+click resolves symbols defined in loaded assemblies; BCL types that are not loaded from a workspace assembly are not navigable. Type inference for `var` and LINQ query ranges is limited.
 - Word wrap is available in both the read-only viewer (default on) and editable code views. Visual Basic output is printed natively from the decompiled syntax tree without a C#-text conversion fallback, covering operators, custom events, pattern matching, throw expressions, async/enumerator constructs, stackalloc/sizeof and XML/assembly attributes; async-iterator source is emitted as the underlying state machine where VB has no async-iterator syntax. Tab groups support any number of horizontal or vertical groups with drag reorder inside a group and cross-group tab dragging. Newly created assemblies/netmodules stay in memory with a virtual path until Save As/Save Module/Save All; bookmarks support JSON/XML import and export, label filtering and clipboard export.
-- netcoredbg ignores DAP `hitCondition`/`logMessage`, so the debugger enforces hit-count and tracepoint behavior client-side; per-type exception breakpoints use netcoredbg's `filterOptions` (exact full type names, predicates unsupported by the adapter); `dnspy-cli mcp` and the in-app MCP server are available, Edit and Continue and Set Next Statement are capability-gated (the patched Linux netcoredbg build supports them, the upstream Windows build does not), and data breakpoints and unwind-to-frame are not implemented.
+- netcoredbg ignores DAP `hitCondition`/`logMessage`, so the debugger enforces hit-count and tracepoint behavior client-side; per-type exception breakpoints use netcoredbg's `filterOptions` (exact full type names, predicates unsupported by the adapter); `dnspy-cli mcp` and the in-app MCP server are available; Edit and Continue, Set Next Statement, unwind-to-frame and Reload All Method Bodies are capability-gated by the active engine/adapter (the patched Linux netcoredbg build supports them, the upstream Windows build does not), and data breakpoints are not implemented.
 
 ## Credits and license
 

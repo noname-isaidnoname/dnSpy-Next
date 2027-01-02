@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -3332,7 +3332,7 @@
     <value>Depuratore</value>
   </data>
   <data name="Recreated_0455" xml:space="preserve">
-    <value>Valori predefiniti usati all'apertura del debugger interattivo netcoredbg. Formattazione valori, ordinamento, filtro degli elementi generati dal compilatore, evidenziazione variabili modificate, Just My Code, arresto all'ingresso e registrazione output sono collegati alla finestra Debugger; le restanti opzioni di riferimento sono persistite nel modello impostazioni debugger per la parità del motore.</value>
+    <value>Valori predefiniti per l’avvio di una sessione di debug con i motori inclusi .NET (netcoredbg DAP), .NET Framework (CorDebug o Mono), Unity e Unity Connect. Le opzioni disabilitate sono mantenute per compatibilità con le impostazioni di base perché nessun motore incluso espone questo interruttore; le opzioni con comportamento specifico del motore sono descritte sotto.</value>
   </data>
   <data name="Recreated_0456" xml:space="preserve">
     <value>Arrestati all'ingresso per impostazione predefinita all'avvio</value>
@@ -3359,7 +3359,7 @@
     <value>Disabilita rilevamento debugger</value>
   </data>
   <data name="Recreated_0464" xml:space="preserve">
-    <value>Opzioni anti-debug di riferimento persistite; l'adattatore DAP netcoredbg non installa hook nativi Windows.</value>
+    <value>La prevenzione del rilevamento del debugger gestito si applica al debugger software Mono/Unity. Gli hook anti-debug nativi (IsDebuggerPresent, CheckRemoteDebuggerPresent, NtRaiseHardError, CloseHandle) non vengono installati dai motori inclusi e sono mantenuti per compatibilità.</value>
   </data>
   <data name="Recreated_0465" xml:space="preserve">
     <value>IsDebuggerPresent</value>
@@ -3485,7 +3485,7 @@
     <value>Linguaggio: C# / IL / VB</value>
   </data>
   <data name="Recreated_0506" xml:space="preserve">
-    <value>È disponibile solo il motore .NET incluso (netcoredbg DAP); gli altri motori di debug di riferimento sono elencati come non disponibili nella finestra di dialogo Debug programma.</value>
+    <value>Tutti e quattro i motori di debug sono disponibili nella finestra Debug programma: .NET (netcoredbg DAP), .NET Framework (CorDebug di Windows o debugger software Mono su Unix), Unity e Unity Connect. La disponibilità dipende dalla piattaforma di destinazione.</value>
   </data>
   <data name="Recreated_0507" xml:space="preserve">
     <value>Decompilatore BAML</value>
@@ -3515,7 +3515,7 @@
     <value>Emetti commenti di errore in XAML</value>
   </data>
   <data name="Recreated_0516" xml:space="preserve">
-    <value>Le opzioni di formattazione si applicano la volta successiva che una risorsa BAML viene decompilata. L'interruttore Disassembla del menu contestuale del documento BAML e il salvataggio XAML/BAML restano lavoro futuro.</value>
+    <value>Le opzioni di formattazione vengono applicate alla successiva decompilazione di una risorsa BAML o quando le impostazioni vengono applicate ai documenti BAML aperti.</value>
   </data>
   <data name="Recreated_0517" xml:space="preserve">
     <value>Carattere e ritorno a capo del pannello di input e output di C# Interactive.</value>
@@ -4658,13 +4658,13 @@
     <value>Non supportato dall'adattatore netcoredbg.</value>
   </data>
   <data name="Recreated_0922" xml:space="preserve">
-    <value>Valutazione proprietà, chiamate di funzione e conversione stringa non sono supportate dall'adattatore netcoredbg.</value>
+    <value>La valutazione di proprietà/funzioni e la conversione di stringhe sono supportate dai valutatori Mono e CorDebug; con netcoredbg DAP agiscono come filtri lato client per la valutazione nella finestra delle variabili (le chiamate a metodi o ToString() vengono rifiutate quando disattivate, mentre campi e valori semplici vengono comunque visualizzati).</value>
   </data>
   <data name="Recreated_0923" xml:space="preserve">
     <value>Ciclo di passaggio lato client: esce dai metodi di proprietà/operatore.</value>
   </data>
   <data name="Recreated_0924" xml:space="preserve">
-    <value>Acquisizione output console DAP: se disattivata, stdout/stderr del programma non viene mostrato né rispecchiato.</value>
+    <value>L’acquisizione di stdout/stderr del programma è sempre abilitata da tutti i motori inclusi; questa opzione di base è mantenuta per compatibilità.</value>
   </data>
   <data name="Recreated_0925" xml:space="preserve">
     <value>Ciclo di passaggio lato client.</value>

@@ -21,9 +21,13 @@ public static class CultureService
     private static readonly object Sync = new();
     private static bool _loaded;
     private static string _currentCode = "";
+    private static string _resolvedCatalogCode = "en";
 
     public static event EventHandler? Changed;
+    /// <summary>The selected culture id (empty string means "operating system language").</summary>
     public static string CurrentCode => _currentCode;
+    /// <summary>The catalog code actually used for lookups (resolved OS locale when <see cref="CurrentCode"/> is empty).</summary>
+    public static string ResolvedCatalogCode => _resolvedCatalogCode;
     public static CultureInfo CurrentCulture => Thread.CurrentThread.CurrentUICulture;
 
     public static IReadOnlyList<CultureOption> AvailableCultures
@@ -32,16 +36,20 @@ public static class CultureService
         {
             EnsureLoaded();
             var list = new List<CultureOption> { new("", "Operating system language") };
-            foreach (var code in Catalogs.Keys.Where(c => !string.Equals(c, "en", StringComparison.OrdinalIgnoreCase))
+            foreach (var code in Catalogs.Keys.Where(c => !IsEnglish(c))
                          .OrderBy(c => SafeNativeName(c), StringComparer.CurrentCultureIgnoreCase))
             {
                 list.Add(new CultureOption(code, SafeNativeName(code)));
             }
-            if (!Catalogs.ContainsKey("en"))
-                list.Insert(1, new CultureOption("en", "English"));
+            if (!list.Any(o => string.Equals(o.Code, "en", StringComparison.OrdinalIgnoreCase)))
+                list.Add(new CultureOption("en", "English"));
             return list;
         }
     }
+
+    private static bool IsEnglish(string code) =>
+        string.Equals(code, "en", StringComparison.OrdinalIgnoreCase) ||
+        code.StartsWith("en-", StringComparison.OrdinalIgnoreCase);
 
     private static string SafeNativeName(string code)
     {
@@ -56,27 +64,34 @@ public static class CultureService
         }
     }
 
-    /// <summary>Applies a UI culture code (empty = system). Invalid codes are ignored.</summary>
-    public static bool Apply(string? code)
+    /// <summary>
+    /// Applies a UI culture code (empty = operating system language). Invalid codes are ignored.
+    /// </summary>
+    /// <param name="code">Culture name/catalog code or empty for the OS UI language.</param>
+    /// <param name="systemCultureOverride">Optional OS UI culture (used by hosts/tests); defaults to <see cref="CultureInfo.InstalledUICulture"/>.</param>
+    public static bool Apply(string? code, CultureInfo? systemCultureOverride = null)
     {
         EnsureLoaded();
         code = (code ?? "").Trim();
         if (code.Length == 0)
         {
             _currentCode = "";
-            var system = CultureInfo.InstalledUICulture;
+            var system = systemCultureOverride ?? ResolveSystemUICulture();
+            var resolved = ResolveCatalogCode(system.Name) ?? ResolveCatalogCode(system.TwoLetterISOLanguageName) ?? "en";
+            _resolvedCatalogCode = resolved;
             Thread.CurrentThread.CurrentUICulture = system;
             CultureInfo.DefaultThreadCurrentUICulture = system;
             Changed?.Invoke(null, EventArgs.Empty);
             return true;
         }
-        var resolved = ResolveCatalogCode(code);
-        if (resolved is null)
+        var resolvedCode = ResolveCatalogCode(code);
+        if (resolvedCode is null)
             return false;
         try
         {
             var ci = CultureInfo.GetCultureInfo(code);
-            _currentCode = resolved;
+            _currentCode = resolvedCode;
+            _resolvedCatalogCode = resolvedCode;
             Thread.CurrentThread.CurrentUICulture = ci;
             CultureInfo.DefaultThreadCurrentUICulture = ci;
             Changed?.Invoke(null, EventArgs.Empty);
@@ -88,24 +103,79 @@ public static class CultureService
         }
     }
 
-    private static string? ResolveCatalogCode(string code)
+    private static CultureInfo ResolveSystemUICulture()
     {
-        if (Catalogs.ContainsKey(code))
-            return code;
-        var shortName = code.Split('-')[0];
-        var match = Catalogs.Keys.FirstOrDefault(c => string.Equals(c, shortName, StringComparison.OrdinalIgnoreCase))
-            ?? Catalogs.Keys.FirstOrDefault(c => c.StartsWith(shortName + "-", StringComparison.OrdinalIgnoreCase));
-        return match;
+        try
+        {
+            if (!string.IsNullOrEmpty(CultureInfo.InstalledUICulture.Name))
+                return CultureInfo.InstalledUICulture;
+        }
+        catch
+        {
+            // fall through to the thread/default UI culture
+        }
+        try
+        {
+            if (!string.IsNullOrEmpty(CultureInfo.CurrentUICulture.Name))
+                return CultureInfo.CurrentUICulture;
+            if (CultureInfo.DefaultThreadCurrentUICulture is { } defaultCulture && !string.IsNullOrEmpty(defaultCulture.Name))
+                return defaultCulture;
+        }
+        catch
+        {
+            // fall through to invariant
+        }
+        return CultureInfo.InvariantCulture;
+    }
+
+    /// <summary>Resolves a culture name (e.g. <c>de-DE</c>, <c>zh-Hans-CN</c>) to an available catalog code.</summary>
+    public static string? ResolveCatalogCode(string? code)
+    {
+        EnsureLoaded();
+        if (string.IsNullOrWhiteSpace(code))
+            return null;
+        var normalized = code.Trim().Replace('_', '-');
+        var exact = Catalogs.Keys.FirstOrDefault(c => string.Equals(c, normalized, StringComparison.OrdinalIgnoreCase));
+        if (exact is not null)
+            return exact;
+        try
+        {
+            var ci = CultureInfo.GetCultureInfo(normalized);
+            for (var current = ci.Parent; current is not null && !string.IsNullOrEmpty(current.Name); current = current.Parent)
+            {
+                exact = Catalogs.Keys.FirstOrDefault(c => string.Equals(c, current.Name, StringComparison.OrdinalIgnoreCase));
+                if (exact is not null)
+                    return exact;
+            }
+        }
+        catch
+        {
+            // Unknown culture names fall back to prefix matching below.
+        }
+        var shortName = normalized.Split('-')[0];
+        var shortExact = Catalogs.Keys.FirstOrDefault(c => string.Equals(c, shortName, StringComparison.OrdinalIgnoreCase));
+        if (shortExact is not null)
+            return shortExact;
+        return Catalogs.Keys
+            .OrderBy(c => c, StringComparer.OrdinalIgnoreCase)
+            .FirstOrDefault(c => c.StartsWith(shortName + "-", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Returns the localized string for <paramref name="key"/> or the supplied fallback.</summary>
     public static string GetString(string key, string? fallback = null)
     {
         EnsureLoaded();
-        if (!string.IsNullOrEmpty(_currentCode))
+        var catalogCode = _resolvedCatalogCode;
+        if (!string.IsNullOrEmpty(catalogCode) &&
+            Catalogs.TryGetValue(catalogCode, out var catalog) &&
+            catalog.TryGetValue(key, out var value) && value.Length > 0)
+            return value;
+        if (!IsEnglish(catalogCode))
         {
-            var catalogCode = ResolveCatalogCode(_currentCode) ?? _currentCode;
-            if (Catalogs.TryGetValue(catalogCode, out var catalog) && catalog.TryGetValue(key, out var value) && value.Length > 0)
+            var resolved = ResolveCatalogCode(catalogCode);
+            if (!string.IsNullOrEmpty(resolved) && !IsEnglish(resolved) &&
+                Catalogs.TryGetValue(resolved, out catalog) &&
+                catalog.TryGetValue(key, out value) && value.Length > 0)
                 return value;
         }
         if (Catalogs.TryGetValue("en", out var english) && english.TryGetValue(key, out var enValue) && enValue.Length > 0)

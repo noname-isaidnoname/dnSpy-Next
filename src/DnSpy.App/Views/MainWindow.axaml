@@ -614,6 +614,12 @@
                             <TextBlock Text="{DynamicResource Loc_Recreated_0224}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
+                    <Button x:Name="ToolbarEditClassVbButton" Classes="toolbar" Command="{Binding EditClassVBCommand}" ToolTip.Tip="{DynamicResource Loc_Recreated_1906}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Image Source="avares://dnSpy/Assets/Icons/Editor.16.16.png" Width="16" Height="16" />
+                            <TextBlock Text="{DynamicResource Loc_Recreated_0128}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <Button Classes="toolbar" Command="{Binding EditAssemblyIlCommand}" ToolTip.Tip="{DynamicResource Loc_Recreated_0225}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Image Source="avares://dnSpy/Assets/Icons/DisassemblyWindow.16.16.png" Width="16" Height="16" />

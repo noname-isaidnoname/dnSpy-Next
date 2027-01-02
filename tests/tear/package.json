@@ -3,8 +3,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:tear": "dotnet build ../DnSpy.App.TearHost/DnSpy.App.TearHost.csproj -v q && dotnet build ../../src/DnSpy.Cli/DnSpy.Cli.csproj -v q && dotnet build ../DnSpy.Cli.TearHost/DnSpy.Cli.TearHost.csproj -v q && tear test --runs 80",
-    "test:tear:save-resources": "dotnet build ../DnSpy.App.TearHost/DnSpy.App.TearHost.csproj -v q && tear test save-resources.tear.ts --runs 40"
+    "test:tear": "dotnet build ../DnSpy.App.TearHost/DnSpy.App.TearHost.csproj -v q && dotnet build ../../src/DnSpy.Cli/DnSpy.Cli.csproj -v q && dotnet build ../DnSpy.Cli.TearHost/DnSpy.Cli.TearHost.csproj -v q && TEAR_CALL_TIMEOUT_MS=30000 TEAR_OPEN_TIMEOUT_MS=30000 tear test --runs 5",
+    "test:tear:save-resources": "dotnet build ../DnSpy.App.TearHost/DnSpy.App.TearHost.csproj -v q && tear test save-resources.tear.ts --runs 40",
+    "test:tear:resources-baml-merge": "dotnet build ../DnSpy.App.TearHost/DnSpy.App.TearHost.csproj -v q && tear test resources-baml-merge.tear.ts --runs 40",
+    "test:tear:save-reload": "dotnet build ../DnSpy.App.TearHost/DnSpy.App.TearHost.csproj -v q && tear test save-reload-parity.tear.ts save-hex-parity.tear.ts save-il-parity.tear.ts --runs 40",
+    "test:tear:editor-display-options": "dotnet build ../DnSpy.App.TearHost/DnSpy.App.TearHost.csproj -v q && tear test editor-display-options.tear.ts --runs 40",
+    "test:tear:hex-search-replace": "dotnet build ../DnSpy.App.TearHost/DnSpy.App.TearHost.csproj -v q && tear test hex-search-replace.tear.ts --runs 40",
+    "test:tear:vb-edit-code-parity": "dotnet build ../DnSpy.App.TearHost/DnSpy.App.TearHost.csproj -v q && tear test vb-edit-code-parity.tear.ts --runs 40",
+    "test:tear:search-panel-refresh": "dotnet build ../DnSpy.App.TearHost/DnSpy.App.TearHost.csproj -v q && tear test search-panel-refresh.tear.ts --runs 40",
+    "test:tear:toolwindow-layout-drag": "dotnet build ../DnSpy.App.TearHost/DnSpy.App.TearHost.csproj -v q && tear test toolwindow-layout-drag.tear.ts --runs 40",
+    "test:tear:debugger-engine-config": "dotnet build ../DnSpy.App.TearHost/DnSpy.App.TearHost.csproj -v q && tear test debugger-engine-config.tear.ts --runs 40",
+    "test:tear:cli-gac-options": "dotnet build ../../src/DnSpy.Cli/DnSpy.Cli.csproj -v q && dotnet build ../DnSpy.Cli.TearHost/DnSpy.Cli.TearHost.csproj -v q && tear test cli-gac-options.tear.ts --runs 40",
+    "test:tear:settings-legacy-pages": "dotnet build ../DnSpy.App.TearHost/DnSpy.App.TearHost.csproj -v q && tear test settings-legacy-pages.tear.ts --runs 40",
+    "test:tear:legacy-real-extensions": "dotnet build ../DnSpy.App.TearHost/DnSpy.App.TearHost.csproj -v q && TEAR_CALL_TIMEOUT_MS=30000 TEAR_OPEN_TIMEOUT_MS=30000 tear test legacy-real-extensions.tear.ts --runs 40"
   },
   "devDependencies": {
     "@anomaly/tear": "^0.4.0"

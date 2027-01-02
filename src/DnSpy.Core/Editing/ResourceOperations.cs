@@ -268,10 +268,11 @@ public static class ResourceOperations
 
 	/// <summary>Returns the save payloads for one resource node (deserialized elements or raw bytes).</summary>
 	public static IReadOnlyList<ResourceSaveData> GetResourceSaveData(LoadedAssembly assembly, string resourceName,
-		bool raw, ResourceBamlDecompiler? baml = null)
+		bool raw, ResourceBamlDecompiler? baml = null, ModuleDef? module = null)
 	{
 		ArgumentNullException.ThrowIfNull(assembly);
-		var resource = assembly.Module.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, resourceName, StringComparison.Ordinal));
+		var targetModule = MetadataEditor.ResolveCurrentModule(assembly, module);
+		var resource = targetModule.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, resourceName, StringComparison.Ordinal));
 		if (resource is not EmbeddedResource embedded)
 			return Array.Empty<ResourceSaveData>();
 		byte[] bytes;
@@ -281,7 +282,7 @@ public static class ResourceOperations
 			return new[] { new ResourceSaveData(SafeUnescape(resourceName), bytes) };
 		if (ResourceElementCodec.IsResourcesContainer(bytes))
 		{
-			var read = ResourceElementCodec.Read(assembly.Module, bytes, resourceName);
+			var read = ResourceElementCodec.Read(targetModule, bytes, resourceName);
 			if (read.Success)
 			{
 				var list = new List<ResourceSaveData>(read.Elements.Count);
@@ -298,14 +299,14 @@ public static class ResourceOperations
 	}
 
 	/// <summary>Returns file payloads for the selected resources (deserialized .resources elements or raw bytes).</summary>
-	public static IReadOnlyList<ResourceSaveFile> GetSaveFiles(LoadedAssembly assembly, IEnumerable<string> resourceNames, bool raw, bool useSubDirectories)
+	public static IReadOnlyList<ResourceSaveFile> GetSaveFiles(LoadedAssembly assembly, IEnumerable<string> resourceNames, bool raw, bool useSubDirectories, ModuleDef? module = null)
 	{
 		ArgumentNullException.ThrowIfNull(assembly);
 		ArgumentNullException.ThrowIfNull(resourceNames);
 		var result = new List<ResourceSaveFile>();
 		foreach (var name in resourceNames.Distinct(StringComparer.Ordinal))
 		{
-			foreach (var data in GetResourceSaveData(assembly, name, raw))
+			foreach (var data in GetResourceSaveData(assembly, name, raw, module: module))
 			{
 				var baseName = useSubDirectories ? NormalizeRelativePath(data.Name) : SafeFileName(data.Name);
 				result.Add(new ResourceSaveFile(name, baseName, data.Data));
@@ -352,16 +353,16 @@ public static class ResourceOperations
 	}
 
 	/// <summary>Writes the selected resources into <paramref name="directory"/>.</summary>
-	public static IReadOnlyList<string> SaveResources(LoadedAssembly assembly, IEnumerable<string> resourceNames, string directory, bool raw, bool useSubDirectories)
+	public static IReadOnlyList<string> SaveResources(LoadedAssembly assembly, IEnumerable<string> resourceNames, string directory, bool raw, bool useSubDirectories, ModuleDef? module = null)
 	{
 		var data = new List<ResourceSaveData>();
 		foreach (var name in resourceNames.Distinct(StringComparer.Ordinal))
-			data.AddRange(GetResourceSaveData(assembly, name, raw));
+			data.AddRange(GetResourceSaveData(assembly, name, raw, module: module));
 		return SaveResourceData(data, directory, useSubDirectories);
 	}
 
 	/// <summary>Creates an embedded resource from a file (raw bytes).</summary>
-	public static MetadataEditResult CreateResourceFromFile(LoadedAssembly assembly, string resourceName, string filePath, bool asStreamElement = false, string? elementName = null)
+	public static MetadataEditResult CreateResourceFromFile(LoadedAssembly assembly, string resourceName, string filePath, bool asStreamElement = false, string? elementName = null, ModuleDef? targetModule = null)
 	{
 		ArgumentNullException.ThrowIfNull(assembly);
 		ArgumentException.ThrowIfNullOrWhiteSpace(resourceName);
@@ -377,7 +378,7 @@ public static class ResourceOperations
 				Name = resourceName,
 				Data = data,
 				Attributes = ManifestResourceAttributes.Public,
-			});
+			}, targetModule);
 		}
 		var options = new ResourceElementOptions
 		{
@@ -391,12 +392,12 @@ public static class ResourceOperations
 			Name = resourceName,
 			Attributes = ManifestResourceAttributes.Public,
 			Elements = new List<ResourceElementOptions> { options },
-		});
+		}, targetModule);
 	}
 
 	/// <summary>Creates a multi-file .resources container with one ByteArray element per input file.</summary>
 	public static MetadataEditResult CreateMultiFileResource(LoadedAssembly assembly, string resourceName, IEnumerable<string> filePaths,
-		bool asStream = false, ManifestResourceAttributes attributes = ManifestResourceAttributes.Public)
+		bool asStream = false, ManifestResourceAttributes attributes = ManifestResourceAttributes.Public, ModuleDef? targetModule = null)
 	{
 		ArgumentNullException.ThrowIfNull(assembly);
 		ArgumentException.ThrowIfNullOrWhiteSpace(resourceName);
@@ -422,12 +423,12 @@ public static class ResourceOperations
 			Name = resourceName,
 			Attributes = attributes,
 			Elements = elements,
-		});
+		}, targetModule);
 	}
 
 	/// <summary>Creates a .resources container with one serialized System.Drawing image element.</summary>
 	public static MetadataEditResult CreateImageResource(LoadedAssembly assembly, string resourceName, string elementName, byte[] imageBytes,
-		bool stream = true, ManifestResourceAttributes attributes = ManifestResourceAttributes.Public)
+		bool stream = true, ManifestResourceAttributes attributes = ManifestResourceAttributes.Public, ModuleDef? targetModule = null)
 	{
 		ArgumentNullException.ThrowIfNull(assembly);
 		ArgumentNullException.ThrowIfNull(imageBytes);
@@ -438,12 +439,12 @@ public static class ResourceOperations
 			Name = resourceName,
 			Attributes = attributes,
 			Elements = new List<ResourceElementOptions> { element },
-		});
+		}, targetModule);
 	}
 
 	/// <summary>Creates a .resources container with one serialized ImageListStreamer element.</summary>
 	public static MetadataEditResult CreateImageListStreamerResource(LoadedAssembly assembly, string resourceName, ResourceElementOptions element,
-		ManifestResourceAttributes attributes = ManifestResourceAttributes.Public)
+		ManifestResourceAttributes attributes = ManifestResourceAttributes.Public, ModuleDef? targetModule = null)
 	{
 		ArgumentNullException.ThrowIfNull(assembly);
 		ArgumentNullException.ThrowIfNull(element);
@@ -453,12 +454,12 @@ public static class ResourceOperations
 			Name = resourceName,
 			Attributes = attributes,
 			Elements = new List<ResourceElementOptions> { element },
-		});
+		}, targetModule);
 	}
 
 	/// <summary>Creates an empty .resources container (elements can be added later).</summary>
 	public static MetadataEditResult CreateEmptyResourcesResource(LoadedAssembly assembly, string resourceName,
-		ManifestResourceAttributes attributes = ManifestResourceAttributes.Public)
+		ManifestResourceAttributes attributes = ManifestResourceAttributes.Public, ModuleDef? targetModule = null)
 	{
 		ArgumentNullException.ThrowIfNull(assembly);
 		return new MetadataEditor().CreateResource(assembly, new ResourceOptions
@@ -467,7 +468,7 @@ public static class ResourceOperations
 			Name = resourceName,
 			Attributes = attributes,
 			Elements = new List<ResourceElementOptions>(),
-		});
+		}, targetModule);
 	}
 
 	private static string NormalizeRelativePath(string name)

@@ -306,7 +306,7 @@ namespace Mono.Debugger.Soft
 
 					throw;
 				}
-				throw new NotImplementedException ();
+				throw new InvalidOperationException ("Method invocation failed with debugger error " + r.ErrorCode + ".");
 			} else {
 				if (r.Exception != null)
 					return new InvokeResult () { Exception = (ObjectMirror)r.VM.DecodeValue (r.Exception) };
@@ -331,8 +331,20 @@ namespace Mono.Debugger.Soft
 
 			InvokeAsyncResult r = (InvokeAsyncResult)asyncResult;
 
-			if (!r.IsCompleted)
+			if (!r.IsCompleted && r.AsyncWaitHandle != null)
 				r.AsyncWaitHandle.WaitOne ();
+
+			if (r.ErrorCode != 0) {
+				try {
+					r.VM.ErrorHandler (null, new ErrorHandlerEventArgs () { ErrorCode = r.ErrorCode });
+				} catch (CommandException ex) {
+					if (ex.ErrorCode == ErrorCode.INVALID_ARGUMENT)
+						throw new ArgumentException ("Incorrect number or types of arguments", "arguments");
+					throw;
+				}
+				throw new InvalidOperationException ("Multiple method invocation failed with debugger error " + r.ErrorCode + ".");
+			}
+			r.Thread.GetFrames ();
 		}
 
 		internal static void AbortInvoke (VirtualMachine vm, ThreadMirror thread, int id)
@@ -356,9 +368,8 @@ namespace Mono.Debugger.Soft
 				arguments = new List<IList<Value>> ();
 				for (int i = 0; i < methods.Length; ++i)
 					arguments.Add (new Value [0]);
-			} else {
-				// FIXME: Not needed for property evaluation
-				throw new NotImplementedException ();
+			} else if (arguments.Count != methods.Length) {
+				throw new ArgumentException ("Expected one argument list per method.", "arguments");
 			}
 			if (callback == null)
 				throw new ArgumentException ("A callback argument is required for this method.", "callback");

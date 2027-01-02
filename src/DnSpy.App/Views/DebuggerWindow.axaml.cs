@@ -2,6 +2,8 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Documents;
+using Avalonia.Media;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
@@ -13,6 +15,120 @@ using DnSpy.Core;
 using DnSpy.Extensions;
 
 namespace DnSpy.App.Views;
+
+/// <summary>TextBlock that applies debugger SyntaxHighlight coloring to values and call stack text.</summary>
+public sealed class DebuggerSyntaxTextBlock : TextBlock
+{
+	public static readonly StyledProperty<string?> SourceTextProperty =
+		AvaloniaProperty.Register<DebuggerSyntaxTextBlock, string?>(nameof(SourceText));
+	public static readonly StyledProperty<bool> SyntaxHighlightProperty =
+		AvaloniaProperty.Register<DebuggerSyntaxTextBlock, bool>(nameof(SyntaxHighlight), true);
+
+	private static readonly HashSet<string> Keywords = new(StringComparer.Ordinal)
+	{
+		"true", "false", "null", "this", "base", "new", "typeof", "default", "void",
+		"bool", "byte", "sbyte", "char", "short", "ushort", "int", "uint", "long", "ulong",
+		"float", "double", "decimal", "string", "object", "var", "dynamic", "nameof",
+	};
+
+	public string? SourceText
+	{
+		get => GetValue(SourceTextProperty);
+		set => SetValue(SourceTextProperty, value);
+	}
+
+	public bool SyntaxHighlight
+	{
+		get => GetValue(SyntaxHighlightProperty);
+		set => SetValue(SyntaxHighlightProperty, value);
+	}
+
+	protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+	{
+		base.OnPropertyChanged(change);
+		if (change.Property == SourceTextProperty || change.Property == SyntaxHighlightProperty)
+			RebuildInlines();
+	}
+
+	private void RebuildInlines()
+	{
+		Inlines ??= new InlineCollection();
+		Inlines.Clear();
+		string text = SourceText ?? "";
+		if (text.Length == 0)
+			return;
+		if (!SyntaxHighlight)
+		{
+			Inlines.Add(new Run(text));
+			return;
+		}
+		IBrush stringBrush = ResolveBrush("WarningBrush", Brushes.Orange);
+		IBrush numberBrush = ResolveBrush("SuccessBrush", Brushes.LightGreen);
+		IBrush keywordBrush = ResolveBrush("AccentTextBrush", Brushes.DeepSkyBlue);
+		int plainStart = 0;
+		void FlushPlain(int end)
+		{
+			if (end > plainStart)
+				Inlines.Add(new Run(text[plainStart..end]));
+		}
+		int i = 0;
+		while (i < text.Length)
+		{
+			char c = text[i];
+			if (c == '"' || c == '\'')
+			{
+				FlushPlain(i);
+				int start = i++;
+				while (i < text.Length)
+				{
+					if (text[i] == '\\' && i + 1 < text.Length)
+					{
+						i += 2;
+						continue;
+					}
+					if (text[i] == c)
+					{
+						i++;
+						break;
+					}
+					i++;
+				}
+				Inlines.Add(new Run(text[start..i]) { Foreground = stringBrush });
+				plainStart = i;
+			}
+			else if (char.IsDigit(c) && (i == 0 || !char.IsLetterOrDigit(text[i - 1])))
+			{
+				FlushPlain(i);
+				int start = i++;
+				while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '_' || text[i] == '.'))
+					i++;
+				Inlines.Add(new Run(text[start..i]) { Foreground = numberBrush });
+				plainStart = i;
+			}
+			else if (char.IsLetter(c) || c == '_')
+			{
+				int start = i;
+				while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '_'))
+					i++;
+				string word = text[start..i];
+				if (Keywords.Contains(word))
+				{
+					FlushPlain(start);
+					Inlines.Add(new Run(word) { Foreground = keywordBrush });
+					plainStart = i;
+				}
+			}
+			else
+			{
+				i++;
+			}
+		}
+		FlushPlain(text.Length);
+	}
+
+	private IBrush ResolveBrush(string key, IBrush fallback) =>
+		this.TryFindResource(key, out object? value) && value is IBrush brush ? brush : fallback;
+}
 
 /// <summary>
 /// Top-level interactive debugger window backed by the netcoredbg DAP service
@@ -31,6 +147,8 @@ public partial class DebuggerWindow : Window
 	private StackFrameItemViewModel? _contextFrame;
 	private DebugProcessSessionViewModel? _contextProcess;
 	private BreakpointItemViewModel? _contextBreakpoint;
+	private ModuleBreakpointRowViewModel? _contextModuleBreakpoint;
+	private Control? _contextModuleBreakpointControl;
 
 	public DebuggerWindow(MainWindowViewModel main, LoadedAssembly? selectedAssembly = null)
 		: this(main, selectedAssembly, options: null, debuggingService: null, debuggerExtension: null)
@@ -127,8 +245,6 @@ public partial class DebuggerWindow : Window
 	public BreakpointSettingsDialog? ActiveBreakpointSettingsDialog { get; private set; }
 
 	/// <summary>The Modules dialog currently shown from this window, if any.</summary>
-	public ModulesDialog? ActiveModulesDialog { get; private set; }
-
 	/// <summary>The window has no asynchronous initialization work; the task is always completed.</summary>
 	public Task InitializationTask => Task.CompletedTask;
 
@@ -194,6 +310,10 @@ public partial class DebuggerWindow : Window
 				ViewModel.ShowOutputPane = true;
 				target = OutputTextBlock;
 				break;
+			case "modules":
+				ViewModel.ShowModulesPane = true;
+				target = ModulesList ?? (Control?)ModulesPane;
+				break;
 			case "memory":
 			case "disassembly":
 				return FocusDebuggerPane(paneName ?? "");
@@ -241,6 +361,8 @@ public partial class DebuggerWindow : Window
 			cols[1].Width = new GridLength(ViewModel.ShowEvaluatePane && ViewModel.ShowOutputPane ? 4 : 0);
 			cols[2].Width = ViewModel.ShowOutputPane ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
 		}
+		if (RootLayout is not null && RootLayout.RowDefinitions.Count >= 6)
+			RootLayout.RowDefinitions[4].Height = ViewModel.ShowModulesPane ? new GridLength(260) : new GridLength(0);
 	}
 
 	private DebugCodeIntegrationService? ResolveIntegration()
@@ -271,7 +393,10 @@ public partial class DebuggerWindow : Window
 		string key = DebuggerWindowViewModel.NormalizePaneName(name);
 		bool opened = ViewModel.OpenToolWindow(name);
 		if (opened)
+		{
+			UpdatePaneLayout();
 			UpdateExtendedPaneLayout();
+		}
 		return opened;
 	}
 
@@ -295,6 +420,7 @@ public partial class DebuggerWindow : Window
 		UpdatePaneLayout();
 		Control? target = key switch
 		{
+			"modules" => ModulesList ?? (Control?)ModulesPane,
 			"memory" => MemoryAddressBox,
 			"disassembly" => DisassemblyList ?? (Control?)DisassemblyAddressBox,
 			"breakpoints" => BreakpointsList,
@@ -474,6 +600,9 @@ public partial class DebuggerWindow : Window
 	private void EditAndContinueMenu_Click(object? sender, RoutedEventArgs e) =>
 		_ = ViewModel.ApplyEditAndContinueAsync();
 
+	private void ReloadAllMethodBodiesMenu_Click(object? sender, RoutedEventArgs e) =>
+		_ = ViewModel.ReloadAllMethodBodiesAsync();
+
 	private void VariableContextMenu_Opening(object? sender, System.ComponentModel.CancelEventArgs e)
 	{
 		if (sender is not ContextMenu menu)
@@ -490,11 +619,38 @@ public partial class DebuggerWindow : Window
 					? Localization.T("Open the Memory pane at this address (DAP readMemory when supported, otherwise ClrMD fallback).")
 					: Localization.T("Show in Memory is unavailable: this variable has no memory address (DAP memoryReference)."));
 			}
+			else if (string.Equals(item.Header as string, Localization.T("Make Object ID"), StringComparison.Ordinal))
+			{
+				item.IsEnabled = ViewModel.CanMakeObjectId(variable);
+				ToolTip.SetTip(item, Localization.T("Assign an object ID ($1, $2, ...) to this value for reuse in the Evaluate/Watch windows."));
+			}
+			else if (string.Equals(item.Header as string, Localization.T("Delete Object ID"), StringComparison.Ordinal))
+			{
+				item.IsEnabled = ViewModel.CanDeleteObjectId(variable);
+				ToolTip.SetTip(item, Localization.T("Remove the object ID from this value."));
+			}
 		}
 	}
 
 	private void ShowInMemoryMenu_Click(object? sender, RoutedEventArgs e)
 	{
+		if (sender is Control { DataContext: WatchItemViewModel watch })
+		{
+			ViewModel.ShowMemoryPane = true;
+			UpdateExtendedPaneLayout();
+			_ = ViewModel.ShowWatchInMemoryAsync(watch);
+			FocusDebuggerPane("Memory");
+			return;
+		}
+		if (sender is Control { DataContext: VariableNodeViewModel fromData } && fromData.IsValueNode)
+		{
+			ViewModel.SelectedVariable = fromData;
+			ViewModel.ShowMemoryPane = true;
+			UpdateExtendedPaneLayout();
+			_ = ViewModel.ShowInMemoryAsync(fromData);
+			FocusDebuggerPane("Memory");
+			return;
+		}
 		VariableNodeViewModel? variable = GetVariableFromMenu(sender) ?? ViewModel.SelectedVariable;
 		if (variable is null)
 			return;
@@ -657,6 +813,7 @@ public partial class DebuggerWindow : Window
 		else if (e.PropertyName is nameof(DebuggerWindowViewModel.ShowMemoryPane)
 			or nameof(DebuggerWindowViewModel.ShowDisassemblyPane)
 			or nameof(DebuggerWindowViewModel.ShowAnyExtendedPane)
+			or nameof(DebuggerWindowViewModel.ShowModulesPane)
 			or nameof(DebuggerWindowViewModel.ShowBreakpointsPane)
 			or nameof(DebuggerWindowViewModel.ShowProcessesPane)
 			or nameof(DebuggerWindowViewModel.ShowThreadsPane)
@@ -889,7 +1046,12 @@ public partial class DebuggerWindow : Window
 			}
 			var dialog = new AttachToProcessDialog(vm);
 			bool accepted = await dialog.ShowDialog<bool>(this);
-			if (accepted && dialog.ResultProcessIds.Count > 0)
+			if (accepted && dialog.ResultAttachRequests.Count > 0)
+			{
+				ViewModel.AttachPidText = dialog.ResultAttachRequests[0].ProcessId.ToString(CultureInfo.InvariantCulture);
+				await ViewModel.AttachManyAsync(dialog.ResultAttachRequests);
+			}
+			else if (accepted && dialog.ResultProcessIds.Count > 0)
 			{
 				ViewModel.AttachPidText = dialog.ResultProcessId.ToString(CultureInfo.InvariantCulture);
 				await ViewModel.AttachManyAsync(dialog.ResultProcessIds);
@@ -928,27 +1090,247 @@ public partial class DebuggerWindow : Window
 
 	private async void Modules_Click(object? sender, RoutedEventArgs e) => await ShowModulesDialogAsync();
 
-	/// <summary>Opens the Modules window fed by DAP module events plus the persisted Module Breakpoints editor.</summary>
-	public async Task ShowModulesDialogAsync()
+	/// <summary>
+	/// Opens/focuses the docked Modules tool pane fed by DAP module events plus the persisted
+	/// Module Breakpoints editor (baseline Modules tool window parity).
+	/// </summary>
+	public Task ShowModulesDialogAsync()
 	{
+		ViewModel.ShowModulesPane = true;
+		UpdatePaneLayout();
+		Dispatcher.UIThread.Post(() =>
+		{
+			try { ModulesFilterBox?.Focus(); }
+			catch { /* focus is best effort */ }
+		}, DispatcherPriority.Input);
+		return Task.CompletedTask;
+	}
+
+	private ModulesDialogViewModel? ModulesVm => ViewModel.ModulesViewModel;
+
+	private void SetModulesStatus(string status)
+	{
+		if (ModulesVm is { } vm)
+			vm.StatusText = status;
+		if (!string.IsNullOrWhiteSpace(status))
+			ViewModel.SetStatusForUi(status);
+	}
+
+	private void ModulesClose_Click(object? sender, RoutedEventArgs e)
+	{
+		ViewModel.ShowModulesPane = false;
+		UpdatePaneLayout();
+	}
+
+	private ModuleRowViewModel? GetModuleRowFromControl(object? sender) =>
+		(sender as Control)?.DataContext as ModuleRowViewModel ?? ModulesVm?.SelectedItem;
+
+	private async Task CopyModulesTextAsync(string? text)
+	{
+		if (string.IsNullOrEmpty(text))
+			return;
 		try
 		{
-			var dialog = new ModulesDialog(ViewModel.ModuleDebugging, _main, ViewModel.ModuleBreakpoints);
-			ActiveModulesDialog = dialog;
-			try
-			{
-				await dialog.ShowDialog(this);
-			}
-			finally
-			{
-				if (ReferenceEquals(ActiveModulesDialog, dialog))
-					ActiveModulesDialog = null;
-			}
+			var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+			if (clipboard is not null)
+				await clipboard.SetTextAsync(text);
 		}
 		catch
 		{
-			// Dialog failures are non-fatal.
+			// Clipboard is best effort.
 		}
+	}
+
+	private async void ModuleCopyMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ModulesVm is { } vm)
+			await CopyModulesTextAsync(vm.GetCopyText(GetModuleRowFromControl(sender)));
+	}
+
+	private async void ModuleCopyAllMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ModulesVm is { } vm)
+			await CopyModulesTextAsync(vm.GetAllText());
+	}
+
+	private async void ModuleCopyFilenameMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ModulesVm is { } vm)
+			await CopyModulesTextAsync(vm.GetCopyFilenameText(GetModuleRowFromControl(sender)));
+	}
+
+	private void ModuleOpenFolderMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ModulesVm is { } vm)
+			SetModulesStatus(vm.OpenContainingFolder(GetModuleRowFromControl(sender)));
+	}
+
+	private async void ModuleGoToMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ModulesVm is { } vm)
+			SetModulesStatus(await vm.GoToModuleAsync(GetModuleRowFromControl(sender)));
+	}
+
+	private async void ModuleLoadMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ModulesVm is { } vm)
+			SetModulesStatus(await vm.LoadModuleAsync(GetModuleRowFromControl(sender)));
+	}
+
+	private async void ModuleSaveMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ModulesVm is { } vm)
+			SetModulesStatus(await vm.SaveModuleAsync(GetModuleRowFromControl(sender)));
+	}
+
+	private async void ModulesShowInMemory_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ModulesVm is { } vm)
+			SetModulesStatus(await vm.ShowInMemoryAsync(vm.SelectedItem));
+	}
+
+	private async void ModuleShowInMemoryMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ModulesVm is not { } vm)
+			return;
+		int windowIndex = 0;
+		if (sender is MenuItem { CommandParameter: string tag } && int.TryParse(tag, out int parsed))
+			windowIndex = Math.Clamp(parsed, 0, 3);
+		SetModulesStatus(await vm.ShowInMemoryAsync(vm.SelectedItem, windowIndex));
+	}
+
+	private void ModulesList_ContextRequested(object? sender, ContextRequestedEventArgs e)
+	{
+		if (ModulesVm is { } vm && (e.Source as Control)?.DataContext is ModuleRowViewModel row)
+			vm.SelectedItem = row;
+	}
+
+	private async void ModulesImportBreakpoints_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ModulesVm is not { } vm)
+			return;
+		try
+		{
+			var files = await _main.Dialogs.PickFilesAsync(Localization.T("Import Module Breakpoints"));
+			if (files is null || files.Length == 0)
+				return;
+			int count = 0;
+			foreach (string file in files)
+			{
+				if (!File.Exists(file))
+					continue;
+				var result = DebugBreakpointXml.Deserialize(await File.ReadAllTextAsync(file));
+				count += vm.ModuleBreakpoints.ImportSaved(result.ModuleBreakpoints);
+				if (result.ModuleBreakpoints.Count == 0 && result.CodeBreakpoints.Count > 0)
+					count += vm.ModuleBreakpoints.ImportSaved(result.CodeBreakpoints.Select(b => new SavedDebuggerModuleBreakpoint
+					{
+						NamePattern = Path.GetFileName(b.FilePath),
+						PathPattern = null,
+						Enabled = b.Enabled,
+					}).Where(s => !string.IsNullOrWhiteSpace(s.NamePattern)));
+			}
+			SetModulesStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Imported {0} module breakpoint(s)."), count));
+		}
+		catch (Exception ex)
+		{
+			SetModulesStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Import failed: {0}"), ex.Message));
+		}
+	}
+
+	private async void ModulesExportBreakpoints_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ModulesVm is not { } vm)
+			return;
+		try
+		{
+			string? path = await _main.Dialogs.PickSaveFileAsync(Localization.T("Export Module Breakpoints"), "ModuleBreakpoints.xml", ".xml");
+			if (string.IsNullOrWhiteSpace(path))
+				return;
+			string xml = DebugBreakpointXml.SerializeModuleBreakpoints(vm.ModuleBreakpoints.ExportSaved());
+			await File.WriteAllTextAsync(path, xml);
+			SetModulesStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Exported {0} module breakpoint(s) to {1}."), vm.ModuleBreakpoints.ExportSaved().Count, path));
+		}
+		catch (Exception ex)
+		{
+			SetModulesStatus(string.Format(CultureInfo.CurrentCulture, Localization.T("Export failed: {0}"), ex.Message));
+		}
+	}
+
+	private void ModuleBreakpointItem_ContextRequested(object? sender, ContextRequestedEventArgs e)
+	{
+		if (sender is Control { DataContext: ModuleBreakpointRowViewModel row } control)
+		{
+			_contextModuleBreakpoint = row;
+			_contextModuleBreakpointControl = control;
+			if (ModulesVm is { } vm)
+				vm.SelectedModuleBreakpoint = row;
+		}
+	}
+
+	private void ModuleBreakpointToggle_Click(object? sender, RoutedEventArgs e)
+	{
+		var row = _contextModuleBreakpoint ?? ModulesVm?.SelectedModuleBreakpoint;
+		if (row is not null)
+			row.Enabled = !row.Enabled;
+	}
+
+	private void ModuleBreakpointRemove_Click(object? sender, RoutedEventArgs e)
+	{
+		var row = _contextModuleBreakpoint ?? ModulesVm?.SelectedModuleBreakpoint;
+		if (row is null || ModulesVm is not { } vm)
+			return;
+		vm.ModuleBreakpoints.Remove(row);
+		if (ReferenceEquals(vm.SelectedModuleBreakpoint, row))
+			vm.SelectedModuleBreakpoint = null;
+		_contextModuleBreakpoint = null;
+		_contextModuleBreakpointControl = null;
+	}
+
+	private void ModuleBreakpointEditModuleName_Click(object? sender, RoutedEventArgs e) =>
+		FocusModuleBreakpointField(_contextModuleBreakpoint ?? ModulesVm?.SelectedModuleBreakpoint, "ModuleName", _contextModuleBreakpointControl);
+
+	private void ModuleBreakpointEditProcessName_Click(object? sender, RoutedEventArgs e) =>
+		FocusModuleBreakpointField(_contextModuleBreakpoint ?? ModulesVm?.SelectedModuleBreakpoint, "ProcessName", _contextModuleBreakpointControl);
+
+	private void ModuleBreakpointEditAppDomainName_Click(object? sender, RoutedEventArgs e) =>
+		FocusModuleBreakpointField(_contextModuleBreakpoint ?? ModulesVm?.SelectedModuleBreakpoint, "AppDomainName", _contextModuleBreakpointControl);
+
+	private Control? FindModuleBreakpointRowControl(ModuleBreakpointRowViewModel row)
+	{
+		if (ModulesBreakpointsList is null)
+			return null;
+		return ModulesBreakpointsList.GetVisualDescendants()
+			.OfType<Control>()
+			.FirstOrDefault(c => ReferenceEquals(c.DataContext, row) && c.ContextMenu is not null);
+	}
+
+	private void FocusModuleBreakpointField(ModuleBreakpointRowViewModel? row, string tag, Control? rowControl = null)
+	{
+		if (row is null)
+			return;
+		if (ModulesVm is { } vm)
+			vm.SelectedModuleBreakpoint = row;
+		_contextModuleBreakpoint = row;
+		var root = rowControl ?? FindModuleBreakpointRowControl(row);
+		var box = root?.GetVisualDescendants().OfType<TextBox>()
+			.FirstOrDefault(t => string.Equals(t.Tag as string, tag, StringComparison.Ordinal));
+		if (box is null)
+			return;
+		Dispatcher.UIThread.Post(() =>
+		{
+			try
+			{
+				if (ModulesVm is { } currentVm)
+					currentVm.SelectedModuleBreakpoint = row;
+				box.Focus();
+				box.SelectAll();
+			}
+			catch
+			{
+				// Focus is best effort.
+			}
+		}, DispatcherPriority.Input);
+		try { box.Focus(); } catch { }
 	}
 
 	// ---------------------------------------------------------------------
@@ -1580,6 +1962,12 @@ public partial class DebuggerWindow : Window
 	private async void EditVariableValueMenu_Click(object? sender, RoutedEventArgs e) =>
 		await EditVariableAsync(GetVariableFromMenu(sender));
 
+	private async void MakeObjectIdMenu_Click(object? sender, RoutedEventArgs e) =>
+		await ViewModel.MakeObjectIdAsync(GetVariableFromMenu(sender) ?? ViewModel.SelectedVariable);
+
+	private async void DeleteObjectIdMenu_Click(object? sender, RoutedEventArgs e) =>
+		await ViewModel.DeleteObjectIdAsync(GetVariableFromMenu(sender) ?? ViewModel.SelectedVariable);
+
 	private void ExpandVariableMenu_Click(object? sender, RoutedEventArgs e) =>
 		ViewModel.ExpandVariable(GetVariableFromMenu(sender));
 
@@ -1656,6 +2044,21 @@ public partial class DebuggerWindow : Window
 			}
 			return;
 		}
+		if (control && !alt)
+		{
+			if (e.Key is Key.D1 or Key.D3 or Key.D4 && ModulesVm is { SelectedModuleBreakpoint: { } selectedRow })
+			{
+				e.Handled = true;
+				string tag = e.Key switch
+				{
+					Key.D1 => "ModuleName",
+					Key.D3 => "ProcessName",
+					_ => "AppDomainName",
+				};
+				FocusModuleBreakpointField(selectedRow, tag);
+			}
+			return;
+		}
 		if (control || alt)
 			return;
 
@@ -1695,7 +2098,13 @@ public partial class DebuggerWindow : Window
 					_ = ViewModel.StepIntoAsync();
 				break;
 			case Key.F2:
-				if (ViewModel.SelectedVariable is { IsEditable: true } selectedVariable)
+				if (ViewModel.ShowModulesPane && ModulesVm is { SelectedModuleBreakpoint: { } selectedModuleBreakpoint } &&
+					(ModulesBreakpointsList?.IsKeyboardFocusWithin == true || ViewModel.SelectedVariable is not { IsEditable: true }))
+				{
+					e.Handled = true;
+					FocusModuleBreakpointField(selectedModuleBreakpoint, "ModuleName");
+				}
+				else if (ViewModel.SelectedVariable is { IsEditable: true } selectedVariable)
 				{
 					e.Handled = true;
 					_ = EditVariableAsync(selectedVariable);

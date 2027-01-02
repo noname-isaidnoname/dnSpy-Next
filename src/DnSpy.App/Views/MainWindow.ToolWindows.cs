@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
@@ -17,6 +18,14 @@ public partial class MainWindow
     private readonly Dictionary<string, Control> _toolWindowContent = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<ToolWindowSide, Control> _toolDockHosts = new();
     private bool _toolWindowHostsInitialized;
+    private bool _toolWindowDragHandlersInstalled;
+    private ToolWindowItem? _toolWindowDragItem;
+    private ToolWindowGroupViewModel? _toolWindowDragGroup;
+    private ToolWindowGroupViewModel? _toolWindowDragTargetGroup;
+    private ToolWindowItem? _toolWindowDragTargetItem;
+    private Point _toolWindowDragStartPoint;
+    private bool _toolWindowDragArmed;
+    private bool _toolWindowDragInProgress;
 
     private static string LocKey(string key, string fallback) => Localization.KeyText(key, fallback);
 
@@ -55,6 +64,7 @@ public partial class MainWindow
             return;
         _toolWindowHostsInitialized = true;
         EnsureToolWindowPool();
+        InstallToolWindowDragHandlers();
         void Register(string id, Control? control)
         {
             if (control is null)
@@ -314,6 +324,7 @@ public partial class MainWindow
             grid.Children.Add(host);
             return grid;
         }
+        var groupHosts = new List<(ToolWindowGroupViewModel Group, Control Host)>();
         if (stacked)
         {
             grid.RowDefinitions = new RowDefinitions();
@@ -321,24 +332,27 @@ public partial class MainWindow
             {
                 if (i > 0)
                     grid.RowDefinitions.Add(new RowDefinition(new GridLength(4, GridUnitType.Pixel)));
-                grid.RowDefinitions.Add(new RowDefinition(new GridLength(1, GridUnitType.Star)));
+                grid.RowDefinitions.Add(new RowDefinition(new GridLength(Math.Max(0.05, groups[i].Size), GridUnitType.Star)));
             }
             grid.ColumnDefinitions = new ColumnDefinitions("*");
             for (int i = 0; i < groups.Count; i++)
             {
                 int row = i * 2;
                 var host = BuildToolWindowGroupHost(groups[i], activeControls);
+                groupHosts.Add((groups[i], host));
                 Grid.SetRow(host, row);
                 grid.Children.Add(host);
                 if (i < groups.Count - 1)
                 {
                     var splitter = new GridSplitter
                     {
+                        Name = "ToolWindowGroupSplitter_" + groups[i].Side,
                         ResizeDirection = GridResizeDirection.Rows,
                         Background = splitterBrush ?? Brushes.Transparent,
                         HorizontalAlignment = HorizontalAlignment.Stretch,
                         VerticalAlignment = VerticalAlignment.Stretch,
                     };
+                    splitter.DragCompleted += (_, _) => Dispatcher.UIThread.Post(() => CaptureToolWindowGroupSizes(groupHosts, measureHeight: true));
                     Grid.SetRow(splitter, row + 1);
                     grid.Children.Add(splitter);
                 }
@@ -351,24 +365,27 @@ public partial class MainWindow
             {
                 if (i > 0)
                     grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(4, GridUnitType.Pixel)));
-                grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
+                grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(Math.Max(0.05, groups[i].Size), GridUnitType.Star)));
             }
             grid.RowDefinitions = new RowDefinitions("*");
             for (int i = 0; i < groups.Count; i++)
             {
                 int column = i * 2;
                 var host = BuildToolWindowGroupHost(groups[i], activeControls);
+                groupHosts.Add((groups[i], host));
                 Grid.SetColumn(host, column);
                 grid.Children.Add(host);
                 if (i < groups.Count - 1)
                 {
                     var splitter = new GridSplitter
                     {
+                        Name = "ToolWindowGroupSplitter_" + groups[i].Side,
                         ResizeDirection = GridResizeDirection.Columns,
                         Background = splitterBrush ?? Brushes.Transparent,
                         HorizontalAlignment = HorizontalAlignment.Stretch,
                         VerticalAlignment = VerticalAlignment.Stretch,
                     };
+                    splitter.DragCompleted += (_, _) => Dispatcher.UIThread.Post(() => CaptureToolWindowGroupSizes(groupHosts, measureHeight: false));
                     Grid.SetColumn(splitter, column + 1);
                     grid.Children.Add(splitter);
                 }
@@ -384,6 +401,7 @@ public partial class MainWindow
         {
             RowDefinitions = new RowDefinitions("Auto,*"),
             Background = this.TryFindResource("PanelBackgroundBrush", out var bg) ? bg as IBrush : Brushes.Transparent,
+            Tag = group,
         };
         var header = new Border
         {
@@ -409,6 +427,7 @@ public partial class MainWindow
             tab.Content = content;
             var capturedItem = item;
             var capturedGroup = group;
+            tab.Tag = capturedItem;
             tab.Click += (_, _) =>
             {
                 if (_vm is null)
@@ -595,6 +614,178 @@ public partial class MainWindow
         return group.Items.Count >= 1;
     }
 
+    private void InstallToolWindowDragHandlers()
+    {
+        if (_toolWindowDragHandlersInstalled)
+            return;
+        _toolWindowDragHandlersInstalled = true;
+        AddHandler(PointerPressedEvent, OnToolWindowTabDragPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(PointerMovedEvent, OnToolWindowTabDragPointerMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(PointerReleasedEvent, OnToolWindowTabDragPointerReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
+
+    private static Button? FindToolWindowTabButton(object? source)
+    {
+        if (source is not Visual visual)
+            return null;
+        for (Visual? current = visual; current is not null; current = current.GetVisualParent())
+        {
+            if (current is Button button && button.Classes.Contains("dock-tab") && button.Tag is ToolWindowItem)
+                return button;
+        }
+        return null;
+    }
+
+    private void ResetToolWindowDrag()
+    {
+        _toolWindowDragItem = null;
+        _toolWindowDragGroup = null;
+        _toolWindowDragTargetGroup = null;
+        _toolWindowDragTargetItem = null;
+        _toolWindowDragArmed = false;
+        _toolWindowDragInProgress = false;
+    }
+
+    private void OnToolWindowTabDragPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        var point = e.GetCurrentPoint(this);
+        if (!point.Properties.IsLeftButtonPressed && point.Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
+            return;
+        var button = FindToolWindowTabButton(e.Source);
+        if (button?.Tag is not ToolWindowItem item || item.Group is not { } group)
+            return;
+        _toolWindowDragItem = item;
+        _toolWindowDragGroup = group;
+        _toolWindowDragTargetGroup = group;
+        _toolWindowDragTargetItem = null;
+        _toolWindowDragStartPoint = point.Position;
+        _toolWindowDragArmed = true;
+        _toolWindowDragInProgress = false;
+    }
+
+    private void OnToolWindowTabDragPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (!_toolWindowDragArmed || _toolWindowDragItem is null || _toolWindowDragGroup is null)
+            return;
+        var point = e.GetCurrentPoint(this);
+        if (!point.Properties.IsLeftButtonPressed)
+        {
+            ResetToolWindowDrag();
+            return;
+        }
+        if (!_toolWindowDragInProgress)
+        {
+            var delta = point.Position - _toolWindowDragStartPoint;
+            if (Math.Abs(delta.X) < 5 && Math.Abs(delta.Y) < 5)
+                return;
+            _toolWindowDragInProgress = true;
+        }
+        if (_vm is null)
+            return;
+
+        Button? best = null;
+        double bestDistance = double.MaxValue;
+        foreach (var button in this.GetVisualDescendants().OfType<Button>())
+        {
+            if (!button.IsVisible || !button.Classes.Contains("dock-tab"))
+                continue;
+            if (button.Tag is not ToolWindowItem candidate || candidate.Group is null)
+                continue;
+            var origin = button.TranslatePoint(new Point(0, 0), this);
+            if (origin is null)
+                continue;
+            var rect = new Rect(origin.Value, button.Bounds.Size);
+            if (rect.Contains(point.Position))
+            {
+                if (!ReferenceEquals(candidate, _toolWindowDragItem))
+                {
+                    _toolWindowDragTargetGroup = candidate.Group;
+                    _toolWindowDragTargetItem = candidate;
+                    return;
+                }
+                best = button;
+                bestDistance = 0;
+                continue;
+            }
+            double distance = Math.Abs(point.Position.X - (origin.Value.X + button.Bounds.Width / 2)) +
+                              Math.Abs(point.Position.Y - (origin.Value.Y + button.Bounds.Height / 2)) * 0.25;
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = button;
+            }
+        }
+
+        // Dropping over another group's body appends to that group.
+        if (e.Source is Visual sourceVisual)
+        {
+            for (Visual? current = sourceVisual; current is not null; current = current.GetVisualParent())
+            {
+                if (current is Control { Tag: ToolWindowGroupViewModel group } && current.IsVisible &&
+                    _vm.ToolWindowGroups.Contains(group))
+                {
+                    _toolWindowDragTargetGroup = group;
+                    _toolWindowDragTargetItem = null;
+                    return;
+                }
+            }
+        }
+
+        if (best?.Tag is ToolWindowItem targetItem && targetItem.Group is { } targetGroup &&
+            !ReferenceEquals(targetItem, _toolWindowDragItem))
+        {
+            _toolWindowDragTargetGroup = targetGroup;
+            _toolWindowDragTargetItem = targetItem;
+        }
+    }
+
+    private void OnToolWindowTabDragPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_toolWindowDragArmed)
+            return;
+        var item = _toolWindowDragItem;
+        var targetGroup = _toolWindowDragTargetGroup;
+        var targetItem = _toolWindowDragTargetItem;
+        bool dragging = _toolWindowDragInProgress;
+        ResetToolWindowDrag();
+        if (!dragging || item is null || _vm is null)
+            return;
+        if (targetGroup is not null)
+        {
+            bool sameGroup = ReferenceEquals(item.Group, targetGroup);
+            if (!sameGroup || (targetItem is not null && !ReferenceEquals(targetItem, item)))
+                _vm.MoveToolWindowTab(item, targetGroup, targetItem, activate: true);
+        }
+        // Suppress the tab button click that would otherwise activate the dragged tab.
+        e.Handled = true;
+    }
+
+    private void CaptureToolWindowGroupSizes(IReadOnlyList<(ToolWindowGroupViewModel Group, Control Host)> hosts, bool measureHeight)
+    {
+        if (_vm is null || hosts.Count < 2)
+            return;
+        var actual = new double[hosts.Count];
+        double total = 0;
+        for (int i = 0; i < hosts.Count; i++)
+        {
+            var bounds = hosts[i].Host.Bounds;
+            actual[i] = measureHeight ? bounds.Height : bounds.Width;
+            if (actual[i] > 0)
+                total += actual[i];
+        }
+        if (total <= 0)
+            return;
+        int count = hosts.Count;
+        for (int i = 0; i < hosts.Count; i++)
+        {
+            if (actual[i] <= 0)
+                continue;
+            _vm.SetToolWindowGroupSize(hosts[i].Group, actual[i] / total * count);
+        }
+    }
+
     private void CaptureToolDockSizesFromLayout()
     {
         if (_vm is null)
@@ -609,20 +800,27 @@ public partial class MainWindow
                     continue;
                 double size = side is ToolWindowSide.Left or ToolWindowSide.Right ? control.Bounds.Width : control.Bounds.Height;
                 if (size >= 40)
-                    _vm.SetToolWindowSideSize(side, size);
+                    _vm.SetToolWindowSideSize(side, size, notifyLayout: false);
             }
             var settings = _vm.SettingsService.Current;
-            if (_toolDockHosts.TryGetValue(ToolWindowSide.Left, out var left) && left.IsVisible && left.Bounds.Width >= 120)
+            if (_toolDockHosts.TryGetValue(ToolWindowSide.Left, out var left) && left.IsVisible && left.Bounds.Width >= 60)
+            {
+                settings.LeftDockWidth = left.Bounds.Width;
+                // Keep the legacy ExplorerWidth field mirrored for older readers/profiles.
                 settings.ExplorerWidth = left.Bounds.Width;
-            if (_toolDockHosts.TryGetValue(ToolWindowSide.Right, out var right) && right.IsVisible && right.Bounds.Width >= 120 && !_toolDockHosts.ContainsKey(ToolWindowSide.Left))
-                settings.ExplorerWidth = right.Bounds.Width;
+            }
+            if (_toolDockHosts.TryGetValue(ToolWindowSide.Right, out var right) && right.IsVisible && right.Bounds.Width >= 60)
+                settings.RightDockWidth = right.Bounds.Width;
             if (_toolDockHosts.TryGetValue(ToolWindowSide.Bottom, out var bottom) && bottom.IsVisible && bottom.Bounds.Height >= 60)
             {
                 settings.BottomDockHeight = bottom.Bounds.Height;
-                _vm.SetToolWindowSideSize(ToolWindowSide.Bottom, bottom.Bounds.Height);
+                _vm.SetToolWindowSideSize(ToolWindowSide.Bottom, bottom.Bounds.Height, notifyLayout: false);
             }
             if (_toolDockHosts.TryGetValue(ToolWindowSide.Top, out var top) && top.IsVisible && top.Bounds.Height >= 60)
-                _vm.SetToolWindowSideSize(ToolWindowSide.Top, top.Bounds.Height);
+            {
+                settings.TopDockHeight = top.Bounds.Height;
+                _vm.SetToolWindowSideSize(ToolWindowSide.Top, top.Bounds.Height, notifyLayout: false);
+            }
         }
         catch
         {

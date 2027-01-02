@@ -33,6 +33,10 @@ public static class BackgroundImageService
         public string? LoadedFile;
         public DispatcherTimer? Timer;
         public int Generation;
+        // Flat compatibility toggles for the shared Hex Editor profile: main Hex Editor
+        // (File > Open Hex Editor) vs the Debugger Memory hex views.
+        public bool AllowHexEditor = true;
+        public bool AllowHexViewer = true;
 
         public void DisposeTimer()
         {
@@ -125,6 +129,15 @@ public static class BackgroundImageService
             BackgroundImageProfileSettings.NormalizeProfile(clone);
             if (target == BackgroundImageTarget.DocumentViewer && !settings.BackgroundImageApplyToTextViewer)
                 clone.IsEnabled = false;
+            if (target == BackgroundImageTarget.HexEditor)
+            {
+                var state = GetState(target);
+                lock (Sync)
+                {
+                    state.AllowHexEditor = settings.BackgroundImageApplyToHexEditor;
+                    state.AllowHexViewer = settings.BackgroundImageApplyToHexViewer;
+                }
+            }
             ApplyProfile(target, clone);
         }
         Changed?.Invoke(null, EventArgs.Empty);
@@ -383,18 +396,35 @@ public static class BackgroundImageService
         timer.Start();
     }
 
+    /// <summary>True when the profile for <paramref name="target"/> is enabled and its flat compatibility gate (if any) allows the given surface.</summary>
+    public static bool IsEnabledFor(BackgroundImageTarget target, bool debuggerMemory = false)
+    {
+        TargetState state = GetState(target);
+        lock (Sync)
+        {
+            if (!state.Profile.IsEnabled || state.Image is null)
+                return false;
+            if (target == BackgroundImageTarget.HexEditor)
+                return debuggerMemory ? state.AllowHexViewer : state.AllowHexEditor;
+            return true;
+        }
+    }
+
     /// <summary>Renders the active background for <paramref name="target"/> into <paramref name="bounds"/>.</summary>
     public static void Draw(DrawingContext context, Rect bounds, BackgroundImageTarget target = BackgroundImageTarget.DocumentViewer)
     {
         TargetState state = GetState(target);
         BackgroundImageProfileSettings profile;
         Bitmap? image;
+        bool allowed = true;
         lock (Sync)
         {
             profile = state.Profile.Clone();
             image = state.Image;
+            if (target == BackgroundImageTarget.HexEditor)
+                allowed = state.AllowHexEditor;
         }
-        if (!profile.IsEnabled || image is null)
+        if (!allowed || !profile.IsEnabled || image is null)
             return;
         RenderProfile(context, bounds, profile, image);
     }
@@ -585,9 +615,21 @@ public static class BackgroundImageService
         Changed?.Invoke(null, EventArgs.Empty);
     }
 
-    /// <summary>Compatibility helper for debugger memory/hex callers still using the flat settings API.</summary>
+    /// <summary>
+    /// Compatibility helper for legacy callers using the flat settings API. It only seeds the
+    /// Hex Editor profile when no images are configured yet; a profile configured through
+    /// <see cref="Configure(AppSettings)"/> is never overwritten.
+    /// </summary>
     public static void ConfigureHex(bool enabled, string? path, double opacity, string? stretch)
     {
+        var state = GetState(BackgroundImageTarget.HexEditor);
+        lock (Sync)
+        {
+            if (state.Profile.Images is { Count: > 0 })
+                return;
+        }
+        if (string.IsNullOrWhiteSpace(path))
+            return;
         var profile = new BackgroundImageProfileSettings
         {
             Id = BackgroundImageProfileSettings.HexEditorId,
@@ -595,15 +637,29 @@ public static class BackgroundImageService
             Opacity = double.IsFinite(opacity) ? Math.Clamp(opacity, 0, 1) : 0.35,
             Stretch = string.IsNullOrWhiteSpace(stretch) ? "Uniform" : stretch,
         };
-        if (!string.IsNullOrWhiteSpace(path))
-            profile.Images.Add(path);
+        profile.Images.Add(path);
         BackgroundImageProfileSettings.NormalizeProfile(profile);
         ApplyProfile(BackgroundImageTarget.HexEditor, profile);
         Changed?.Invoke(null, EventArgs.Empty);
     }
 
-    public static void DrawHex(DrawingContext context, Rect bounds) =>
-        Draw(context, bounds, BackgroundImageTarget.HexEditor);
+    /// <summary>Draws the Hex Editor profile only when the requested hex surface is allowed by its flat toggle.</summary>
+    public static void DrawHex(DrawingContext context, Rect bounds, bool debuggerMemory = false)
+    {
+        TargetState state = GetState(BackgroundImageTarget.HexEditor);
+        BackgroundImageProfileSettings profile;
+        Bitmap? image;
+        bool allowed;
+        lock (Sync)
+        {
+            profile = state.Profile.Clone();
+            image = state.Image;
+            allowed = debuggerMemory ? state.AllowHexViewer : state.AllowHexEditor;
+        }
+        if (!allowed || !profile.IsEnabled || image is null)
+            return;
+        RenderProfile(context, bounds, profile, image);
+    }
 }
 
 internal static class BackgroundImageBitmapCache

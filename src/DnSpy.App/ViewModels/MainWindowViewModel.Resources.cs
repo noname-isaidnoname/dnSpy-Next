@@ -27,17 +27,29 @@ public sealed partial class MainWindowViewModel
         return node;
     }
 
-    private static (LoadedAssembly Assembly, string? ResourceName) ResolveResourceInfo(AssemblyTreeNode? node)
+    private static ModuleDef ResolveResourceModule(AssemblyTreeNode node)
+    {
+        var assembly = node.Assembly;
+        var module = node.Module ?? assembly.GetModuleForNode(node) ?? assembly.Module;
+        if (assembly.GetModuleIndex(module) >= 0)
+            return module;
+        string? name = null;
+        try { name = module.Name?.String; } catch { }
+        return (name is not null ? assembly.FindModule(name) : null) ?? assembly.Module;
+    }
+
+    private static (LoadedAssembly Assembly, ModuleDef Module, string? ResourceName) ResolveResourceInfo(AssemblyTreeNode? node)
     {
         if (node is null)
             throw new InvalidOperationException(Localization.T("No assembly is selected."));
+        var module = ResolveResourceModule(node);
         if (node.MetadataObject is ResourceElementRef element)
-            return (node.Assembly, element.ResourceName);
+            return (node.Assembly, module, element.ResourceName);
         if (node.MetadataObject is Resource resource)
-            return (node.Assembly, resource.Name?.String);
+            return (node.Assembly, module, resource.Name?.String);
         if (node.Parent is { MetadataObject: Resource parentResource })
-            return (node.Assembly, parentResource.Name?.String);
-        return (node.Assembly, null);
+            return (node.Assembly, module, parentResource.Name?.String);
+        return (node.Assembly, module, null);
     }
 
     private void ApplyResourceMutation(LoadedAssembly assembly, MetadataEditResult result, AssemblyTreeNode? selectionNode, string description)
@@ -59,10 +71,10 @@ public sealed partial class MainWindowViewModel
         node ??= Explorer.SelectedNode?.Node;
         if (node is null)
             return null;
-        var (assembly, resourceName) = ResolveResourceInfo(node);
+        var (assembly, module, resourceName) = ResolveResourceInfo(node);
         if (resourceName is null)
             return null;
-        return new ResourceElementEditorViewModel(assembly, resourceName);
+        return new ResourceElementEditorViewModel(assembly, resourceName, targetModule: module);
     }
 
     /// <summary>Creates a view model for a new .resources container.</summary>
@@ -71,7 +83,7 @@ public sealed partial class MainWindowViewModel
         node ??= Explorer.SelectedNode?.Node ?? CurrentAssembly?.Tree;
         if (node is null)
             return null;
-        return new ResourceElementEditorViewModel(node.Assembly, null, resourceName);
+        return new ResourceElementEditorViewModel(node.Assembly, null, resourceName, ResolveResourceModule(node));
     }
 
     /// <summary>Applies resource element changes and refreshes explorer documents/history.</summary>
@@ -79,7 +91,8 @@ public sealed partial class MainWindowViewModel
     {
         ArgumentNullException.ThrowIfNull(viewModel);
         var assembly = viewModel.Assembly;
-        var beforeBytes = MetadataEditor.CaptureSnapshot(assembly);
+        var targetModuleName = viewModel.TargetModule.Name?.String;
+        var beforeBytes = MetadataEditor.CaptureSnapshot(assembly, viewModel.TargetModule);
         var before = new MetadataBeforeState(beforeBytes, assembly.HasInMemoryEdits, assembly.IsDirty, MetadataEditor.CaptureAssemblySnapshot(assembly));
         var result = viewModel.Save();
         if (!result.Success)
@@ -91,10 +104,18 @@ public sealed partial class MainWindowViewModel
         }
         CloseDocumentsForAssembly(assembly);
         ClearAllNavigationHistories();
+        var afterSnapshot = MetadataEditor.CaptureAssemblySnapshot(assembly);
         var node = assembly.Tree;
         if (result.FullName is not null)
-            node = assembly.Tree.GetChildren().FirstOrDefault(n => n.FullName == "Resources")?.GetChildren()
-                .FirstOrDefault(n => string.Equals(n.FullName, result.FullName, StringComparison.Ordinal)) ?? assembly.Tree;
+        {
+            var moduleNode = assembly.Tree.GetChildren().FirstOrDefault(n =>
+                n.Category == AssemblyNodeCategory.Module &&
+                n.MetadataObject is ModuleDef md &&
+                string.Equals(md.Name?.String, targetModuleName, StringComparison.Ordinal)) ?? assembly.Tree;
+            var resourcesFolder = moduleNode.GetChildren().FirstOrDefault(n => n.FullName == "Resources");
+            node = resourcesFolder?.GetChildren().FirstOrDefault(n => string.Equals(n.FullName, result.FullName, StringComparison.Ordinal))
+                ?? resourcesFolder ?? assembly.Tree;
+        }
         Explorer.ReplaceAssembly(assembly, node);
         PushMetadataHistory(assembly, new MetadataHistoryEntry
         {
@@ -102,6 +123,8 @@ public sealed partial class MainWindowViewModel
             AfterBytes = assembly.GetInMemoryModuleBytes() ?? MetadataEditor.CaptureSnapshot(assembly),
             BeforeHadInMemoryEdits = before.HadInMemoryEdits,
             BeforeWasDirty = before.WasDirty,
+            BeforeSnapshot = before.Snapshot,
+            AfterSnapshot = afterSnapshot,
             Description = description ?? string.Format(Localization.T("Edited resource elements of '{0}'"), result.FullName),
             BeforeSelection = null,
             AfterSelection = DescribeNode(node),
@@ -123,7 +146,7 @@ public sealed partial class MainWindowViewModel
         }
         var assembly = node.Assembly;
         var before = CaptureMetadataBefore(assembly);
-        var result = _metadataEditor.DeleteResourceElement(assembly, element.ResourceName, element.ElementName);
+        var result = _metadataEditor.DeleteResourceElement(assembly, element.ResourceName, element.ElementName, ResolveResourceModule(node));
         if (!result.Success)
         {
             Output.Add(string.Format(Localization.T("Delete resource element failed: {0}"), result.Error), OutputLevel.Error);
@@ -217,7 +240,7 @@ public sealed partial class MainWindowViewModel
         }
         var assembly = node.Assembly;
         var before = CaptureMetadataBefore(assembly);
-        var result = _metadataEditor.EditResourceElement(assembly, element.ResourceName, element.ElementName, updated);
+        var result = _metadataEditor.EditResourceElement(assembly, element.ResourceName, element.ElementName, updated, ResolveResourceModule(node));
         if (!result.Success)
         {
             var error = result.Error ?? Localization.T("Resource element edit failed.");
@@ -254,15 +277,16 @@ public sealed partial class MainWindowViewModel
         if (elements.Count == 0)
             return false;
         var assembly = node.Assembly;
+        var targetModule = ResolveResourceModule(node);
         var before = CaptureMetadataBefore(assembly);
-        var (_, existingResourceName) = ResolveResourceInfo(node);
+        var (_, _, existingResourceName) = ResolveResourceInfo(node);
         bool addToExisting = existingResourceName is not null &&
-            MetadataEditor.ReadResourceElements(assembly, existingResourceName).Success;
+            MetadataEditor.ReadResourceElements(assembly, existingResourceName, targetModule).Success;
         MetadataEditResult result;
         string? targetFullName = existingResourceName;
         if (addToExisting)
         {
-            var read = MetadataEditor.ReadResourceElements(assembly, existingResourceName!);
+            var read = MetadataEditor.ReadResourceElements(assembly, existingResourceName!, targetModule);
             var names = new HashSet<string>(read.Elements.Select(e => e.Name), StringComparer.Ordinal);
             MetadataEditResult? last = null;
             foreach (var rawElement in elements)
@@ -283,7 +307,7 @@ public sealed partial class MainWindowViewModel
                     } while (!names.Add(candidate));
                     element.Name = candidate;
                 }
-                last = _metadataEditor.CreateResourceElement(assembly, existingResourceName!, element);
+                last = _metadataEditor.CreateResourceElement(assembly, existingResourceName!, element, targetModule);
                 if (!last.Success)
                 {
                     var error = last.Error ?? Localization.T("Resource element creation failed.");
@@ -303,7 +327,7 @@ public sealed partial class MainWindowViewModel
             if (string.IsNullOrWhiteSpace(resourceName))
                 resourceName = "my";
             var candidate = resourceName + ".resources";
-            var existingNames = assembly.Module.Resources.Select(r => r.Name?.String ?? "").ToHashSet(StringComparer.Ordinal);
+            var existingNames = targetModule.Resources.Select(r => r.Name?.String ?? "").ToHashSet(StringComparer.Ordinal);
             if (existingNames.Contains(candidate))
             {
                 int n = 1;
@@ -311,14 +335,13 @@ public sealed partial class MainWindowViewModel
                 do { candidate = stem + "." + n.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".resources"; n++; }
                 while (existingNames.Contains(candidate));
             }
-            var request = MetadataEditor.ReadResourceElements(assembly, candidate);
             result = _metadataEditor.CreateResource(assembly, new ResourceOptions
             {
                 Kind = MetadataResourceKind.Embedded,
                 Name = candidate,
                 Attributes = ManifestResourceAttributes.Public,
                 Elements = elements.Select(e => e.Clone()).ToList(),
-            });
+            }, targetModule);
             targetFullName = candidate;
         }
         if (!result.Success)
@@ -393,7 +416,7 @@ public sealed partial class MainWindowViewModel
             name += ".resources";
         var assembly = node.Assembly;
         var before = CaptureMetadataBefore(assembly);
-        var result = ResourceOperations.CreateMultiFileResource(assembly, name, files);
+        var result = ResourceOperations.CreateMultiFileResource(assembly, name, files, targetModule: ResolveResourceModule(node));
         if (!result.Success)
         {
             StatusMessage = string.Format(Localization.T("Create multi-file resource failed: {0}"), result.Error);
@@ -414,9 +437,14 @@ public sealed partial class MainWindowViewModel
         if (ext is null)
             return false;
         ApplyBamlExtensionOptions(_settingsService.Current);
+        var options = BuildBamlDecompilationOptions();
+        var module = assembly.Modules.FirstOrDefault(m => m.Resources.Any(r => string.Equals(r.Name?.String, resourceName, StringComparison.Ordinal)))
+            ?? assembly.Modules.FirstOrDefault(m => m.Resources.Any(r => string.Equals(r.Name?.String, resourceName, StringComparison.OrdinalIgnoreCase)));
         try
         {
-            var result = ext.DecompileBytes(bamlBytes, assembly);
+            var result = ext is DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension concrete
+                ? concrete.DecompileBytesForModule(bamlBytes, assembly, module, options)
+                : ext.DecompileBytes(bamlBytes, assembly);
             if (!result.Success || string.IsNullOrWhiteSpace(result.Xaml))
                 return false;
             xaml = result.Xaml;
@@ -444,6 +472,7 @@ public sealed partial class MainWindowViewModel
     private IReadOnlyList<ResourceSaveData> CollectResourceSaveData(AssemblyTreeNode node, bool raw)
     {
         var assembly = node.Assembly;
+        var module = ResolveResourceModule(node);
         var data = new List<ResourceSaveData>();
         if (node.MetadataObject is ResourceElementRef element)
         {
@@ -454,15 +483,27 @@ public sealed partial class MainWindowViewModel
         if (node.MetadataObject is Resource resource)
         {
             if (resource.Name?.String is { } name)
-                data.AddRange(ResourceOperations.GetResourceSaveData(assembly, name, raw, BamlSaveDecompiler));
+                data.AddRange(ResourceOperations.GetResourceSaveData(assembly, name, raw, BamlSaveDecompiler, module));
             return data;
         }
-        if (node.FullName == "Resources" || node.Kind is AssemblyNodeKind.Assembly or AssemblyNodeKind.Folder)
+        if (node.FullName == "Resources" || node.Kind == AssemblyNodeKind.Folder)
         {
-            foreach (var r in assembly.Module.Resources)
+            foreach (var r in module.Resources)
             {
                 if (r.Name?.String is { } name)
-                    data.AddRange(ResourceOperations.GetResourceSaveData(assembly, name, raw, BamlSaveDecompiler));
+                    data.AddRange(ResourceOperations.GetResourceSaveData(assembly, name, raw, BamlSaveDecompiler, module));
+            }
+            return data;
+        }
+        if (node.Kind == AssemblyNodeKind.Assembly)
+        {
+            foreach (var m in assembly.Modules)
+            {
+                foreach (var r in m.Resources)
+                {
+                    if (r.Name?.String is { } name)
+                        data.AddRange(ResourceOperations.GetResourceSaveData(assembly, name, raw, BamlSaveDecompiler, m));
+                }
             }
         }
         return data;
@@ -559,13 +600,40 @@ public sealed partial class MainWindowViewModel
         {
             var suggested = GetBamlSaveFilename(doc);
             var ext = Path.GetExtension(suggested);
-            var path = await _dialogs.PickSaveFileAsync(doc.BamlDisassemble ? Localization.T("Save BAML") : Localization.T("Save XAML"),
-                suggested, string.IsNullOrEmpty(ext) ? (doc.BamlDisassemble ? ".baml" : ".xaml") : ext);
+            if (doc.BamlDisassemble)
+            {
+                if (!TryGetRawBamlDocumentBytes(doc, out var rawBytes))
+                {
+                    Output.Add(Localization.T("BAML decompilation failed."), OutputLevel.Error);
+                    StatusMessage = Localization.T("BAML decompilation failed.");
+                    return 0;
+                }
+                var rawPath = await _dialogs.PickSaveFileAsync(Localization.T("Save BAML"),
+                    suggested, string.IsNullOrEmpty(ext) ? ".baml" : ext);
+                if (string.IsNullOrWhiteSpace(rawPath))
+                    return 0;
+                try
+                {
+                    await File.WriteAllBytesAsync(rawPath, rawBytes);
+                    Output.Add(string.Format(Localization.T("Saved code to {0}"), rawPath), OutputLevel.Success);
+                    StatusMessage = string.Format(Localization.T("Saved {0} to {1}"), suggested, rawPath);
+                    return 1;
+                }
+                catch (Exception ex)
+                {
+                    Output.Add(string.Format(Localization.T("Save BAML failed: {0}"), ex.Message), OutputLevel.Error);
+                    StatusMessage = string.Format(Localization.T("Save BAML failed: {0}"), ex.Message);
+                    return 0;
+                }
+            }
+            var path = await _dialogs.PickSaveFileAsync(Localization.T("Save XAML"),
+                suggested, string.IsNullOrEmpty(ext) ? ".xaml" : ext);
             if (string.IsNullOrWhiteSpace(path))
                 return 0;
             try
             {
                 await File.WriteAllTextAsync(path, doc.Text);
+                doc.MarkCodeSaved();
                 Output.Add(string.Format(Localization.T("Saved BAML preview to {0}"), path), OutputLevel.Success);
                 StatusMessage = string.Format(Localization.T("Saved {0} to {1}"), suggested, path);
                 return 1;
@@ -578,5 +646,32 @@ public sealed partial class MainWindowViewModel
             }
         }
         return await SaveResourcesAsync(doc.Node, raw: false, useSubDirectories: false);
+    }
+
+    private static bool TryGetRawBamlDocumentBytes(CodeDocumentViewModel doc, out byte[] bytes)
+    {
+        if (doc.BamlRawBytes is { Length: > 0 } raw)
+        {
+            bytes = (byte[])raw.Clone();
+            return true;
+        }
+        if (doc.Node?.MetadataObject is ResourceElementRef element && element.Options.Data is { Length: > 0 } elementData)
+        {
+            bytes = (byte[])elementData.Clone();
+            return true;
+        }
+        if (doc.Node?.MetadataObject is Resource resource && resource is dnlib.DotNet.EmbeddedResource embedded)
+        {
+            try
+            {
+                bytes = embedded.CreateReader().ToArray();
+                return bytes.Length > 0;
+            }
+            catch
+            {
+            }
+        }
+        bytes = Array.Empty<byte>();
+        return false;
     }
 }

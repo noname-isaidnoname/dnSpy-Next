@@ -136,6 +136,99 @@ public sealed class CliParityTests
     }
 
     [Fact]
+    public void Cli_MemberTokenMustBelongToRequestedDeclaringType()
+    {
+        var valid = RunCli("decompile", SamplePath, "--field", "DnSpy.SampleLibrary.TaskBoard::0x04000010", "--no-tokens");
+        Assert.True(valid.ExitCode == 0, valid.StdErr + valid.StdOut);
+        Assert.Contains("_repository", valid.StdOut);
+
+        var wrongType = RunCli("decompile", SamplePath, "--field", "DnSpy.SampleLibrary.WorkItem::0x04000010", "--no-tokens");
+        Assert.Equal(1, wrongType.ExitCode);
+        Assert.Contains("No field with token 0x04000010", wrongType.StdErr);
+        Assert.DoesNotContain("_repository", wrongType.StdOut);
+
+        var wrongKind = RunCli("decompile", SamplePath, "--property", "DnSpy.SampleLibrary.TaskBoard::0x04000010", "--no-tokens");
+        Assert.Equal(1, wrongKind.ExitCode);
+        Assert.Contains("No property with token 0x04000010", wrongKind.StdErr);
+    }
+
+    [Fact]
+    public void Cli_GacFileResolvesClassicMonoAndV4GacAndMapsMscorlibCorrectly()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "dnspy-cli-gac-" + Guid.NewGuid().ToString("N"));
+        var gacRoot = Path.Combine(dir, "gac");
+        var previousGac = Environment.GetEnvironmentVariable("DNSPY_CLASSIC_GAC_DIR");
+        try
+        {
+            // Mono layout: <root>/<Name>/<version>__<pkt>/<Name>.dll
+            var monoDir = Path.Combine(gacRoot, "Fake.Legacy.Lib", "4.0.0.0__b77a5c561934e089");
+            Directory.CreateDirectory(monoDir);
+            File.Copy(SamplePath, Path.Combine(monoDir, "Fake.Legacy.Lib.dll"));
+            // .NET Framework v4 layout: <root>/GAC_MSIL/<Name>/v4.0_<version>__<pkt>/<Name>.dll
+            var v4Dir = Path.Combine(gacRoot, "GAC_MSIL", "mscorlib", "v4.0_4.0.0.0__b77a5c561934e089");
+            Directory.CreateDirectory(v4Dir);
+            File.Copy(SamplePath, Path.Combine(v4Dir, "mscorlib.dll"));
+            Environment.SetEnvironmentVariable("DNSPY_CLASSIC_GAC_DIR", gacRoot);
+
+            var mono = RunCli("decompile", "--gac-file", "Fake.Legacy.Lib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+                "--type", "DnSpy.SampleLibrary.TaskBoard", "--no-tokens");
+            Assert.True(mono.ExitCode == 0, mono.StdErr + mono.StdOut);
+            Assert.Contains("class TaskBoard", mono.StdOut);
+
+            // A versioned classic mscorlib request must resolve the GAC file, not current CoreLib.
+            var mscorlib = RunCli("decompile", "--gac-file", "mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+                "--type", "DnSpy.SampleLibrary.TaskBoard", "--no-tokens");
+            Assert.True(mscorlib.ExitCode == 0, mscorlib.StdErr + mscorlib.StdOut);
+            Assert.Contains("class TaskBoard", mscorlib.StdOut);
+
+            // With --no-gac the versioned classic mscorlib request must fail instead of using CoreLib.
+            var noGac = RunCli("decompile", "--no-gac", "--gac-file", "mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+                "--type", "DnSpy.SampleLibrary.TaskBoard", "--no-tokens");
+            Assert.Equal(1, noGac.ExitCode);
+            Assert.Contains("Could not resolve GAC file", noGac.StdErr);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("DNSPY_CLASSIC_GAC_DIR", previousGac);
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void Cli_LegacyMaxStringLengthAndFlatUserGacResolve()
+    {
+        var truncated = RunCli("decompile", SamplePath, "--type", "DnSpy.SampleLibrary.TaskBoard", "--no-tokens", "--max-string-length", "8");
+        Assert.True(truncated.ExitCode == 0, truncated.StdErr + truncated.StdOut);
+        Assert.Contains("[...string is too long...]", truncated.StdOut);
+
+        var dir = Path.Combine(Path.GetTempPath(), "dnspy-cli-flat-gac-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var flatDir = Path.Combine(dir, "flat-gac");
+            Directory.CreateDirectory(flatDir);
+            var assemblyName = System.Reflection.AssemblyName.GetAssemblyName(SamplePath);
+            var flatPath = Path.Combine(flatDir, (assemblyName.Name ?? "DnSpy.SampleLibrary") + ".dll");
+            File.Copy(SamplePath, flatPath);
+            var fullName = assemblyName.FullName;
+            var flat = RunCli("decompile", "--no-gac", "--user-gac", flatDir, "--gac-file", fullName,
+                "--type", "DnSpy.SampleLibrary.TaskBoard", "--no-tokens");
+            Assert.True(flat.ExitCode == 0, flat.StdErr + flat.StdOut);
+            Assert.Contains("class TaskBoard", flat.StdOut);
+
+            var wrongVersion = RunCli("decompile", "--no-gac", "--user-gac", flatDir,
+                "--gac-file", assemblyName.Name + ", Version=99.0.0.0", "--type", "DnSpy.SampleLibrary.TaskBoard", "--no-tokens");
+            // The flat directory still has the sample named assembly only at its actual version; a
+            // mismatched full identity must not silently bind it.
+            Assert.Equal(1, wrongVersion.ExitCode);
+            Assert.Contains("Could not resolve GAC file", wrongVersion.StdErr);
+        }
+        finally
+        {
+            try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [Fact]
     public void Cli_McpHelpAndOptionsMatchDocumentedSurface()
     {
         var help = RunCli("mcp", "--help");
@@ -163,5 +256,9 @@ public sealed class CliParityTests
         var rootHelp = RunCli("--help");
         Assert.Equal(0, rootHelp.ExitCode);
         Assert.Contains("mcp [--quiet] [--preload <path>]", rootHelp.StdOut);
+        Assert.Contains("--field", rootHelp.StdOut);
+        Assert.Contains("--property", rootHelp.StdOut);
+        Assert.Contains("--event", rootHelp.StdOut);
+        Assert.Contains("Settings > MCP Server", rootHelp.StdOut);
     }
 }

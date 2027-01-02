@@ -262,9 +262,19 @@ public interface IAppSettingsPageProvider
     string Category { get; }
     string Description => "";
     string SearchKeywords => "";
+    /// <summary>Optional page GUID used by classic settings hierarchy/placement; <see cref="Guid.Empty"/> means none.</summary>
+    Guid PageGuid => Guid.Empty;
+    /// <summary>Optional parent page GUID (classic settings hierarchy); <see cref="Guid.Empty"/> means top level.</summary>
+    Guid ParentGuid => Guid.Empty;
+    /// <summary>Order among siblings (classic settings pages use ascending numeric order).</summary>
+    double Order => double.MaxValue;
     object? CreateView();
     void Load();
     void Save();
+    /// <summary>Called when the settings dialog closes, whether changes were applied or cancelled.</summary>
+    void OnClosed() { }
+    /// <summary>Called after all pages were saved and the settings were applied.</summary>
+    void OnAfterApply() { }
 }
 
 /// <summary>Alias of <see cref="IAppSettingsPageProvider"/> for extension authors using the long name.</summary>

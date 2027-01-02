@@ -8,6 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using Avalonia.Input.Platform;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
@@ -177,9 +178,36 @@ public sealed class ReplEditorView : UserControl
 		_editor.TextArea.TextView.BackgroundRenderers.Add(_lineSeparatorRenderer);
 		_editor.Document.TextChanged += OnDocumentTextChanged;
 		Content = _editor;
+		AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
 		ApplyTheme();
 		ApplyMargins();
+		ApplyTextRenderingMode();
 		_initialized = true;
+	}
+
+	private void ApplyTextRenderingMode()
+	{
+		var mode = ForceClearTypeIfNeeded ? TextRenderingMode.SubpixelAntialias : TextRenderingMode.Unspecified;
+		TextOptions.SetTextRenderingMode(this, mode);
+		if (_editor is not null)
+			TextOptions.SetTextRenderingMode(_editor, mode);
+	}
+
+	private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
+	{
+		if (!_initialized)
+			return;
+		bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+		bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+		bool alt = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
+		if (ctrl && !shift && !alt && e.Key is Key.C or Key.X && _editor.SelectionLength == 0)
+		{
+			if (e.Key == Key.C)
+				Copy();
+			else
+				Cut();
+			e.Handled = true;
+		}
 	}
 
 	private void RefreshReplHighlights()
@@ -361,6 +389,7 @@ public sealed class ReplEditorView : UserControl
 		}
 		_editor.HorizontalScrollBarVisibility = horizontalScrollBar ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
 		_editor.VerticalScrollBarVisibility = verticalScrollBar ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+		ApplyTextRenderingMode();
 		_editor.TextArea?.TextView?.Redraw();
 	}
 
@@ -392,9 +421,54 @@ public sealed class ReplEditorView : UserControl
 
 	public string GetSelectionText() => _editor.SelectedText ?? "";
 
-	public void Copy() => _editor.Copy();
+	public void Copy()
+	{
+		if (_editor.SelectionLength == 0)
+		{
+			if (!TryCopyCurrentLine(cut: false))
+				return;
+			return;
+		}
+		_editor.Copy();
+	}
 
-	public void Cut() => _editor.Cut();
+	public void Cut()
+	{
+		if (_editor.SelectionLength == 0)
+		{
+			TryCopyCurrentLine(cut: true);
+			return;
+		}
+		_editor.Cut();
+	}
+
+	private bool TryCopyCurrentLine(bool cut)
+	{
+		var doc = _editor.Document;
+		if (doc is null || doc.TextLength == 0)
+			return false;
+		int offset = Math.Clamp(_editor.CaretOffset, 0, doc.TextLength);
+		var line = doc.GetLineByOffset(offset);
+		string text = doc.GetText(line.Offset, line.TotalLength);
+		if (!CutOrCopyBlankLineIfNoSelection && string.IsNullOrWhiteSpace(text))
+			return false;
+		try
+		{
+			var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+			if (clipboard is not null)
+				_ = clipboard.SetTextAsync(text);
+		}
+		catch
+		{
+			// Clipboard access can be unavailable in headless hosts; editing still applies for cut.
+		}
+		if (cut && !IsReadOnly)
+		{
+			doc.Remove(line.Offset, line.TotalLength);
+			_editor.CaretOffset = Math.Min(line.Offset, doc.TextLength);
+		}
+		return true;
+	}
 
 	public void Paste() => _editor.Paste();
 
@@ -483,6 +557,10 @@ public sealed class ReplEditorView : UserControl
 		{
 			if (_editor.Options is { } options)
 				options.EnableHyperlinks = change.GetNewValue<bool>();
+		}
+		else if (change.Property == ForceClearTypeIfNeededProperty)
+		{
+			ApplyTextRenderingMode();
 		}
 		else if (change.Property == HorizontalScrollBarProperty)
 		{
@@ -893,28 +971,47 @@ public sealed class ReplEditorView : UserControl
 
 		public void Draw(TextView textView, DrawingContext drawingContext)
 		{
-			if (!_view.LineSeparators || textView.VisualLinesValid == false)
+			if (textView.VisualLinesValid == false)
 				return;
 			var palette = ThemeManager.Current;
 			var pen = new ImmutablePen(new ImmutableSolidColorBrush(palette.BorderLight, 0.55), 1);
 			double width = textView.Bounds.Width;
 			if (!(width > 0))
 				return;
-			string documentText = textView.Document?.Text ?? string.Empty;
-			if (!string.Equals(_cachedText, documentText, StringComparison.Ordinal))
+			if (_view.WordWrap && _view.WordWrapVisualGlyphs)
 			{
-				_cachedText = documentText;
-				_separatorLines = CodeLineSeparators.Compute(documentText);
-			}
-			if (_separatorLines.Count > 0)
-			{
-				foreach (var line in textView.VisualLines)
+				var glyphBrush = new ImmutableSolidColorBrush(palette.TextMuted, 0.8);
+				var lines = textView.VisualLines;
+				for (int i = 0; i + 1 < lines.Count; i++)
 				{
-					int sourceIndex = (line.LastDocumentLine?.LineNumber ?? 0) - 1;
-					if (!_separatorLines.Contains(sourceIndex))
+					if (lines[i].FirstDocumentLine.LineNumber != lines[i + 1].FirstDocumentLine.LineNumber)
 						continue;
-					double y = line.VisualTop - textView.ScrollOffset.Y + line.Height - 0.5;
-					drawingContext.DrawLine(pen, new Point(0, y), new Point(width, y));
+					var vl = lines[i];
+					double y = vl.VisualTop - textView.ScrollOffset.Y + vl.Height - 2;
+					double x = width - 8;
+					drawingContext.DrawLine(new ImmutablePen(glyphBrush, 1.5), new Point(x, y - 5), new Point(x, y));
+					drawingContext.DrawLine(new ImmutablePen(glyphBrush, 1.5), new Point(x, y), new Point(x - 4, y - 4));
+					drawingContext.DrawLine(new ImmutablePen(glyphBrush, 1.5), new Point(x, y), new Point(x + 4, y - 4));
+				}
+			}
+			if (_view.LineSeparators)
+			{
+				string documentText = textView.Document?.Text ?? string.Empty;
+				if (!string.Equals(_cachedText, documentText, StringComparison.Ordinal))
+				{
+					_cachedText = documentText;
+					_separatorLines = CodeLineSeparators.Compute(documentText);
+				}
+				if (_separatorLines.Count > 0)
+				{
+					foreach (var line in textView.VisualLines)
+					{
+						int sourceIndex = (line.LastDocumentLine?.LineNumber ?? 0) - 1;
+						if (!_separatorLines.Contains(sourceIndex))
+							continue;
+						double y = line.VisualTop - textView.ScrollOffset.Y + line.Height - 0.5;
+						drawingContext.DrawLine(pen, new Point(0, y), new Point(width, y));
+					}
 				}
 			}
 			if (_view.ShowBlockStructure && textView.Document is { } doc)

@@ -173,26 +173,30 @@ public sealed partial class MainWindowViewModel
             ApplyToolWindowCliSpec(spec, show: true);
         foreach (var spec in options.HideToolWindows)
             ApplyToolWindowCliSpec(spec, show: false);
-        if (options.SearchFor is { Length: > 0 } searchFor)
+        bool showSearch = false;
+        if (!string.IsNullOrWhiteSpace(options.SearchFor) &&
+            AppOptions.TryMapSearchForKind(options.SearchFor, out var searchKind))
         {
-            Search.Query = searchFor;
-            if (!string.IsNullOrWhiteSpace(options.SearchIn))
-            {
-                var scope = options.SearchIn.Trim().ToLowerInvariant() switch
-                {
-                    "selected" or "current" or "currentassembly" or "files" => 1,
-                    "samefolder" or "folder" or "same-folder" => 2,
-                    "type" or "selectedtype" => 3,
-                    _ => 0,
-                };
-                Search.ScopeIndex = scope;
-            }
-            ShowBottomDock(BottomDockTab.Search);
-            if (Search.SearchCommand.CanExecute(null))
-                Search.SearchCommand.Execute(null);
+            Search.KindIndex = searchKind;
+            showSearch = true;
+        }
+        if (!string.IsNullOrWhiteSpace(options.SearchIn) &&
+            AppOptions.TryMapSearchInScope(options.SearchIn, out var searchScope))
+        {
+            Search.ScopeIndex = searchScope;
+            showSearch = true;
         }
         if (options.Search is { Length: > 0 } search)
+        {
             Search.Query = search;
+            showSearch = true;
+        }
+        if (showSearch)
+        {
+            ShowBottomDock(BottomDockTab.Search);
+            if (!string.IsNullOrWhiteSpace(Search.Query))
+                await RunSearchAsync();
+        }
         if (options.Select is { Length: > 0 } select)
             await SelectByCliTextAsync(select);
         if (options.MetadataAssembly is not null)

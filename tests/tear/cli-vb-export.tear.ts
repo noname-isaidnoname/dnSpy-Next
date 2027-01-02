@@ -1,6 +1,6 @@
 import { assert, choice, host, test, type Choice } from "@anomaly/tear/mbt";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getCliHarness, type CliHarness } from "./cli-harness.ts";
 
@@ -23,6 +23,8 @@ type Snap = {
   stdout: string;
   stderr: string;
   files: string[];
+  relativeFiles: string[];
+  reportedFileCount: number;
   taskBoardText: string;
   extensionsText: string;
   projectText: string;
@@ -50,7 +52,7 @@ function findFile(files: string[], name: string): string {
   return hit && existsSync(hit) ? readFileSync(hit, "utf8") : "";
 }
 
-const empty: Snap = { ok: true, op: "reset", exitCode: 0, stdout: "", stderr: "", files: [], taskBoardText: "", extensionsText: "", projectText: "" };
+const empty: Snap = { ok: true, op: "reset", exitCode: 0, stdout: "", stderr: "", files: [], relativeFiles: [], reportedFileCount: 0, taskBoardText: "", extensionsText: "", projectText: "" };
 
 const cli = host<{ harness: CliHarness; last: Snap }, Act, Snap, Snap>({
   async open() {
@@ -78,17 +80,21 @@ const cli = host<{ harness: CliHarness; last: Snap }, Act, Snap, Snap>({
       args = ["export", sampleDll, "-o", dir, "--sdk-project", "--no-sln", "--no-resources", "-l", "Visual Basic", "--tokens"];
     }
     const run = await app.harness.run(args);
-    const files = listFiles(dir);
+    const fullFiles = listFiles(dir);
+    const relativeFiles = fullFiles.map((f) => relative(dir, f).replaceAll("\\", "/")).sort();
+    const countMatch = /\((\d+) files\)/.exec(run.stdout);
     const snap: Snap = {
       ok: run.exitCode === 0,
       op: action.op,
       exitCode: run.exitCode,
-      stdout: run.stdout,
-      stderr: run.stderr,
-      files,
-      taskBoardText: findFile(files, "TaskBoard.vb"),
-      extensionsText: findFile(files, "TaskBoardExtensions.vb"),
-      projectText: findFile(files, "DnSpy.SampleLibrary.vbproj"),
+      stdout: run.stdout.replaceAll(workRoot, "<work>"),
+      stderr: run.stderr.replaceAll(workRoot, "<work>"),
+      files: relativeFiles,
+      relativeFiles,
+      reportedFileCount: countMatch ? Number(countMatch[1]) : -1,
+      taskBoardText: findFile(fullFiles, "TaskBoard.vb"),
+      extensionsText: findFile(fullFiles, "TaskBoardExtensions.vb"),
+      projectText: findFile(fullFiles, "DnSpy.SampleLibrary.vbproj").replace(/<ProjectGuid>[^<]*<\/ProjectGuid>/g, "<ProjectGuid />"),
     };
     app.last = snap;
     return snap;
@@ -117,10 +123,15 @@ function assertSnap(snap: Snap, op: string) {
     assert(!snap.taskBoardText.includes("Token: 0x"), "export-vb-no-tokens", "token comment present");
     assert(snap.projectText.includes("<OptionStrict>On</OptionStrict>"), "export-vb-option-strict", snap.projectText);
     assert(!snap.files.some((f) => f.endsWith(".cs")), "export-vb-no-cs", JSON.stringify(snap.files));
+    assert(snap.relativeFiles.every((f) => f.startsWith("DnSpy.SampleLibrary/")), "export-vb-single-tree", JSON.stringify(snap.relativeFiles));
+    assert(snap.relativeFiles.filter((f) => f.endsWith("TaskBoard.vb")).length === 1, "export-vb-no-duplicate-files", JSON.stringify(snap.relativeFiles));
+    assert(snap.reportedFileCount === snap.files.length, "export-vb-file-count", snap.reportedFileCount + " vs " + snap.files.length);
   } else if (op === "exportVbTokens") {
     assert(snap.exitCode === 0, "export-vb-tokens-exit", snap.stderr);
     assert(snap.taskBoardText.includes("' Token: 0x"), "export-vb-tokens", snap.taskBoardText.slice(0, 300));
     assert(snap.taskBoardText.includes("Public Async Function BuildReportAsync"), "export-vb-tokens-async", snap.taskBoardText.slice(0, 300));
+    assert(snap.relativeFiles.every((f) => f.startsWith("DnSpy.SampleLibrary/")), "export-vb-tokens-single-tree", JSON.stringify(snap.relativeFiles));
+    assert(snap.reportedFileCount === snap.files.length, "export-vb-tokens-file-count", snap.reportedFileCount + " vs " + snap.files.length);
   }
 }
 

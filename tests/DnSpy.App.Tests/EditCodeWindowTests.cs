@@ -10,6 +10,7 @@ using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.App.Views;
 using DnSpy.Core;
+using DnSpy.Extensions;
 using Xunit;
 
 namespace DnSpy.App.Tests;
@@ -153,6 +154,7 @@ public sealed class EditCodeWindowTests
             ForceRender(window);
 
             Assert.Contains("Edit Class", window.Title);
+            Assert.Equal("C#", window.FindControl<TextBlock>("LanguageBadge")!.Text);
             Assert.Contains("TaskBoard", window.Title);
             Assert.Contains($"@{typeNode.Token:X8}", window.Title);
             Assert.Contains("class TaskBoard", window.CodeText);
@@ -504,6 +506,10 @@ public sealed class EditCodeWindowTests
         var typeNode = assembly.FindTypeNode("DnSpy.SampleLibrary.WorkItem");
         Assert.NotNull(typeNode);
 
+        // Toolbar and menu wiring expose the VB edit command alongside C#.
+        var toolbarVbButton = session.Window.FindControl<Button>("ToolbarEditClassVbButton");
+        Assert.NotNull(toolbarVbButton);
+        Assert.Same(session.Vm.EditClassVBCommand, toolbarVbButton!.Command);
         // MainWindow VB commands emit VisualBasic code-edit requests.
         var requests = new List<MainWindowViewModel.CodeEditRequest>();
         session.Vm.CodeEditRequested += (_, req) => requests.Add(req);
@@ -523,6 +529,12 @@ public sealed class EditCodeWindowTests
         session.Vm.EditAssemblyAttributesVBCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         Assert.Contains(requests, r => r.Language == DecompilerLanguage.VisualBasic && r.EditAssembly);
+        requests.Clear();
+        session.Vm.Explorer.SelectNode(typeNode!);
+        Dispatcher.UIThread.RunJobs();
+        session.Vm.AddClassMembersVBCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Contains(requests, r => r.Language == DecompilerLanguage.VisualBasic && r.AddMembersOnly && r.TypeToken == typeNode!.Token);
 
         var window = new EditCodeWindow(session.Vm, assembly, typeNode.Token, language: DecompilerLanguage.VisualBasic);
         try
@@ -534,6 +546,7 @@ public sealed class EditCodeWindowTests
             ForceRender(window);
 
             Assert.True(window.ViewModel.IsVisualBasic);
+            Assert.Equal("VB", window.FindControl<TextBlock>("LanguageBadge")!.Text);
             Assert.Equal(DecompilerLanguage.VisualBasic, window.ViewModel.Language);
             Assert.Equal(DnSpy.Core.Text.CodeLanguage.VisualBasic, window.ViewModel.EditorCodeLanguage);
             Assert.Equal("main.vb", window.ViewModel.SourceFileName);
@@ -577,4 +590,391 @@ public sealed class EditCodeWindowTests
         }
     }
 
+
+    [AvaloniaFact]
+    public async Task VisualBasic_EditMethodAddMembersAndAddClassWindows_UseBaselineSkeletonsAndCompile()
+    {
+        using var session = new TestSession();
+        var assembly = await LoadSampleAsync(session.Vm);
+        var workItem = assembly.FindTypeNode("DnSpy.SampleLibrary.WorkItem")!;
+        var isOverdue = workItem.GetChildren().First(n => n.Kind == AssemblyNodeKind.Method && n.Name == "IsOverdue");
+
+        var methodWindow = new EditCodeWindow(session.Vm, assembly, workItem.Token, isOverdue.Token, language: DecompilerLanguage.VisualBasic);
+        methodWindow.Show(session.Window);
+        await WaitReadyAsync(methodWindow);
+        try
+        {
+            Assert.Equal("VB", methodWindow.FindControl<TextBlock>("LanguageBadge")!.Text);
+            Assert.Equal(2, methodWindow.ViewModel.Documents.Count);
+            Assert.Equal("main.vb", methodWindow.ViewModel.Documents[0].Name);
+            Assert.Equal("main.g.vb", methodWindow.ViewModel.Documents[1].Name);
+            var mainDoc = methodWindow.ViewModel.Documents[0];
+            var contextDoc = methodWindow.ViewModel.Documents[1];
+            Assert.Contains("IsOverdue", mainDoc.Text);
+            Assert.DoesNotContain("ToString", mainDoc.Text);
+            Assert.Contains("ToString", contextDoc.Text);
+            Assert.Contains("Partial", mainDoc.Text, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("IsOverdue", mainDoc.Text.Split('\n')[methodWindow.ViewModel.TargetLine - 1]);
+
+            var edited = mainDoc.Text.Replace("TimeSpan.FromDays(7)", "TimeSpan.FromDays(14)", StringComparison.Ordinal);
+            Assert.NotEqual(mainDoc.Text, edited);
+            methodWindow.CodeText = edited;
+            Assert.True(await methodWindow.CompileAsync(), methodWindow.ViewModel.StatusText + " " + methodWindow.ViewModel.SummaryText);
+            var item = assembly.FindTypeNode("DnSpy.SampleLibrary.WorkItem")!;
+            Assert.NotNull(item);
+            var decompiled = session.Vm.Workspace.Decompiler.Decompile(assembly, item.Token, DecompilerLanguage.VisualBasic);
+            Assert.Contains("FromDays(14)", decompiled.Text);
+        }
+        finally
+        {
+            if (methodWindow.IsVisible)
+                methodWindow.CloseWindow();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        var itemAfterMethod = assembly.FindTypeNode("DnSpy.SampleLibrary.WorkItem")!;
+        var addWindow = new EditCodeWindow(session.Vm, assembly, itemAfterMethod.Token, addMembersOnly: true, language: DecompilerLanguage.VisualBasic);
+        addWindow.Show(session.Window);
+        await WaitReadyAsync(addWindow);
+        try
+        {
+            Assert.Equal("VB", addWindow.FindControl<TextBlock>("LanguageBadge")!.Text);
+            Assert.Equal(2, addWindow.ViewModel.Documents.Count);
+            var mainDoc = addWindow.ViewModel.Documents[0];
+            var contextDoc = addWindow.ViewModel.Documents[1];
+            Assert.Contains("Partial", mainDoc.Text, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Class WorkItem", mainDoc.Text, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("IsOverdue", mainDoc.Text);
+            Assert.Contains("IsOverdue", contextDoc.Text);
+            int endClass = mainDoc.Text.LastIndexOf("End Class", StringComparison.OrdinalIgnoreCase);
+            Assert.True(endClass > 0);
+            addWindow.CodeText = mainDoc.Text.Insert(endClass,
+                "    Public Function VbWindowAdded() As Integer\n" +
+                "        Return 77\n" +
+                "    End Function\n");
+            Assert.True(await addWindow.CompileAsync(), addWindow.ViewModel.StatusText + " " + addWindow.ViewModel.SummaryText);
+            var updated = assembly.Module.GetTypes().First(t => t.Namespace == "DnSpy.SampleLibrary" && t.Name == "WorkItem");
+            Assert.Contains(updated.Methods, m => m.Name == "VbWindowAdded");
+            Assert.Contains(updated.Methods, m => m.Name == "IsOverdue");
+        }
+        finally
+        {
+            if (addWindow.IsVisible)
+                addWindow.CloseWindow();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        var addClassWindow = new EditCodeWindow(session.Vm, assembly, "DnSpy.SampleLibrary", "VbWindowClass", DecompilerLanguage.VisualBasic);
+        addClassWindow.Show(session.Window);
+        await WaitReadyAsync(addClassWindow);
+        try
+        {
+            Assert.Equal("VB", addClassWindow.FindControl<TextBlock>("LanguageBadge")!.Text);
+            Assert.Contains("Namespace DnSpy.SampleLibrary", addClassWindow.CodeText);
+            Assert.Contains("Class VbWindowClass", addClassWindow.CodeText, StringComparison.OrdinalIgnoreCase);
+            addClassWindow.CodeText =
+                "Namespace DnSpy.SampleLibrary\n" +
+                "    Public Class VbWindowClass\n" +
+                "        Public Function Answer() As Integer\n" +
+                "            Return 42\n" +
+                "        End Function\n" +
+                "    End Class\n" +
+                "End Namespace\n";
+            Assert.True(await addClassWindow.CompileAsync(), addClassWindow.ViewModel.StatusText + " " + addClassWindow.ViewModel.SummaryText);
+            Assert.NotNull(assembly.FindTypeNode("DnSpy.SampleLibrary.VbWindowClass"));
+        }
+        finally
+        {
+            if (addClassWindow.IsVisible)
+                addClassWindow.CloseWindow();
+            Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task VisualBasic_EditWindow_UsesPerLanguageCodeEditorSettingsAndLiveUpdates()
+    {
+        using var session = new TestSession();
+        var assembly = await LoadSampleAsync(session.Vm);
+        var workItem = assembly.FindTypeNode("DnSpy.SampleLibrary.WorkItem")!;
+
+        var settings = session.Vm.CreateSettingsSnapshot();
+        settings.EditorFontFamily = "DejaVu Sans Mono";
+        settings.FontSize = 13;
+        settings.CodeEditorFontFamily = "";
+        settings.CodeEditorFontSize = 0;
+        settings.CodeEditorShowLineNumbers = true;
+        settings.CodeEditorWordWrap = true;
+        settings.CodeEditorTabSize = 3;
+        settings.CodeEditorIndentationSize = 2;
+        settings.CodeEditorShowSpaces = false;
+
+        settings.CodeEditorVbFontFamily = "DejaVu Serif";
+        settings.CodeEditorVbFontSize = 19;
+        settings.CodeEditorVbShowLineNumbers = false;
+        settings.CodeEditorVbWordWrap = false;
+        settings.CodeEditorVbHighlightCurrentLine = false;
+        settings.CodeEditorVbTabSize = 7;
+        settings.CodeEditorVbIndentationSize = 3;
+        settings.CodeEditorVbConvertTabsToSpaces = true;
+        settings.CodeEditorVbAllowScrollBelowDocument = false;
+        settings.CodeEditorVbShowSpaces = true;
+        settings.CodeEditorVbShowTabs = true;
+        settings.CodeEditorVbShowEndOfLine = true;
+        settings.CodeEditorVbEnableHyperlinks = false;
+        settings.CodeEditorVbMouseWheelZoom = false;
+        settings.CodeEditorVbShowZoomControl = false;
+        settings.CodeEditorVbLineSeparators = false;
+        settings.CodeEditorVbUseVirtualSpace = true;
+        settings.CodeEditorVbHorizontalScrollBarVisibility = 3;
+        settings.CodeEditorVbVerticalScrollBarVisibility = 3;
+        settings.CodeEditorVbBlockStructureLineKind = 1;
+        settings.CodeEditorVbSelectionMargin = false;
+        settings.CodeEditorVbHighlightReferences = false;
+        settings.CodeEditorVbDisplayUrlsAsHyperlinks = false;
+        settings.CodeEditorVbWordWrapVisualGlyphs = false;
+        settings.CodeEditorVbHighlightRelatedKeywords = false;
+        settings.CodeEditorVbBraceMatching = false;
+        settings.CodeEditorVbShowBlockStructure = false;
+        settings.CodeEditorVbCompressEmptyOrWhitespaceLines = true;
+        settings.CodeEditorVbCompressNonLetterLines = true;
+        settings.CodeEditorVbMinimumLineSpacing = true;
+        settings.CodeEditorVbGlyphMargin = false;
+        settings.CodeEditorVbCutOrCopyBlankLineIfNoSelection = false;
+        settings.CodeEditorVbForceClearTypeIfNeeded = true;
+        session.Vm.ApplySettings(settings);
+
+        var vbWindow = new EditCodeWindow(session.Vm, assembly, workItem.Token, language: DecompilerLanguage.VisualBasic);
+        vbWindow.Show(session.Window);
+        await WaitReadyAsync(vbWindow);
+        try
+        {
+            await vbWindow.ViewModel.WaitForAutoCompileAsync();
+            ForceRender(vbWindow);
+            var vm = vbWindow.ViewModel;
+            Assert.Equal("DejaVu Serif", vm.EditorFontFamily);
+            Assert.Equal(19, vm.EditorFontSize);
+            Assert.False(vm.ShowLineNumbers);
+            Assert.False(vm.WordWrap);
+            Assert.False(vm.HighlightCurrentLine);
+            Assert.Equal(7, vm.TabSize);
+            Assert.Equal(3, vm.IndentationSize);
+            Assert.True(vm.ConvertTabsToSpaces);
+            Assert.False(vm.AllowScrollBelowDocument);
+            Assert.True(vm.ShowSpaces);
+            Assert.True(vm.ShowTabs);
+            Assert.True(vm.ShowEndOfLine);
+            Assert.False(vm.EnableHyperlinks);
+            Assert.False(vm.MouseWheelZoomEnabled);
+            Assert.False(vm.ShowZoomControl);
+            Assert.False(vm.LineSeparators);
+            Assert.True(vm.UseVirtualSpace);
+            Assert.Equal(3, vm.HorizontalScrollBarVisibility);
+            Assert.Equal(3, vm.VerticalScrollBarVisibility);
+            Assert.Equal(1, vm.BlockStructureLineKind);
+            Assert.False(vm.SelectionMargin);
+            Assert.False(vm.HighlightReferences);
+            Assert.False(vm.DisplayUrlsAsHyperlinks);
+            Assert.False(vm.WordWrapVisualGlyphs);
+            Assert.False(vm.HighlightRelatedKeywords);
+            Assert.False(vm.BraceMatching);
+            Assert.False(vm.ShowBlockStructure);
+            Assert.True(vm.CompressEmptyOrWhitespaceLines);
+            Assert.True(vm.CompressNonLetterLines);
+            Assert.True(vm.MinimumLineSpacing);
+            Assert.False(vm.GlyphMargin);
+            Assert.False(vm.CutOrCopyBlankLineIfNoSelection);
+            Assert.True(vm.ForceClearTypeIfNeeded);
+
+            var editor = vbWindow.GetVisualDescendants().OfType<EditableCodeView>().First();
+            Assert.Equal("DejaVu Serif", editor.EditorFontFamily);
+            Assert.Equal(19, editor.FontSize);
+            Assert.False(editor.ShowLineNumbers);
+            Assert.False(editor.WordWrap);
+            Assert.False(editor.HighlightCurrentLine);
+            Assert.Equal(7, editor.TabSize);
+            Assert.Equal(3, editor.IndentationSize);
+            Assert.True(editor.ConvertTabsToSpaces);
+            Assert.False(editor.AllowScrollBelowDocument);
+            Assert.True(editor.ShowSpaces);
+            Assert.True(editor.ShowTabs);
+            Assert.True(editor.ShowEndOfLine);
+            Assert.False(editor.EnableHyperlinks);
+            Assert.False(editor.MouseWheelZoomEnabled);
+            Assert.False(editor.LineSeparators);
+            Assert.True(editor.UseVirtualSpace);
+            Assert.Equal(3, editor.HorizontalScrollBarVisibility);
+            Assert.Equal(3, editor.VerticalScrollBarVisibility);
+            Assert.Equal(1, editor.BlockStructureLineKind);
+            Assert.False(editor.SelectionMargin);
+            Assert.False(editor.HighlightReferences);
+            Assert.False(editor.DisplayUrlsAsHyperlinks);
+            Assert.False(editor.WordWrapVisualGlyphs);
+            Assert.False(editor.HighlightRelatedKeywords);
+            Assert.False(editor.BraceMatching);
+            Assert.False(editor.ShowBlockStructure);
+            Assert.True(editor.CompressEmptyOrWhitespaceLines);
+            Assert.True(editor.CompressNonLetterLines);
+            Assert.True(editor.MinimumLineSpacing);
+            Assert.False(editor.GlyphMargin);
+            Assert.False(editor.CutOrCopyBlankLineIfNoSelection);
+            Assert.True(editor.ForceClearTypeIfNeeded);
+            CapturePng(vbWindow, "edit-code-vb-settings-profile");
+
+            // Live settings update changes the open VB window and font override fallback.
+            var updated = session.Vm.CreateSettingsSnapshot();
+            updated.CodeEditorVbTabSize = 9;
+            updated.CodeEditorVbShowLineNumbers = true;
+            updated.CodeEditorVbFontFamily = "";
+            updated.CodeEditorVbFontSize = 0;
+            updated.EditorFontFamily = "DejaVu Sans Mono";
+            updated.FontSize = 15;
+            session.Vm.ApplySettings(updated);
+            ForceRender(vbWindow);
+            Assert.Equal(9, vm.TabSize);
+            Assert.True(vm.ShowLineNumbers);
+            Assert.Equal("DejaVu Sans Mono", vm.EditorFontFamily);
+            Assert.Equal(15, vm.EditorFontSize);
+            Assert.Equal(9, editor.TabSize);
+            Assert.True(editor.ShowLineNumbers);
+            Assert.Equal("DejaVu Sans Mono", editor.EditorFontFamily);
+            Assert.Equal(15, editor.FontSize);
+        }
+        finally
+        {
+            vbWindow.CloseWindow();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        // A C# window keeps using the C# profile, not the VB values.
+        var csWindow = new EditCodeWindow(session.Vm, assembly, workItem.Token);
+        csWindow.Show(session.Window);
+        await WaitReadyAsync(csWindow);
+        try
+        {
+            Assert.Equal("C#", csWindow.FindControl<TextBlock>("LanguageBadge")!.Text);
+            Assert.True(csWindow.ViewModel.ShowLineNumbers);
+            Assert.True(csWindow.ViewModel.WordWrap);
+            Assert.Equal(3, csWindow.ViewModel.TabSize);
+            Assert.Equal(2, csWindow.ViewModel.IndentationSize);
+            Assert.Equal("DejaVu Sans Mono", csWindow.ViewModel.EditorFontFamily);
+            Assert.Equal(15, csWindow.ViewModel.EditorFontSize);
+            var csEditor = csWindow.GetVisualDescendants().OfType<EditableCodeView>().First();
+            Assert.True(csEditor.ShowLineNumbers);
+            Assert.True(csEditor.WordWrap);
+            Assert.Equal(3, csEditor.TabSize);
+            Assert.False(csEditor.ShowSpaces);
+        }
+        finally
+        {
+            csWindow.CloseWindow();
+            Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task VisualBasic_EditWindow_CompileOptionsFlowFromSettingsAndLiveChanges()
+    {
+        using var session = new TestSession();
+        var assembly = await LoadSampleAsync(session.Vm);
+
+        var settings = session.Vm.CreateSettingsSnapshot();
+        settings.VisualBasicCompilerPreprocessorSymbols = "VB_FEATURE";
+        settings.VisualBasicCompilerOptimize = false;
+        settings.VisualBasicCompilerOptionExplicit = true;
+        settings.VisualBasicCompilerOptionInfer = true;
+        settings.VisualBasicCompilerOptionStrict = true;
+        settings.VisualBasicCompilerOptionCompareBinary = false;
+        settings.VisualBasicCompilerEmbedVbRuntime = false;
+        session.Vm.ApplySettings(settings);
+
+        var window = new EditCodeWindow(session.Vm, assembly, "DnSpy.SampleLibrary", "VbStrictProbe", DecompilerLanguage.VisualBasic);
+        window.Show(session.Window);
+        await WaitReadyAsync(window);
+        try
+        {
+            var options = window.ViewModel.VisualBasicCompileOptions;
+            Assert.Equal("VB_FEATURE", options.PreprocessorSymbols);
+            Assert.False(options.Optimize);
+            Assert.True(options.OptionExplicit);
+            Assert.True(options.OptionInfer);
+            Assert.True(options.OptionStrict);
+            Assert.False(options.OptionCompareBinary);
+            Assert.False(options.EmbedVbCoreRuntime);
+
+            window.CodeText =
+                "Namespace DnSpy.SampleLibrary\n" +
+                "    Public Class VbStrictProbe\n" +
+                "        Public Function ToInt(o As Object) As Integer\n" +
+                "#If VB_FEATURE Then\n" +
+                "            Return o\n" +
+                "#Else\n" +
+                "            Return MissingVbName\n" +
+                "#End If\n" +
+                "        End Function\n" +
+                "    End Class\n" +
+                "End Namespace\n";
+            Assert.False(await window.CompileAsync());
+            Assert.True(window.IsVisible);
+            Assert.Contains(window.ViewModel.AllDiagnostics, d => d.IsError && d.Id == "BC30512");
+            Assert.DoesNotContain(window.ViewModel.AllDiagnostics, d => d.Id == "BC30451");
+
+            var relaxed = session.Vm.CreateSettingsSnapshot();
+            relaxed.VisualBasicCompilerPreprocessorSymbols = "VB_FEATURE;EXTRA";
+            relaxed.VisualBasicCompilerOptimize = true;
+            relaxed.VisualBasicCompilerOptionStrict = false;
+            session.Vm.ApplySettings(relaxed);
+            ForceRender(window);
+            var updatedOptions = window.ViewModel.VisualBasicCompileOptions;
+            Assert.Equal("VB_FEATURE;EXTRA", updatedOptions.PreprocessorSymbols);
+            Assert.True(updatedOptions.Optimize);
+            Assert.False(updatedOptions.OptionStrict);
+            Assert.True(await window.CompileAsync(), window.ViewModel.StatusText + " " + window.ViewModel.SummaryText);
+            var added = assembly.Module.GetTypes().First(t => t.Namespace == "DnSpy.SampleLibrary" && t.Name == "VbStrictProbe");
+            Assert.Contains(added.Methods, m => m.Name == "ToInt");
+        }
+        finally
+        {
+            if (window.IsVisible)
+                window.CloseWindow();
+            Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task VisualBasic_EditWindow_ReflectsDecompilerPreferencesFromSettings()
+    {
+        using var session = new TestSession();
+        var assembly = await LoadSampleAsync(session.Vm);
+        var settings = session.Vm.CreateSettingsSnapshot();
+        settings.ShowTokenAndRvaComments = false;
+        settings.ILShowTokenAndRvaComments = false;
+        session.Vm.ApplySettings(settings);
+        var extension = session.Vm.Extensions.Get<IAsmEditorExtension>()!;
+        Assert.False(extension.CSharpEditor.DecompilerPreferences.ShowTokenAndRvaComments);
+        Assert.False(extension.VisualBasicEditor.DecompilerPreferences.ShowTokenAndRvaComments);
+
+        var taskBoard = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        var window = new EditCodeWindow(session.Vm, assembly, taskBoard.Token, language: DecompilerLanguage.VisualBasic);
+        window.Show(session.Window);
+        await WaitReadyAsync(window);
+        try
+        {
+            await window.ViewModel.WaitForAutoCompileAsync();
+            Assert.DoesNotContain("' Token: 0x", window.CodeText);
+            Assert.DoesNotContain("' Token: 0x", window.ViewModel.Documents[0].Text);
+        }
+        finally
+        {
+            window.CloseWindow();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        var enabled = session.Vm.CreateSettingsSnapshot();
+        enabled.ShowTokenAndRvaComments = true;
+        enabled.ILShowTokenAndRvaComments = true;
+        session.Vm.ApplySettings(enabled);
+        Assert.True(extension.CSharpEditor.DecompilerPreferences.ShowTokenAndRvaComments);
+        Assert.True(extension.VisualBasicEditor.DecompilerPreferences.ShowTokenAndRvaComments);
+    }
 }

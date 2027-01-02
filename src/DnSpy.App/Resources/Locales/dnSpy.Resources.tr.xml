@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -3333,7 +3333,7 @@ Filtre Assembly Explorer seçeneklerinden değiştirilebilir.</value>
     <value>Hata Ayıklayıcı</value>
   </data>
   <data name="Recreated_0455" xml:space="preserve">
-    <value>Etkileşimli netcoredbg hata ayıklayıcısını açarken kullanılan varsayılanlar. Değer biçimlendirme, sıralama, derleyici tarafından oluşturulan öğeleri filtreleme, değişen değişkenleri vurgulama, Just My Code, girişte durma ve çıktı günlüğü Hata Ayıklayıcı penceresine bağlıdır; kalan temel seçenekler motor eşliği için hata ayıklayıcı ayarları modelinde kalıcıdır.</value>
+    <value>Birlikte gelen .NET (netcoredbg DAP), .NET Framework (CorDebug veya Mono), Unity ve Unity Connect motorlarıyla hata ayıklama oturumu başlatılırken kullanılan varsayılanlar. Devre dışı bırakılan seçenekler, hiçbir birlikte gelen motor bu anahtarı sunmadığından temel ayar uyumluluğu için korunur; motora özgü davranışı olan seçenekler aşağıda açıklanmıştır.</value>
   </data>
   <data name="Recreated_0456" xml:space="preserve">
     <value>Başlatırken varsayılan olarak girişte dur</value>
@@ -3360,7 +3360,7 @@ Filtre Assembly Explorer seçeneklerinden değiştirilebilir.</value>
     <value>Hata ayıklayıcı algılamayı devre dışı bırak</value>
   </data>
   <data name="Recreated_0464" xml:space="preserve">
-    <value>Kalıcı temel anti-debug seçenekleri; netcoredbg DAP bağdaştırıcısı yerel Windows kancaları yüklemez.</value>
+    <value>Yönetilen hata ayıklayıcı algılamasını önleme, Mono/Unity yazılım hata ayıklayıcısı için geçerlidir. Yerel anti-hata ayıklama kancaları (IsDebuggerPresent, CheckRemoteDebuggerPresent, NtRaiseHardError, CloseHandle) birlikte gelen motorlar tarafından yüklenmez ve ayar uyumluluğu için korunur.</value>
   </data>
   <data name="Recreated_0465" xml:space="preserve">
     <value>IsDebuggerPresent</value>
@@ -3486,7 +3486,7 @@ Filtre Assembly Explorer seçeneklerinden değiştirilebilir.</value>
     <value>Dil: C# / IL / VB</value>
   </data>
   <data name="Recreated_0506" xml:space="preserve">
-    <value>Yalnızca paketlenmiş .NET (netcoredbg DAP) motoru kullanılabilir; diğer temel hata ayıklama motorları Programda Hata Ayıkla iletişim kutusunda kullanılamaz olarak listelenir.</value>
+    <value>Programda Hata Ayıkla iletişim kutusunda dört hata ayıklama motorunun tümü kullanılabilir: .NET (netcoredbg DAP), .NET Framework (Windows CorDebug veya Unix'te Mono yazılım hata ayıklayıcısı), Unity ve Unity Connect. Kullanılabilirlik hedef platforma bağlıdır.</value>
   </data>
   <data name="Recreated_0507" xml:space="preserve">
     <value>BAML Geri Derleyicisi</value>
@@ -3516,7 +3516,7 @@ Filtre Assembly Explorer seçeneklerinden değiştirilebilir.</value>
     <value>XAML'de hata açıklamaları yay</value>
   </data>
   <data name="Recreated_0516" xml:space="preserve">
-    <value>Biçimlendirme seçenekleri bir BAML kaynağı sonraki geri derlemesinde uygulanır. BAML belgesi bağlam menüsü Disassemble geçişi ve XAML/BAML kaydedici gelecek çalışma olarak kalır.</value>
+    <value>Biçimlendirme seçenekleri bir sonraki BAML kaynağı derlenirken veya ayarlar açık BAML belgelerine uygulandığında geçerli olur.</value>
   </data>
   <data name="Recreated_0517" xml:space="preserve">
     <value>C# Etkileşimi giriş ve çıktı paneli yazı tipi ve sözcük kaydırma.</value>
@@ -4659,13 +4659,13 @@ Filtre Assembly Explorer seçeneklerinden değiştirilebilir.</value>
     <value>netcoredbg bağdaştırıcısı tarafından desteklenmez.</value>
   </data>
   <data name="Recreated_0922" xml:space="preserve">
-    <value>Özellik değerlendirme, işlev çağrıları ve dize dönüştürme netcoredbg bağdaştırıcısı tarafından desteklenmez.</value>
+    <value>Özellik/işlev değerlendirmesi ve dize dönüştürme Mono ve CorDebug değerlendiricileri tarafından desteklenir; netcoredbg DAP ile değişken penceresi değerlendirmesi için istemci tarafı geçitleri olarak çalışırlar (seçenek kapalıyken yöntem çağrıları veya ToString() çağrıları reddedilirken alanlar ve düz değerler yine de gösterilir).</value>
   </data>
   <data name="Recreated_0923" xml:space="preserve">
     <value>İstemci tarafı adım döngüsü: özellik/işleç metotlarından çıkar.</value>
   </data>
   <data name="Recreated_0924" xml:space="preserve">
-    <value>DAP konsol çıktısı yakalama: kapalıyken program stdout/stderr gösterilmez veya yansıtılmaz.</value>
+    <value>Program stdout/stderr yakalama, birlikte gelen tüm hata ayıklama motorlarında her zaman etkindir; bu temel seçenek ayar uyumluluğu için korunur.</value>
   </data>
   <data name="Recreated_0925" xml:space="preserve">
     <value>İstemci tarafı adım döngüsü.</value>

@@ -86,8 +86,6 @@ namespace Mono.Debugger.Soft
 			if (name.Length == 0)
 				throw new ArgumentException ("name", "Name cannot be empty");
 
-			if (throwOnError)
-				throw new NotImplementedException ();
 			long typeId;
 			if (ignoreCase) {
 				if (!typeCacheIgnoreCase.TryGetValue (name, out typeId)) {
@@ -105,7 +103,10 @@ namespace Mono.Debugger.Soft
 					typeCache.Add (name, typeId);
 				}
 			}
-			return vm.GetType (typeId);
+			var resolved = vm.GetType (typeId);
+			if (resolved == null && throwOnError)
+				throw new TypeLoadException ("Could not load type '" + name + "' from assembly '" + GetName ().FullName + "'.");
+			return resolved;
 		}
 
 		public TypeMirror GetType (String name, Boolean throwOnError)

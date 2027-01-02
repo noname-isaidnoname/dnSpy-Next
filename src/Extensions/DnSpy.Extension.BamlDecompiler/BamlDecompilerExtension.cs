@@ -42,13 +42,16 @@ public sealed partial class BamlDecompilerExtension : IBamlDecompilerExtension
 		host.Log("BAML decompiler extension initialized: BAML parsing, XAML output and resource bundles registered.", ExtensionLogLevel.Info);
 	}
 
-	public bool IsBamlResource(LoadedAssembly assembly, string resourceName, out string? entryName)
+	public bool IsBamlResource(LoadedAssembly assembly, string resourceName, out string? entryName) =>
+		IsBamlResourceInModule(assembly, null, resourceName, out entryName);
+
+	public bool IsBamlResourceInModule(LoadedAssembly assembly, ModuleDef? module, string resourceName, out string? entryName)
 	{
 		entryName = null;
 		if (assembly is null || string.IsNullOrEmpty(resourceName))
 			return false;
 
-		var resource = FindResource(assembly, resourceName);
+		var resource = FindResource(assembly, resourceName, module);
 		if (resource is not EmbeddedResource embedded)
 			return false;
 
@@ -76,12 +79,15 @@ public sealed partial class BamlDecompilerExtension : IBamlDecompilerExtension
 		return true;
 	}
 
-	public IReadOnlyList<string> ListBamlEntries(LoadedAssembly assembly, string resourceName)
+	public IReadOnlyList<string> ListBamlEntries(LoadedAssembly assembly, string resourceName) =>
+		ListBamlEntriesInModule(assembly, null, resourceName);
+
+	public IReadOnlyList<string> ListBamlEntriesInModule(LoadedAssembly assembly, ModuleDef? module, string resourceName)
 	{
 		if (assembly is null || string.IsNullOrEmpty(resourceName))
 			return Array.Empty<string>();
 
-		var resource = FindResource(assembly, resourceName);
+		var resource = FindResource(assembly, resourceName, module);
 		if (resource is not EmbeddedResource embedded)
 			return Array.Empty<string>();
 
@@ -102,9 +108,12 @@ public sealed partial class BamlDecompilerExtension : IBamlDecompilerExtension
 	}
 
 	public BamlDecompileResult Decompile(LoadedAssembly assembly, string resourceName, string? entryName = null, CancellationToken cancellationToken = default) =>
-		Decompile(assembly, resourceName, entryName, Options, cancellationToken);
+		DecompileInModule(assembly, null, resourceName, entryName, Options, cancellationToken);
 
-	public BamlDecompileResult Decompile(LoadedAssembly assembly, string resourceName, string? entryName, BamlDecompilationOptions options, CancellationToken cancellationToken = default)
+	public BamlDecompileResult Decompile(LoadedAssembly assembly, string resourceName, string? entryName, BamlDecompilationOptions options, CancellationToken cancellationToken = default) =>
+		DecompileInModule(assembly, null, resourceName, entryName, options, cancellationToken);
+
+	public BamlDecompileResult DecompileInModule(LoadedAssembly assembly, ModuleDef? module, string resourceName, string? entryName, BamlDecompilationOptions options, CancellationToken cancellationToken = default)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
 		options ??= Options;
@@ -113,7 +122,7 @@ public sealed partial class BamlDecompilerExtension : IBamlDecompilerExtension
 		if (string.IsNullOrEmpty(resourceName))
 			return new BamlDecompileResult(false, null, "No resource name was provided.", entryName, Array.Empty<string>());
 
-		var resource = FindResource(assembly, resourceName);
+		var resource = FindResource(assembly, resourceName, module);
 		if (resource is null)
 			return new BamlDecompileResult(false, null, $"Resource '{resourceName}' was not found in assembly '{assembly.Name}'.", entryName, Array.Empty<string>());
 		if (resource is not EmbeddedResource embedded)
@@ -135,7 +144,7 @@ public sealed partial class BamlDecompilerExtension : IBamlDecompilerExtension
 				!string.Equals(Path.GetFileName(name), entryName, StringComparison.OrdinalIgnoreCase)) {
 				return new BamlDecompileResult(false, null, $"BAML entry '{entryName}' was not found; the resource itself is '{name}'.", name, Array.Empty<string>());
 			}
-			return DecompileBytesCore(resourceBytes, assembly, name, options, cancellationToken);
+			return DecompileBytesCore(resourceBytes, assembly, module, name, options, cancellationToken);
 		}
 
 		if (!name.EndsWith(".resources", StringComparison.OrdinalIgnoreCase)) {
@@ -161,14 +170,20 @@ public sealed partial class BamlDecompilerExtension : IBamlDecompilerExtension
 		if (!BamlResourceBundle.TryGetEntry(resourceBytes, actualEntry, out var bamlBytes, out var error))
 			return new BamlDecompileResult(false, null, error ?? $"Could not extract BAML entry '{actualEntry}'.", actualEntry, Array.Empty<string>());
 
-		return DecompileBytesCore(bamlBytes, assembly, actualEntry, options, cancellationToken);
+		return DecompileBytesCore(bamlBytes, assembly, module, actualEntry, options, cancellationToken);
 	}
 
 	public BamlDecompileResult DecompileBytes(byte[] bamlBytes, LoadedAssembly? assembly, CancellationToken cancellationToken = default) =>
-		DecompileBytesCore(bamlBytes, assembly, null, Options, cancellationToken);
+		DecompileBytesCore(bamlBytes, assembly, null, null, Options, cancellationToken);
 
 	public BamlDecompileResult DecompileBytes(byte[] bamlBytes, LoadedAssembly? assembly, BamlDecompilationOptions options, CancellationToken cancellationToken = default) =>
-		DecompileBytesCore(bamlBytes, assembly, null, options ?? Options, cancellationToken);
+		DecompileBytesCore(bamlBytes, assembly, null, null, options ?? Options, cancellationToken);
+
+	public BamlDecompileResult DecompileBytesForModule(byte[] bamlBytes, LoadedAssembly? assembly, ModuleDef? module, CancellationToken cancellationToken = default) =>
+		DecompileBytesCore(bamlBytes, assembly, module, null, Options, cancellationToken);
+
+	public BamlDecompileResult DecompileBytesForModule(byte[] bamlBytes, LoadedAssembly? assembly, ModuleDef? module, BamlDecompilationOptions options, CancellationToken cancellationToken = default) =>
+		DecompileBytesCore(bamlBytes, assembly, module, null, options ?? Options, cancellationToken);
 
 	/// <summary>Disassembles BAML bytes to a readable record listing.</summary>
 	public BamlDecompileResult DisassembleBytes(byte[] bamlBytes, CancellationToken cancellationToken = default)
@@ -218,7 +233,10 @@ public sealed partial class BamlDecompilerExtension : IBamlDecompilerExtension
 	}
 
 	/// <summary>Extracts an individual BAML entry from a .baml resource or .resources bundle.</summary>
-	public bool TryGetBamlEntryBytes(LoadedAssembly assembly, string resourceName, string? entryName, out byte[] bytes, out string? error)
+	public bool TryGetBamlEntryBytes(LoadedAssembly assembly, string resourceName, string? entryName, out byte[] bytes, out string? error) =>
+		TryGetBamlEntryBytesInModule(assembly, null, resourceName, entryName, out bytes, out error);
+
+	public bool TryGetBamlEntryBytesInModule(LoadedAssembly assembly, ModuleDef? module, string resourceName, string? entryName, out byte[] bytes, out string? error)
 	{
 		bytes = Array.Empty<byte>();
 		error = null;
@@ -226,7 +244,7 @@ public sealed partial class BamlDecompilerExtension : IBamlDecompilerExtension
 			error = "No assembly or resource name was provided.";
 			return false;
 		}
-		var resource = FindResource(assembly, resourceName);
+		var resource = FindResource(assembly, resourceName, module);
 		if (resource is not EmbeddedResource embedded) {
 			error = $"Resource '{resourceName}' was not found or is not embedded.";
 			return false;
@@ -264,7 +282,7 @@ public sealed partial class BamlDecompilerExtension : IBamlDecompilerExtension
 		return match.Success ? match.Groups[1].Value : null;
 	}
 
-	BamlDecompileResult DecompileBytesCore(byte[] bamlBytes, LoadedAssembly? assembly, string? entryName, BamlDecompilationOptions options, CancellationToken cancellationToken)
+	BamlDecompileResult DecompileBytesCore(byte[] bamlBytes, LoadedAssembly? assembly, ModuleDef? targetModule, string? entryName, BamlDecompilationOptions options, CancellationToken cancellationToken)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
 		options ??= Options;
@@ -278,7 +296,7 @@ public sealed partial class BamlDecompilerExtension : IBamlDecompilerExtension
 			if (!BamlReader.IsBamlHeader(stream))
 				return new BamlDecompileResult(false, null, "Invalid BAML header: missing MSBAML signature.", entryName, Array.Empty<string>());
 
-			ModuleDef? module = assembly?.Module;
+			ModuleDef? module = targetModule ?? assembly?.Module;
 			var document = BamlReader.ReadDocument(stream, cancellationToken);
 			if (options.DisassembleBaml) {
 				var listing = BamlDisassembler.Disassemble(document);
@@ -317,28 +335,40 @@ public sealed partial class BamlDecompilerExtension : IBamlDecompilerExtension
 		}
 	}
 
-	static Resource? FindResource(LoadedAssembly assembly, string resourceName)
+	static Resource? FindResource(LoadedAssembly assembly, string resourceName, ModuleDef? preferredModule = null)
 	{
-		var resources = assembly.Module.Resources;
-		foreach (var resource in resources) {
-			if (string.Equals(resource.Name?.String, resourceName, StringComparison.Ordinal))
-				return resource;
+		var modules = new List<ModuleDef>();
+		if (preferredModule is not null)
+			modules.Add(preferredModule);
+		foreach (var m in assembly.Modules) {
+			if (!ReferenceEquals(m, preferredModule))
+				modules.Add(m);
 		}
-		foreach (var resource in resources) {
-			if (string.Equals(resource.Name?.String, resourceName, StringComparison.OrdinalIgnoreCase))
-				return resource;
+		foreach (var module in modules) {
+			foreach (var resource in module.Resources) {
+				if (string.Equals(resource.Name?.String, resourceName, StringComparison.Ordinal))
+					return resource;
+			}
+		}
+		foreach (var module in modules) {
+			foreach (var resource in module.Resources) {
+				if (string.Equals(resource.Name?.String, resourceName, StringComparison.OrdinalIgnoreCase))
+					return resource;
+			}
 		}
 		// Allow callers to pass the resource leaf name if it uniquely identifies one resource.
 		Resource? match = null;
-		foreach (var resource in resources) {
-			var fullName = resource.Name?.String;
-			if (string.IsNullOrEmpty(fullName))
-				continue;
-			if (fullName.EndsWith("/" + resourceName, StringComparison.OrdinalIgnoreCase) ||
-				string.Equals(Path.GetFileName(fullName), resourceName, StringComparison.OrdinalIgnoreCase)) {
-				if (match is not null)
-					return null;
-				match = resource;
+		foreach (var module in modules) {
+			foreach (var resource in module.Resources) {
+				var fullName = resource.Name?.String;
+				if (string.IsNullOrEmpty(fullName))
+					continue;
+				if (fullName.EndsWith("/" + resourceName, StringComparison.OrdinalIgnoreCase) ||
+					string.Equals(Path.GetFileName(fullName), resourceName, StringComparison.OrdinalIgnoreCase)) {
+					if (match is not null)
+						return null;
+					match = resource;
+				}
 			}
 		}
 		return match;

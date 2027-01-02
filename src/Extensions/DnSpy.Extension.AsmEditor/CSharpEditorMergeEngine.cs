@@ -722,6 +722,8 @@ internal sealed partial class CSharpEditorMergeEngine
 		}
 
 		MergeCustomAttributes(target.CustomAttributes, source.CustomAttributes);
+		MergeDeclSecurities(target.DeclSecurities, source.DeclSecurities);
+		UpdateHasSecurityFlag(target);
 	}
 
 	private void FillGenericParameters(IList<GenericParam> sourceParams, IList<GenericParam> targetParams, ITypeOrMethodDef targetOwner)
@@ -855,6 +857,8 @@ internal sealed partial class CSharpEditorMergeEngine
 		}
 
 		MergeCustomAttributes(targetMethod.CustomAttributes, sourceMethod.CustomAttributes);
+		MergeDeclSecurities(targetMethod.DeclSecurities, sourceMethod.DeclSecurities);
+		UpdateHasSecurityFlag(targetMethod);
 
 		// Method body: clone IL with operands remapped through the importer/mapper.
 		if (sourceMethod.Body is { } sourceBody)
@@ -1200,6 +1204,77 @@ internal sealed partial class CSharpEditorMergeEngine
 					return true;
 				}
 			}
+		}
+		return false;
+	}
+
+	private void MergeDeclSecurities(IList<DeclSecurity> targetList, IList<DeclSecurity> sourceList)
+	{
+		// Baseline ModuleImporter replaces a merged type's/method's declarative security with the
+		// declarations from the compiled module, so declarations removed in source disappear too.
+		targetList.Clear();
+		foreach (var source in sourceList)
+		{
+			var imported = ImportDeclSecurity(source);
+			if (imported is not null)
+				targetList.Add(imported);
+		}
+	}
+
+	private DeclSecurity? ImportDeclSecurity(DeclSecurity source)
+	{
+		if (source is null)
+			return null;
+		var attributes = new List<SecurityAttribute>();
+		foreach (var securityAttribute in source.SecurityAttributes)
+		{
+			if (securityAttribute.AttributeType is null)
+				continue;
+			var attributeType = _importer.Import(securityAttribute.AttributeType);
+			if (attributeType is null)
+				continue;
+			var importedAttribute = new SecurityAttribute(attributeType);
+			foreach (var namedArg in securityAttribute.NamedArguments)
+			{
+				if (namedArg.Type is null)
+					continue;
+				var argType = _importer.Import(namedArg.Type);
+				if (argType is null)
+					continue;
+				var value = namedArg.Value is CAArgument caArg ? caArg.Value : namedArg.Value;
+				importedAttribute.NamedArguments.Add(new CANamedArgument(
+					namedArg.IsField,
+					argType,
+					namedArg.Name,
+					new CAArgument(argType, TransformCAValue(value))));
+			}
+			attributes.Add(importedAttribute);
+		}
+		var declSecurity = _targetModule.UpdateRowId(new DeclSecurityUser(source.Action, attributes));
+		MergeCustomAttributes(declSecurity.CustomAttributes, source.CustomAttributes);
+		return declSecurity;
+	}
+
+	private static void UpdateHasSecurityFlag(TypeDef target)
+	{
+		target.Attributes = (target.Attributes & ~TypeAttributes.HasSecurity) |
+			(HasSecurityDeclarations(target.DeclSecurities, target.CustomAttributes) ? TypeAttributes.HasSecurity : 0);
+	}
+
+	private static void UpdateHasSecurityFlag(MethodDef target)
+	{
+		target.Attributes = (target.Attributes & ~MethodAttributes.HasSecurity) |
+			(HasSecurityDeclarations(target.DeclSecurities, target.CustomAttributes) ? MethodAttributes.HasSecurity : 0);
+	}
+
+	private static bool HasSecurityDeclarations(IList<DeclSecurity> declSecurities, IList<CustomAttribute> customAttributes)
+	{
+		if (declSecurities.Count > 0)
+			return true;
+		foreach (var attribute in customAttributes)
+		{
+			if (string.Equals(attribute.TypeFullName, "System.Security.SuppressUnmanagedCodeSecurityAttribute", StringComparison.Ordinal))
+				return true;
 		}
 		return false;
 	}

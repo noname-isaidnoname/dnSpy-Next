@@ -183,6 +183,8 @@ namespace Legacy.Sample
             Log.Write(""ToolWindowShow:"" + (content != null) + "";"" + toolWindows.IsShown(new Guid(Ids.ToolWindow)));
             toolWindows.Close(new Guid(Ids.ToolWindow));
             Log.Write(""ToolWindowClose:"" + toolWindows.IsShown(new Guid(Ids.ToolWindow)));
+            var reopened = toolWindows.Show(new Guid(Ids.ToolWindow));
+            Log.Write(""ToolWindowReopen:"" + (reopened != null) + "";"" + toolWindows.IsShown(new Guid(Ids.ToolWindow)));
         }
     }
 
@@ -214,6 +216,9 @@ namespace Legacy.Sample
             var tab = tabs.OpenEmptyTab();
             var tabOpen = tabs.ActiveTab == tab && tabs.SortedTabs.Contains(tab);
             tabs.Close(tab);
+            var factoryNode = new LegacyTreeNode();
+            var factoryContent = tabs.TryCreateContent(new[] { factoryNode });
+            var factoryContentOk = factoryContent != null && factoryContent.Title == ""Legacy Factory Doc"";
             var tv = treeViewService.Create(Guid.NewGuid(), new TreeViewOptions());
             var node = tv.Create(new LegacyTreeNode());
             tv.Root.AddChild(node);
@@ -223,7 +228,7 @@ namespace Legacy.Sample
             var cmds = wpfCommands.GetCommands(ControlConstants.GUID_MAINWINDOW);
             var resolved = locator.Resolve<IDocumentTabService>() == tabs;
             var factory = settingsFactory.Create();
-            Log.Write(""Services:title="" + titleOk + "";tab="" + tabOpen + "";tree="" + treeOk + "";wpf="" + (cmds != null) + "";locator="" + resolved + "";factory="" + (factory != null) + "";theme="" + themeService.Theme.Name + "";docTree="" + (treeView.TreeView != null));
+            Log.Write(""Services:title="" + titleOk + "";tab="" + tabOpen + "";tree="" + treeOk + "";wpf="" + (cmds != null) + "";locator="" + resolved + "";factory="" + (factory != null) + "";theme="" + themeService.Theme.Name + "";docTree="" + (treeView.TreeView != null) + "";factoryContent="" + factoryContentOk);
         }
     }
 
@@ -328,7 +333,43 @@ namespace Legacy.Sample
     {
         readonly ISettingsService settings;
         [ImportingConstructor] LegacySettingsProvider(ISettingsService settings) => this.settings = settings;
-        public IEnumerable<AppSettingsPage> Create() { yield return new LegacySettingsPage(settings); yield return new LegacyWpfSettingsPage(); }
+        public IEnumerable<AppSettingsPage> Create() { yield return new LegacySettingsPage(settings); yield return new LegacyWpfSettingsPage(); yield return new LegacyApply2Page(); yield return new LegacyTopLevelEarlyPage(); }
+    }
+
+    sealed class LegacyTopLevelEarlyPage : AppSettingsPage
+    {
+        public override Guid Guid => new Guid(""66666666-6666-6666-6666-666666666660"");
+        public override double Order => 500;
+        public override string Title => ""Legacy Early Root"";
+        public override object? UIObject => ""legacy early root"";
+        public override void OnApply() => Log.Write(""EarlyRoot:Applied"");
+        public override void OnClosed() => Log.Write(""EarlyRoot:Closed"");
+    }
+
+    sealed class LegacyApply2Page : AppSettingsPage, IAppSettingsPage2
+    {
+        public override Guid Guid => new Guid(""66666666-6666-6666-6666-666666666661"");
+        public override Guid ParentGuid => new Guid(AppSettingsConstants.GUID_COMPILER);
+        public override double Order => 25000;
+        public override string Title => ""Legacy Compiler Extra"";
+        public override object? UIObject => ""legacy compiler extra"";
+        public override void OnApply() => throw new InvalidOperationException(""OnApply(IAppRefreshSettings) must be called for IAppSettingsPage2"");
+        public void OnApply(IAppRefreshSettings appRefreshSettings)
+        {
+            appRefreshSettings.Add(new Guid(""77777777-7777-7777-7777-777777777777""), ""value"");
+            Log.Write(""Apply2:Applied:"" + (appRefreshSettings != null));
+        }
+        public override void OnClosed() => Log.Write(""Apply2:Closed"");
+    }
+
+    [Export(typeof(IAppSettingsModifiedListener))]
+    sealed class LegacySettingsListener : IAppSettingsModifiedListener
+    {
+        public void OnSettingsModified(IAppRefreshSettings appRefreshSettings)
+        {
+            var key = new Guid(""77777777-7777-7777-7777-777777777777"");
+            Log.Write(""Listener:"" + appRefreshSettings.Has(key) + "":"" + appRefreshSettings.GetValue(key));
+        }
     }
 
     sealed class LegacySettingsPage : AppSettingsPage
@@ -648,6 +689,72 @@ namespace Legacy.Sample
         }
     }
 
+    [AvaloniaFact]
+    public void ClassicSettingsPagesUseBaselinePlacementOrderAndLifecycle()
+    {
+        var (dir, logPath) = CreateTemp();
+        var profile = Path.Combine(dir, "profile");
+        var previousLog = Environment.GetEnvironmentVariable("LEGACY_FIXTURE_LOG");
+        Environment.SetEnvironmentVariable("LEGACY_FIXTURE_LOG", logPath);
+        try
+        {
+            CompileLegacyFixture(dir);
+            var vm = new MainWindowViewModel(new SettingsService(profile), new HeadlessDialogService(), new[] { dir }, suppressStartupRestore: true);
+            var dialog = new SettingsDialog(vm);
+            dialog.Show();
+            Dispatcher.UIThread.RunJobs();
+            // Top-level extension pages are placed in the root by Order (not under Legacy Extensions).
+            var rootTitles = dialog.Categories.Select(c => c.Title).ToList();
+            var earlyIdx = rootTitles.IndexOf("Legacy Early Root");
+            var envIdx = rootTitles.IndexOf("Environment");
+            var decIdx = rootTitles.IndexOf("Decompiler");
+            Assert.True(envIdx >= 0 && earlyIdx > envIdx && decIdx > earlyIdx, string.Join(" > ", rootTitles));
+            // ParentGuid = AppSettingsConstants.GUID_COMPILER places the page under Compiler ordered by Order.
+            var compilerGroup = dialog.Categories.Single(c => c.Title == "Compiler");
+            var compilerTitles = compilerGroup.Children.Select(c => c.Title).ToList();
+            Assert.Contains("Legacy Compiler Extra", compilerTitles);
+            Assert.Equal("Legacy Compiler Extra", compilerTitles[^1]);
+            Assert.DoesNotContain(dialog.Categories, c => c.Title == "Legacy Extensions");
+
+            // Loading is lazy and idempotent; CreateView returns the same control.
+            var provider = vm.Extensions.SettingsPages.Single(p => p.Title == "Legacy Compiler Extra");
+            var view1 = provider.CreateView();
+            var view2 = provider.CreateView();
+            Assert.NotNull(view1);
+            Assert.Same(view1, view2);
+
+            Assert.True(dialog.SaveSettings());
+            var lines = File.ReadAllLines(logPath);
+            Assert.Contains("Apply2:Applied:True", lines);
+            Assert.Contains("Listener:True:value", lines);
+            Assert.Contains("EarlyRoot:Applied", lines);
+            Assert.Contains("Apply2:Closed", lines);
+            Assert.Contains("EarlyRoot:Closed", lines);
+            Assert.Equal(1, lines.Count(l => l == "Apply2:Closed"));
+            Assert.Equal(1, lines.Count(l => l == "EarlyRoot:Closed"));
+            dialog.Close();
+            vm.ShutdownExtensions();
+
+            // Cancel path: no OnApply, but OnClosed still fires once.
+            File.Delete(logPath);
+            var vm2 = new MainWindowViewModel(new SettingsService(profile), new HeadlessDialogService(), new[] { dir }, suppressStartupRestore: true);
+            var dialog2 = new SettingsDialog(vm2);
+            dialog2.Show();
+            Dispatcher.UIThread.RunJobs();
+            dialog2.Close();
+            var cancelLines = File.Exists(logPath) ? File.ReadAllLines(logPath) : Array.Empty<string>();
+            Assert.DoesNotContain("Apply2:Applied:True", cancelLines);
+            Assert.Contains("Apply2:Closed", cancelLines);
+            Assert.Contains("EarlyRoot:Closed", cancelLines);
+            vm2.ShutdownExtensions();
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("LEGACY_FIXTURE_LOG", previousLog);
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
     private static IEnumerable<SettingsCategoryNode> FlattenCategories(IEnumerable<SettingsCategoryNode> nodes)
     {
         foreach (var node in nodes)
@@ -768,13 +875,23 @@ namespace Legacy.Sample
             Assert.Contains("locator=True", serviceLine);
             Assert.Contains("factory=True", serviceLine);
             Assert.Contains("docTree=True", serviceLine);
+            Assert.Contains("factoryContent=True", serviceLine);
 
             vm.Extensions.Commands.Single(c => c.Title == "Legacy ToolWindow Probe").Execute();
             var toolLines = File.ReadAllLines(logPath);
             Assert.Contains("ToolWindowShow:True;True", toolLines);
             Assert.Contains("ToolWindowClose:False", toolLines);
+            Assert.Contains("ToolWindowReopen:True;True", toolLines);
+            var lifecycle = toolLines.Where(l => l.StartsWith("ToolWindow:", StringComparison.Ordinal)).ToList();
+            Assert.Contains("ToolWindow:Added", lifecycle);
+            Assert.Contains("ToolWindow:Visible", lifecycle);
+            Assert.Contains("ToolWindow:Hidden", lifecycle);
+            Assert.Contains("ToolWindow:Removed", lifecycle);
+            Assert.True(lifecycle.IndexOf("ToolWindow:Added") < lifecycle.IndexOf("ToolWindow:Visible"), string.Join(",", lifecycle));
+            Assert.True(lifecycle.IndexOf("ToolWindow:Visible") < lifecycle.IndexOf("ToolWindow:Hidden"), string.Join(",", lifecycle));
+            Assert.True(lifecycle.IndexOf("ToolWindow:Removed") < lifecycle.LastIndexOf("ToolWindow:Visible"), string.Join(",", lifecycle));
             var toolWindowId = "legacy:toolwindow:22222222-2222-2222-2222-222222222222";
-            Assert.False(vm.Extensions.IsToolWindowShown(toolWindowId));
+            Assert.True(vm.Extensions.IsToolWindowShown(toolWindowId));
 
             var wpfWindow = vm.Extensions.ToolWindows.Single(t => t.Title == "Legacy WPF Window");
             var toolContent = Assert.IsAssignableFrom<Avalonia.Controls.Control>(wpfWindow.CreateContent());

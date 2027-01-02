@@ -503,14 +503,17 @@ public static class ResourceElementCodec
 }
 
 /// <summary>
-/// Cross-platform handling for System.Windows.Forms ImageListStreamer payloads. The WinForms
-/// ImageListStreamer binary format depends on internal WinForms serialization state and cannot be
-/// reconstructed safely without WinForms; raw bytes are always preserved and editing is read-only.
+/// Cross-platform handling for System.Windows.Forms ImageListStreamer payloads. The binary COMCTL32
+/// image-list atlas format is parsed and rebuilt by <see cref="ImageListStreamerCodec"/>; raw bytes
+/// are preserved byte-identically while unchanged and frames can be created, replaced or removed.
 /// </summary>
 public static class ImageListStreamerSupport
 {
-	public const string ReadOnlyReason =
-		"ImageListStreamer uses WinForms-internal binary serialization and cannot be edited safely on this platform. The raw resource data is preserved.";
+	/// <summary>Explains how to edit an ImageListStreamer element when it cannot be decoded.</summary>
+	public const string ParseErrorReason =
+		"The ImageListStreamer payload could not be decoded as an image list. The raw resource data is preserved.";
+	/// <summary>Compatibility alias for the parse-error message shown when decoding fails.</summary>
+	public const string ReadOnlyReason = ParseErrorReason;
 
 	public static bool IsImageListStreamer(string? typeName) =>
 		!string.IsNullOrWhiteSpace(typeName) &&

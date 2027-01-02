@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -3337,7 +3337,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Trình gỡ lỗi</value>
   </data>
   <data name="Recreated_0455" xml:space="preserve">
-    <value>Giá trị mặc định dùng khi mở trình gỡ lỗi netcoredbg tương tác. Định dạng giá trị, sắp xếp, lọc mục do trình biên dịch tạo, tô sáng biến thay đổi, Just My Code, dừng khi vào và ghi nhật ký đầu ra được nối với cửa sổ Trình gỡ lỗi; các tùy chọn gốc còn lại được lưu trong mô hình cài đặt trình gỡ lỗi để tương đương công cụ.</value>
+    <value>Giá trị mặc định khi bắt đầu phiên gỡ lỗi với các công cụ đi kèm .NET (netcoredbg DAP), .NET Framework (CorDebug hoặc Mono), Unity và Unity Connect. Các tùy chọn bị tắt được giữ lại để tương thích cài đặt cơ bản vì không công cụ đi kèm nào cung cấp công tắc này; các tùy chọn có hành vi tùy công cụ được mô tả bên dưới.</value>
   </data>
   <data name="Recreated_0456" xml:space="preserve">
     <value>Mặc định dừng tại điểm vào khi khởi chạy</value>
@@ -3364,7 +3364,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Tắt phát hiện trình gỡ lỗi</value>
   </data>
   <data name="Recreated_0464" xml:space="preserve">
-    <value>Tùy chọn chống gỡ lỗi gốc được lưu; bộ điều hợp netcoredbg DAP không cài móc Windows gốc.</value>
+    <value>Ngăn phát hiện trình gỡ lỗi được quản lý áp dụng cho trình gỡ lỗi phần mềm Mono/Unity. Các móc chống gỡ lỗi gốc (IsDebuggerPresent, CheckRemoteDebuggerPresent, NtRaiseHardError, CloseHandle) không được các công cụ đi kèm cài đặt và được giữ lại để tương thích cài đặt.</value>
   </data>
   <data name="Recreated_0465" xml:space="preserve">
     <value>IsDebuggerPresent</value>
@@ -3490,7 +3490,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Ngôn ngữ: C# / IL / VB</value>
   </data>
   <data name="Recreated_0506" xml:space="preserve">
-    <value>Chỉ có công cụ .NET (netcoredbg DAP) đi kèm khả dụng; các công cụ gỡ lỗi gốc khác được liệt kê là không khả dụng trong hộp thoại Gỡ lỗi Chương trình.</value>
+    <value>Cả bốn công cụ gỡ lỗi đều có sẵn trong hộp thoại Gỡ lỗi chương trình: .NET (netcoredbg DAP), .NET Framework (CorDebug của Windows hoặc trình gỡ lỗi phần mềm Mono trên Unix), Unity và Unity Connect. Khả năng sẵn có phụ thuộc vào nền tảng đích.</value>
   </data>
   <data name="Recreated_0507" xml:space="preserve">
     <value>Trình biên dịch ngược BAML</value>
@@ -3520,7 +3520,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Phát chú thích lỗi trong XAML</value>
   </data>
   <data name="Recreated_0516" xml:space="preserve">
-    <value>Tùy chọn định dạng áp dụng lần tới khi tài nguyên BAML được biên dịch ngược. Nút bật/tắt Disassemble trong menu ngữ cảnh tài liệu BAML và trình lưu XAML/BAML vẫn là công việc tương lai.</value>
+    <value>Các tùy chọn định dạng được áp dụng lần tiếp theo khi một tài nguyên BAML được dịch ngược hoặc khi cài đặt được áp dụng cho các tài liệu BAML đang mở.</value>
   </data>
   <data name="Recreated_0517" xml:space="preserve">
     <value>Phông chữ và ngắt dòng của bảng nhập và xuất C# Interactive.</value>
@@ -4663,13 +4663,13 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Không được bộ điều hợp netcoredbg hỗ trợ.</value>
   </data>
   <data name="Recreated_0922" xml:space="preserve">
-    <value>Đánh giá thuộc tính, lệnh gọi hàm và chuyển đổi chuỗi không được bộ điều hợp netcoredbg hỗ trợ.</value>
+    <value>Đánh giá thuộc tính/hàm và chuyển đổi chuỗi được các bộ đánh giá Mono và CorDebug hỗ trợ; với netcoredbg DAP chúng hoạt động như cổng phía máy khách cho việc đánh giá trong cửa sổ biến (lời gọi phương thức hoặc ToString() bị từ chối khi tắt trong khi trường và giá trị đơn giản vẫn hiển thị).</value>
   </data>
   <data name="Recreated_0923" xml:space="preserve">
     <value>Vòng lặp bước phía client: thoát khỏi phương thức thuộc tính/toán tử.</value>
   </data>
   <data name="Recreated_0924" xml:space="preserve">
-    <value>Ghi lại đầu ra bảng điều khiển DAP: khi tắt, stdout/stderr của chương trình không được hiển thị hoặc sao chép.</value>
+    <value>Việc ghi lại stdout/stderr của chương trình luôn được bật trong tất cả công cụ gỡ lỗi đi kèm; tùy chọn cơ bản này được giữ lại để tương thích cài đặt.</value>
   </data>
   <data name="Recreated_0925" xml:space="preserve">
     <value>Vòng lặp bước phía client.</value>

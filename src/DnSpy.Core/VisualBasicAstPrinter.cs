@@ -1532,7 +1532,7 @@ public sealed class VisualBasicAstPrinter
             if (variable.Initializer is ObjectCreateExpression { Initializer: { } init } objCreate &&
                 init.Elements.Any(e => e is NamedExpression { Expression: ArrayInitializerExpression }))
             {
-                WriteLine($"Dim {name} As {type} = {FormatObjectCreate(objCreate, includeInitializer: false)}");
+                WriteLine($"Dim {name} As {type} = {FormatObjectCreateWithSimpleInitializers(objCreate)}");
                 EmitObjectInitializerStatements(name, init, objCreate.Type);
                 continue;
             }
@@ -1630,6 +1630,8 @@ public sealed class VisualBasicAstPrinter
 
     private void EmitObjectInitializerStatements(string target, ArrayInitializerExpression init, AstType createdType)
     {
+        // Simple named properties are emitted in the object's With { ... } initializer so init-only
+        // properties stay legal in VB; only collection-member initializers are added as statements.
         foreach (var element in init.Elements)
         {
             if (element is NamedExpression named)
@@ -1649,16 +1651,33 @@ public sealed class VisualBasicAstPrinter
                         }
                     }
                 }
-                else
-                {
-                    WriteLine($"{target}.{EscapeIdentifier(named.Name)} = {FormatExpression(named.Expression)}");
-                }
             }
             else
             {
                 WriteLine($"{target}.Add({FormatExpression(element)})");
             }
         }
+    }
+
+    private string FormatObjectCreateWithSimpleInitializers(ObjectCreateExpression oc)
+    {
+        var sb = new StringBuilder();
+        sb.Append("New ").Append(FormatType(oc.Type)).Append('(');
+        sb.Append(string.Join(", ", oc.Arguments.Select(FormatArgument)));
+        sb.Append(')');
+        if (oc.Initializer is { Elements.Count: > 0 } init)
+        {
+            var simple = init.Elements.OfType<NamedExpression>()
+                .Where(e => e.Expression is not ArrayInitializerExpression)
+                .ToList();
+            if (simple.Count > 0)
+            {
+                sb.Append(" With { ");
+                sb.Append(string.Join(", ", simple.Select(e => $".{EscapeIdentifier(e.Name)} = {FormatExpression(e.Expression)}")));
+                sb.Append(" }");
+            }
+        }
+        return sb.ToString();
     }
 
     private void PrintExpressionStatement(ExpressionStatement statement)
@@ -2803,9 +2822,9 @@ public sealed class VisualBasicAstPrinter
             if (hasCollectionMember)
             {
                 var temp = "__obj" + (++_tempCounter);
-                var baseCreate = FormatObjectCreate(oc, includeInitializer: false);
+                var baseCreate = FormatObjectCreateWithSimpleInitializers(oc);
                 var lines = new List<string> { $"Dim {temp} = {baseCreate}" };
-                AppendObjectInitializerLines(lines, temp, init);
+                AppendObjectInitializerCollectionLines(lines, temp, init);
                 lines.Add($"Return {temp}");
                 return BuildFunctionLambda(lines);
             }
@@ -2835,7 +2854,7 @@ public sealed class VisualBasicAstPrinter
         return sb.ToString();
     }
 
-    private void AppendObjectInitializerLines(List<string> lines, string target, ArrayInitializerExpression init)
+    private void AppendObjectInitializerCollectionLines(List<string> lines, string target, ArrayInitializerExpression init)
     {
         foreach (var element in init.Elements)
         {
@@ -2855,10 +2874,6 @@ public sealed class VisualBasicAstPrinter
                             lines.Add($"{target}.{EscapeIdentifier(named.Name)}.Add({FormatExpression(item)})");
                         }
                     }
-                }
-                else
-                {
-                    lines.Add($"{target}.{EscapeIdentifier(named.Name)} = {FormatExpression(named.Expression)}");
                 }
             }
             else

@@ -58,7 +58,7 @@ public sealed class SaveMultiModuleItemViewModel : ObservableObject
 	}
 	public string AssemblyName => Assembly.Name;
 	public string DisplayName => $"{Assembly.Name} — {FileName}";
-	public bool IsDirty => Assembly.IsDirty;
+	public bool IsDirty => Assembly.IsDirty || Assembly.HasInMemoryEdits;
 	public string? ValidationError { get => _validationError; private set { if (SetProperty(ref _validationError, value)) OnPropertyChanged(nameof(HasValidationError)); } }
 	public bool HasValidationError => !string.IsNullOrEmpty(_validationError);
 	public string? Error

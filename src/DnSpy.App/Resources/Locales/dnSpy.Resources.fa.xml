@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -3337,7 +3337,7 @@
     <value>اشکال‌زدا</value>
   </data>
   <data name="Recreated_0455" xml:space="preserve">
-    <value>پیش‌فرض‌های مورد استفاده هنگام باز کردن اشکال‌زدای تعاملی netcoredbg. قالب‌بندی مقادیر، مرتب‌سازی، فیلتر کردن تولیدشده‌های کامپایلر، برجسته‌سازی متغیرهای تغییرکرده، فقط کد من، توقف در نقطه ورود و ثبت خروجی به پنجره اشکال‌زدا متصل هستند؛ سایر گزینه‌های پایه برای برابری با موتور در مدل تنظیمات اشکال‌زدا ذخیره می‌شوند.</value>
+    <value>مقادیر پیش‌فرض هنگام شروع جلسه اشکال‌زدایی با موتورهای همراه .NET (netcoredbg DAP)، .NET Framework (CorDebug یا Mono)، Unity و Unity Connect. گزینه‌های غیرفعال برای سازگاری با تنظیمات پایه نگه داشته شده‌اند زیرا هیچ موتور همراهی این کلید را ارائه نمی‌دهد؛ گزینه‌های وابسته به موتور در زیر توضیح داده شده‌اند.</value>
   </data>
   <data name="Recreated_0456" xml:space="preserve">
     <value>توقف در نقطه ورود به‌طور پیش‌فرض هنگام اجرا</value>
@@ -3364,7 +3364,7 @@
     <value>غیرفعال‌سازی تشخیص اشکال‌زدا</value>
   </data>
   <data name="Recreated_0464" xml:space="preserve">
-    <value>گزینه‌های پایه ضد‌اشکال‌زدایی ذخیره‌شده؛ آداپتور DAP در netcoredbg قلاب‌های بومی ویندوز را نصب نمی‌کند.</value>
+    <value>جلوگیری از تشخیص اشکال‌زدای مدیریت‌شده برای اشکال‌زدای نرم Mono/Unity اعمال می‌شود. قلاب‌های ضد اشکال‌زدایی بومی (IsDebuggerPresent، CheckRemoteDebuggerPresent، NtRaiseHardError، CloseHandle) توسط موتورهای همراه نصب نمی‌شوند و برای سازگاری تنظیمات نگه داشته شده‌اند.</value>
   </data>
   <data name="Recreated_0465" xml:space="preserve">
     <value>IsDebuggerPresent</value>
@@ -3490,7 +3490,7 @@
     <value>زبان: C# / IL / VB</value>
   </data>
   <data name="Recreated_0506" xml:space="preserve">
-    <value>فقط موتور همراه .NET (netcoredbg DAP) در دسترس است؛ سایر موتورهای اشکال‌زدایی پایه در پنجره اشکال‌زدایی برنامه به‌عنوان در دسترس‌نبودن فهرست می‌شوند.</value>
+    <value>هر چهار موتور اشکال‌زدایی در گفتگوی اشکال‌زدایی برنامه موجود هستند: .NET (netcoredbg DAP)، .NET Framework (CorDebug ویندوز یا اشکال‌زدای نرم Mono در یونیکس)، Unity و Unity Connect. در دسترس بودن به پلتفرم هدف بستگی دارد.</value>
   </data>
   <data name="Recreated_0507" xml:space="preserve">
     <value>دیکامپایلر BAML</value>
@@ -3520,7 +3520,7 @@
     <value>انتشار نظرات خطا در XAML</value>
   </data>
   <data name="Recreated_0516" xml:space="preserve">
-    <value>گزینه‌های قالب‌بندی دفعه بعد که منبع BAML دیکامپایل شود اعمال می‌شوند. کلید تغییر وضعیت دیس‌اسمبل در منوی زمینه سند BAML و ذخیره‌کننده XAML/BAML همچنان کار آینده هستند.</value>
+    <value>گزینه‌های قالب‌بندی بار بعد که یک منبع BAML از حالت کامپایل خارج می‌شود یا هنگام اعمال تنظیمات بر اسناد باز BAML اعمال می‌شوند.</value>
   </data>
   <data name="Recreated_0517" xml:space="preserve">
     <value>فونت و شکستن خطوط پنل ورودی و خروجی C# تعاملی.</value>
@@ -4663,13 +4663,13 @@
     <value>توسط آداپتور netcoredbg پشتیبانی نمی‌شود.</value>
   </data>
   <data name="Recreated_0922" xml:space="preserve">
-    <value>ارزیابی ویژگی، فراخوانی توابع و تبدیل به رشته توسط آداپتور netcoredbg پشتیبانی نمی‌شوند.</value>
+    <value>ارزیابی ویژگی/فراخوانی تابع و تبدیل رشته توسط ارزیاب‌های Mono و CorDebug پشتیبانی می‌شود؛ در netcoredbg DAP به‌عنوان دروازه‌های سمت مشتری برای ارزیابی پنجره متغیرها عمل می‌کنند (فراخوانی متدها یا ToString() هنگام غیرفعال بودن رد می‌شود در حالی که فیلدها و مقادیر ساده همچنان نمایش داده می‌شوند).</value>
   </data>
   <data name="Recreated_0923" xml:space="preserve">
     <value>حلقه گام‌برداری سمت کلاینت: از رویه‌های ویژگی/عملگر بیرون می‌رود.</value>
   </data>
   <data name="Recreated_0924" xml:space="preserve">
-    <value>گرفتن خروجی کنسول DAP: در حالت خاموش، stdout/stderr برنامه نمایش داده یا آینه نمی‌شود.</value>
+    <value>ضبط stdout/stderr برنامه در همه موتورهای همراه همیشه فعال است؛ این گزینه پایه برای سازگاری تنظیمات نگه داشته شده است.</value>
   </data>
   <data name="Recreated_0925" xml:space="preserve">
     <value>حلقه گام‌برداری سمت کلاینت.</value>

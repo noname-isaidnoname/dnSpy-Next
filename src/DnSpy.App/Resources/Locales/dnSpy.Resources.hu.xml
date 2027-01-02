@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -3337,7 +3337,7 @@ A szűrő a Szerelvény Böngésző beállításainál módosítható.</value>
     <value>Hibakereső</value>
   </data>
   <data name="Recreated_0455" xml:space="preserve">
-    <value>Az interaktív netcoredbg hibakereső megnyitásakor használt alapértelmezések. Az értékformázás, rendezés, fordító által generált szűrés, megváltozott változók kiemelése, Just My Code, belépéskor megállás és kimeneti naplózás a Hibakereső ablakhoz van kötve; a fennmaradó alapbeállítások a hibakereső beállításmodelljében tárolódnak a motorparitás érdekében.</value>
+    <value>Alapértelmezett értékek hibakeresési munkamenet indításához a mellékelt .NET (netcoredbg DAP), .NET Framework (CorDebug vagy Mono), Unity és Unity Connect motorokkal. A letiltott beállítások az alapszintű beállítások kompatibilitása miatt maradtak meg, mert egyetlen mellékelt motor sem kínál ilyen kapcsolót; a motorspecifikus viselkedésű beállításokat alább ismertetjük.</value>
   </data>
   <data name="Recreated_0456" xml:space="preserve">
     <value>Indításkor alapértelmezés szerint megállás a belépésnél</value>
@@ -3364,7 +3364,7 @@ A szűrő a Szerelvény Böngésző beállításainál módosítható.</value>
     <value>Hibakereső észlelésének letiltása</value>
   </data>
   <data name="Recreated_0464" xml:space="preserve">
-    <value>Mentett alap anti-debug beállítások; a netcoredbg DAP adapter nem telepít natív Windows hookokat.</value>
+    <value>A felügyelt hibakereső észlelésének megelőzése a Mono/Unity szoftveres hibakeresőre vonatkozik. A natív anti-debug hookokat (IsDebuggerPresent, CheckRemoteDebuggerPresent, NtRaiseHardError, CloseHandle) a mellékelt motorok nem telepítik, és a beállítások kompatibilitása miatt megmaradtak.</value>
   </data>
   <data name="Recreated_0465" xml:space="preserve">
     <value>IsDebuggerPresent</value>
@@ -3490,7 +3490,7 @@ A szűrő a Szerelvény Böngésző beállításainál módosítható.</value>
     <value>Nyelv: C# / IL / VB</value>
   </data>
   <data name="Recreated_0506" xml:space="preserve">
-    <value>Csak a beépített .NET (netcoredbg DAP) motor érhető el; a többi alap hibakereső motor nem elérhetőként jelenik meg a Program hibakeresése párbeszédablakban.</value>
+    <value>Mind a négy hibakereső motor elérhető a Program hibakeresése párbeszédablakban: .NET (netcoredbg DAP), .NET Framework (Windows CorDebug vagy Mono szoftveres hibakereső Unixon), Unity és Unity Connect. Az elérhetőség a célplatformtól függ.</value>
   </data>
   <data name="Recreated_0507" xml:space="preserve">
     <value>BAML visszafordító</value>
@@ -3520,7 +3520,7 @@ A szűrő a Szerelvény Böngésző beállításainál módosítható.</value>
     <value>Hibamegjegyzések kiírása XAML-ban</value>
   </data>
   <data name="Recreated_0516" xml:space="preserve">
-    <value>A formázási beállítások a BAML erőforrás következő visszafejtésekor lépnek életbe. A BAML dokumentum helyi menüjének Disassemble váltógombja és a XAML/BAML mentő a jövőbeli munka része.</value>
+    <value>A formázási beállítások a következő BAML-erőforrás-fordításnál vagy a beállítások megnyitott BAML-dokumentumokra való alkalmazásakor lépnek érvénybe.</value>
   </data>
   <data name="Recreated_0517" xml:space="preserve">
     <value>A C# interaktív bemeneti és kimeneti panel betűtípusa és sortörése.</value>
@@ -4663,13 +4663,13 @@ A szűrő a Szerelvény Böngésző beállításainál módosítható.</value>
     <value>A netcoredbg adapter nem támogatja.</value>
   </data>
   <data name="Recreated_0922" xml:space="preserve">
-    <value>A tulajdonságkiértékelést, függvényhívásokat és sztringkonverziót a netcoredbg adapter nem támogatja.</value>
+    <value>A tulajdonság-/függvénykiértékelést és a karakterlánc-konverziót a Mono és CorDebug értékelők támogatják; a netcoredbg DAP esetében ügyféloldali kapukként működnek a változóablak kiértékeléséhez (a metódushívásokat vagy ToString() hívásokat letiltva elutasítja, miközben a mezők és egyszerű értékek továbbra is megjelennek).</value>
   </data>
   <data name="Recreated_0923" xml:space="preserve">
     <value>Kliensoldali léptetési ciklus: kilép a tulajdonság-/operátormetódusokból.</value>
   </data>
   <data name="Recreated_0924" xml:space="preserve">
-    <value>DAP konzolkimenet rögzítése: kikapcsolva a program stdout/stderr kimenete nem jelenik meg és nem tükröződik.</value>
+    <value>A program stdout/stderr rögzítése minden mellékelt hibakereső motornál mindig engedélyezett; ez az alapbeállítás a kompatibilitás miatt megmaradt.</value>
   </data>
   <data name="Recreated_0925" xml:space="preserve">
     <value>Kliensoldali léptetési ciklus.</value>

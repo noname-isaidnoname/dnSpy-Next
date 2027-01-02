@@ -667,11 +667,11 @@
                         <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0463}" />
                         <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0464}" />
                         <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="0">
-                            <CheckBox Grid.Row="0" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0465}" IsChecked="{Binding DebuggerAntiIsDebuggerPresent, Mode=TwoWay}" />
-                            <CheckBox Grid.Row="0" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_0466}" IsChecked="{Binding DebuggerAntiCheckRemoteDebuggerPresent, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="0" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0465}" IsChecked="{Binding DebuggerAntiIsDebuggerPresent, Mode=TwoWay}" IsEnabled="False" />
+                            <CheckBox Grid.Row="0" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_0466}" IsChecked="{Binding DebuggerAntiCheckRemoteDebuggerPresent, Mode=TwoWay}" IsEnabled="False" />
                             <CheckBox Grid.Row="1" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0467}" IsChecked="{Binding DebuggerPreventManagedDebuggerDetection, Mode=TwoWay}" />
-                            <CheckBox Grid.Row="1" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_0468}" IsChecked="{Binding DebuggerAntiNtRaiseHardError, Mode=TwoWay}" />
-                            <CheckBox Grid.Row="2" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0469}" IsChecked="{Binding DebuggerAntiCloseHandle, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="1" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_0468}" IsChecked="{Binding DebuggerAntiNtRaiseHardError, Mode=TwoWay}" IsEnabled="False" />
+                            <CheckBox Grid.Row="2" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0469}" IsChecked="{Binding DebuggerAntiCloseHandle, Mode=TwoWay}" IsEnabled="False" />
                         </Grid>
 
                         <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0470}" />
@@ -682,13 +682,13 @@
                         <CheckBox Content="{DynamicResource Loc_Recreated_0474}" IsChecked="{Binding DebuggerIgnoreBreakInstructions, Mode=TwoWay}" />
 
                         <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0475}" />
-                        <CheckBox Content="{DynamicResource Loc_Recreated_0476}" IsChecked="{Binding DebuggerUseMemoryModules, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0476}" IsChecked="{Binding DebuggerUseMemoryModules, Mode=TwoWay}" IsEnabled="False" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0477}" IsChecked="{Binding DebuggerBreakAllProcesses, Mode=TwoWay}" />
-                        <CheckBox Content="{DynamicResource Loc_Recreated_0478}" IsChecked="{Binding DebuggerAsyncDebugging, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0478}" IsChecked="{Binding DebuggerAsyncDebugging, Mode=TwoWay}" IsEnabled="False" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0479}" IsChecked="{Binding DebuggerFocusActiveProcess, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0480}" IsChecked="{Binding DebuggerFocusDebuggerWhenProcessBreaks, Mode=TwoWay}" />
-                        <CheckBox Content="{DynamicResource Loc_Recreated_0481}" IsChecked="{Binding DebuggerRedirectGuiConsoleOutput, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0924}" />
-                        <CheckBox Content="{DynamicResource Loc_Recreated_0482}" IsChecked="{Binding DebuggerEnableManagedDebuggingAssistants, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0481}" IsChecked="{Binding DebuggerRedirectGuiConsoleOutput, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0924}" IsEnabled="False" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0482}" IsChecked="{Binding DebuggerEnableManagedDebuggingAssistants, Mode=TwoWay}" IsEnabled="False" />
                         <CheckBox x:Name="DebuggerJmcCheckBox" Content="{DynamicResource Loc_Recreated_0483}" IsChecked="{Binding DebuggerEnableJustMyCodeDebugging, Mode=TwoWay}" IsCheckedChanged="DebuggerJmc_Changed" />
                         <CheckBox x:Name="DebuggerStepOverSystemCheckBox" Content="{DynamicResource Loc_Recreated_0484}" IsChecked="{Binding DebuggerStepOverCodeInSystemModules, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0925}" />
                         <CheckBox x:Name="DebuggerOnlyPrimaryCheckBox" Content="{DynamicResource Loc_Recreated_0485}" IsChecked="{Binding DebuggerOnlyStepIntoCodeInPrimaryModule, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0925}" />
@@ -710,7 +710,7 @@
                         <CheckBox Content="{DynamicResource Loc_Recreated_0498}" IsChecked="{Binding DebuggerShowCompilerGeneratedVariables, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0499}" IsChecked="{Binding DebuggerShowDecompilerGeneratedVariables, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0500}" IsChecked="{Binding DebuggerShowRawLocals, Mode=TwoWay}" />
-                        <CheckBox Content="{DynamicResource Loc_Recreated_0501}" IsChecked="{Binding DebuggerShowReturnValues, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0501}" IsChecked="{Binding DebuggerShowReturnValues, Mode=TwoWay}" IsEnabled="False" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0502}" IsChecked="{Binding DebuggerHighlightChangedVariables, Mode=TwoWay}" />
                         <CheckBox Content="{DynamicResource Loc_Recreated_0503}" IsChecked="{Binding DebuggerShowOnlyPublicMembers, Mode=TwoWay}" />
 

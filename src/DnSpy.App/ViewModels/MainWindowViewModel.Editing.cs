@@ -897,6 +897,13 @@ public sealed partial class MainWindowViewModel
         p.OneCustomAttributePerLine = s.CSharpOneCustomAttributePerLine;
         p.HexadecimalNumbers = s.CSharpHexadecimalNumbers;
         p.InsertParenthesesForReadability = s.CSharpInsertParenthesesForReadability;
+        p.ObjectOrCollectionInitializers = s.CSharpObjectOrCollectionInitializers;
+        p.IntroduceIncrementAndDecrement = s.CSharpIntroduceIncrementAndDecrement;
+        p.MakeAssignmentExpressions = s.CSharpMakeAssignmentExpressions;
+        p.AlwaysGenerateExceptionVariableForCatchBlocksUnlessTypeIsObject = s.CSharpAlwaysGenerateExceptionVariableForCatchBlocksUnlessTypeIsObject;
+        p.RemoveNewDelegateClass = s.CSharpRemoveNewDelegateClass;
+        p.MaxArrayElements = s.CSharpMaxArrayElements;
+        p.MaxStringLength = s.CSharpMaxStringLength;
         p.SetDecompilationOrder(s.GetCSharpDecompilationOrder());
 
         p.ILShowMetadataTokens = s.ILShowMetadataTokens;
@@ -914,6 +921,7 @@ public sealed partial class MainWindowViewModel
         p.ILShowLineNumbersAndFilenames = s.ILShowLineNumbersAndFilenames;
         p.ILHexadecimalNumbers = s.ILHexadecimalNumbers;
         p.ILShowILComments = s.ILShowILComments;
+        p.ILMaxStringLength = s.ILMaxStringLength;
         try { Analyzer.RefreshStartedRoots(); } catch { }
         try { StringSearcher.RefreshIfStarted(); } catch { }
     }
@@ -1040,11 +1048,13 @@ public sealed partial class MainWindowViewModel
         _applyingSettings = true;
         try
         {
-            ThemeManager.ShowAllThemes = current.ShowAllThemes;
-            ThemeManager.RefreshHighContrastDecision(current.ShowAllThemes.ToString());
-            if (!ThemeManager.Apply(current.Theme) &&
-                Enum.TryParse<ThemeKind>(current.Theme, ignoreCase: true, out var theme))
-                ApplyTheme(theme);
+            if (!ThemeManager.ApplyConfiguredTheme(current.Theme, current.ShowAllThemes))
+            {
+                if (Enum.TryParse<ThemeKind>(current.Theme, ignoreCase: true, out var theme))
+                    ApplyTheme(theme);
+                else
+                    ThemeManager.Apply(ThemeKind.Dark);
+            }
             SyncSelectedThemeIndex();
             ThemeManager.ApplyUiFont(current.UiFontFamily, current.UiFontSize);
             if (cultureChanged && CultureService.Apply(current.UICulture))
@@ -1162,6 +1172,13 @@ public sealed partial class MainWindowViewModel
             HexEnableMouseWheelZoom = current.HexEnableMouseWheelZoom;
             HexRemoveExtraTextLineVerticalPixels = current.HexRemoveExtraTextLineVerticalPixels;
             HexEncodingCodePage = current.HexEncodingCodePage;
+            HexSearchString = current.HexSearchString;
+            HexReplaceString = current.HexReplaceString;
+            HexSearchMatchCase = current.HexSearchMatchCase;
+            HexSearchBigEndian = current.HexSearchBigEndian;
+            HexSearchDataKind = HexSearchCatalog.TryParseName(current.HexSearchDataKind, out var hexSearchDataKind)
+                ? hexSearchDataKind
+                : HexDataKind.Bytes;
             DebuggerMemoryBytesPerRow = current.DebuggerMemoryBytesPerRow;
             DebuggerMemoryShowAscii = current.DebuggerMemoryShowAscii;
             DebuggerMemoryLowerCaseHex = current.DebuggerMemoryLowerCaseHex;
@@ -1383,6 +1400,311 @@ public sealed partial class MainWindowViewModel
             CloseDocument(doc);
     }
 
+    // ---------------------------------------------------------------------
+    // Scoped reload/save transaction helpers
+    // ---------------------------------------------------------------------
+
+    private sealed record ScopedTabEntry(CodeDocumentViewModel Source, TabGroupViewModel Group, int Index, bool IsActive, SavedTab Tab);
+    private sealed record ScopedGroupState(TabGroupViewModel Group, CodeDocumentViewModel? ActiveDocument, int ActiveIndex);
+    private sealed record ScopedTabSnapshot(TabGroupViewModel ActiveGroup, int RootIndex, bool SelectedInTarget, NodeSelection? SelectedNode, List<ScopedGroupState> Groups, List<ScopedTabEntry> Tabs);
+
+    /// <summary>Optional replacement loader used by reload; defaults to an atomic workspace reload.</summary>
+    public Func<LoadedAssembly, LoadedAssembly>? ReloadAssemblyLoaderOverride { get; set; }
+
+    private ScopedTabSnapshot CaptureScopedTabs(LoadedAssembly assembly, bool includeModifiedEditableIl, CodeDocumentViewModel? exclude = null, bool cleanOnly = false)
+    {
+        var tabs = new List<ScopedTabEntry>();
+        foreach (var doc in AllDocuments.Where(d => ReferenceEquals(d.Assembly, assembly) && !ReferenceEquals(d, exclude)).ToList())
+        {
+            if (cleanOnly && doc.IsModified)
+                continue;
+            if (doc.IsEditableIl && doc.IsModified && !includeModifiedEditableIl)
+                continue;
+            if (!doc.IsEditableIl && !doc.IsHex && doc.Node is null &&
+                doc.Kind is not (CodeDocumentKind.Metadata or CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic or CodeDocumentKind.Mixed))
+                continue;
+            var group = FindTabGroupForDocument(doc);
+            if (group is null)
+                continue;
+            tabs.Add(new ScopedTabEntry(doc, group, group.Documents.IndexOf(doc),
+                ReferenceEquals(group.ActiveDocument, doc), CaptureScopedSavedTab(doc, group)));
+        }
+        var groups = tabs.Select(t => t.Group).Distinct().Select(g =>
+        {
+            var active = g.ActiveDocument;
+            return new ScopedGroupState(g, active, active is null ? -1 : g.Documents.IndexOf(active));
+        }).ToList();
+        var selectedVm = Explorer.SelectedNode;
+        bool selectedInTarget = selectedVm is { IsPlaceholder: false } && ReferenceEquals(selectedVm.Node.Assembly, assembly);
+        int rootIndex = Explorer.Roots.ToList().FindIndex(r => ReferenceEquals(r.Node.Assembly, assembly));
+        return new ScopedTabSnapshot(ActiveTabGroup, rootIndex, selectedInTarget,
+            selectedInTarget ? DescribeNode(selectedVm!.Node) : null, groups, tabs);
+    }
+
+    private SavedTab CaptureScopedSavedTab(CodeDocumentViewModel doc, TabGroupViewModel group)
+    {
+        var tab = new SavedTab
+        {
+            AssemblyPath = doc.Assembly.Path,
+            NodeToken = doc.Node?.Token ?? doc.EntityToken,
+            NodeFullName = doc.Node?.FullName ?? doc.Node?.Name ?? "",
+            NodeKind = doc.Node?.Kind.ToString() ?? "",
+            DocumentKind = doc.Kind.ToString(),
+            Language = doc.Language?.ToString() ?? "",
+            CaretLine = doc.CaretLine,
+            CaretColumn = doc.CaretColumn,
+            ScrollOffset = doc.ScrollOffset,
+            IsActive = ReferenceEquals(group.ActiveDocument, doc),
+            ZoomLevel = doc.ZoomLevel > 0 ? doc.ZoomLevel : TextViewerZoom,
+            SelectionAnchorLine = doc.SelectionAnchorLine,
+            SelectionAnchorColumn = doc.SelectionAnchorColumn,
+            EditText = doc.IsEditableIl ? "\u0001editable" : "",
+        };
+        if (doc.IsEditableIl && !doc.IsModified)
+            tab.DocumentKind = nameof(CodeDocumentKind.IL);
+        if (doc.IsHex)
+            tab.Language = "";
+        List<NavigationEntry> back;
+        List<NavigationEntry> forward;
+        if (ReferenceEquals(group.ActiveDocument, doc))
+        {
+            back = group.BackStack.ToList();
+            forward = group.ForwardStack.ToList();
+        }
+        else if (group.TabHistories.TryGetValue(doc, out var history))
+        {
+            back = history.Back.ToList();
+            forward = history.Forward.ToList();
+        }
+        else
+        {
+            back = new List<NavigationEntry>();
+            forward = new List<NavigationEntry>();
+        }
+        tab.BackHistory = back.Select(ToSavedNavigation).ToList();
+        tab.ForwardHistory = forward.Select(ToSavedNavigation).ToList();
+        return tab;
+    }
+
+    private async Task RestoreScopedTabsAsync(LoadedAssembly assembly, ScopedTabSnapshot snapshot)
+    {
+        var restored = new Dictionary<CodeDocumentViewModel, CodeDocumentViewModel>();
+        foreach (var entry in snapshot.Tabs.OrderBy(t => t.Index))
+        {
+            if (!TabGroups.Contains(entry.Group))
+                continue;
+            CodeDocumentViewModel? opened;
+            try { opened = await RestoreSavedTabAsync(assembly, entry.Tab); }
+            catch { opened = null; }
+            if (opened is null)
+                continue;
+            var currentGroup = FindTabGroupForDocument(opened);
+            if (currentGroup is not null && !ReferenceEquals(currentGroup, entry.Group) && TabGroups.Contains(entry.Group))
+                MoveDocumentToTabGroup(opened, entry.Group, insertIndex: -1, activate: false, removeEmptySource: false);
+            var finalGroup = FindTabGroupForDocument(opened);
+            if (finalGroup is null)
+                continue;
+            int desiredIndex = Math.Clamp(entry.Index, 0, finalGroup.Documents.Count - 1);
+            int currentIndex = finalGroup.Documents.IndexOf(opened);
+            if (currentIndex >= 0 && currentIndex != desiredIndex)
+            {
+                finalGroup.Documents.Move(currentIndex, desiredIndex);
+                NotifyDocumentCollectionChanged(finalGroup);
+            }
+            opened.ZoomLevel = entry.Tab.ZoomLevel > 0 ? entry.Tab.ZoomLevel : 0;
+            opened.SelectionAnchorLine = entry.Tab.SelectionAnchorLine;
+            opened.SelectionAnchorColumn = entry.Tab.SelectionAnchorColumn;
+            opened.CaretLine = Math.Clamp(entry.Tab.CaretLine, 1, Math.Max(1, opened.LineCount));
+            opened.CaretColumn = Math.Max(1, entry.Tab.CaretColumn);
+            opened.ScrollOffset = Math.Max(0, entry.Tab.ScrollOffset);
+            var back = (entry.Tab.BackHistory ?? new List<SavedNavigationEntry>()).Select(FromSavedNavigation).Where(n => n is not null).Select(n => n!).ToList();
+            var forward = (entry.Tab.ForwardHistory ?? new List<SavedNavigationEntry>()).Select(FromSavedNavigation).Where(n => n is not null).Select(n => n!).ToList();
+            if (back.Count > 0 || forward.Count > 0)
+                finalGroup.TabHistories[opened] = (back, forward);
+            restored[entry.Source] = opened;
+        }
+        foreach (var groupState in snapshot.Groups)
+        {
+            var group = groupState.Group;
+            if (!TabGroups.Contains(group))
+                continue;
+            CodeDocumentViewModel? desired = null;
+            if (groupState.ActiveDocument is not null)
+            {
+                if (restored.TryGetValue(groupState.ActiveDocument, out var mapped))
+                    desired = mapped;
+                else if (group.Documents.Contains(groupState.ActiveDocument))
+                    desired = groupState.ActiveDocument;
+            }
+            if (desired is not null && group.Documents.Contains(desired))
+                ActivateDocumentInGroup(group, desired, activateGroup: false, syncExplorer: false);
+            else if (group.ActiveDocument is null && group.Documents.Count > 0)
+                ActivateDocumentInGroup(group, group.Documents[Math.Clamp(groupState.ActiveIndex, 0, group.Documents.Count - 1)], false, false);
+        }
+        if (TabGroups.Contains(snapshot.ActiveGroup) && !ReferenceEquals(ActiveTabGroup, snapshot.ActiveGroup))
+            ActivateTabGroup(snapshot.ActiveGroup);
+        else if (ActiveTabGroup.ActiveDocument is not null)
+            SyncZoomToActiveDocument();
+        OnPropertyChanged(nameof(ActiveDocument));
+        OnPropertyChanged(nameof(Documents));
+        OnPropertyChanged(nameof(IsWelcomeVisible));
+        OnPropertyChanged(nameof(IsDocumentVisible));
+        OnPropertyChanged(nameof(ActiveDocumentInfo));
+        OnPropertyChanged(nameof(StatusRightText));
+        UpdateWindowTitle();
+        UpdateDocumentInfo();
+        UpdateCaretText();
+        RaiseCommandStates();
+    }
+
+    private async Task<LoadedAssembly?> ReloadAssemblyCoreAsync(LoadedAssembly assembly, bool promptToSave, bool includeModifiedEditableIlTabs = false)
+    {
+        var path = assembly.Path;
+        if (!File.Exists(path))
+        {
+            var message = string.Format(Localization.T("{0} is in memory only; save it before reloading."), assembly.FileName);
+            Output.Add(message, OutputLevel.Warning);
+            StatusMessage = message;
+            RaiseCommandStates();
+            return null;
+        }
+        var assemblyDocs = AllDocuments.Where(d => ReferenceEquals(d.Assembly, assembly)).ToList();
+        if (promptToSave && !await DocumentSaver.AskUserToSaveIfModifiedAsync(assemblyDocs, new[] { assembly }))
+            return null;
+        if (!Workspace.Assemblies.Contains(assembly))
+        {
+            var current = Workspace.FindByPath(path);
+            if (current is null)
+                return null;
+            assembly = current;
+            path = assembly.Path;
+            if (!File.Exists(path))
+            {
+                var message = string.Format(Localization.T("{0} is in memory only; save it before reloading."), assembly.FileName);
+                Output.Add(message, OutputLevel.Warning);
+                StatusMessage = message;
+                RaiseCommandStates();
+                return null;
+            }
+        }
+        else if (!PathsEqual(path, assembly.Path))
+        {
+            path = assembly.Path;
+            if (!File.Exists(path))
+            {
+                var message = string.Format(Localization.T("{0} is in memory only; save it before reloading."), assembly.FileName);
+                Output.Add(message, OutputLevel.Warning);
+                StatusMessage = message;
+                RaiseCommandStates();
+                return null;
+            }
+        }
+        var snapshot = CaptureScopedTabs(assembly, includeModifiedEditableIlTabs);
+        LoadedAssembly reloaded;
+        try
+        {
+            reloaded = ReloadAssemblyLoaderOverride is not null
+                ? ReloadAssemblyLoaderOverride(assembly)
+                : Workspace.ReloadAssembly(assembly, CreateAssemblyLoadOptions());
+        }
+        catch (Exception ex)
+        {
+            var message = string.Format(Localization.T("Failed to load '{0}': {1}"), path, ex.Message);
+            Output.Add(message, OutputLevel.Error);
+            StatusMessage = message;
+            RaiseCommandStates();
+            return null;
+        }
+        ClearMetadataHistory(assembly);
+        RemoveAssemblyFromNavigationHistory(assembly);
+        foreach (var doc in AllDocuments.Where(d => ReferenceEquals(d.Assembly, assembly)).ToList())
+            CloseDocumentInternal(doc, removeEmptyGroup: false);
+        Explorer.RemoveAssembly(assembly);
+        Explorer.AddAssembly(reloaded);
+        if (snapshot.RootIndex >= 0)
+        {
+            var newRoot = Explorer.Roots.FirstOrDefault(r => ReferenceEquals(r.Node.Assembly, reloaded));
+            int currentIndex = newRoot is null ? -1 : Explorer.Roots.IndexOf(newRoot);
+            int desiredIndex = Math.Min(snapshot.RootIndex, Explorer.Roots.Count - 1);
+            if (newRoot is not null && currentIndex >= 0 && desiredIndex >= 0 && currentIndex != desiredIndex)
+            {
+                Explorer.Roots.RemoveAt(currentIndex);
+                Explorer.Roots.Insert(desiredIndex, newRoot);
+            }
+        }
+        if (snapshot.SelectedInTarget && snapshot.SelectedNode is not null)
+        {
+            var selectedNode = FindSelectionNode(reloaded, snapshot.SelectedNode);
+            if (selectedNode is not null)
+                Explorer.SelectNode(selectedNode);
+        }
+        assembly.Dispose();
+        OnPropertyChanged(nameof(CurrentAssembly));
+        UpdateWindowTitle();
+        UpdateDocumentInfo();
+        await RestoreScopedTabsAsync(reloaded, snapshot);
+        RaiseCommandStates();
+        return reloaded;
+    }
+
+    /// <summary>Updates path-dependent state after an assembly was persisted at a (possibly new) path.</summary>
+    private void OnAssemblySavedPathChanged(LoadedAssembly assembly, string previousPath)
+    {
+        var currentPath = assembly.Path;
+        if (!PathsEqual(previousPath, currentPath))
+        {
+            RemapMetadataHistoryPaths(assembly, previousPath, currentPath);
+            foreach (var entry in Bookmarks.Items.Where(b => PathsEqual(b.AssemblyPath, previousPath)).ToList())
+                entry.AssemblyPath = currentPath;
+            foreach (var doc in AllDocuments.Where(d => ReferenceEquals(d.Assembly, assembly) && d.HexDocument is not null).ToList())
+            {
+                if (PathsEqual(doc.HexDocument!.Path, previousPath))
+                    doc.HexDocument.Path = currentPath;
+            }
+            var selectedVm = Explorer.SelectedNode;
+            bool selectedInAssembly = selectedVm is { IsPlaceholder: false } && ReferenceEquals(selectedVm.Node.Assembly, assembly);
+            var selectedNode = selectedInAssembly ? DescribeNode(selectedVm!.Node) : null;
+            assembly.RefreshTree();
+            Explorer.ReplaceAssembly(assembly, selectedInAssembly ? FindSelectionNode(assembly, selectedNode) : null);
+            if (selectedVm is null)
+                Explorer.SelectedNode = null;
+            else if (!selectedInAssembly)
+                Explorer.SelectNode(selectedVm.Node);
+        }
+        OnPropertyChanged(nameof(CurrentAssembly));
+        UpdateWindowTitle();
+        UpdateDocumentInfo();
+        RaiseCommandStates();
+    }
+
+    private void RemapMetadataHistoryPaths(LoadedAssembly assembly, string oldPath, string newPath)
+    {
+        if (!_metadataHistories.TryGetValue(assembly, out var history))
+            return;
+        var oldDirectory = Path.GetDirectoryName(oldPath) ?? "";
+        var newDirectory = Path.GetDirectoryName(newPath) ?? "";
+        string Map(string modulePath)
+        {
+            if (PathsEqual(modulePath, oldPath))
+                return newPath;
+            var moduleDirectory = Path.GetDirectoryName(modulePath) ?? "";
+            if (PathsEqual(moduleDirectory, oldDirectory))
+                return Path.Combine(newDirectory, Path.GetFileName(modulePath));
+            return modulePath;
+        }
+        MetadataEditor.AssemblySnapshot? MapSnapshot(MetadataEditor.AssemblySnapshot? snapshot) =>
+            snapshot is null ? null : snapshot with { ModulePaths = snapshot.ModulePaths.Select(Map).ToArray() };
+        MetadataHistoryEntry MapEntry(MetadataHistoryEntry entry) => entry with
+        {
+            BeforeSnapshot = MapSnapshot(entry.BeforeSnapshot),
+            AfterSnapshot = MapSnapshot(entry.AfterSnapshot),
+        };
+        for (int i = 0; i < history.Undo.Count; i++)
+            history.Undo[i] = MapEntry(history.Undo[i]);
+        for (int i = 0; i < history.Redo.Count; i++)
+            history.Redo[i] = MapEntry(history.Redo[i]);
+    }
+
     private async Task SaveAssemblyAsDialogAsync()
     {
         var assembly = CurrentAssembly;
@@ -1403,11 +1725,13 @@ public sealed partial class MainWindowViewModel
     {
         if (assembly is null || string.IsNullOrWhiteSpace(path))
             return false;
+        var previousPath = assembly.Path;
         SetBusy(true, string.Format(Localization.T("Saving {0}…"), assembly.Name));
         StatusMessage = string.Format(Localization.T("Saving {0} to {1}…"), assembly.Name, path);
         try
         {
             await Task.Run(() => _assemblyEditor.SaveAs(assembly, path));
+            OnAssemblySavedPathChanged(assembly, previousPath);
             var full = Path.GetFullPath(path);
             var message = string.Format(Localization.T("Saved {0} to {1}"), assembly.Name, full);
             Output.Add(message, OutputLevel.Success);
@@ -1432,11 +1756,13 @@ public sealed partial class MainWindowViewModel
     {
         if (assembly is null || string.IsNullOrWhiteSpace(path))
             return false;
+        var previousPath = assembly.Path;
         SetBusy(true, string.Format(Localization.T("Saving {0}…"), assembly.Name));
         StatusMessage = string.Format(Localization.T("Saving {0} to {1}…"), assembly.Name, path);
         try
         {
             await Task.Run(() => _assemblyEditor.SaveAs(assembly, path, options));
+            OnAssemblySavedPathChanged(assembly, previousPath);
             var full = Path.GetFullPath(path);
             var message = string.Format(Localization.T("Saved {0} to {1}"), assembly.Name, full);
             Output.Add(message, OutputLevel.Success);
@@ -1461,7 +1787,7 @@ public sealed partial class MainWindowViewModel
     public event EventHandler<SaveMultiModuleRequest>? SaveMultiModuleDialogRequested;
 
     public IReadOnlyList<LoadedAssembly> GetDirtyAssemblies() =>
-        Workspace.Assemblies.Where(a => a.IsDirty).ToList();
+        Workspace.Assemblies.Where(a => a.IsDirty || a.HasInMemoryEdits).ToList();
 
     public string SaveModuleMenuHeader => GetDirtyAssemblies().Count > 1 ? Localization.T("Save _Modules…") : Localization.T("Save _Module…");
     public AsyncRelayCommand SaveModulesCommand => SaveModuleCommand;
@@ -1563,8 +1889,11 @@ public sealed partial class MainWindowViewModel
 
         var assembly = doc.Assembly;
         var originalPath = assembly.Path;
+        var originalExisted = File.Exists(originalPath);
         var source = doc.EditableText;
         var backupPath = originalPath + ".bak";
+        bool backupCreated = false;
+        bool fileReplaced = false;
         SetBusy(true, string.Format(Localization.T("Assembling IL for {0}…"), assembly.Name));
         StatusMessage = Localization.T("Assembling IL with Microsoft ILAsm 11…");
         string? stagedFile = null;
@@ -1586,8 +1915,11 @@ public sealed partial class MainWindowViewModel
                 return false;
             }
             stagedFile = tempOutput;
-            if (assembly.IsDirty || true)
+            if (originalExisted)
+            {
                 File.Copy(originalPath, backupPath, overwrite: true);
+                backupCreated = true;
+            }
             try
             {
                 File.Move(stagedFile, originalPath, overwrite: true);
@@ -1598,25 +1930,40 @@ public sealed partial class MainWindowViewModel
                 File.Delete(stagedFile);
             }
             stagedFile = null;
+            fileReplaced = true;
 
-            var reloaded = await ReloadAssemblyAsync(assembly);
-            if (!reloaded)
+            // Reload without prompting: the editable IL document is intentionally still dirty here,
+            // and prompting would recurse into SaveAssemblyIlAsync and overwrite the backup we just made.
+            var reloaded = await ReloadAssemblyCoreAsync(assembly, promptToSave: false, includeModifiedEditableIlTabs: true);
+            if (reloaded is null)
             {
-                // Restore the pre-edit binary so the user never loses a working assembly.
-                if (File.Exists(backupPath))
-                    File.Copy(backupPath, originalPath, overwrite: true);
-                var message = string.Format(Localization.T("Assembled IL could not be loaded. Restored backup from {0}."), backupPath);
+                try
+                {
+                    if (originalExisted && File.Exists(backupPath))
+                        File.Copy(backupPath, originalPath, overwrite: true);
+                    else if (!originalExisted && File.Exists(originalPath))
+                        File.Delete(originalPath);
+                    fileReplaced = false;
+                }
+                catch (Exception restoreEx)
+                {
+                    Output.Add(string.Format(Localization.T("Save IL failed: {0}"), restoreEx.Message), OutputLevel.Error);
+                }
+                var message = originalExisted && File.Exists(backupPath)
+                    ? string.Format(Localization.T("Assembled IL could not be loaded. Restored backup from {0}."), backupPath)
+                    : string.Format(Localization.T("Save IL failed: {0}"), Localization.T("IL assembly failed."));
                 Output.Add(message, OutputLevel.Error);
                 StatusMessage = message;
                 await _dialogs.ShowMessageAsync(Localization.T("Edit IL"), message, isError: true);
                 return false;
             }
-            var newAssembly = Workspace.FindByPath(originalPath);
-            var okMessage = string.Format(Localization.T("Assembled and applied IL to {0} ({1:0} ms). Backup: {2}"), Path.GetFileName(originalPath), result.Elapsed.TotalMilliseconds, Path.GetFileName(backupPath));
+            var newAssembly = reloaded;
+            var okMessage = backupCreated
+                ? string.Format(Localization.T("Assembled and applied IL to {0} ({1:0} ms). Backup: {2}"), Path.GetFileName(originalPath), result.Elapsed.TotalMilliseconds, Path.GetFileName(backupPath))
+                : string.Format(Localization.T("Saved {0} to {1}"), Path.GetFileName(originalPath), originalPath);
             Output.Add(okMessage, OutputLevel.Success);
             StatusMessage = okMessage;
-            if (newAssembly is not null)
-                Explorer.SelectNode(newAssembly.Tree);
+            Explorer.SelectNode(newAssembly.Tree);
             return true;
         }
         catch (Exception ex)
@@ -1624,6 +1971,20 @@ public sealed partial class MainWindowViewModel
             if (stagedFile is not null && File.Exists(stagedFile))
             {
                 try { File.Delete(stagedFile); } catch { }
+            }
+            if (fileReplaced)
+            {
+                try
+                {
+                    if (originalExisted && File.Exists(backupPath))
+                        File.Copy(backupPath, originalPath, overwrite: true);
+                    else if (!originalExisted && File.Exists(originalPath))
+                        File.Delete(originalPath);
+                }
+                catch (Exception restoreEx)
+                {
+                    Output.Add(string.Format(Localization.T("Save IL failed: {0}"), restoreEx.Message), OutputLevel.Error);
+                }
             }
             var message = string.Format(Localization.T("Save IL failed: {0}"), ex.Message);
             Output.Add(message, OutputLevel.Error);
@@ -2153,6 +2514,11 @@ public sealed partial class MainWindowViewModel
             StatusMessage = string.Format(Localization.T("Merge failed: {0}"), result.Error);
             return result;
         }
+        if (result.Warnings is { Count: > 0 })
+        {
+            foreach (var warning in result.Warnings)
+                Output.Add(string.Format("{0}: {1}", Localization.T("Warning"), warning), OutputLevel.Warning);
+        }
         CompleteMetadataEdit(targetAssembly, result, before, result.FullName ?? Localization.T("Merged with assembly"), selection);
         return result;
     }
@@ -2334,7 +2700,7 @@ public sealed partial class MainWindowViewModel
     private readonly MetadataEditor _metadataEditor = new();
     private readonly Dictionary<LoadedAssembly, MetadataHistory> _metadataHistories = new();
 
-    private sealed class MetadataHistoryEntry
+    private sealed record MetadataHistoryEntry
     {
         public required byte[] BeforeBytes { get; init; }
         public required byte[] AfterBytes { get; init; }

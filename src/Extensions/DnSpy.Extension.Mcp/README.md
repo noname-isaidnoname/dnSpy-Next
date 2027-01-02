@@ -42,14 +42,38 @@ If `dnspy-cli` is on your `PATH`, the command can simply be `"command": "dnspy-c
 
 - Transport: newline-delimited JSON-RPC 2.0 on stdin/stdout (one JSON object per line, blank lines
   are ignored, responses are single-line JSON).
-- Supported methods: `initialize`, `notifications/initialized` (ignored, no response), `ping`,
-  `tools/list`, `tools/call`.
+- Supported methods: `initialize`, `notifications/*` (ignored, no response), `ping`,
+  `tools/list`, `tools/call`, `resources/list`, `resources/read`, `resources/templates/list`.
+- Supported protocol versions (newest first): `2025-06-18`, `2025-03-26`, `2024-11-05`.
+  `initialize` echoes the client's `params.protocolVersion` when it is one of these, otherwise
+  negotiates down to `2025-06-18`.
 - Notifications (requests without an `id`) never receive a response.
 - Errors: `-32700` parse error, `-32600` invalid request, `-32601` unknown method, `-32602` invalid
-  params. Unknown tools and tool failures are returned as tool results with `"isError": true` and
-  text starting with `error:`.
-- `initialize` echoes the client's `params.protocolVersion` when supplied, otherwise uses
-  `"2024-11-05"`. Server info is `{ "name": "dnSpy Next MCP", "version": "1.0.0" }`.
+  params, `-32603` internal error. Unknown tools and tool failures are returned as tool results
+  with `"isError": true` and text starting with `error:`.
+- Server info is `{ "name": "dnSpy Next MCP", "version": "<app version>" }` and `capabilities`
+  advertises `tools: { listChanged: false }` and `resources: {}`.
+- `dnspy-cli mcp` options: `-q`/`--quiet` (suppress stderr diagnostics), `-V`/`--version`,
+  `-h`/`--help`, `--preload <path>` (repeatable, also `--preload=<path>`),
+  `--env NAME=VALUE` (repeatable, also `--env=NAME=VALUE`), `--profile <dir>` (also
+  `--profile=<dir>`) and positional assembly/directory/glob paths preloaded before serving.
+  `--asm-path` is not accepted by `mcp`.
+
+### In-app HTTP/SSE host
+
+The desktop app can run the same 44 tools and six BepInEx resources on a loopback-only HTTP
+server configured from the top-level Settings > MCP Server page (Enable Server, Host default
+`localhost`, Port default `3000`; occupied ports fall forward across 20 candidates).
+
+| Transport | Endpoints |
+| --- | --- |
+| Streamable HTTP | `POST`/`GET`/`DELETE` on `/` or `/mcp`; session in `Mcp-Session-Id` (or `?sessionId=`), notifications return `202 Accepted`, `DELETE` returns `404` for unknown sessions |
+| Legacy SSE | `GET /sse` streams `event: endpoint` with `/message?sessionId=<id>`, then `POST /message?sessionId=<id>` accepts JSON-RPC |
+| Plain JSON-RPC | `POST /` without `text/event-stream` in `Accept`; `GET /` without SSE `Accept` returns status JSON |
+| Status | `GET /health` returns `{\"status\":\"ok\", ...}`; `GET /status` includes protocol versions and endpoint metadata |
+
+The HTTP host binds loopback addresses only (unknown host names map to `127.0.0.1`), serves the
+live app workspace, and has its own session map separate from any `dnspy-cli mcp` process.
 
 Example `initialize` request:
 
@@ -60,7 +84,7 @@ Example `initialize` request:
 Response:
 
 ```json
-{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"dnSpy Next MCP","version":"1.0.0"}}}
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":false},"resources":{}},"serverInfo":{"name":"dnSpy Next MCP","version":"1.0.0"}}}
 ```
 
 Example `tools/list`:
@@ -109,8 +133,10 @@ Every tool that accepts `assembly` also accepts `assembly_name` where applicable
 the baseline MCP extension use `assembly_name`, `type_full_name` and `method_name`. An assembly can
 be addressed by loaded short name, file name, or path; unknown existing paths are loaded on demand.
 Type targets accept `Namespace.Type`, nested names with `+`, `/` or `.`, a unique simple type name,
-or a metadata token. Member targets accept `Name`, a `Name(ParamType, ...)` signature, `Type::Name`,
-or a metadata token. Paginated JSON tools return `{ items, total_count, returned_count }` and a
+or a type metadata token. Member targets accept `Name`, a `Name(ParamType, ...)` signature, `Type::Name`,
+or a metadata token; member tokens passed after `Type::` (or as `method_token` alongside `type`) must
+belong to that declaring type and the requested member kind, otherwise the tool returns an error.
+Paginated JSON tools return `{ items, total_count, returned_count }` and a
 `nextCursor` when more rows exist; pass it back as `cursor` (default page size 10, `page_size` up to
 1000).
 
@@ -122,16 +148,16 @@ or a metadata token. Paginated JSON tools return `{ items, total_count, returned
 | `list_assemblies` `{ name_filter? }` | List loaded assemblies with name, path and type/method counts; optional substring or `*` wildcard filter. |
 | `list_types` `{ assembly, namespace?, search?, kind?, include_nested?, base_type?, names_only?, page_size?, cursor? }` | List types with `[kind/accessibility]`; namespace matches exactly or as a parent prefix; supports kind/base-type filters, compact mode and pagination. |
 | `list_members` `{ assembly, type }` | List fields, properties, events and methods with metadata tokens. |
-| `decompile_type` `{ assembly, type, language? }` | Decompile a type to C# (default) or IL. |
-| `decompile_method` `{ assembly, type, method, language? }` | Decompile a matching method overload; the matched signature is reported in a header comment. Accepts `assembly_name`, `type_full_name`, `method_name`, `method_token` and `parameter_types` aliases as well. |
+| `decompile_type` `{ assembly, type, language? }` | Decompile a type to C# (default), Visual Basic or IL. |
+| `decompile_method` `{ assembly, type, method, language? }` | Decompile a matching method overload to C# (default), Visual Basic or IL; the matched signature is reported in a header comment. Accepts `assembly_name`, `type_full_name`, `method_name`, `method_token` and `parameter_types` aliases as well. |
 | `disassemble_method` `{ assembly, type, method }` | Disassemble a method to IL. |
-| `decompile_assembly` `{ assembly, language?, maxChars? }` | Decompile the whole module; output is capped at 200000 chars by default with a truncation note. |
+| `decompile_assembly` `{ assembly, language?, maxChars? }` | Decompile the whole module to C# (default), Visual Basic or IL; output is capped at 200000 chars by default with a truncation note. |
 | `metadata` `{ assembly }` | Return the `MetadataService.FormatAssembly` metadata view. |
 | `search` `{ assembly?, query, kind?, matchCase?, regex?, wholeWord?, limit? }` | Search types/members/strings grouped with kind, token and subtitle. `kind` is `all`, `types`, `members` or `strings`. |
 | `analyze` `{ assembly, target }` | Analyze `Type` or `Type::Member`: callers, callees, field accesses, type references, hierarchy and members with tokens. |
 | `find_strings` `{ assembly, query, matchCase?, regex?, wholeWord?, limit? }` | Find string literals with owner method, metadata token, IL offset and user string token. |
 | `rename_symbol` `{ assembly, target, new_name, save_as? }` | Rename a type, member or namespace through `AssemblyEditor.Rename`; optionally write the edited assembly with `SaveAs`. Without `save_as` the change stays in memory. |
-| `export_project` `{ assembly, directory, includeResources? }` | Export a decompiled C# project with `ProjectExporter.Export`; returns file count, project file and errors. The directory must be new or empty. |
+| `export_project` `{ assembly, directory, includeResources?, language? }` | Export a decompiled C# or Visual Basic project with `ProjectExporter.Export` (`language`: `csharp` or `vb`, default `csharp`); returns file count, project file and errors. The directory must be new or empty. |
 | `assemble_il` `{ il, output, dll? }` | Assemble IL text into a PE assembly through the AsmEditor extension's Microsoft ILAsm service. |
 
 ### Baseline-style loading and inspection tools
@@ -145,7 +171,7 @@ or a metadata token. Paginated JSON tools return `{ items, total_count, returned
 | `get_type_fields` `{ assembly_name, type_full_name, pattern, page_size?, cursor? }` | Fields matching a `*` wildcard pattern with flags, tokens and optional field-layout/IL2CPP offset metadata. |
 | `get_type_property` `{ assembly_name, type_full_name, property_name }` | Property details including getter/setter metadata and custom attributes. |
 | `list_methods` `{ assembly_name, type_full_name, page_size?, cursor? }` | Paginated methods with method, parameter and generic-parameter tokens, parameter types and body flags. |
-| `decompile_by_token` `{ token, assembly_name?, language?, include_state_machine? }` | Decompile a method or type by metadata token; supports C#/IL and async/iterator state-machine rescue. |
+| `decompile_by_token` `{ token, assembly_name?, language?, include_state_machine? }` | Decompile a method or type by metadata token; supports C#/Visual Basic/IL and C# async/iterator state-machine rescue. |
 | `search_types` `{ query, assembly_name?, names_only?, page_size?, cursor? }` | Search types by substring or `*` wildcard against FullName across loaded assemblies. |
 | `search_members` `{ query, kinds?, assembly_name?, names_only?, page_size?, cursor? }` | Search methods, fields, properties and events by name; `kinds` filters `method`, `field`, `property`, `event`. |
 | `find_unity_messages` `{ assembly_name, type_full_name?, page_size?, cursor? }` | List Unity lifecycle/message methods (Awake, Start, Update, OnTriggerEnter, ...) on a type or across an assembly. |
@@ -176,7 +202,18 @@ or a metadata token. Paginated JSON tools return `{ items, total_count, returned
 | `nop_method` `{ assembly_name, type_full_name, method_name, parameter_types?, method_token? }` | Rewrite a method to return default (void becomes a single `ret`). Shares snapshots with `revert_method_il`. |
 | `revert_method_il` `{ assembly_name, type_full_name, method_name, parameter_types?, method_token? }` | Restore the body captured before the first patch/rewrite of that method; errors when no snapshot is pending. |
 | `rename_symbol_by_token` `{ target_kind, token, new_name?, members?, assembly_name? }` | Metadata rename by token for type/class/enum/interface/struct/delegate, method, field, enum_member, enum_members, property, event, parameter and generic_parameter; same-module matching TypeRef/MemberRef rows where applicable are updated. |
-| `save_assembly` `{ assembly_name, output_path? }` | Write the current module through `AssemblyEditor.SaveAs` atomically. When overwriting the original without `output_path`, a timestamped backup `<path>.<yyyyMMdd-HHmmss>.bak` is created first. |
+| `save_assembly` `{ assembly_name, output_path? }` | Write the current module through `AssemblyEditor.SaveAs` atomically. Saving to `output_path` adopts that path as the live assembly path (matching Save As); a later call without `output_path` overwrites the current path and creates a timestamped backup `<path>.<yyyyMMdd-HHmmss>.bak` first. |
+
+## Resources
+
+`resources/list` returns the six embedded BepInEx v6 documentation resources
+(`bepinex://docs/plugin-structure`, `bepinex://docs/harmony-patching`,
+`bepinex://docs/configuration`, `bepinex://docs/common-scenarios`,
+`bepinex://docs/il2cpp-guide`, `bepinex://docs/mono-vs-il2cpp`), each as `text/markdown`.
+`resources/read` accepts `{ "uri": "<bepinex://...>" }` and returns
+`{ "contents": [{ "uri", "mimeType": "text/markdown", "text" }] }`; unknown URIs return
+`-32602`. `resources/templates/list` returns an empty `resourceTemplates` array. Prompts and
+sampling are not implemented.
 
 ## Editing workflow example
 
@@ -196,8 +233,8 @@ decompilation, IL disassembly, analysis and a fresh load of the saved file all o
 - One workspace per `dnspy-cli mcp` process; without saving, edits live only in memory. Multiple
   clients share the same workspace state.
 - The CLI starts a stdio JSON-RPC server; the desktop app also provides an optional loopback-only
-  HTTP/SSE host configured under Settings > MCP Server. No MCP resources, prompts or sampling are
-  implemented.
+  HTTP/SSE host configured under Settings > MCP Server. Tools and the six BepInEx documentation
+  resources are implemented; prompts and sampling are not.
 - Method IL snapshots are kept for the lifetime of the server process (one snapshot per method per
   loaded assembly). Reverting restores the last pre-first-patch body; there is no per-edit redo stack.
 - `rename_symbol_by_token` has no revert (rename back to undo) and only rewrites references inside
@@ -216,4 +253,4 @@ decompilation, IL disassembly, analysis and a fresh load of the saved file all o
 - `assemble_il` depends on the AsmEditor extension project and the platform-matching
   `runtime.<rid>.Microsoft.NETCore.ILAsm` package (`linux-x64`/`win-x64`, `linux-arm64`/`win-arm64`)
   or `ILASM_PATH`.
-- No MCP resources, prompts or sampling are implemented; only the stdio tools surface is exposed.
+- Prompts and sampling are not implemented.

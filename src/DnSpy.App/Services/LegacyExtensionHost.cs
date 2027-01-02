@@ -10,6 +10,7 @@ using System.Xml.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using dnSpy.Contracts.App;
 using dnSpy.Contracts.Decompiler;
@@ -102,16 +103,24 @@ public sealed class LegacyDecompilerDescriptor
     }
 }
 
-internal sealed class LegacyDecompilerOutput : IDecompilerOutput
+internal sealed class LegacyDecompilerOutput : IDecompilerOutput, dnSpy.Contracts.Documents.Tabs.DocViewer.IDocumentViewerOutput
 {
     private readonly StringBuilder _sb = new();
     private readonly Dictionary<string, object?> _customData = new(StringComparer.Ordinal);
     private int _indent;
     private bool _atLineStart = true;
+    private readonly List<Func<System.Windows.UIElement>> _uiElements = new();
+    private readonly List<(string Text, Action OnClick)> _buttons = new();
 
     public int Length => _sb.Length;
     public int NextPosition => _sb.Length;
     public bool UsesCustomData => _customData.Count > 0;
+    public bool CanBeCached { get; private set; } = true;
+    public void DisableCaching() => CanBeCached = false;
+    public void AddUIElement(Func<System.Windows.UIElement> createElement) { if (createElement is not null) _uiElements.Add(createElement); }
+    public void AddButton(string text, Action onClick) => _buttons.Add((text, onClick));
+    public IReadOnlyList<Func<System.Windows.UIElement>> UIElements => _uiElements;
+    public IReadOnlyList<(string Text, Action OnClick)> Buttons => _buttons;
 
     public void IncreaseIndent() => _indent++;
     public void DecreaseIndent() { if (_indent > 0) _indent--; }
@@ -145,6 +154,59 @@ internal sealed class LegacyDecompilerOutput : IDecompilerOutput
     public override string ToString() => _sb.ToString();
 }
 
+internal sealed class LegacyDecompileNodeContext : dnSpy.Contracts.Documents.Tabs.DocViewer.IDecompileNodeContext
+{
+    private readonly LegacyDecompilerOutput _output = new();
+    public dnSpy.Contracts.Decompiler.IDecompilerOutput Output => _output;
+    public dnSpy.Contracts.Documents.Tabs.DocViewer.IDocumentWriterService? DocumentWriterService => null;
+    public dnSpy.Contracts.Decompiler.IDecompiler Decompiler { get; } = new LegacyNodeDecompiler();
+    public dnSpy.Contracts.Decompiler.DecompilationContext DecompilationContext { get; } = new();
+    public Microsoft.VisualStudio.Utilities.IContentType? ContentType { get; set; }
+    public string? ContentTypeString { get; set; }
+    public T UIThread<T>(Func<T> func) => func();
+    public string GetText() => _output.ToString();
+}
+
+internal sealed class LegacyNodeDecompilerSettings : dnSpy.Contracts.Decompiler.DecompilerSettingsBase
+{
+    private static readonly dnSpy.Contracts.Decompiler.IDecompilerOption[] NoOptions = Array.Empty<dnSpy.Contracts.Decompiler.IDecompilerOption>();
+    public override dnSpy.Contracts.Decompiler.DecompilerSettingsBase Clone() => new LegacyNodeDecompilerSettings();
+    public override int Version => 1;
+    public override event EventHandler? VersionChanged { add { } remove { } }
+    public override IEnumerable<dnSpy.Contracts.Decompiler.IDecompilerOption> Options => NoOptions;
+}
+
+internal sealed class LegacyMetadataTextColorProvider : dnSpy.Contracts.Decompiler.MetadataTextColorProvider { }
+
+internal sealed class LegacyNodeDecompiler : dnSpy.Contracts.Decompiler.IDecompiler
+{
+    public dnSpy.Contracts.Decompiler.DecompilerSettingsBase Settings { get; } = new LegacyNodeDecompilerSettings();
+    public dnSpy.Contracts.Decompiler.MetadataTextColorProvider MetadataTextColorProvider { get; } = new LegacyMetadataTextColorProvider();
+    public string ContentTypeString => "text";
+    public string GenericNameUI => "C#";
+    public string UniqueNameUI => "C#";
+    public double OrderUI => 0;
+    public Guid GenericGuid => dnSpy.Contracts.Decompiler.DecompilerConstants.LANGUAGE_CSHARP;
+    public Guid UniqueGuid => dnSpy.Contracts.Decompiler.DecompilerConstants.LANGUAGE_CSHARP_ILSPY;
+    public string FileExtension => ".cs";
+    public string? ProjectFileExtension => ".csproj";
+    public void WriteName(dnSpy.Contracts.Text.ITextColorWriter output, TypeDef type) => output.Write(BoxedTextColor.Text, type?.FullName ?? "");
+    public void WriteName(dnSpy.Contracts.Text.ITextColorWriter output, PropertyDef property, bool? isIndexer) => output.Write(BoxedTextColor.Text, property?.Name ?? "");
+    public void WriteType(dnSpy.Contracts.Text.ITextColorWriter output, ITypeDefOrRef? type, bool includeNamespace, IHasCustomAttribute? customAttributeProvider = null) => output.Write(BoxedTextColor.Text, type?.FullName ?? "");
+    public void Decompile(MethodDef method, dnSpy.Contracts.Decompiler.IDecompilerOutput output, dnSpy.Contracts.Decompiler.DecompilationContext ctx) { }
+    public void Decompile(PropertyDef property, dnSpy.Contracts.Decompiler.IDecompilerOutput output, dnSpy.Contracts.Decompiler.DecompilationContext ctx) { }
+    public void Decompile(FieldDef field, dnSpy.Contracts.Decompiler.IDecompilerOutput output, dnSpy.Contracts.Decompiler.DecompilationContext ctx) { }
+    public void Decompile(EventDef ev, dnSpy.Contracts.Decompiler.IDecompilerOutput output, dnSpy.Contracts.Decompiler.DecompilationContext ctx) { }
+    public void Decompile(TypeDef type, dnSpy.Contracts.Decompiler.IDecompilerOutput output, dnSpy.Contracts.Decompiler.DecompilationContext ctx) { }
+    public void DecompileNamespace(string @namespace, IEnumerable<TypeDef> types, dnSpy.Contracts.Decompiler.IDecompilerOutput output, dnSpy.Contracts.Decompiler.DecompilationContext ctx) { }
+    public void Decompile(AssemblyDef asm, dnSpy.Contracts.Decompiler.IDecompilerOutput output, dnSpy.Contracts.Decompiler.DecompilationContext ctx) { }
+    public void Decompile(ModuleDef mod, dnSpy.Contracts.Decompiler.IDecompilerOutput output, dnSpy.Contracts.Decompiler.DecompilationContext ctx) { }
+    public void WriteToolTip(dnSpy.Contracts.Text.ITextColorWriter output, IMemberRef member, IHasCustomAttribute? typeAttributes) { }
+    public void WriteNamespaceToolTip(dnSpy.Contracts.Text.ITextColorWriter output, string? @namespace) { }
+    public void Write(dnSpy.Contracts.Text.ITextColorWriter output, IMemberRef member, dnSpy.Contracts.Decompiler.FormatterOptions flags) { }
+    public bool ShowMember(IMemberRef member) => true;
+}
+
 /// <summary>
 /// Compatibility host for classic dnSpy extensions (.x.dll + MEF/dnSpy.Contracts.*).
 /// Discovers MEF-style exports across classic extension assemblies, instantiates them with
@@ -162,10 +224,17 @@ public sealed class LegacyExtensionHost
     private readonly List<LegacyTreeProviderDescriptor> _treeProviders = new();
     private readonly List<IAppCommandLineArgsHandler> _argsHandlers = new();
     private readonly List<LegacyDocFactoryDescriptor> _docFactories = new();
+    private readonly List<LegacyDecompileNodeDescriptor> _decompileNodes = new();
+    private readonly List<LegacySettingsModifiedListenerDescriptor> _settingsModifiedListeners = new();
+    private LegacySettingsRefreshBatch? _settingsRefreshBatch;
+    private LegacyHostServices? _hostServices;
     private LegacyTreeProvider? _treeProvider;
     private LegacySettingsService? _settings;
     private LegacyMessageBoxService? _messageBox;
     private readonly Dictionary<Guid, Func<ToolWindowContent?>> _toolWindowContentLookups = new();
+    private readonly Dictionary<string, LegacyToolWindowLifecycle> _toolWindowLifecycles = new(StringComparer.OrdinalIgnoreCase);
+    private readonly EventHandler<string> _toolWindowOpenHandler;
+    private readonly EventHandler<string> _toolWindowCloseHandler;
     private LegacyUiObjectAdapter? _uiAdapter;
     private LegacyDocumentTreeView? _documentTreeView;
     private bool _appLoaded;
@@ -174,6 +243,10 @@ public sealed class LegacyExtensionHost
     public LegacyExtensionHost(ExtensionHost host)
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
+        _toolWindowOpenHandler = (_, id) => { if (_toolWindowLifecycles.TryGetValue(id, out var lifecycle)) lifecycle.OnOpen(); };
+        _toolWindowCloseHandler = (_, id) => { if (_toolWindowLifecycles.TryGetValue(id, out var lifecycle)) lifecycle.OnClose(); };
+        _host.ToolWindowOpenRequested += _toolWindowOpenHandler;
+        _host.ToolWindowCloseRequested += _toolWindowCloseHandler;
     }
 
     public IReadOnlyList<AbstractionsExtensionInfo> Extensions => _infos;
@@ -185,13 +258,32 @@ public sealed class LegacyExtensionHost
     public void Discover(IReadOnlyList<string> files, IReadOnlyList<string> scanDirectories)
     {
         _toolWindowContentLookups.Clear();
+        _toolWindowLifecycles.Clear();
         if (files.Count == 0)
             return;
         var profile = _host.ProfileDirectory ?? Path.Combine(Path.GetTempPath(), "dnspy-next-profile");
         _settings = new LegacySettingsService(profile);
+        try
+        {
+            if (!_settings.ExistsOnDisk)
+            {
+                var legacyXml = LegacySettingsImporter.FindLegacySettingsFile(profile);
+                if (legacyXml is not null)
+                {
+                    var migrated = LegacySettingsImporter.ImportFile(legacyXml, new AppSettings(), _settings);
+                    if (migrated.ExtensionSectionsImported > 0)
+                        _settings.Save();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _host.Log(string.Format(Localization.T("Classic extension settings migration failed: {0}"), ex.Message), ExtensionLogLevel.Warning);
+        }
         _messageBox = new LegacyMessageBoxService(_host);
         MsgBox.SetInstance(_messageBox);
         _uiAdapter = new LegacyUiObjectAdapter(_host);
+        _settingsRefreshBatch = new LegacySettingsRefreshBatch(ApplyLegacyRefresh);
         AppDirectories.BinDirectory = AppContext.BaseDirectory;
         AppDirectories.DataDirectory = profile;
         AppDirectories.SettingsFilename = Path.Combine(profile, "dnSpy.xml");
@@ -199,11 +291,21 @@ public sealed class LegacyExtensionHost
         var wpfCommandService = new LegacyWpfCommandService(_host);
         var documentTreeView = new LegacyDocumentTreeView(_host, wpfCommandService);
         _documentTreeView = documentTreeView;
-        var documentTabService = new LegacyDocumentTabService(_host, documentTreeView);
+        var documentTabService = new LegacyDocumentTabService(this, _host, documentTreeView);
         var commandLineArgs = new LegacyCommandLineArgs();
         var appWindow = new LegacyAppWindowService(_host, wpfCommandService, commandLineArgs);
         var toolWindowService = new LegacyToolWindowService(_host) { ContentResolver = ResolveToolWindowContent };
         var services = new LegacyHostServices(_host, _settings, _messageBox, new LegacyOutputService(_host), toolWindowService, commandLineArgs);
+        _hostServices = services;
+        try
+        {
+            foreach (var vsService in Microsoft.VisualStudio.Text.LegacyVsTextServices.CreateDefaults())
+                services.RegisterService(vsService);
+        }
+        catch (Exception ex)
+        {
+            _host.Log(string.Format(Localization.T("Classic Visual Studio text services could not be initialized: {0}"), ex.Message), ExtensionLogLevel.Warning);
+        }
         services.RegisterService(appWindow);
         services.RegisterService(documentTabService);
         services.RegisterService(documentTreeView);
@@ -264,6 +366,7 @@ public sealed class LegacyExtensionHost
                         var instance = composition.CreateInstance(type) as IExtension;
                         if (instance is null)
                             continue;
+                        WpfXamlCompatLoader.RegisterMergedResourceDictionaries(_host, instance);
                         if (primaryExtension is null)
                         {
                             primaryExtension = instance;
@@ -371,24 +474,90 @@ public sealed class LegacyExtensionHost
         if (_treeProvider is not null)
             AssemblyTreeExtensionPoints.RemoveProvider(_treeProvider);
         _treeProvider = null;
+        _host.ToolWindowOpenRequested -= _toolWindowOpenHandler;
+        _host.ToolWindowCloseRequested -= _toolWindowCloseHandler;
+        _toolWindowLifecycles.Clear();
+        _hostServices = null;
     }
 
     private ToolWindowContent? ResolveToolWindowContent(Guid guid) =>
         _toolWindowContentLookups.TryGetValue(guid, out var factory) ? factory() : null;
 
+    internal string? TryDecompileTreeNode(dnSpy.Contracts.TreeView.TreeNodeData node)
+    {
+        if (node is dnSpy.Contracts.Documents.Tabs.DocViewer.IDecompileSelf self)
+        {
+            var ctx = new LegacyDecompileNodeContext();
+            try
+            {
+                if (self.Decompile(ctx))
+                    return ctx.GetText();
+            }
+            catch (Exception ex)
+            {
+                _host.Log(string.Format(Localization.T("Classic tree node '{0}' failed to decompile itself: {1}"), node.GetType().FullName, ex.Message), ExtensionLogLevel.Warning);
+            }
+        }
+        foreach (var descriptor in _decompileNodes.OrderBy(d => d.Order).ThenBy(d => d.Type.FullName, StringComparer.Ordinal))
+        {
+            try
+            {
+                var instance = descriptor.Composition.CreateInstance(descriptor.Type);
+                var docNode = node as DocumentTreeNodeData;
+                if (instance is dnSpy.Contracts.Documents.Tabs.DocViewer.IDecompileNode single && docNode is not null)
+                {
+                    var ctx = new LegacyDecompileNodeContext();
+                    if (single.Decompile(ctx, docNode))
+                        return ctx.GetText();
+                }
+                if (instance is dnSpy.Contracts.Documents.Tabs.DocViewer.IDecompileNodeCollection collection && docNode is not null)
+                {
+                    var ctx = new LegacyDecompileNodeContext();
+                    if (collection.Decompile(ctx, new[] { docNode }))
+                        return ctx.GetText();
+                }
+            }
+            catch (Exception ex)
+            {
+                _host.Log(string.Format(Localization.T("Classic tree node decompiler '{0}' failed: {1}"), descriptor.Type.FullName, ex.Message), ExtensionLogLevel.Warning);
+            }
+        }
+        return null;
+    }
+
     public void SaveSettings() => _settings?.Save();
 
-    internal (string? Title, string? Text) TryCreateDocumentFromFactories(dnSpy.Contracts.TreeView.TreeNodeData node)
+    internal DocumentTabContent? TryCreateDocumentTabContent(DocumentTreeNodeData[] nodes)
     {
-        foreach (var descriptor in _docFactories)
+        if (nodes is null || nodes.Length == 0)
+            return null;
+        foreach (var descriptor in _docFactories.OrderBy(d => d.Order).ThenBy(d => d.Type.FullName, StringComparer.Ordinal))
         {
             try
             {
                 var factory = descriptor.Composition.CreateInstance(descriptor.Type) as IDocumentTabContentFactory;
                 if (factory is null) continue;
-                var context = new LegacyDocumentTabContentFactoryContext(node);
+                var context = new LegacyDocumentTabContentFactoryContext(nodes);
                 var content = factory.Create(context);
-                if (content is null) continue;
+                if (content is not null)
+                    return content;
+            }
+            catch (Exception ex)
+            {
+                _host.Log(string.Format(Localization.T("Classic document factory '{0}' failed: {1}"), descriptor.Type.FullName, ex.Message), ExtensionLogLevel.Warning);
+            }
+        }
+        return null;
+    }
+
+    internal (string? Title, string? Text) TryCreateDocumentFromFactories(dnSpy.Contracts.TreeView.TreeNodeData node)
+    {
+        var factoryNodes = node is DocumentTreeNodeData doc ? new[] { doc } : Array.Empty<DocumentTreeNodeData>();
+        var content = TryCreateDocumentTabContent(factoryNodes);
+        if (content is not null)
+        {
+            try
+            {
                 var locator = new LegacyDocumentTabUIContextLocator();
                 var ui = content.CreateUIContext(locator);
                 var showContext = new LegacyShowContext(ui);
@@ -396,16 +565,17 @@ public sealed class LegacyExtensionHost
                 var text = ExtractText(ui?.UIObject) ?? ExtractText(showContext.Tag);
                 if (!string.IsNullOrWhiteSpace(text))
                     return (content.Title, text);
+                return (content.Title, null);
             }
-            catch
+            catch (Exception ex)
             {
-                // Try the next classic document factory.
+                _host.Log(string.Format(Localization.T("Classic document content '{0}' failed to show: {1}"), content.Title, ex.Message), ExtensionLogLevel.Warning);
             }
         }
         return (null, null);
     }
 
-    private static string? ExtractText(object? ui)
+    private string? ExtractText(object? ui)
     {
         switch (ui)
         {
@@ -430,18 +600,62 @@ public sealed class LegacyExtensionHost
                 }
                 return parts.Count == 0 ? null : string.Join(Environment.NewLine, parts);
             }
-            default:
+            case System.Windows.DependencyObject wpfObj:
             {
+                // WPF shim object (UserControl/ContentPresenter/Border/Grid...): adapt it to an
+                // Avalonia control (honoring merged-resource DataTemplates) and read its text.
                 try
                 {
-                    var prop = ui.GetType().GetProperty("Text", BindingFlags.Public | BindingFlags.Instance);
-                    if (prop is not null && prop.PropertyType == typeof(string))
-                        return prop.GetValue(ui) as string;
+                    var control = _uiAdapter?.CreateControl(wpfObj, "Document") as Control;
+                    if (control is not null)
+                    {
+                        var text = ExtractAvaloniaText(control);
+                        if (!string.IsNullOrWhiteSpace(text))
+                            return text;
+                    }
                 }
                 catch { }
-                return null;
+                return ExtractStringProperties(wpfObj);
             }
+            case Control avalonia:
+                return ExtractAvaloniaText(avalonia) ?? ExtractStringProperties(avalonia);
+            default:
+                return ExtractStringProperties(ui);
         }
+    }
+
+    private static string? ExtractAvaloniaText(Control control)
+    {
+        try
+        {
+            var texts = control.GetLogicalDescendants()
+                .OfType<TextBlock>()
+                .Select(t => t.Text)
+                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .ToList();
+            if (texts.Count > 0)
+                return string.Join(Environment.NewLine, texts);
+            if (control is TextBox box && !string.IsNullOrWhiteSpace(box.Text))
+                return box.Text;
+            if (control is TextBlock block)
+                return block.Text;
+        }
+        catch { }
+        return null;
+    }
+
+    private static string? ExtractStringProperties(object ui)
+    {
+        try
+        {
+            var prop = ui.GetType().GetProperty("Text", BindingFlags.Public | BindingFlags.Instance);
+            if (prop is not null && prop.PropertyType == typeof(string))
+                return prop.GetValue(ui) as string;
+            if (ui is Avalonia.Controls.ContentControl cc)
+                return ExtractStringProperties(cc.Content ?? "");
+        }
+        catch { }
+        return null;
     }
 
 
@@ -461,8 +675,13 @@ public sealed class LegacyExtensionHost
             }
         }
 
+        RegisterVisualStudioExports(record, loadTypes, composition, features, extensionId);
+
+        var seenTypes = new HashSet<Type>();
         foreach (var type in loadTypes.Where(t => t is { IsAbstract: false, IsInterface: false }))
         {
+            if (!seenTypes.Add(type))
+                continue;
             if (HasAttribute(type, "dnSpy.Contracts.Menus.ExportMenuItemAttribute") ||
                 typeof(IMenuItem).IsAssignableFrom(type))
             {
@@ -493,6 +712,14 @@ public sealed class LegacyExtensionHost
             {
                 AdaptSettingsPages(record, type, composition, features, extensionId);
             }
+            if (HasAttribute(type, "dnSpy.Contracts.Settings.Dialog.ExportAppSettingsModifiedListenerAttribute") ||
+                typeof(dnSpy.Contracts.Settings.Dialog.IAppSettingsModifiedListener).IsAssignableFrom(type) ||
+                HasExportContract(type, typeof(dnSpy.Contracts.Settings.Dialog.IAppSettingsModifiedListener)))
+            {
+                var listenerAttr = GetAttributeData(type, "dnSpy.Contracts.Settings.Dialog.ExportAppSettingsModifiedListenerAttribute");
+                var listenerOrder = listenerAttr is not null ? GetNamedDouble(listenerAttr, "Order", double.MaxValue) : double.MaxValue;
+                _settingsModifiedListeners.Add(new LegacySettingsModifiedListenerDescriptor(record, type, composition, listenerOrder, extensionId));
+            }
             if (HasAttribute(type, "dnSpy.Contracts.TreeView.ExportTreeNodeDataProviderAttribute") ||
                 typeof(ITreeNodeDataProvider).IsAssignableFrom(type) ||
                 HasExportContract(type, typeof(ITreeNodeDataProvider)))
@@ -507,8 +734,22 @@ public sealed class LegacyExtensionHost
                 typeof(IDocumentTabContentFactory).IsAssignableFrom(type) ||
                 HasExportContract(type, typeof(IDocumentTabContentFactory)))
             {
-                _docFactories.Add(new LegacyDocFactoryDescriptor(record, type, composition));
+                var docFactoryAttr = GetAttributeData(type, "dnSpy.Contracts.Documents.Tabs.ExportDocumentTabContentFactoryAttribute");
+                var docFactoryOrder = docFactoryAttr is not null ? GetNamedDouble(docFactoryAttr, "Order", double.MaxValue) : double.MaxValue;
+                _docFactories.Add(new LegacyDocFactoryDescriptor(record, type, composition, docFactoryOrder));
                 features.Add(new ExtensionFeature("legacy-doc:" + type.FullName, string.Format(Localization.T("Document factory ({0})"), type.Name), Localization.T("Classic document tab content factory"), Localization.T("Documents")));
+            }
+            if (typeof(dnSpy.Contracts.Documents.Tabs.DocViewer.IDecompileNode).IsAssignableFrom(type) ||
+                typeof(dnSpy.Contracts.Documents.Tabs.DocViewer.IDecompileNodeCollection).IsAssignableFrom(type) ||
+                HasAttribute(type, "dnSpy.Contracts.Documents.Tabs.DocViewer.ExportDecompileNodeAttribute") ||
+                HasAttribute(type, "dnSpy.Contracts.Documents.Tabs.DocViewer.ExportDecompileNodeCollectionAttribute") ||
+                HasExportContract(type, typeof(dnSpy.Contracts.Documents.Tabs.DocViewer.IDecompileNode)))
+            {
+                var decompileNodeAttr = GetAttributeData(type, "dnSpy.Contracts.Documents.Tabs.DocViewer.ExportDecompileNodeAttribute") ??
+                    GetAttributeData(type, "dnSpy.Contracts.Documents.Tabs.DocViewer.ExportDecompileNodeCollectionAttribute");
+                var decompileNodeOrder = decompileNodeAttr is not null ? GetNamedDouble(decompileNodeAttr, "Order", double.MaxValue) : double.MaxValue;
+                _decompileNodes.Add(new LegacyDecompileNodeDescriptor(record, type, composition, decompileNodeOrder, extensionId));
+                features.Add(new ExtensionFeature("legacy-decompile-node:" + type.FullName, type.Name, Localization.T("Classic tree node decompiler"), Localization.T("Decompilers")));
             }
             if (typeof(IDecompilerProvider).IsAssignableFrom(type) || HasExportContract(type, typeof(IDecompilerProvider)))
             {
@@ -542,6 +783,266 @@ public sealed class LegacyExtensionHost
                 }
             }
         }
+        ReportUnsupportedExports(record, loadTypes, features);
+    }
+
+    private static readonly HashSet<string> HandledExportContractNames = new(StringComparer.Ordinal)
+    {
+        "dnSpy.Contracts.Extension.IExtension",
+        "dnSpy.Contracts.Extension.IAutoLoaded",
+        "dnSpy.Contracts.Menus.IMenu",
+        "dnSpy.Contracts.Menus.IMenuItem",
+        "dnSpy.Contracts.ToolBars.IToolBarButton",
+        "dnSpy.Contracts.ToolBars.IToolBarObject",
+        "dnSpy.Contracts.ToolWindows.App.IToolWindowContentProvider",
+        "dnSpy.Contracts.Settings.Dialog.IAppSettingsPageProvider",
+        "dnSpy.Contracts.Settings.Dialog.IAppSettingsModifiedListener",
+        "dnSpy.Contracts.TreeView.ITreeNodeDataProvider",
+        "dnSpy.Contracts.Documents.Tabs.IDocumentTabContentFactory",
+        "dnSpy.Contracts.Documents.Tabs.DocViewer.IDecompileNode",
+        "dnSpy.Contracts.Documents.Tabs.DocViewer.IDecompileNodeCollection",
+        "dnSpy.Contracts.Decompiler.IDecompilerProvider",
+        "dnSpy.Contracts.App.IAppCommandLineArgsHandler",
+        "Microsoft.VisualStudio.Text.Classification.EditorFormatDefinition",
+        "Microsoft.VisualStudio.Text.Classification.ClassificationFormatDefinition",
+        "Microsoft.VisualStudio.Text.Classification.MarkerFormatDefinition",
+        "Microsoft.VisualStudio.Text.Classification.ClassificationTypeDefinition",
+        "Microsoft.VisualStudio.Utilities.ContentTypeDefinition",
+    };
+
+    private void RegisterVisualStudioExports(LegacyExtensionRecord record, List<Type> loadTypes, LegacyComposition composition,
+        List<ExtensionFeature> features, string extensionId)
+    {
+        object? classificationObj = null, contentTypeObj = null, formatMapObj = null, editorFormatMapObj = null;
+        _hostServices?.TryGet(typeof(Microsoft.VisualStudio.Text.Classification.IClassificationTypeRegistryService), out classificationObj);
+        _hostServices?.TryGet(typeof(Microsoft.VisualStudio.Utilities.IContentTypeRegistryService), out contentTypeObj);
+        _hostServices?.TryGet(typeof(Microsoft.VisualStudio.Text.Classification.IClassificationFormatMapService), out formatMapObj);
+        _hostServices?.TryGet(typeof(Microsoft.VisualStudio.Text.Classification.IEditorFormatMapService), out editorFormatMapObj);
+        var classificationTypes = classificationObj as Microsoft.VisualStudio.Text.Classification.IClassificationTypeRegistryService;
+        var contentTypes = contentTypeObj as Microsoft.VisualStudio.Utilities.IContentTypeRegistryService;
+        var formatMaps = formatMapObj as Microsoft.VisualStudio.Text.Classification.IClassificationFormatMapService;
+        var editorFormatMaps = editorFormatMapObj as Microsoft.VisualStudio.Text.Classification.IEditorFormatMapService;
+
+        foreach (var type in loadTypes)
+        {
+            // Static/instance field and property exports (DNSPY/VS convention for classification/content types).
+            foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+                RegisterDefinitionMember(record, type, field, field.FieldType, composition, features, classificationTypes, contentTypes);
+            foreach (var prop in type.GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+                if (prop.GetIndexParameters().Length == 0)
+                    RegisterDefinitionMember(record, type, prop, prop.PropertyType, composition, features, classificationTypes, contentTypes);
+
+            // Exported EditorFormatDefinition / ClassificationFormatDefinition subclasses.
+            if (type is { IsAbstract: false, IsInterface: false } &&
+                typeof(Microsoft.VisualStudio.Text.Classification.EditorFormatDefinition).IsAssignableFrom(type))
+            {
+                try
+                {
+                    if (composition.CreateInstance(type) is Microsoft.VisualStudio.Text.Classification.EditorFormatDefinition definition)
+                    {
+                        var dictionary = definition.CreateResourceDictionary();
+                        var formatNames = GetClassificationTypeNames(type.GetCustomAttributesData());
+                        foreach (var formatName in formatNames)
+                        {
+                            var ct = classificationTypes?.GetClassificationType(formatName);
+                            if (ct is null) continue;
+                            var props = Microsoft.VisualStudio.Text.Formatting.TextFormattingRunProperties.FromResourceDictionary(dictionary);
+                            formatMaps?.GetClassificationFormatMap("Default").SetTextProperties(ct, props);
+                            try { editorFormatMaps?.GetEditorFormatMap("Default").SetProperties(formatName, dictionary); } catch { }
+                        }
+                        if (formatNames.Count > 0)
+                            features.Add(new ExtensionFeature("legacy-format:" + type.FullName, type.Name, Localization.T("Classic text classification format definition"), Localization.T("Text Classification")));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _host.Log(string.Format(Localization.T("Classic text format definition '{0}' failed: {1}"), type.FullName, ex.Message), ExtensionLogLevel.Warning);
+                }
+            }
+        }
+    }
+
+    private void RegisterDefinitionMember(LegacyExtensionRecord record, Type declaringType, MemberInfo member, Type memberType,
+        LegacyComposition composition, List<ExtensionFeature> features,
+        Microsoft.VisualStudio.Text.Classification.IClassificationTypeRegistryService? classificationTypes,
+        Microsoft.VisualStudio.Utilities.IContentTypeRegistryService? contentTypes)
+    {
+        List<CustomAttributeData> attrs;
+        try { attrs = member.GetCustomAttributesData().ToList(); }
+        catch { return; }
+        var exportContracts = new List<string>();
+        foreach (var data in attrs)
+        {
+            var attrName = SafeAttributeTypeName(data);
+            if (attrName is not "System.ComponentModel.Composition.ExportAttribute" and not "System.ComponentModel.Composition.InheritedExportAttribute")
+                continue;
+            var contract = data.ConstructorArguments.Count > 0 ? data.ConstructorArguments[0].Value as Type : null;
+            exportContracts.Add((contract ?? memberType).FullName ?? (contract ?? memberType).Name);
+        }
+        if (exportContracts.Count == 0)
+            return;
+        var name = GetMemberStringAttribute(attrs, "Microsoft.VisualStudio.Utilities.NameAttribute", "Name");
+        if (string.IsNullOrWhiteSpace(name))
+            return;
+
+        if (exportContracts.Contains("Microsoft.VisualStudio.Text.Classification.ClassificationTypeDefinition") && classificationTypes is not null)
+        {
+            var bases = GetMemberStringAttributes(attrs, "Microsoft.VisualStudio.Utilities.BaseDefinitionAttribute", "BaseDefinition");
+            var baseTypes = bases.Select(b => classificationTypes.GetClassificationType(b)).Where(t => t is not null).ToList();
+            try
+            {
+                classificationTypes.CreateClassificationType(name!, baseTypes);
+                features.Add(new ExtensionFeature("legacy-classification-type:" + name, name!, Localization.T("Classic text classification type"), Localization.T("Text Classification")));
+            }
+            catch (Exception ex)
+            {
+                _host.Log(string.Format(Localization.T("Classic classification type '{0}' failed: {1}"), name, ex.Message), ExtensionLogLevel.Warning);
+            }
+        }
+        else if (exportContracts.Contains("Microsoft.VisualStudio.Utilities.ContentTypeDefinition") && contentTypes is not null)
+        {
+            var bases = GetMemberStringAttributes(attrs, "Microsoft.VisualStudio.Utilities.BaseDefinitionAttribute", "BaseDefinition");
+            try
+            {
+                if (contentTypes.GetContentType(name!) is null)
+                    contentTypes.AddContentType(name!, bases);
+                features.Add(new ExtensionFeature("legacy-content-type:" + name, name!, Localization.T("Classic text content type"), Localization.T("Text Classification")));
+            }
+            catch (ArgumentException)
+            {
+                // Already registered (for example re-discovery); content type registries are global.
+            }
+            catch (Exception ex)
+            {
+                _host.Log(string.Format(Localization.T("Classic content type '{0}' failed: {1}"), name, ex.Message), ExtensionLogLevel.Warning);
+            }
+        }
+    }
+
+    private void ReportUnsupportedExports(LegacyExtensionRecord record, List<Type> loadTypes, List<ExtensionFeature> features)
+    {
+        var reported = new HashSet<string>(StringComparer.Ordinal);
+        void Report(Type contract)
+        {
+            if (contract.Assembly == record.Assembly)
+                return;
+            var fullName = contract.FullName ?? contract.Name;
+            if (HandledExportContractNames.Contains(fullName))
+                return;
+            if (contract.Namespace is null ||
+                fullName.StartsWith("System.", StringComparison.Ordinal) ||
+                fullName.StartsWith("dnlib", StringComparison.Ordinal) ||
+                fullName.StartsWith("Microsoft.CSharp", StringComparison.Ordinal))
+                return;
+            if (!reported.Add(fullName))
+                return;
+            features.Add(new ExtensionFeature("legacy-unsupported:" + fullName, contract.Name,
+                string.Format(Localization.T("Unsupported classic export contract: {0}"), fullName), Localization.T("Unsupported classic exports")));
+            _host.WriteOutput(string.Format(Localization.T("Classic extension {0} exports unsupported contract {1} (feature unavailable)."), record.Name, fullName),
+                ExtensionLogLevel.Warning, "Extensions");
+        }
+
+        foreach (var type in loadTypes)
+        {
+            try
+            {
+                foreach (var data in type.GetCustomAttributesData())
+                {
+                    var attrName = SafeAttributeTypeName(data);
+                    if (attrName is "System.ComponentModel.Composition.ExportAttribute" or "System.ComponentModel.Composition.InheritedExportAttribute")
+                    {
+                        if (data.ConstructorArguments.Count > 0 && data.ConstructorArguments[0].Value is Type contract)
+                            Report(contract);
+                    }
+                    else if (attrName is "dnSpy.Contracts.Extension.ExportExtensionAttribute")
+                    {
+                    }
+                }
+            }
+            catch { }
+            foreach (var member in type.GetMembers(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            {
+                if (member is not (FieldInfo or PropertyInfo))
+                    continue;
+                try
+                {
+                    foreach (var data in member.GetCustomAttributesData())
+                    {
+                        var attrName = SafeAttributeTypeName(data);
+                        if (attrName is not "System.ComponentModel.Composition.ExportAttribute" and not "System.ComponentModel.Composition.InheritedExportAttribute")
+                            continue;
+                        if (data.ConstructorArguments.Count > 0 && data.ConstructorArguments[0].Value is Type contract)
+                            Report(contract);
+                    }
+                }
+                catch { }
+            }
+        }
+    }
+
+    private static string SafeAttributeTypeName(CustomAttributeData data)
+    {
+        try { return data.AttributeType.FullName ?? data.AttributeType.Name; }
+        catch { return ""; }
+    }
+
+    private static List<string> GetClassificationTypeNames(IEnumerable<CustomAttributeData> attrs)
+    {
+        var result = new List<string>();
+        foreach (var data in attrs)
+        {
+            if (SafeAttributeTypeName(data) != "Microsoft.VisualStudio.Text.Classification.ClassificationTypeAttribute")
+                continue;
+            string? names = null;
+            foreach (var named in data.NamedArguments)
+                if (named.MemberName == "ClassificationTypeNames")
+                    names = named.TypedValue.Value as string;
+            if (names is null && data.ConstructorArguments.Count > 0)
+                names = data.ConstructorArguments[0].Value as string;
+            if (string.IsNullOrWhiteSpace(names))
+                continue;
+            foreach (var part in names!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                if (part.Length > 0)
+                    result.Add(part);
+        }
+        return result;
+    }
+
+    private static string? GetMemberStringAttribute(IEnumerable<CustomAttributeData> attrs, string attrFullName, string argName)
+    {
+        foreach (var data in attrs)
+        {
+            if (SafeAttributeTypeName(data) != attrFullName)
+                continue;
+            foreach (var named in data.NamedArguments)
+                if (named.MemberName == argName && named.TypedValue.Value is string s)
+                    return s;
+            foreach (var ctor in data.ConstructorArguments)
+                if (ctor.Value is string s)
+                    return s;
+        }
+        return null;
+    }
+
+    private static List<string> GetMemberStringAttributes(IEnumerable<CustomAttributeData> attrs, string attrFullName, string argName)
+    {
+        var result = new List<string>();
+        foreach (var data in attrs)
+        {
+            if (SafeAttributeTypeName(data) != attrFullName)
+                continue;
+            string? value = null;
+            foreach (var named in data.NamedArguments)
+                if (named.MemberName == argName && named.TypedValue.Value is string s)
+                    value = s;
+            if (value is null)
+                foreach (var ctor in data.ConstructorArguments)
+                    if (ctor.Value is string s)
+                        value = s;
+            if (!string.IsNullOrWhiteSpace(value))
+                result.Add(value!);
+        }
+        return result;
     }
 
     private void AdaptMenuItem(LegacyExtensionRecord record, Type type, LegacyComposition composition,
@@ -715,17 +1216,19 @@ public sealed class LegacyExtensionHost
                 return cached;
             }
             _toolWindowContentLookups[guid] = () => GetContent();
+            var lifecycle = new LegacyToolWindowLifecycle(GetContent, _host, id);
+            _toolWindowLifecycles[id] = lifecycle;
             var titleContent = GetContent();
             var title = titleContent?.Title;
             if (string.IsNullOrWhiteSpace(title)) title = string.Format(Localization.T("{0} Tool Window"), record.Name);
             _host.RegisterToolWindow(new ExtensionToolWindow(extensionId, id, title!, () =>
             {
-                var content = GetContent();
+                var content = lifecycle.EnsureContent();
                 if (content is null)
                     return CreateLegacyMessageControl(string.Format(Localization.T("{0}\nThe classic extension did not create this tool window."), title));
-                try { content.OnVisibilityChanged(ToolWindowContentVisibilityEvent.Added); content.OnVisibilityChanged(ToolWindowContentVisibilityEvent.Visible); }
-                catch (Exception ex) { _host.Log(string.Format(Localization.T("Classic tool window visibility event failed: {0}"), ex.Message), ExtensionLogLevel.Warning); }
-                return CreateLegacyToolWindowControl(title!, content);
+                lifecycle.MarkVisible(content);
+                var currentTitle = string.IsNullOrWhiteSpace(SafeTitle(content)) ? title! : SafeTitle(content)!;
+                return CreateLegacyToolWindowControl(currentTitle, content);
             }));
             features.Add(new ExtensionFeature("legacy-toolwindow:" + id, title!, Localization.T("Classic dnSpy tool window"), Localization.T("Tool Windows")));
         }
@@ -750,8 +1253,32 @@ public sealed class LegacyExtensionHost
             if (page is null) continue;
             var title = string.IsNullOrWhiteSpace(page.Title) ? type.Name : page.Title;
             var id = "legacy:settings:" + page.Guid.ToString("D");
-            _host.RegisterSettingsPage(new LegacySettingsPageAdapter(page, id, title, extensionId, _uiAdapter!));
+            _host.RegisterSettingsPage(new LegacySettingsPageAdapter(page, id, title, extensionId, _uiAdapter!, _settingsRefreshBatch));
             features.Add(new ExtensionFeature("legacy-settings:" + id, title, Localization.T("Classic options page"), Localization.T("Settings")));
+        }
+    }
+
+    private void ApplyLegacyRefresh(LegacyAppRefreshSettings refresh)
+    {
+        if (refresh.Has(dnSpy.Contracts.Settings.Dialog.AppSettingsConstants.DISABLE_MEMORY_MAPPED_IO))
+        {
+            var vm = _host.OwnerViewModel;
+            if (vm is not null)
+            {
+                try { vm.Settings.UseMemoryMappedIO = false; } catch (Exception ex) { _host.Log(string.Format(Localization.T("Classic settings refresh failed: {0}"), ex.Message), ExtensionLogLevel.Warning); }
+            }
+        }
+        foreach (var descriptor in _settingsModifiedListeners.OrderBy(d => d.Order).ThenBy(d => d.Type.FullName, StringComparer.Ordinal))
+        {
+            try
+            {
+                if (descriptor.Composition.CreateInstance(descriptor.Type) is dnSpy.Contracts.Settings.Dialog.IAppSettingsModifiedListener listener)
+                    listener.OnSettingsModified(refresh);
+            }
+            catch (Exception ex)
+            {
+                _host.Log(string.Format(Localization.T("Classic settings listener '{0}' failed: {1}"), descriptor.Type.FullName, ex.Message), ExtensionLogLevel.Warning);
+            }
         }
     }
 
@@ -762,6 +1289,11 @@ public sealed class LegacyExtensionHost
         Margin = new Thickness(10),
         Foreground = new SolidColorBrush(ThemeManager.Current.TextPrimary),
     };
+
+    private static string? SafeTitle(ToolWindowContent content)
+    {
+        try { return content.Title; } catch { return null; }
+    }
 
     private Control CreateLegacyToolWindowControl(string title, ToolWindowContent content)
     {
@@ -887,7 +1419,7 @@ public sealed class LegacyExtensionHost
         }
         else
         {
-            var tokenNode = nodes.OfType<IMDTokenNode>().FirstOrDefault(n => n.Reference is not null && n.Reference.MDToken.Raw != 0);
+            var tokenNode = nodes.OfType<dnSpy.Contracts.TreeView.IMDTokenNode>().FirstOrDefault(n => n.Reference is not null && n.Reference.MDToken.Raw != 0);
             if (tokenNode?.Reference is { } tokenRef)
                 objs.Add(new GuidObject(MenuConstants.GUIDOBJ_CODE_REFERENCE_GUID, new dnSpy.Contracts.Documents.Tabs.DocViewer.TextReference(
                     tokenRef, tokenNode.ToString())));
@@ -1158,16 +1690,52 @@ internal sealed class LegacyExtensionRecord
     }
 }
 
+internal sealed class LegacySettingsModifiedListenerDescriptor
+{
+    public LegacyExtensionRecord Record { get; }
+    public Type Type { get; }
+    public LegacyComposition Composition { get; }
+    public double Order { get; }
+    public string ExtensionId { get; }
+    public LegacySettingsModifiedListenerDescriptor(LegacyExtensionRecord record, Type type, LegacyComposition composition, double order, string extensionId)
+    {
+        Record = record;
+        Type = type;
+        Composition = composition;
+        Order = order;
+        ExtensionId = extensionId;
+    }
+}
+
+internal sealed class LegacyDecompileNodeDescriptor
+{
+    public LegacyExtensionRecord Record { get; }
+    public Type Type { get; }
+    public LegacyComposition Composition { get; }
+    public double Order { get; }
+    public string ExtensionId { get; }
+    public LegacyDecompileNodeDescriptor(LegacyExtensionRecord record, Type type, LegacyComposition composition, double order, string extensionId)
+    {
+        Record = record;
+        Type = type;
+        Composition = composition;
+        Order = order;
+        ExtensionId = extensionId;
+    }
+}
+
 internal sealed class LegacyDocFactoryDescriptor
 {
     public LegacyExtensionRecord Record { get; }
     public Type Type { get; }
     public LegacyComposition Composition { get; }
-    public LegacyDocFactoryDescriptor(LegacyExtensionRecord record, Type type, LegacyComposition composition)
+    public double Order { get; }
+    public LegacyDocFactoryDescriptor(LegacyExtensionRecord record, Type type, LegacyComposition composition, double order = double.MaxValue)
     {
         Record = record;
         Type = type;
         Composition = composition;
+        Order = order;
     }
 }
 
@@ -1195,6 +1763,7 @@ internal sealed class LegacyTreeProvider : IAssemblyTreeExtensionProvider
     private readonly IReadOnlyList<LegacyTreeProviderDescriptor> _descriptors;
     private readonly ExtensionHost _host;
     private readonly LegacyExtensionHost _owner;
+    private readonly LegacyTreeView _classicTreeView = new(new Guid("B7A4E7D2-3C28-4E4C-9A8C-6E6E7F4B5C11"), new TreeViewOptions());
     public LegacyTreeProvider(IReadOnlyList<LegacyTreeProviderDescriptor> descriptors, ExtensionHost host, LegacyExtensionHost owner)
     {
         _descriptors = descriptors;
@@ -1231,7 +1800,7 @@ internal sealed class LegacyTreeProvider : IAssemblyTreeExtensionProvider
                 foreach (var oldNode in nodes)
                 {
                     if (oldNode is null) continue;
-                    result.Add(ConvertNode(oldNode, assembly, descriptor.ExtensionId));
+                    result.Add(ConvertNode(oldNode, assembly, descriptor.ExtensionId, null));
                 }
             }
             catch (Exception ex)
@@ -1242,8 +1811,15 @@ internal sealed class LegacyTreeProvider : IAssemblyTreeExtensionProvider
         return result;
     }
 
-    private AssemblyTreeNode ConvertNode(TreeNodeData node, LoadedAssembly assembly, string extensionId)
+    private AssemblyTreeNode ConvertNode(TreeNodeData node, LoadedAssembly assembly, string extensionId, LegacyTreeViewNode? classicParent)
     {
+        var classicNode = (LegacyTreeViewNode)_classicTreeView.Create(node);
+        if (classicParent is not null)
+            classicParent.AddChild(classicNode);
+        else
+            _classicTreeView.Root.AddChild(classicNode);
+        try { node.Initialize(); }
+        catch (Exception ex) { _host.Log(string.Format(Localization.T("Classic tree node '{0}' failed to initialize: {1}"), node.GetType().FullName, ex.Message), ExtensionLogLevel.Warning); }
         var text = SafeNodeText(node);
         var icon = node.Icon.Name;
         var bridge = new LegacyTreeNodeContent(node, assembly, this, _owner);
@@ -1253,8 +1829,45 @@ internal sealed class LegacyTreeProvider : IAssemblyTreeExtensionProvider
             assembly,
             string.IsNullOrWhiteSpace(icon) ? "Folder" : icon,
             bridge,
-            () => node.CreateChildren().Where(c => c is not null).Select(c => ConvertNode(c!, assembly, extensionId)).ToList(),
+            () => GetSortedChildren(node).Select(c => ConvertNode(c, assembly, extensionId, classicNode)).ToList(),
             node.ShowExpander(true) || node is DocumentTreeNodeData);
+    }
+
+    private List<TreeNodeData> GetSortedChildren(TreeNodeData node)
+    {
+        List<TreeNodeData> children;
+        try { children = node.CreateChildren().Where(c => c is not null).ToList(); }
+        catch (Exception ex)
+        {
+            _host.Log(string.Format(Localization.T("Classic tree node '{0}' failed to create children: {1}"), node.GetType().FullName, ex.Message), ExtensionLogLevel.Warning);
+            return new List<TreeNodeData>();
+        }
+        // Baseline groups children by their ITreeNodeGroup.Order and uses the group's comparer.
+        children.Sort(CompareTreeNodes);
+        return children;
+    }
+
+    private static int CompareTreeNodes(TreeNodeData x, TreeNodeData y)
+    {
+        if (ReferenceEquals(x, y)) return 0;
+        ITreeNodeGroup? gx = null, gy = null;
+        try { gx = x.TreeNodeGroup; } catch { }
+        try { gy = y.TreeNodeGroup; } catch { }
+        var ox = gx?.Order ?? double.MaxValue;
+        var oy = gy?.Order ?? double.MaxValue;
+        var c = ox.CompareTo(oy);
+        if (c != 0) return c;
+        var comparer = gx ?? gy;
+        if (comparer is not null)
+        {
+            try
+            {
+                c = comparer.Compare(x, y);
+                if (c != 0) return c;
+            }
+            catch { }
+        }
+        return StringComparer.OrdinalIgnoreCase.Compare(SafeNodeText(x), SafeNodeText(y));
     }
 
     internal static string SafeNodeText(TreeNodeData node)
@@ -1339,6 +1952,9 @@ internal sealed class LegacyTreeNodeContent : IExtensionTreeNodeContent
         var fromFactory = _owner.TryCreateDocumentFromFactories(_node);
         if (!string.IsNullOrWhiteSpace(fromFactory.Text))
             return fromFactory.Text;
+        var decompiled = _owner.TryDecompileTreeNode(_node);
+        if (!string.IsNullOrWhiteSpace(decompiled))
+            return decompiled;
         if (_node is DocumentTreeNodeData doc)
         {
             try
@@ -1362,8 +1978,10 @@ internal sealed class LegacyDocumentTabContentFactoryContext : IDocumentTabConte
 {
     public DocumentTreeNodeData[] Nodes { get; }
     public LegacyDocumentTabContentFactoryContext(TreeNodeData node)
+        : this(node is DocumentTreeNodeData doc ? new[] { doc } : Array.Empty<DocumentTreeNodeData>()) { }
+    public LegacyDocumentTabContentFactoryContext(DocumentTreeNodeData[] nodes)
     {
-        Nodes = node is DocumentTreeNodeData doc ? new[] { doc } : Array.Empty<DocumentTreeNodeData>();
+        Nodes = nodes ?? Array.Empty<DocumentTreeNodeData>();
     }
 }
 
@@ -1402,14 +2020,80 @@ internal sealed class LegacyShowContext : IShowContext
     public LegacyShowContext(DocumentTabUIContext uiContext) => UIContext = uiContext;
 }
 
+internal sealed class LegacyAppRefreshSettings : dnSpy.Contracts.Settings.Dialog.IAppRefreshSettings
+{
+    private readonly Dictionary<Guid, object?> _values = new();
+    public void Add(Guid guid, object? value = null) => _values[guid] = value;
+    public bool Has(Guid guid) => _values.ContainsKey(guid);
+    public object? GetValue(Guid guid) => _values.TryGetValue(guid, out var value) ? value : null;
+    public IEnumerable<Guid> Keys => _values.Keys;
+    public void MergeFrom(LegacyAppRefreshSettings other)
+    {
+        foreach (var kv in other._values)
+            _values[kv.Key] = kv.Value;
+    }
+    public void Clear() => _values.Clear();
+}
+
+internal sealed class LegacySettingsRefreshBatch
+{
+    private readonly object _lock = new();
+    private readonly LegacyAppRefreshSettings _refresh = new();
+    private readonly Action<LegacyAppRefreshSettings> _dispatch;
+    private bool _hasPending;
+
+    public LegacySettingsRefreshBatch(Action<LegacyAppRefreshSettings> dispatch) => _dispatch = dispatch;
+
+    /// <summary>All classic pages are adapted once per extension discovery; no per-dialog count needed.</summary>
+    public void RegisterPage() { }
+
+    public void PageApplied(LegacyAppRefreshSettings refresh)
+    {
+        lock (_lock)
+        {
+            _hasPending = true;
+            _refresh.MergeFrom(refresh);
+        }
+    }
+
+    /// <summary>
+    /// Called once for every classic page after the dialog closed with OK/Apply. All page OnApply
+    /// methods already ran before the dialog closes, so the first completion dispatches the merged
+    /// refresh once and clears it; later completions in the same dialog are no-ops. Cancel never
+    /// reaches this method, so no stale refresh is left pending for the next dialog.
+    /// </summary>
+    public void PageCompleted()
+    {
+        LegacyAppRefreshSettings? dispatchRefresh = null;
+        lock (_lock)
+        {
+            if (!_hasPending)
+                return;
+            dispatchRefresh = new LegacyAppRefreshSettings();
+            dispatchRefresh.MergeFrom(_refresh);
+            _refresh.Clear();
+            _hasPending = false;
+        }
+        _dispatch(dispatchRefresh);
+    }
+}
+
 internal sealed class LegacySettingsPageAdapter : AbstractionsIAppSettingsPageProvider
 {
     private readonly AppSettingsPage _page;
     private readonly LegacyUiObjectAdapter _adapter;
-    public LegacySettingsPageAdapter(AppSettingsPage page, string id, string title, string extensionId, LegacyUiObjectAdapter adapter)
+    private readonly LegacySettingsRefreshBatch? _refreshBatch;
+    private object? _uiObject;
+    private object? _view;
+    private bool _loaded;
+    private LegacyAppRefreshSettings? _pendingRefresh;
+
+    public LegacySettingsPageAdapter(AppSettingsPage page, string id, string title, string extensionId, LegacyUiObjectAdapter adapter, LegacySettingsRefreshBatch? refreshBatch = null)
     {
         _page = page;
         _adapter = adapter;
+        _refreshBatch = refreshBatch;
+        _refreshBatch?.RegisterPage();
         Id = id;
         Title = title;
         ExtensionId = extensionId;
@@ -1417,28 +2101,76 @@ internal sealed class LegacySettingsPageAdapter : AbstractionsIAppSettingsPagePr
     public string Id { get; }
     public string Title { get; }
     public string ExtensionId { get; }
+    public Guid PageGuid => _page.Guid;
+    public Guid ParentGuid => _page.ParentGuid;
+    public double Order => _page.Order;
     public string Category => Localization.T("Legacy Extensions");
     public string Description => Localization.T("Classic dnSpy extension settings page.");
+
+    /// <summary>Loads the classic page UI once (baseline creates UIObject lazily on page selection).</summary>
+    public void Load()
+    {
+        if (_loaded)
+            return;
+        _loaded = true;
+        _uiObject = _page.UIObject;
+    }
+
     public object? CreateView()
     {
-        object? ui = null;
-        try { ui = _page.UIObject; } catch { }
+        if (_view is not null)
+            return _view;
+        if (!_loaded)
+            Load();
+        object? ui = _uiObject;
         if (ui is Avalonia.Controls.Control control)
-            return control;
+            return _view = control;
         if (ui is string)
         {
             var layout = new StackPanel { Spacing = 6, MaxWidth = 660, HorizontalAlignment = HorizontalAlignment.Left };
             layout.Children.Add(new TextBlock { Text = Title, FontSize = 20, FontWeight = FontWeight.SemiBold });
             layout.Children.Add(_adapter.CreateControl(ui));
-            return layout;
+            return _view = layout;
         }
-        return _adapter.CreateControl(ui, Title);
+        return _view = _adapter.CreateControl(ui, Title);
     }
-    public void Load() { }
+
     public void Save()
     {
-        try { _page.OnApply(); }
-        catch { }
+        var refresh = new LegacyAppRefreshSettings();
+        if (_page is dnSpy.Contracts.Settings.Dialog.IAppSettingsPage2 page2)
+            page2.OnApply(refresh);
+        else
+            _page.OnApply();
+        _pendingRefresh = refresh;
+        _refreshBatch?.PageApplied(refresh);
+    }
+
+    public void OnAfterApply()
+    {
+        _pendingRefresh = null;
+        _refreshBatch?.PageCompleted();
+    }
+
+    public void OnClosed()
+    {
+        _pendingRefresh = null;
+        // Classic pages are adapted once per extension, but SettingsDialog builds a fresh dialog
+        // each time it opens. Detach the cached Avalonia view so the next dialog can host it again
+        // (re-adding an already-parented control fails and would drop the page from the dialog).
+        if (_view is Avalonia.Controls.Control viewControl)
+        {
+            try
+            {
+                if (viewControl.Parent is Avalonia.Controls.Panel panel)
+                    panel.Children.Remove(viewControl);
+                else if (viewControl.Parent is Avalonia.Controls.ContentControl cc && ReferenceEquals(cc.Content, viewControl))
+                    cc.Content = null;
+            }
+            catch { }
+        }
+        _view = null;
+        _page.OnClosed();
     }
 }
 
@@ -1591,7 +2323,9 @@ public sealed class LegacySettingsService : ISettingsService, ISettingsService2
         catch { }
     }
     public string FilePath => _path;
+    public bool ExistsOnDisk => File.Exists(_path);
     public ISettingsSection[] Sections => _sections.Values.Cast<ISettingsSection>().ToArray();
+    internal void ImportSection(Guid guid, LegacySettingsSection section) => _sections[guid] = section;
     public ISettingsSection GetOrCreateSection(Guid guid)
     {
         if (!_sections.TryGetValue(guid, out var section))
@@ -1885,6 +2619,7 @@ internal sealed class LegacyOutputPane : IOutputTextPane
         Name = name;
     }
     public void Write(TextColor color, string? text) => _line.Append(text);
+    public void Write(object color, string? text) => _line.Append(text);
     public void WriteLine(TextColor color, string? text)
     {
         _line.Append(text);
@@ -1894,6 +2629,74 @@ internal sealed class LegacyOutputPane : IOutputTextPane
     {
         _host.WriteOutput(_line.ToString(), ExtensionLogLevel.Info, Name);
         _line.Clear();
+    }
+}
+
+internal sealed class LegacyToolWindowLifecycle
+{
+    private readonly Func<ToolWindowContent?> _getContent;
+    private readonly ExtensionHost _host;
+    private readonly string _id;
+    private ToolWindowContent? _content;
+    private bool _added;
+    private bool _visible;
+
+    public LegacyToolWindowLifecycle(Func<ToolWindowContent?> getContent, ExtensionHost host, string id)
+    {
+        _getContent = getContent;
+        _host = host;
+        _id = id;
+    }
+
+    public ToolWindowContent? Content => _content;
+
+    public ToolWindowContent? EnsureContent()
+    {
+        var content = _content ??= _getContent();
+        if (content is not null && !_added)
+        {
+            _added = true;
+            Fire(content, ToolWindowContentVisibilityEvent.Added);
+        }
+        return content;
+    }
+
+    public void MarkVisible(ToolWindowContent? content = null)
+    {
+        content ??= EnsureContent();
+        if (content is null || _visible)
+            return;
+        _visible = true;
+        Fire(content, ToolWindowContentVisibilityEvent.Visible);
+    }
+
+    public void OnOpen()
+    {
+        var content = EnsureContent();
+        MarkVisible(content);
+    }
+
+    public void OnClose()
+    {
+        var content = _content;
+        if (content is null)
+            return;
+        if (_visible)
+        {
+            _visible = false;
+            Fire(content, ToolWindowContentVisibilityEvent.Hidden);
+        }
+        if (_added)
+        {
+            _added = false;
+            Fire(content, ToolWindowContentVisibilityEvent.Removed);
+        }
+    }
+
+    private void Fire(ToolWindowContent content, ToolWindowContentVisibilityEvent ev)
+    {
+        try { content.OnVisibilityChanged(ev); }
+        catch (Exception ex) { _host.Log(string.Format(Localization.T("Classic tool window '{0}' visibility event failed: {1}"), _id, ex.Message), ExtensionLogLevel.Warning); }
     }
 }
 
@@ -1970,15 +2773,30 @@ internal sealed class LegacyAssemblyLoadContext : AssemblyLoadContext
                     return loaded;
             try { return Default.LoadFromAssemblyName(new AssemblyName(name)); } catch { return null; }
         }
-        if (name is "PresentationFramework" or "PresentationCore" or "WindowsBase")
+        if (name is "PresentationFramework" or "PresentationCore" or "WindowsBase" or "System.Xaml" or "System.Windows.Forms")
         {
             foreach (var loaded in Default.Assemblies)
-                if (string.Equals(loaded.GetName().Name, "PresentationFramework", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(loaded.GetName().Name, name, StringComparison.OrdinalIgnoreCase))
                     return loaded;
-            try { return Default.LoadFromAssemblyName(new AssemblyName("PresentationFramework")); } catch { }
+            try { return Default.LoadFromAssemblyName(new AssemblyName(name)); } catch { }
             try
             {
-                var shimPath = Path.Combine(AppContext.BaseDirectory, "PresentationFramework.dll");
+                var shimPath = Path.Combine(AppContext.BaseDirectory, name + ".dll");
+                if (File.Exists(shimPath))
+                    return Default.LoadFromAssemblyPath(shimPath);
+            }
+            catch { }
+            return null;
+        }
+        if (name.StartsWith("Microsoft.VisualStudio.", StringComparison.Ordinal))
+        {
+            foreach (var loaded in Default.Assemblies)
+                if (string.Equals(loaded.GetName().Name, name, StringComparison.OrdinalIgnoreCase))
+                    return loaded;
+            try { return Default.LoadFromAssemblyName(new AssemblyName(name)); } catch { }
+            try
+            {
+                var shimPath = Path.Combine(AppContext.BaseDirectory, name + ".dll");
                 if (File.Exists(shimPath))
                     return Default.LoadFromAssemblyPath(shimPath);
             }
@@ -1986,7 +2804,7 @@ internal sealed class LegacyAssemblyLoadContext : AssemblyLoadContext
             return null;
         }
         if (name is "netstandard" or "mscorlib" or "System" or "Microsoft.CSharp") return null;
-        if (name.StartsWith("System.", StringComparison.Ordinal) || name.StartsWith("Microsoft.", StringComparison.Ordinal) ||
+        if (name.StartsWith("System.", StringComparison.Ordinal) ||
             name.StartsWith("Avalonia", StringComparison.Ordinal) || name.StartsWith("dnlib", StringComparison.Ordinal) ||
             name.Equals("DnSpy.Core", StringComparison.Ordinal) || name.Equals("DnSpy.Extensions.Abstractions", StringComparison.Ordinal))
             return null;

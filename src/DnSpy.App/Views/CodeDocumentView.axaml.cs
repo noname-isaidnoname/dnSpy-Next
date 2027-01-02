@@ -47,6 +47,7 @@ public partial class CodeDocumentView : UserControl
     private readonly List<Control> _extensionContextMenuItems = new();
     private HexMetadataTableWindow? _hexMetadataTableWindow;
     private bool _hexIncrementalActive;
+    private bool _hexSearchUiReady;
     private long _hexIncrementalOriginalAnchor;
     private long _hexIncrementalOriginalFocus;
     private bool _hexIncrementalOriginalHasSelection;
@@ -91,6 +92,10 @@ public partial class CodeDocumentView : UserControl
                 main.StatusMessage = Hex.LastCommandStatus!;
         };
         HexSearchBox.TextChanged += (_, _) => OnHexSearchTextChanged();
+        HexMatchCaseCheck.IsCheckedChanged += (_, _) => OnHexSearchOptionsChanged();
+        HexBigEndianCheck.IsCheckedChanged += (_, _) => OnHexSearchOptionsChanged();
+        HexDataKindCombo.SelectionChanged += (_, _) => OnHexSearchOptionsChanged();
+        Dispatcher.UIThread.Post(() => _hexSearchUiReady = true, DispatcherPriority.Background);
         if (Hex.ContextMenu is { } hexMenu)
             hexMenu.Opening += (_, _) => UpdateHexContextMenuState();
         BuildHexDynamicMenus();
@@ -395,21 +400,39 @@ public partial class CodeDocumentView : UserControl
         }, DispatcherPriority.Input);
     }
 
-    private static byte[] ParseHexSearchPattern(string query)
+    private HexDataKind CurrentHexSearchDataKind => Main?.HexSearchDataKind ?? HexDataKind.Bytes;
+    private bool CurrentHexSearchMatchCase => Main?.HexSearchMatchCase ?? false;
+    private bool CurrentHexSearchBigEndian => Main?.HexSearchBigEndian ?? false;
+
+    private bool ConfigureHexSearch(string query, bool incremental, out string? error)
     {
-        if (string.IsNullOrEmpty(query))
-            return Array.Empty<byte>();
-        var trimmed = query.Trim();
-        bool looksHex = trimmed.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ||
-            trimmed.Contains(' ') ||
-            (trimmed.Length >= 2 && trimmed.Length % 2 == 0 && trimmed.All(Uri.IsHexDigit));
-        if (looksHex)
+        var kind = CurrentHexSearchDataKind;
+        bool matchCase = CurrentHexSearchMatchCase;
+        bool bigEndian = CurrentHexSearchBigEndian;
+        if (incremental)
+            matchCase = query.Any(char.IsUpper);
+        if (Hex.TrySetSearch(kind, query, matchCase, bigEndian, out error))
+            return true;
+        // Preserve the pre-existing incremental-search convenience where plain ASCII text
+        // (e.g. "MZ") finds its UTF-8 bytes even when the Hex data kind is selected.
+        if (incremental && kind == HexDataKind.Bytes && query.Length > 0 &&
+            query.Any(c => !Uri.IsHexDigit(c) && !char.IsWhiteSpace(c) && c != '?'))
         {
-            var bytes = MainWindowViewModel.ParseHexString(trimmed);
-            if (bytes.Length > 0)
-                return bytes;
+            if (Hex.TrySetSearch(HexDataKind.Utf8String, query, matchCase, bigEndian, out error))
+                return true;
         }
-        return Encoding.UTF8.GetBytes(query);
+        return false;
+    }
+
+    private string FormatHexSearchResult(long offset)
+    {
+        int number = Hex.ActiveSearchMatchNumber;
+        if (number <= 0)
+        {
+            var list = Hex.SearchMatchOffsets.ToList();
+            number = list.IndexOf(offset) + 1;
+        }
+        return string.Format(Localization.T("{0}/{1} at 0x{2:X}"), number, Hex.SearchMatchCount, offset);
     }
 
     private void RunHexSearch(bool forward)
@@ -423,21 +446,131 @@ public partial class CodeDocumentView : UserControl
             (Main)?.HexSearchStatus = string.Empty;
             return;
         }
-        var pattern = ParseHexSearchPattern(query);
-        if (pattern.Length == 0)
+        if (!ConfigureHexSearch(query, incremental: false, out var error))
         {
-            (Main)?.HexSearchStatus = Localization.T("No pattern");
+            (Main)?.HexSearchStatus = error ?? Localization.T("Invalid value");
             return;
         }
-        var offset = Hex.FindNext(pattern, forward, wrap: true);
+        var offset = Hex.FindNext(forward, wrap: true);
         if (offset < 0)
         {
             (Main)?.HexSearchStatus = Localization.T("No matches");
             return;
         }
-        var index = Hex.SearchMatchOffsets.ToList().IndexOf(offset);
-        (Main)?.HexSearchStatus = string.Format(Localization.T("{0}/{1} at 0x{2:X}"), index + 1, Hex.SearchMatchCount, offset);
+        (Main)?.HexSearchStatus = FormatHexSearchResult(offset);
         Hex.Focus();
+    }
+
+    private void RunHexReplace(bool all)
+    {
+        if (_vm is not { IsHex: true } || _vm.HexDocument is null)
+            return;
+        var query = HexSearchBox.Text ?? string.Empty;
+        var replace = HexReplaceBox.Text ?? string.Empty;
+        if (string.IsNullOrEmpty(query))
+        {
+            Hex.ClearSearch();
+            (Main)?.HexSearchStatus = Localization.T("No pattern");
+            return;
+        }
+        var kind = CurrentHexSearchDataKind;
+        bool matchCase = CurrentHexSearchMatchCase;
+        bool bigEndian = CurrentHexSearchBigEndian;
+        if (all)
+        {
+            int count = Hex.ReplaceAll(kind, query, replace, matchCase, bigEndian, out var error);
+            if (!string.IsNullOrEmpty(error))
+            {
+                (Main)?.HexSearchStatus = error;
+                return;
+            }
+            (Main)?.HexSearchStatus = count == 0
+                ? Localization.T("No matches")
+                : string.Format(CultureInfo.CurrentCulture, "{0}: {1}", Localization.T("Replace all"), count);
+            return;
+        }
+        long offset = Hex.ReplaceNext(kind, query, replace, matchCase, bigEndian, out bool replaced, out var replaceError);
+        if (!string.IsNullOrEmpty(replaceError))
+        {
+            (Main)?.HexSearchStatus = replaceError;
+            return;
+        }
+        if (offset < 0)
+        {
+            (Main)?.HexSearchStatus = Localization.T("No matches");
+            return;
+        }
+        if (replaced)
+        {
+            int selectionIndex = Hex.HasSelection ? Hex.ActiveSearchMatchNumber : 0;
+            (Main)?.HexSearchStatus = selectionIndex > 0
+                ? FormatHexSearchResult(Hex.ActiveSearchOffset)
+                : string.Format(CultureInfo.CurrentCulture, "{0}: 0x{1:X}", Localization.T("Replace next"), offset);
+        }
+        else
+            (Main)?.HexSearchStatus = FormatHexSearchResult(offset);
+    }
+
+    private void HexToggleReplace_Click(object? sender, RoutedEventArgs e)
+    {
+        if (Main is { } main)
+            main.ToggleHexSearchReplaceMode();
+        if (Main?.HexSearchReplaceMode == true)
+            FocusHexReplaceBox();
+    }
+
+    private void HexReplaceNext_Click(object? sender, RoutedEventArgs e) => RunHexReplace(all: false);
+    private void HexReplaceAll_Click(object? sender, RoutedEventArgs e) => RunHexReplace(all: true);
+
+    private void FocusHexReplaceBox()
+    {
+        if (_vm is not { IsHex: true })
+            return;
+        if (Main is { } main)
+            main.HexSearchReplaceMode = true;
+        Dispatcher.UIThread.Post(() => {
+            HexReplaceBox.Focus();
+            HexReplaceBox.SelectAll();
+        }, DispatcherPriority.Input);
+    }
+
+    private void HexReplaceBox_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            RunHexReplace(all: e.KeyModifiers.HasFlag(KeyModifiers.Control));
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F3)
+        {
+            RunHexSearch(!e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            Hex.Focus();
+            e.Handled = true;
+        }
+    }
+
+    private void OnHexSearchOptionsChanged()
+    {
+        if (_vm is not { IsHex: true } || _vm.HexDocument is null)
+            return;
+        if (!_hexSearchUiReady)
+            return;
+        var query = HexSearchBox.Text ?? string.Empty;
+        if (query.Length == 0)
+            return;
+        if (_hexIncrementalActive)
+        {
+            OnHexSearchTextChanged();
+            return;
+        }
+        if (ConfigureHexSearch(query, incremental: false, out var error))
+            (Main)?.HexSearchStatus = Hex.SearchMatchCount == 0 ? Localization.T("No matches") : FormatHexSearchResult(Hex.ActiveSearchOffset >= 0 ? Hex.ActiveSearchOffset : Hex.SearchMatchOffsets.FirstOrDefault());
+        else
+            (Main)?.HexSearchStatus = error ?? Localization.T("Invalid value");
     }
 
     /// <summary>True while the hex incremental search overlay/box is active (Ctrl+I).</summary>
@@ -504,15 +637,14 @@ public partial class CodeDocumentView : UserControl
             (Main)?.HexSearchStatus = Localization.T("Incremental search");
             return;
         }
-        var pattern = ParseHexSearchPattern(query);
-        if (pattern.Length == 0)
+        if (!ConfigureHexSearch(query, incremental: true, out var error))
         {
             _hexIncrementalSearchFound = false;
-            (Main)?.HexSearchStatus = Localization.T("No pattern");
+            (Main)?.HexSearchStatus = error ?? Localization.T("Invalid value");
             return;
         }
         long start = _hexIncrementalOriginalFocus;
-        long offset = Hex.FindFrom(pattern, start, forward: true, wrap: true);
+        long offset = Hex.FindFrom(start, forward: true, wrap: true);
         if (offset < 0)
         {
             _hexIncrementalSearchFound = false;
@@ -520,8 +652,7 @@ public partial class CodeDocumentView : UserControl
             return;
         }
         _hexIncrementalSearchFound = true;
-        var index = Hex.SearchMatchOffsets.ToList().IndexOf(offset);
-        (Main)?.HexSearchStatus = string.Format(Localization.T("{0}/{1} at 0x{2:X}"), index + 1, Hex.SearchMatchCount, offset);
+        (Main)?.HexSearchStatus = FormatHexSearchResult(offset);
     }
 
     private void HexSearchBox_KeyDown(object? sender, KeyEventArgs e)
@@ -534,6 +665,11 @@ public partial class CodeDocumentView : UserControl
                 e.Handled = true;
                 return;
             }
+            RunHexSearch(!e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F3)
+        {
             RunHexSearch(!e.KeyModifiers.HasFlag(KeyModifiers.Shift));
             e.Handled = true;
         }
@@ -551,6 +687,51 @@ public partial class CodeDocumentView : UserControl
             Hex.Focus();
             e.Handled = true;
         }
+        else if (HandleHexSearchShortcutKey(e))
+            e.Handled = true;
+    }
+
+    private bool HandleHexSearchShortcutKey(KeyEventArgs e)
+    {
+        if (_vm is not { IsHex: true } || Main is not { } main)
+            return false;
+        bool ctrl = (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0;
+        bool shift = (e.KeyModifiers & KeyModifiers.Shift) != 0;
+        bool alt = (e.KeyModifiers & KeyModifiers.Alt) != 0;
+        if (alt && !ctrl)
+        {
+            switch (e.Key)
+            {
+                case Key.C: main.HexSearchMatchCase = !main.HexSearchMatchCase; return true;
+                case Key.B: main.HexSearchBigEndian = !main.HexSearchBigEndian; return true;
+                case Key.H: main.HexSearchDataKind = HexDataKind.Bytes; return true;
+                case Key.U: main.HexSearchDataKind = HexDataKind.Utf16String; return true;
+                case Key.D8: main.HexSearchDataKind = HexDataKind.Utf8String; return true;
+                case Key.N: FocusHexSearchBox(); return true;
+                case Key.P: FocusHexReplaceBox(); return true;
+                case Key.R: if (!shift) RunHexReplace(all: false); else RunHexSearch(false); return true;
+                case Key.A: if (!shift) RunHexReplace(all: true); return true;
+            }
+        }
+        if (e.Key == Key.F3)
+        {
+            if (ctrl)
+            {
+                long offset = Hex.FindNextSelected(!shift);
+                (Main)?.HexSearchStatus = offset < 0 ? Localization.T("No matches") : FormatHexSearchResult(offset);
+            }
+            else
+                RunHexSearch(!shift);
+            return true;
+        }
+        if (e.Key == Key.Escape)
+        {
+            Hex.ClearSearch();
+            (Main)?.HexSearchStatus = string.Empty;
+            Hex.Focus();
+            return true;
+        }
+        return false;
     }
 
     private void HexSearchNext_Click(object? sender, RoutedEventArgs e) => RunHexSearch(true);
@@ -952,6 +1133,10 @@ public partial class CodeDocumentView : UserControl
             return;
         bool hasSelection = Hex.HasSelection;
         bool editable = Hex.IsEditable && _vm.HexDocument is { IsReadOnly: false };
+        if (Hex.StructureMap is null && _vm.StructureMapIfBuilt is { } builtMap)
+            Hex.StructureMap = builtMap;
+        else if (Hex.StructureMap is null && editable)
+            Hex.StructureMap = _vm.StructureMap;
         HexSaveSelectionItem.IsEnabled = hasSelection;
         HexShowOnlyItem.IsVisible = hasSelection;
         HexShowAllItem.IsVisible = Hex.IsFiltered;
@@ -1146,7 +1331,13 @@ public partial class CodeDocumentView : UserControl
             Code.GlyphMarkers = null;
             Code.CurrentStatementLine = null;
             var vm = _vm;
-            Hex.StructureMap = vm.StructureMap;
+            Hex.StructureMap = vm.StructureMapIfBuilt;
+            HexStructureMap EnsureStructureMap()
+            {
+                var built = vm.StructureMap!;
+                Hex.StructureMap = built;
+                return built;
+            }
             if (vm.HexDocument is { } watched)
             {
                 _hexWatchedDocument = watched;
@@ -1154,16 +1345,16 @@ public partial class CodeDocumentView : UserControl
                 watched.Changed += OnHexWatchedDocumentChanged;
             }
             Hex.StructureTooltipProvider = offset => {
-                var range = vm.StructureMap?.Find(offset);
+                var range = EnsureStructureMap().Find(offset);
                 if (range is null)
                     return null;
                 return range.HasNavigationTarget
                     ? range.Description + "\n" + Localization.T("Double-click or Ctrl+click to open")
                     : range.Description;
             };
-            Hex.StructureReferenceResolver = offset => vm.StructureMap?.Find(offset)?.ReferenceOffset;
+            Hex.StructureReferenceResolver = offset => EnsureStructureMap().Find(offset)?.ReferenceOffset;
             Hex.StructureNavigationHandler = offset => {
-                var range = vm.StructureMap?.Find(offset);
+                var range = EnsureStructureMap().Find(offset);
                 if (range is null || !range.HasNavigationTarget)
                     return false;
                 _ = NavigateToStructureRangeAsync(range);
@@ -1229,21 +1420,52 @@ public partial class CodeDocumentView : UserControl
             return;
         if (_vm.IsHex)
         {
-            // Let the hex search TextBox handle its own editing keys (Enter/Escape/typing).
-            if (HexSearchBox.IsFocused || HexSearchBox.IsKeyboardFocusWithin)
+            bool hexCtrl = (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0;
+            bool hexShift = (e.KeyModifiers & KeyModifiers.Shift) != 0;
+            bool hexAlt = (e.KeyModifiers & KeyModifiers.Alt) != 0;
+            // Let the hex search controls handle their own editing keys, but keep F3/Alt shortcuts working.
+            bool searchControlFocused = HexSearchBox.IsFocused || HexSearchBox.IsKeyboardFocusWithin ||
+                HexReplaceBox.IsFocused || HexReplaceBox.IsKeyboardFocusWithin ||
+                HexMatchCaseCheck.IsFocused || HexBigEndianCheck.IsFocused || HexDataKindCombo.IsFocused;
+            if (searchControlFocused)
+            {
+                if (e.Key == Key.F3 && !hexAlt)
+                {
+                    if (hexCtrl)
+                    {
+                        long offset = Hex.FindNextSelected(!hexShift);
+                        (Main)?.HexSearchStatus = offset < 0 ? Localization.T("No matches") : FormatHexSearchResult(offset);
+                    }
+                    else
+                        RunHexSearch(!hexShift);
+                    e.Handled = true;
+                }
+                else if (hexAlt && HandleHexSearchShortcutKey(e))
+                    e.Handled = true;
                 return;
+            }
             if (Hex.IsWaitingForChord)
             {
                 if (Hex.HandleCommandKey(e))
                     e.Handled = true;
                 return;
             }
-            bool hexCtrl = (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0;
-            bool hexShift = (e.KeyModifiers & KeyModifiers.Shift) != 0;
-            bool hexAlt = (e.KeyModifiers & KeyModifiers.Alt) != 0;
             if (hexCtrl && !hexShift && !hexAlt && e.Key == Key.F)
             {
                 FocusHexSearchBox();
+                e.Handled = true;
+                return;
+            }
+            if (hexCtrl && !hexShift && !hexAlt && e.Key == Key.H)
+            {
+                FocusHexReplaceBox();
+                e.Handled = true;
+                return;
+            }
+            if (e.Key == Key.F3 && hexCtrl)
+            {
+                long offset = Hex.FindNextSelected(!hexShift);
+                (Main)?.HexSearchStatus = offset < 0 ? Localization.T("No matches") : FormatHexSearchResult(offset);
                 e.Handled = true;
                 return;
             }

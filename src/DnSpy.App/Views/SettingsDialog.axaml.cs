@@ -104,6 +104,9 @@ public partial class SettingsDialog : Window
     private AppSettings _working = new();
     private bool _loading = true;
     private bool _closedWithDecision;
+    private bool _settingsApplied;
+    private bool _extensionPagesClosed;
+    private bool _extensionSettingsNotified;
     private int _lastThemeIndex;
     private string _currentPageKey = "";
     private bool _isFiltering;
@@ -115,6 +118,7 @@ public partial class SettingsDialog : Window
     private readonly List<string> _pageKeys = new();
     private readonly Dictionary<string, Control> _pageControls = new();
     private readonly Dictionary<string, SettingsCategoryNode> _nodesByKey = new();
+    private readonly Dictionary<string, SettingsCategoryNode> _groupNodes = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<ExtensionPageBinding> _extensionPageBindings = new();
     private readonly Dictionary<TextBlock, string> _highlightedPageTextBlocks = new();
     private ComboBox? _systemFontCombo;
@@ -158,6 +162,12 @@ public partial class SettingsDialog : Window
                 DecompilerLayoutSettingsSync.Apply(_original, _vm.Workspace.Decompiler.Preferences);
                 _vm.ApplySettings(_original);
                 PersistLastPageKey();
+            }
+            CloseExtensionSettingsPages();
+            if (_settingsApplied && !_extensionSettingsNotified)
+            {
+                _extensionSettingsNotified = true;
+                NotifyExtensionSettingsApplied();
             }
         };
     }
@@ -236,7 +246,8 @@ public partial class SettingsDialog : Window
             return;
         var host = PageEnvironmentGeneral.Parent as Grid;
         var extensionsNode = _nodesByKey.TryGetValue("extensions", out var existingNode) ? existingNode : null;
-        foreach (var provider in vm.Extensions.SettingsPages)
+        var created = new List<(IAppSettingsPageProvider Provider, SettingsCategoryNode Node, object? View)>();
+        foreach (var provider in vm.Extensions.SettingsPages.OrderBy(p => p.Order))
         {
             try
             {
@@ -248,31 +259,140 @@ public partial class SettingsDialog : Window
                 var control = BuildExtensionPageControl(provider, view);
                 control.IsVisible = false;
                 host?.Children.Add(control);
-                var node = new SettingsCategoryNode { Title = provider.Title, PageKey = key, IconHint = "AddReference" };
-                extensionsNode?.Children.Add(node);
-                if (extensionsNode is null)
-                {
-                    var group = new SettingsCategoryNode { Title = string.IsNullOrWhiteSpace(provider.Category) ? Localization.T("Extensions") : provider.Category, IconHint = "AddReference" };
-                    group.Children.Add(node);
-                    _categoryRoots.Add(group);
-                }
+                var node = new SettingsCategoryNode { Title = provider.Title, PageKey = key, IconHint = "AddReference", Order = provider.Order };
                 _nodesByKey[key] = node;
                 _pageKeys.Add(key);
                 _pageControls[key] = control;
                 _extensionPageBindings.Add(new ExtensionPageBinding { Provider = provider, View = view });
+                created.Add((provider, node, view));
             }
             catch (Exception ex)
             {
-                _vm?.Output.Add(string.Format(Localization.T("Settings page '{0}' failed to load: {1}"), provider.Title, ex.Message), OutputLevel.Warning, "Extensions");
+                LogSettingsPageError(provider.Title, ex);
             }
         }
+        // Extension pages can parent each other; register all page nodes before resolving parents.
+        var pageNodesByGuid = new Dictionary<Guid, SettingsCategoryNode>();
+        foreach (var item in created)
+        {
+            if (item.Provider.PageGuid != Guid.Empty)
+                pageNodesByGuid[item.Provider.PageGuid] = item.Node;
+            if (item.Provider.ParentGuid == Guid.Empty)
+                _categoryRoots.Add(item.Node);
+        }
+        foreach (var item in created.Where(i => i.Provider.ParentGuid != Guid.Empty))
+        {
+            var parent = FindExtensionSettingsParent(item.Provider.ParentGuid, pageNodesByGuid, extensionsNode);
+            parent?.Children.Add(item.Node);
+            if (parent is not null)
+                SortSettingsChildren(parent.Children);
+        }
+        foreach (var group in _categoryRoots)
+            SortSettingsChildren(group.Children);
+        SortSettingsRoots();
         if (_extensionPageBindings.Count > 0)
         {
             BuildSearchIndex();
             _filteredPageKeys.Clear();
+            _pageKeys.Clear();
+            CollectPageKeys(_categoryRoots, _pageKeys);
             _filteredPageKeys.AddRange(_pageKeys);
             CategoryTree.ItemsSource = null;
             CategoryTree.ItemsSource = _categoryRoots;
+        }
+    }
+
+    private static void CollectPageKeys(IEnumerable<SettingsCategoryNode> nodes, List<string> keys)
+    {
+        foreach (var node in nodes)
+        {
+            if (node.PageKey is not null && !keys.Contains(node.PageKey, StringComparer.Ordinal))
+                keys.Add(node.PageKey);
+            CollectPageKeys(node.Children, keys);
+        }
+    }
+
+    private static void SortSettingsChildren(ObservableCollection<SettingsCategoryNode> children)
+    {
+        if (children.Count < 2)
+            return;
+        var ordered = children.OrderBy(c => c.Order).ToList();
+        for (int i = 0; i < ordered.Count; i++)
+        {
+            if (!ReferenceEquals(children[i], ordered[i]))
+            {
+                children.Clear();
+                foreach (var child in ordered)
+                    children.Add(child);
+                return;
+            }
+        }
+    }
+
+    private void SortSettingsRoots()
+    {
+        var ordered = _categoryRoots.OrderBy(c => c.Order).ToList();
+        _categoryRoots.Clear();
+        foreach (var node in ordered)
+            _categoryRoots.Add(node);
+    }
+
+    private SettingsCategoryNode? FindExtensionSettingsParent(Guid parentGuid, Dictionary<Guid, SettingsCategoryNode> pageNodesByGuid, SettingsCategoryNode? extensionsNode)
+    {
+        if (pageNodesByGuid.TryGetValue(parentGuid, out var extensionParent))
+            return extensionParent;
+        var key = parentGuid.ToString("D").ToUpperInvariant() switch
+        {
+            "66B8E553-3961-4B0D-8948-F399FA78A809" => "environment",
+            "E380FC93-BACB-4125-8AF1-ADFAEA4D1307" => "decompiler",
+            "3ABE6BCF-06FE-4D75-AFA0-1E75577D8BCD" => "compiler",
+            "9B8D176A-7BEE-46B4-995A-727C82FF7DAF" => "disassembler",
+            "48477544-423A-46CB-B9C4-AFBC73A1DBD3" => "disassembler",
+            "E1BA254B-C5EA-4305-801A-9336BDFA33FB" => "codeeditor",
+            "A5170115-EC2C-495E-BBAC-0A67E311CAF6" => "codeeditor",
+            "A863FFDA-2AD2-4DB4-B5D4-B2363F3D450F" => "codeeditor",
+            "DEFBC59F-8FB1-4DC1-8067-B006BE07B6DA" => "textviewer",
+            "26FAD694-0964-476C-AA73-7EE94FBAFFA3" => "output",
+            "6AF674BC-0AB4-4A0C-9F41-6F83ED992DAB" => "repl",
+            "4A391B5A-8A9F-485E-9E48-76FEEAD0176B" => "repl",
+            "7C275A4E-348E-4620-A292-60DAC69AFF7D" => "repl",
+            "81B4DA71-3489-4A2D-BE18-9D0BA0D49E71" => "hexeditor",
+            "1B88E778-3CF6-4E06-BCD1-12FC0E651089" => "hexeditor",
+            "6C458D3B-4288-47F4-BD34-4F96AE98CEE6" => "hexeditor",
+            _ => null,
+        };
+        if (key is not null && _groupNodes.TryGetValue(key, out var node))
+            return node;
+        _vm?.Output.Add(string.Format(Localization.T("Classic settings page parent '{0}' was not found; placing it under Extensions."), parentGuid), OutputLevel.Warning, "Extensions");
+        return extensionsNode;
+    }
+
+    private void LogSettingsPageError(string title, Exception ex)
+    {
+        if (_vm is not null)
+            _vm.Output.Add(string.Format(Localization.T("Settings page '{0}' failed: {1}"), title, ex.Message), OutputLevel.Warning, "Extensions");
+        else
+            Console.Error.WriteLine($"Settings page '{title}' failed: {ex.Message}");
+    }
+
+    private void CloseExtensionSettingsPages()
+    {
+        if (_extensionPagesClosed)
+            return;
+        _extensionPagesClosed = true;
+        foreach (var binding in _extensionPageBindings)
+        {
+            try { binding.Provider.OnClosed(); }
+            catch (Exception ex) { LogSettingsPageError(binding.Provider.Title, ex); }
+        }
+    }
+
+    private void NotifyExtensionSettingsApplied()
+    {
+        foreach (var binding in _extensionPageBindings)
+        {
+            try { binding.Provider.OnAfterApply(); }
+            catch (Exception ex) { LogSettingsPageError(binding.Provider.Title, ex); }
         }
     }
 
@@ -550,6 +670,41 @@ public partial class SettingsDialog : Window
         _nodesByKey["about"] = _categoryRoots[^1];
         _pageKeys.Add("about");
         _pageControls["about"] = PageAbout;
+
+        _groupNodes["environment"] = env;
+        _groupNodes["decompiler"] = dec;
+        _groupNodes["compiler"] = compiler;
+        _groupNodes["debugger"] = debugger;
+        _groupNodes["mcp"] = mcp;
+        _groupNodes["disassembler"] = disassembler;
+        _groupNodes["textviewer"] = viewer;
+        _groupNodes["codeeditor"] = editor;
+        _groupNodes["repl"] = repl;
+        _groupNodes["output"] = output;
+        _groupNodes["assemblerexplorer"] = explorer;
+        _groupNodes["baml"] = baml;
+        _groupNodes["hexeditor"] = hex;
+        _groupNodes["backgroundimage"] = background;
+        _groupNodes["bookmarks"] = bookmarks;
+        env.Order = 0;
+        dec.Order = 1000;
+        compiler.Order = 1500;
+        debugger.Order = 2000;
+        mcp.Order = 2000.3;
+        disassembler.Order = 2500;
+        viewer.Order = 3000;
+        editor.Order = 4000;
+        repl.Order = 5000;
+        output.Order = 6000;
+        explorer.Order = 7000;
+        baml.Order = 8000;
+        hex.Order = 9000;
+        background.Order = 10000;
+        bookmarks.Order = 11000;
+        if (_nodesByKey.TryGetValue("extensions", out var extensionsRoot))
+            extensionsRoot.Order = 12000;
+        if (_nodesByKey.TryGetValue("about", out var aboutRoot))
+            aboutRoot.Order = 13000;
 
         if (PageEnvironmentGeneral.Parent is Grid pagesHost)
         {
@@ -1656,6 +1811,24 @@ public partial class SettingsDialog : Window
             replGeneral.Children.Add(BoundCheckBox("Display URLs as hyperlinks", nameof(AppSettings.ReplDisplayUrlsAsHyperlinks)));
             replGeneral.Children.Add(BoundCheckBox("Force ClearType if needed", nameof(AppSettings.ReplForceClearTypeIfNeeded)));
         }
+
+        if (PageDecompilerCSharp.Content is StackPanel csharpDecompiler)
+        {
+            csharpDecompiler.Children.Add(new TextBlock { Classes = { "section" }, Text = Localization.T("Baseline decompiler options") });
+            csharpDecompiler.Children.Add(BoundCheckBox("Object and collection initializers", nameof(AppSettings.CSharpObjectOrCollectionInitializers),
+                "Emit object/collection initializers when possible."));
+            csharpDecompiler.Children.Add(BoundCheckBox("Introduce increment and decrement operators", nameof(AppSettings.CSharpIntroduceIncrementAndDecrement)));
+            csharpDecompiler.Children.Add(BoundCheckBox("Make assignment expressions", nameof(AppSettings.CSharpMakeAssignmentExpressions)));
+            csharpDecompiler.Children.Add(BoundCheckBox("Always create exception variable for typed catch clauses", nameof(AppSettings.CSharpAlwaysGenerateExceptionVariableForCatchBlocksUnlessTypeIsObject)));
+            csharpDecompiler.Children.Add(BoundCheckBox("Remove new delegate class", nameof(AppSettings.CSharpRemoveNewDelegateClass)));
+            csharpDecompiler.Children.Add(Row("Max array elements", BoundNumber(nameof(AppSettings.CSharpMaxArrayElements), 1, 1000000, 100, "0")));
+            csharpDecompiler.Children.Add(Row("Max string length", BoundNumber(nameof(AppSettings.CSharpMaxStringLength), 1, 10000000, 1000, "0")));
+        }
+
+        if (PageDecompilerIL.Content is StackPanel ilDecompiler)
+        {
+            ilDecompiler.Children.Add(Row("Max string length", BoundNumber(nameof(AppSettings.ILMaxStringLength), 1, 10000000, 1000, "0")));
+        }
     }
 
     private void RefreshSystemFonts()
@@ -2439,15 +2612,18 @@ public partial class SettingsDialog : Window
         _closedWithDecision = true;
         foreach (var binding in _extensionPageBindings)
         {
-            try { binding.Provider.Save(); } catch { }
+            try { binding.Provider.Save(); }
+            catch (Exception ex) { LogSettingsPageError(binding.Provider.Title, ex); }
         }
         DecompilerLayoutSettingsSync.Apply(working, _vm.Workspace.Decompiler.Preferences);
         _vm.ApplySettings(working);
         _vm.SaveSettings();
         if (disabledChanged)
         {
-            try { _vm.Extensions.Discover(); } catch { }
+            try { _vm.Extensions.Discover(); }
+            catch (Exception ex) { _vm.Output.Add(string.Format(Localization.T("Extension rediscovery failed: {0}"), ex.Message), OutputLevel.Warning, "Extensions"); }
         }
+        _settingsApplied = true;
         Close(true);
         return true;
     }

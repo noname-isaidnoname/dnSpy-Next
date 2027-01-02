@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Globalization;
 using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
@@ -24,7 +25,11 @@ internal sealed class LegacyUiObjectAdapter
 {
     private readonly ExtensionHost _host;
 
-    public LegacyUiObjectAdapter(ExtensionHost host) => _host = host;
+    public LegacyUiObjectAdapter(ExtensionHost host)
+    {
+        _host = host;
+        WpfXamlCompatLoader.Install(host);
+    }
 
     public AvaloniaControl CreateControl(object? ui, string? title = null)
     {
@@ -34,6 +39,8 @@ internal sealed class LegacyUiObjectAdapter
             return BuildStringControl(text, title);
         if (ui is null)
             return BuildWarning(Localization.T("This classic extension did not supply a UI object."), title);
+        if (ui is WpfFrameworkElement { Tag: string tag } && tag.StartsWith("load-error:", StringComparison.Ordinal))
+            return BuildWarning(tag["load-error:".Length..], title);
         try
         {
             var control = TryAdapt(ui, 0);
@@ -73,10 +80,14 @@ internal sealed class LegacyUiObjectAdapter
     {
         if (depth > 8)
             return new TextBlock { Text = Localization.T("(nested UI depth limit reached)") };
+        if (ui is not WpfFrameworkElement && ui is not AvaloniaControl &&
+            WpfXamlCompatLoader.TryInstantiateDataTemplate(ui, out var templated) && templated is not null)
+            return TryAdapt(templated, depth + 1);
         switch (ui)
         {
             case Wpf.TextBlock text:
-                return new TextBlock
+            {
+                var avBlock = new TextBlock
                 {
                     Text = text.Text ?? "",
                     TextWrapping = text.TextWrapping == WpfFoundation.TextWrapping.Wrap ? TextWrapping.Wrap : TextWrapping.NoWrap,
@@ -84,6 +95,18 @@ internal sealed class LegacyUiObjectAdapter
                     FontWeight = text.FontWeight.Weight >= 600 ? FontWeight.SemiBold : FontWeight.Normal,
                     FontSize = text.FontSize > 0 ? text.FontSize : 12,
                 };
+                var link = CreateBinding(text, "Text");
+                if (link is not null)
+                {
+                    link.ApplyTo(value =>
+                    {
+                        var s = value?.ToString() ?? "";
+                        text.Text = s;
+                        avBlock.Text = s;
+                    });
+                }
+                return avBlock;
+            }
             case Wpf.Label label:
                 return AdaptContent(label.Content, depth + 1) ?? new TextBlock { Text = label.Content?.ToString() ?? "", Foreground = new SolidColorBrush(ThemeManager.Current.TextPrimary) };
             case Wpf.TextBox textBox:
@@ -101,6 +124,16 @@ internal sealed class LegacyUiObjectAdapter
             case Wpf.Grid grid:
             {
                 var avGrid = new Grid();
+                if (grid.RowDefinitions.Count > 0)
+                {
+                    foreach (var rowDef in grid.RowDefinitions)
+                        avGrid.RowDefinitions.Add(new Avalonia.Controls.RowDefinition(ToGridLength(rowDef.Height)));
+                }
+                if (grid.ColumnDefinitions.Count > 0)
+                {
+                    foreach (var colDef in grid.ColumnDefinitions)
+                        avGrid.ColumnDefinitions.Add(new Avalonia.Controls.ColumnDefinition(ToGridLength(colDef.Width)));
+                }
                 foreach (var child in grid.Children)
                 {
                     var adapted = AdaptContent(child, depth + 1);
@@ -109,6 +142,10 @@ internal sealed class LegacyUiObjectAdapter
                     var col = Wpf.Grid.GetColumn(child);
                     if (row > 0) Avalonia.Controls.Grid.SetRow(adapted, row);
                     if (col > 0) Avalonia.Controls.Grid.SetColumn(adapted, col);
+                    var rowSpan = Wpf.Grid.GetRowSpan(child);
+                    var colSpan = Wpf.Grid.GetColumnSpan(child);
+                    if (rowSpan > 1) Avalonia.Controls.Grid.SetRowSpan(adapted, rowSpan);
+                    if (colSpan > 1) Avalonia.Controls.Grid.SetColumnSpan(adapted, colSpan);
                     avGrid.Children.Add(adapted);
                 }
                 return avGrid;
@@ -133,6 +170,57 @@ internal sealed class LegacyUiObjectAdapter
                 var inner = AdaptContent(border.Content, depth + 1) ?? AdaptDataContext(border, depth);
                 if (inner is not null) avBorder.Child = inner;
                 return avBorder;
+            }
+            case Wpf.Decorator decorator:
+            {
+                var inner = AdaptContent(decorator.Child, depth + 1) ?? AdaptDataContext(decorator, depth);
+                if (inner is not null)
+                    return inner;
+                return CreatePropertyGrid(decorator, null);
+            }
+            case Wpf.HeaderedContentControl headered:
+            {
+                var panel = new StackPanel { Spacing = 4 };
+                if (headered.Header is not null)
+                {
+                    var header = AdaptContent(headered.Header, depth + 1)
+                        ?? new TextBlock { Text = headered.Header.ToString() ?? "", FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(ThemeManager.Current.TextPrimary) };
+                    panel.Children.Add(header);
+                }
+                var content = AdaptContent(headered.Content, depth + 1) ?? AdaptDataContext(headered, depth);
+                if (content is not null)
+                    panel.Children.Add(content);
+                return panel.Children.Count == 0 ? CreatePropertyGrid(headered, null) : panel;
+            }
+            case Wpf.Slider slider:
+            {
+                var avSlider = new Avalonia.Controls.Slider { Minimum = slider.Minimum, Maximum = slider.Maximum, Value = slider.Value };
+                var link = CreateBinding(slider, "Value");
+                if (link is not null)
+                    link.ApplyTo(v =>
+                    {
+                        if (v is IConvertible)
+                        {
+                            try
+                            {
+                                var d = Convert.ToDouble(v, CultureInfo.InvariantCulture);
+                                slider.Value = d;
+                                avSlider.Value = d;
+                            }
+                            catch { }
+                        }
+                    });
+                return avSlider;
+            }
+            case Wpf.ProgressBar progress:
+            {
+                return new Avalonia.Controls.ProgressBar
+                {
+                    Minimum = progress.Minimum,
+                    Maximum = progress.Maximum,
+                    Value = progress.Value,
+                    IsIndeterminate = progress.IsIndeterminate,
+                };
             }
             case WpfFoundation.FrameworkElement framework:
             {
@@ -177,8 +265,45 @@ internal sealed class LegacyUiObjectAdapter
         };
         if (double.IsFinite(textBox.Width) && textBox.Width > 0)
             box.Width = textBox.Width;
-        box.TextChanged += (_, _) => { if (textBox.Text != (box.Text ?? "")) textBox.Text = box.Text ?? ""; };
-        textBox.TextChanged += (_, _) => { if ((box.Text ?? "") != textBox.Text) box.Text = textBox.Text ?? ""; };
+        var syncing = false;
+        var link = CreateBinding(textBox, "Text");
+        box.TextChanged += (_, _) =>
+        {
+            if (syncing) return;
+            syncing = true;
+            try
+            {
+                if (textBox.Text != (box.Text ?? "")) textBox.Text = box.Text ?? "";
+                link?.TrySetSource(box.Text ?? "");
+            }
+            finally { syncing = false; }
+        };
+        textBox.TextChanged += (_, _) =>
+        {
+            if (syncing) return;
+            syncing = true;
+            try
+            {
+                if ((box.Text ?? "") != textBox.Text) box.Text = textBox.Text ?? "";
+                link?.TrySetSource(textBox.Text ?? "");
+            }
+            finally { syncing = false; }
+        };
+        if (link is not null)
+        {
+            link.ApplyTo(value =>
+            {
+                if (syncing) return;
+                syncing = true;
+                try
+                {
+                    var s = value?.ToString() ?? "";
+                    textBox.Text = s;
+                    box.Text = s;
+                }
+                finally { syncing = false; }
+            });
+        }
         return box;
     }
 
@@ -196,6 +321,16 @@ internal sealed class LegacyUiObjectAdapter
             try { button.PerformClick(); }
             catch (Exception ex) { _host.WriteOutput(string.Format(Localization.T("Classic button click failed: {0}"), ex.Message), ExtensionLogLevel.Warning, "Extensions"); }
         };
+        var contentLink = CreateBinding(button, "Content");
+        if (contentLink is not null)
+        {
+            contentLink.ApplyTo(value =>
+            {
+                var s = value?.ToString() ?? "";
+                button.Content = s;
+                avButton.Content = s;
+            });
+        }
         return avButton;
     }
 
@@ -209,12 +344,49 @@ internal sealed class LegacyUiObjectAdapter
             IsChecked = checkBox.IsChecked == true,
             IsEnabled = checkBox.IsEnabled,
         };
+        var syncing = false;
+        var link = CreateBinding(checkBox, "IsChecked");
         avCheck.IsCheckedChanged += (_, _) =>
         {
-            var value = avCheck.IsChecked == true;
-            if (checkBox.IsChecked != value)
-                checkBox.IsChecked = value;
+            if (syncing) return;
+            syncing = true;
+            try
+            {
+                var value = avCheck.IsChecked == true;
+                if (checkBox.IsChecked != value)
+                    checkBox.IsChecked = value;
+                link?.TrySetSource(value);
+            }
+            finally { syncing = false; }
         };
+        WpfFoundation.RoutedEventHandler syncFromWpf = (_, _) =>
+        {
+            if (syncing) return;
+            syncing = true;
+            try
+            {
+                avCheck.IsChecked = checkBox.IsChecked == true;
+                link?.TrySetSource(checkBox.IsChecked == true);
+            }
+            finally { syncing = false; }
+        };
+        checkBox.Checked += syncFromWpf;
+        checkBox.Unchecked += syncFromWpf;
+        if (link is not null)
+        {
+            link.ApplyTo(value =>
+            {
+                if (syncing) return;
+                syncing = true;
+                try
+                {
+                    var b = ToBool(value);
+                    checkBox.IsChecked = b;
+                    avCheck.IsChecked = b;
+                }
+                finally { syncing = false; }
+            });
+        }
         return avCheck;
     }
 
@@ -228,16 +400,58 @@ internal sealed class LegacyUiObjectAdapter
         };
         if (double.IsFinite(comboBox.Width) && comboBox.Width > 0)
             avCombo.Width = comboBox.Width;
+        var syncing = false;
+        var link = CreateBinding(comboBox, "SelectedItem", "SelectedIndex", "Text");
         avCombo.SelectionChanged += (_, _) =>
         {
-            if (comboBox.SelectedIndex != avCombo.SelectedIndex)
-                comboBox.SelectedIndex = avCombo.SelectedIndex;
+            if (syncing) return;
+            syncing = true;
+            try
+            {
+                if (comboBox.SelectedIndex != avCombo.SelectedIndex)
+                    comboBox.SelectedIndex = avCombo.SelectedIndex;
+                var targetProperty = comboBox.DataBindingTargetProperty;
+                if (string.Equals(targetProperty, "SelectedIndex", StringComparison.OrdinalIgnoreCase))
+                    link?.TrySetSource(avCombo.SelectedIndex);
+                else if (string.Equals(targetProperty, "SelectedItem", StringComparison.OrdinalIgnoreCase))
+                    link?.TrySetSource(avCombo.SelectedItem);
+            }
+            finally { syncing = false; }
         };
         comboBox.SelectionChanged += (_, _) =>
         {
-            if (avCombo.SelectedIndex != comboBox.SelectedIndex)
-                avCombo.SelectedIndex = comboBox.SelectedIndex;
+            if (syncing) return;
+            syncing = true;
+            try
+            {
+                if (avCombo.SelectedIndex != comboBox.SelectedIndex)
+                    avCombo.SelectedIndex = comboBox.SelectedIndex;
+            }
+            finally { syncing = false; }
         };
+        if (link is not null)
+        {
+            link.ApplyTo(value =>
+            {
+                if (syncing) return;
+                syncing = true;
+                try
+                {
+                    var targetProperty = comboBox.DataBindingTargetProperty;
+                    if (string.Equals(targetProperty, "SelectedIndex", StringComparison.OrdinalIgnoreCase))
+                    {
+                        comboBox.SelectedIndex = TryToInt(value);
+                        avCombo.SelectedIndex = comboBox.SelectedIndex;
+                    }
+                    else
+                    {
+                        comboBox.SelectedItem = value;
+                        avCombo.SelectedItem = value;
+                    }
+                }
+                finally { syncing = false; }
+            });
+        }
         return avCombo;
     }
 
@@ -249,11 +463,58 @@ internal sealed class LegacyUiObjectAdapter
             SelectedIndex = listBox.SelectedIndex,
             IsEnabled = listBox.IsEnabled,
         };
+        var syncing = false;
+        var link = CreateBinding(listBox, "SelectedItem", "SelectedIndex");
         avList.SelectionChanged += (_, _) =>
         {
-            if (listBox.SelectedIndex != avList.SelectedIndex)
-                listBox.SelectedIndex = avList.SelectedIndex;
+            if (syncing) return;
+            syncing = true;
+            try
+            {
+                if (listBox.SelectedIndex != avList.SelectedIndex)
+                    listBox.SelectedIndex = avList.SelectedIndex;
+                var targetProperty = listBox.DataBindingTargetProperty;
+                if (string.Equals(targetProperty, "SelectedIndex", StringComparison.OrdinalIgnoreCase))
+                    link?.TrySetSource(avList.SelectedIndex);
+                else if (string.Equals(targetProperty, "SelectedItem", StringComparison.OrdinalIgnoreCase))
+                    link?.TrySetSource(avList.SelectedItem);
+            }
+            finally { syncing = false; }
         };
+        listBox.SelectionChanged += (_, _) =>
+        {
+            if (syncing) return;
+            syncing = true;
+            try
+            {
+                if (avList.SelectedIndex != listBox.SelectedIndex)
+                    avList.SelectedIndex = listBox.SelectedIndex;
+            }
+            finally { syncing = false; }
+        };
+        if (link is not null)
+        {
+            link.ApplyTo(value =>
+            {
+                if (syncing) return;
+                syncing = true;
+                try
+                {
+                    var targetProperty = listBox.DataBindingTargetProperty;
+                    if (string.Equals(targetProperty, "SelectedIndex", StringComparison.OrdinalIgnoreCase))
+                    {
+                        listBox.SelectedIndex = TryToInt(value);
+                        avList.SelectedIndex = listBox.SelectedIndex;
+                    }
+                    else
+                    {
+                        listBox.SelectedItem = value;
+                        avList.SelectedItem = value;
+                    }
+                }
+                finally { syncing = false; }
+            });
+        }
         return avList;
     }
 
@@ -417,6 +678,209 @@ internal sealed class LegacyUiObjectAdapter
     {
         try { return value?.ToString() ?? ""; }
         catch (Exception ex) { return "<" + ex.GetType().Name + ">"; }
+    }
+
+    private static bool ToBool(object? value) => value switch
+    {
+        bool b => b,
+        string s => s.Equals("true", StringComparison.OrdinalIgnoreCase) || s == "1",
+        int i => i != 0,
+        _ => false,
+    };
+
+    private static int TryToInt(object? value)
+    {
+        if (value is int i) return i;
+        if (value is null) return -1;
+        return int.TryParse(value.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) ? parsed : -1;
+    }
+
+    private static GridLength ToGridLength(WpfFoundation.GridLength value)
+    {
+        if (value.IsAuto)
+            return new GridLength(0, GridUnitType.Auto);
+        if (value.IsStar)
+            return new GridLength(value.Value <= 0 ? 1 : value.Value, GridUnitType.Star);
+        return new GridLength(value.Value, GridUnitType.Pixel);
+    }
+
+    private object? ResolveBindingSource(WpfFoundation.UIElement element)
+    {
+        if (element.DataBindingSource is not null)
+            return element.DataBindingSource;
+        if (!string.IsNullOrWhiteSpace(element.DataBindingElementName))
+        {
+            WpfFoundation.FrameworkElement? root = element as WpfFoundation.FrameworkElement;
+            for (var parent = (element as WpfFoundation.FrameworkElement)?.Parent as WpfFoundation.FrameworkElement; parent is not null; parent = parent.Parent as WpfFoundation.FrameworkElement)
+                root = parent;
+            if (root?.FindName(element.DataBindingElementName!) is WpfFoundation.FrameworkElement named)
+                return named.DataContext ?? named;
+        }
+        return (element as WpfFoundation.FrameworkElement)?.DataContext;
+    }
+
+    private BindingLink? CreateBinding(WpfFoundation.UIElement element, params string[] supportedTargetProperties)
+    {
+        if (string.IsNullOrWhiteSpace(element.DataBindingPath))
+            return null;
+        var targetProperty = element.DataBindingTargetProperty;
+        if (!string.IsNullOrWhiteSpace(targetProperty) && supportedTargetProperties.Length > 0 &&
+            !supportedTargetProperties.Any(p => string.Equals(p, targetProperty, StringComparison.OrdinalIgnoreCase)))
+            return null;
+        var source = ResolveBindingSource(element);
+        if (source is null)
+            return null;
+        var path = element.DataBindingPath!.Trim();
+        if (path.StartsWith("Path=", StringComparison.OrdinalIgnoreCase))
+            path = path["Path=".Length..];
+        if (path.Length == 0 || path == ".")
+            return null;
+        var parts = path.Split('.', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length == 0)
+            return null;
+        try
+        {
+            // Verify the path resolves and has a readable final property.
+            var current = source;
+            PropertyInfo? leaf = null;
+            foreach (var part in parts)
+            {
+                if (current is null)
+                    break;
+                leaf = FindProperty(current.GetType(), part);
+                if (leaf is null || !leaf.CanRead)
+                    break;
+                current = leaf.GetValue(current);
+            }
+            var link = new BindingLink(this, element, source, parts);
+            // Initial read verifies all intermediate values.
+            if (!link.CanRead)
+            {
+                _host.WriteOutput(string.Format(Localization.T("Classic XAML binding '{0}' could not be resolved on '{1}'."), path, source.GetType().FullName), ExtensionLogLevel.Warning, "Extensions");
+                return null;
+            }
+            return link;
+        }
+        catch (Exception ex)
+        {
+            _host.WriteOutput(string.Format(Localization.T("Classic XAML binding '{0}' failed: {1}"), path, ex.Message), ExtensionLogLevel.Warning, "Extensions");
+            return null;
+        }
+    }
+
+    private static PropertyInfo? FindProperty(Type type, string name)
+    {
+        for (var t = type; t is not null && t != typeof(object); t = t.BaseType)
+        {
+            var property = t.GetProperty(name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase | BindingFlags.DeclaredOnly);
+            if (property is not null)
+                return property;
+        }
+        return type.GetProperty(name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+    }
+
+    private sealed class BindingLink
+    {
+        private readonly LegacyUiObjectAdapter _adapter;
+        private readonly WpfFoundation.UIElement _element;
+        private readonly object _source;
+        private readonly string[] _parts;
+        private readonly string _firstPropertyName;
+        private Action<object?>? _apply;
+        private bool _subscribed;
+
+        public BindingLink(LegacyUiObjectAdapter adapter, WpfFoundation.UIElement element, object source, string[] parts)
+        {
+            _adapter = adapter;
+            _element = element;
+            _source = source;
+            _parts = parts;
+            _firstPropertyName = parts[0];
+        }
+
+        public bool CanRead => TryRead(out _);
+
+        public bool TryRead(out object? value)
+        {
+            value = null;
+            object? current = _source;
+            foreach (var part in _parts)
+            {
+                if (current is null)
+                    return false;
+                var property = FindProperty(current.GetType(), part);
+                if (property is null || !property.CanRead)
+                    return false;
+                try { current = property.GetValue(current); }
+                catch { return false; }
+            }
+            value = current;
+            return true;
+        }
+
+        public void ApplyTo(Action<object?> apply)
+        {
+            _apply = apply;
+            if (TryRead(out var initial))
+                apply(initial);
+            if (!_subscribed && _source is INotifyPropertyChanged notifier)
+            {
+                _subscribed = true;
+                notifier.PropertyChanged += OnSourcePropertyChanged;
+            }
+        }
+
+        private void OnSourcePropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (!string.IsNullOrEmpty(e.PropertyName) &&
+                !string.Equals(e.PropertyName, _firstPropertyName, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(e.PropertyName, _parts[^1], StringComparison.OrdinalIgnoreCase))
+                return;
+            var apply = _apply;
+            if (apply is not null && TryRead(out var value))
+            {
+                try { apply(value); }
+                catch { }
+            }
+        }
+
+        public void TrySetSource(object? value)
+        {
+            object? current = _source;
+            for (var i = 0; i < _parts.Length - 1; i++)
+            {
+                if (current is null) return;
+                var property = FindProperty(current.GetType(), _parts[i]);
+                if (property is null || !property.CanRead) return;
+                try { current = property.GetValue(current); } catch { return; }
+            }
+            if (current is null) return;
+            var leaf = FindProperty(current.GetType(), _parts[^1]);
+            if (leaf is null || !leaf.CanWrite) return;
+            try
+            {
+                var targetType = Nullable.GetUnderlyingType(leaf.PropertyType) ?? leaf.PropertyType;
+                object? converted;
+                if (value is null)
+                {
+                    if (leaf.PropertyType.IsValueType && Nullable.GetUnderlyingType(leaf.PropertyType) is null)
+                        return;
+                    converted = null;
+                }
+                else if (leaf.PropertyType.IsInstanceOfType(value))
+                    converted = value;
+                else if (targetType == typeof(string))
+                    converted = value.ToString() ?? "";
+                else if (targetType == typeof(bool))
+                    converted = ToBool(value);
+                else if (targetType.IsEnum)
+                    converted = Enum.Parse(targetType, value.ToString() ?? "", ignoreCase: true);
+                else
+                    converted = Convert.ChangeType(value, targetType, CultureInfo.InvariantCulture);
+                leaf.SetValue(current, converted);
+            }
+            catch { }
+        }
     }
 
     public static string SplitWords(string name)

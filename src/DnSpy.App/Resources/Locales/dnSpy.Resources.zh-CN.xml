@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -3336,7 +3336,7 @@
     <value>调试器</value>
   </data>
   <data name="Recreated_0455" xml:space="preserve">
-    <value>打开交互式 netcoredbg 调试器时使用的默认值。值格式、排序、编译器生成项筛选、已更改变量高亮、Just My Code、入口处停止和输出日志记录已接入调试器窗口；其余基线选项保存在调试器设置模型中以确保引擎一致性。</value>
+    <value>使用内置的 .NET（netcoredbg DAP）、.NET Framework（CorDebug 或 Mono）、Unity 和 Unity Connect 引擎启动调试会话时的默认值。禁用的选项因没有内置引擎提供该开关而仅为兼容基线设置保留；具有引擎特定行为的选项在下方说明。</value>
   </data>
   <data name="Recreated_0456" xml:space="preserve">
     <value>启动时默认在入口处停止</value>
@@ -3363,7 +3363,7 @@
     <value>禁用调试器检测</value>
   </data>
   <data name="Recreated_0464" xml:space="preserve">
-    <value>持久化的基线反调试选项；netcoredbg DAP 适配器不会安装本机 Windows 钩子。</value>
+    <value>防止检测到托管调试器适用于 Mono/Unity 软件调试器。内置引擎不会安装本机反调试钩子（IsDebuggerPresent、CheckRemoteDebuggerPresent、NtRaiseHardError、CloseHandle），这些选项仅为设置兼容性保留。</value>
   </data>
   <data name="Recreated_0465" xml:space="preserve">
     <value>IsDebuggerPresent</value>
@@ -3489,7 +3489,7 @@
     <value>语言：C# / IL / VB</value>
   </data>
   <data name="Recreated_0506" xml:space="preserve">
-    <value>仅捆绑的 .NET（netcoredbg DAP）引擎可用；其他基线调试引擎在“调试程序”对话框中列为不可用。</value>
+    <value>“调试程序”对话框中提供全部四个调试引擎：.NET（netcoredbg DAP）、.NET Framework（Windows CorDebug 或 Unix 上的 Mono 软件调试器）、Unity 和 Unity Connect。可用性取决于目标平台。</value>
   </data>
   <data name="Recreated_0507" xml:space="preserve">
     <value>BAML 反编译器</value>
@@ -3519,7 +3519,7 @@
     <value>在 XAML 中输出错误注释</value>
   </data>
   <data name="Recreated_0516" xml:space="preserve">
-    <value>格式选项在下次反编译 BAML 资源时应用。BAML 文档上下文菜单的“反汇编”切换项以及 XAML/BAML 保存器仍为未来工作。</value>
+    <value>格式选项将在下次反编译 BAML 资源或将设置应用于已打开的 BAML 文档时生效。</value>
   </data>
   <data name="Recreated_0517" xml:space="preserve">
     <value>C# 交互窗口输入和输出面板的字体和换行。</value>
@@ -4662,13 +4662,13 @@
     <value>不支持 netcoredbg 适配器。</value>
   </data>
   <data name="Recreated_0922" xml:space="preserve">
-    <value>不支持 netcoredbg 适配器的属性求值、函数调用和字符串转换。</value>
+    <value>属性/函数求值和字符串转换由 Mono 和 CorDebug 求值器支持；在 netcoredbg DAP 中它们作为变量窗口求值的客户端门控（取消勾选时会拒绝方法调用或 ToString() 调用，但字段和普通值仍会显示）。</value>
   </data>
   <data name="Recreated_0923" xml:space="preserve">
     <value>客户端单步循环：跳出属性/运算符方法。</value>
   </data>
   <data name="Recreated_0924" xml:space="preserve">
-    <value>DAP 控制台输出捕获：关闭时，不显示也不镜像程序 stdout/stderr。</value>
+    <value>所有内置调试引擎始终启用程序 stdout/stderr 捕获；此基线选项仅为设置兼容性保留。</value>
   </data>
   <data name="Recreated_0925" xml:space="preserve">
     <value>客户端单步循环。</value>

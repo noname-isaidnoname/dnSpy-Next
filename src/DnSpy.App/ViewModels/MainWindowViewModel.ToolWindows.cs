@@ -23,11 +23,25 @@ public sealed class ToolWindowItem : ObservableObject
     private int _order;
     private ToolWindowGroupViewModel? _group;
 
+    private string _title = "";
+
     public string Id { get; init; } = "";
-    public string Title { get; init; } = "";
+    /// <summary>Localization key used to refresh <see cref="Title"/> when the UI culture changes.</summary>
+    public string TitleKey { get; init; } = "";
+    public string Title
+    {
+        get => _title;
+        set => SetProperty(ref _title, value);
+    }
     public string IconHint { get; init; } = "ModuleFile";
     public string[] Aliases { get; init; } = Array.Empty<string>();
     public string? Guid { get; init; }
+
+    public void RefreshLocalization()
+    {
+        if (!string.IsNullOrWhiteSpace(TitleKey))
+            Title = Localization.T(TitleKey);
+    }
 
     public ToolWindowSide Side
     {
@@ -91,6 +105,13 @@ public sealed class ToolWindowGroupViewModel : ObservableObject
     public ToolWindowSide Side { get; internal set; }
     public int Order { get; internal set; }
     public ObservableCollection<ToolWindowItem> Items { get; } = new();
+    private double _size = 1;
+    /// <summary>Relative star weight of this group inside its dock side (defaults to 1).</summary>
+    public double Size
+    {
+        get => _size;
+        set => SetProperty(ref _size, double.IsFinite(value) && value > 0 ? Math.Max(0.05, value) : 1);
+    }
 
     public ToolWindowItem? ActiveItem
     {
@@ -117,6 +138,14 @@ public sealed class ToolWindowGroupViewModel : ObservableObject
     public bool IsVisible => Items.Count > 0;
     public string ActiveTitle => ActiveItem?.Title ?? "";
     public string ActiveIconHint => ActiveItem?.IconHint ?? "ModuleFile";
+
+    public void RefreshLocalization()
+    {
+        foreach (var item in Items)
+            item.RefreshLocalization();
+        OnPropertyChanged(nameof(ActiveTitle));
+        OnPropertyChanged(nameof(ActiveIconHint));
+    }
 }
 
 /// <summary>Stable window/tool-window ids for merge-time panel wiring (including feats adding panels).</summary>
@@ -313,11 +342,12 @@ public sealed partial class MainWindowViewModel
     {
         ToolWindows.Clear();
         ToolWindowGroups.Clear();
-        void Add(string id, string title, string icon, ToolWindowSide side, int order, bool visible, params string[] aliases)
+        void Add(string id, string titleKey, string icon, ToolWindowSide side, int order, bool visible, params string[] aliases)
             => ToolWindows.Add(new ToolWindowItem
             {
                 Id = id,
-                Title = Localization.T(title),
+                TitleKey = titleKey,
+                Title = Localization.T(titleKey),
                 IconHint = icon,
                 Side = side,
                 IsVisible = visible,
@@ -379,7 +409,7 @@ public sealed partial class MainWindowViewModel
             item.Side = item.Id == ToolWindowIds.Explorer ? ToolWindowSide.Left : ToolWindowSide.Bottom;
             item.IsVisible = item.Id != ToolWindowIds.ReplVb;
             item.Order = defaultOrder++;
-            item.Size = item.Side == ToolWindowSide.Left ? settings.ExplorerWidth : settings.BottomDockHeight;
+            item.Size = 0;
             item.Group = null;
             item.IsActive = false;
             if (savedById.TryGetValue(item.Id, out var saved))
@@ -392,15 +422,50 @@ public sealed partial class MainWindowViewModel
             }
         }
 
-        _toolWindowSideSizes[ToolWindowSide.Left] = settings.ExplorerWidth > 0 ? settings.ExplorerWidth : 300;
-        _toolWindowSideSizes[ToolWindowSide.Right] = settings.ExplorerWidth > 0 ? settings.ExplorerWidth : 300;
-        _toolWindowSideSizes[ToolWindowSide.Top] = settings.BottomDockHeight > 0 ? settings.BottomDockHeight : 220;
-        _toolWindowSideSizes[ToolWindowSide.Bottom] = settings.BottomDockHeight > 0 ? settings.BottomDockHeight : 300;
-        foreach (var item in ToolWindows)
+        var savedSideOrientations = settings.ToolWindowSideOrientations ?? new Dictionary<string, string>();
+        foreach (var side in new[] { ToolWindowSide.Left, ToolWindowSide.Right, ToolWindowSide.Top, ToolWindowSide.Bottom })
         {
-            if (item.Size > 0)
-                _toolWindowSideSizes[item.Side] = item.Size;
+            _toolWindowSideOrientations[side] = TabGroupOrientation.Horizontal;
+            if (savedSideOrientations.TryGetValue(side.ToString(), out var explicitOrientation) &&
+                Enum.TryParse<TabGroupOrientation>(explicitOrientation, true, out var parsedExplicit))
+            {
+                _toolWindowSideOrientations[side] = parsedExplicit;
+                continue;
+            }
+            var savedOrientation = savedById.Values
+                .Where(s => !string.IsNullOrWhiteSpace(s.Orientation))
+                .Where(s => Enum.TryParse<ToolWindowSide>(s.Side, true, out var parsedSide) && parsedSide == side)
+                .Select(s => s.Orientation)
+                .FirstOrDefault(o => Enum.TryParse<TabGroupOrientation>(o, true, out _));
+            if (savedOrientation is not null && Enum.TryParse<TabGroupOrientation>(savedOrientation, true, out var orientation))
+                _toolWindowSideOrientations[side] = orientation;
         }
+
+        // Left/right dock widths are independent settings. Older profiles only persisted
+        // ExplorerWidth; when the new left width is still at its default, migrate that value.
+        var leftWidth = settings.LeftDockWidth > 0 ? settings.LeftDockWidth : 300;
+        if (Math.Abs(settings.LeftDockWidth - 300) < 0.01 &&
+            settings.ExplorerWidth > 0 && Math.Abs(settings.ExplorerWidth - 280) > 0.01)
+        {
+            leftWidth = settings.ExplorerWidth;
+        }
+        var rightWidth = settings.RightDockWidth > 0 ? settings.RightDockWidth : 280;
+        _toolWindowSideSizes[ToolWindowSide.Left] = Math.Max(60, leftWidth);
+        _toolWindowSideSizes[ToolWindowSide.Right] = Math.Max(60, rightWidth);
+        _toolWindowSideSizes[ToolWindowSide.Top] = settings.TopDockHeight > 0 ? settings.TopDockHeight : 220;
+        _toolWindowSideSizes[ToolWindowSide.Bottom] = settings.BottomDockHeight > 0 ? settings.BottomDockHeight : 300;
+        foreach (var side in new[] { ToolWindowSide.Left, ToolWindowSide.Right, ToolWindowSide.Top, ToolWindowSide.Bottom })
+        {
+            var sized = ToolWindows
+                .Where(t => t.Side == side && savedById.TryGetValue(t.Id, out var savedState) && savedState.Size > 0)
+                .ToList();
+            if (sized.Count == 0)
+                continue;
+            var chosen = sized.FirstOrDefault(t => t.IsVisible) ?? sized[0];
+            _toolWindowSideSizes[side] = Math.Max(60, chosen.Size);
+        }
+        foreach (var item in ToolWindows)
+            item.Size = GetToolWindowSideSize(item.Side);
 
         RebuildToolWindowGroupsFromItems(savedById);
         SyncLegacyToolWindowProperties();
@@ -413,16 +478,19 @@ public sealed partial class MainWindowViewModel
         ActiveToolWindowGroup = null;
         var visibleItems = ToolWindows.Where(t => t.IsVisible).ToList();
         bool hasSavedGroups = savedById is not null &&
-            savedById.Values.Any(s => s is not null && (s.GroupIndex > 0 || s.GroupOrder > 0));
+            savedById.Values.Any(s => s is not null &&
+                (s.GroupIndex > 0 || s.GroupOrder > 0 || s.IsActive || s.GroupActive || Math.Abs(s.GroupSize - 1) > 0.001));
+        ToolWindowGroupViewModel? savedActiveGroup = null;
+        ToolWindowGroupViewModel? fallbackBottomGroup = null;
         foreach (var side in new[] { ToolWindowSide.Left, ToolWindowSide.Right, ToolWindowSide.Top, ToolWindowSide.Bottom })
         {
             var sideItems = visibleItems.Where(t => t.Side == side).OrderBy(t => t.Order).ToList();
             if (sideItems.Count == 0)
                 continue;
 
-            ToolWindowGroupViewModel CreateGroup(int order)
+            ToolWindowGroupViewModel CreateGroup(int order, double size)
             {
-                var g = new ToolWindowGroupViewModel { Side = side, Order = order };
+                var g = new ToolWindowGroupViewModel { Side = side, Order = order, Size = size };
                 ToolWindowGroups.Add(g);
                 return g;
             }
@@ -434,42 +502,51 @@ public sealed partial class MainWindowViewModel
                     savedById.TryGetValue(item.Id, out var saved);
                     int groupIndex = saved is not null ? Math.Max(0, saved.GroupIndex) : 0;
                     int groupOrder = saved is not null && saved.GroupOrder >= 0 ? saved.GroupOrder : groupIndex;
-                    return (Item: item, GroupIndex: groupIndex, GroupOrder: groupOrder);
+                    return (Item: item, GroupIndex: groupIndex, GroupOrder: groupOrder, Saved: saved);
                 }).ToList();
                 var groupKeys = indexed
                     .GroupBy(x => x.GroupIndex)
-                    .Select(g => (GroupIndex: g.Key, GroupOrder: g.Min(x => x.GroupOrder)))
+                    .Select(g => (
+                        GroupIndex: g.Key,
+                        GroupOrder: g.Min(x => x.GroupOrder),
+                        GroupSize: g.Select(x => x.Saved?.GroupSize ?? 1).FirstOrDefault(size => size > 0)))
                     .OrderBy(x => x.GroupOrder)
                     .ThenBy(x => x.GroupIndex)
                     .ToList();
                 int order = 0;
                 foreach (var key in groupKeys)
                 {
-                    var group = CreateGroup(order++);
+                    var group = CreateGroup(order++, key.GroupSize > 0 ? key.GroupSize : 1);
                     foreach (var entry in indexed.Where(x => x.GroupIndex == key.GroupIndex))
                     {
                         group.Items.Add(entry.Item);
                         entry.Item.Group = group;
                     }
-                    group.ActiveItem = group.Items.FirstOrDefault();
-                    if (group.ActiveItem is not null)
-                        group.ActiveItem.IsActive = true;
+                    var activeItem = group.Items.FirstOrDefault(i => savedById.TryGetValue(i.Id, out var state) && state.IsActive)
+                        ?? group.Items.FirstOrDefault();
+                    group.ActiveItem = activeItem;
+                    if (activeItem is not null)
+                        activeItem.IsActive = true;
+                    if (group.Items.Any(i => savedById.TryGetValue(i.Id, out var state) && state.GroupActive))
+                        savedActiveGroup = group;
+                    if (side == ToolWindowSide.Bottom)
+                        fallbackBottomGroup ??= group;
                 }
             }
             else
             {
-                var group = CreateGroup(0);
+                var group = CreateGroup(0, 1);
                 foreach (var item in sideItems)
                 {
                     group.Items.Add(item);
                     item.Group = group;
                 }
                 group.ActiveItem = group.Items.FirstOrDefault();
+                if (side == ToolWindowSide.Bottom)
+                    fallbackBottomGroup ??= group;
             }
-            if (side == ToolWindowSide.Bottom)
-                ActiveToolWindowGroup = ToolWindowGroups.FirstOrDefault(g => g.Side == side);
         }
-        ActiveToolWindowGroup ??= ToolWindowGroups.FirstOrDefault(g => g.Side == ToolWindowSide.Bottom) ?? ToolWindowGroups.FirstOrDefault();
+        ActiveToolWindowGroup = savedActiveGroup ?? fallbackBottomGroup ?? ToolWindowGroups.FirstOrDefault();
         NormalizeToolWindowOrders();
         UpdateGroupActivation();
     }
@@ -530,11 +607,56 @@ public sealed partial class MainWindowViewModel
     public double GetToolWindowSideSize(ToolWindowSide side) =>
         _toolWindowSideSizes.TryGetValue(side, out var size) ? size : 300;
 
-    public void SetToolWindowSideSize(ToolWindowSide side, double size)
+    public void SetToolWindowSideSize(ToolWindowSide side, double size, bool notifyLayout = true)
     {
         if (!double.IsFinite(size) || size <= 0)
             return;
-        _toolWindowSideSizes[side] = Math.Max(60, size);
+        double clamped = Math.Max(60, size);
+        if (_toolWindowSideSizes.TryGetValue(side, out var existing) && Math.Abs(existing - clamped) < 0.01)
+            return;
+        _toolWindowSideSizes[side] = clamped;
+        if (notifyLayout)
+            NotifyToolWindowLayoutChanged();
+    }
+
+    /// <summary>Sets the relative star weight of one tool-window group inside its dock side.</summary>
+    public void SetToolWindowGroupSize(ToolWindowGroupViewModel? group, double size)
+    {
+        if (group is null || !ToolWindowGroups.Contains(group) || !double.IsFinite(size) || size <= 0)
+            return;
+        group.Size = size;
+    }
+
+    /// <summary>Refreshes localized tool-window titles and group headers after a UI culture change.</summary>
+    public void RefreshToolWindowLocalization()
+    {
+        foreach (var item in ToolWindows)
+            item.RefreshLocalization();
+        foreach (var group in ToolWindowGroups)
+            group.RefreshLocalization();
+        OnPropertyChanged(nameof(DockHeaderTitle));
+        OnPropertyChanged(nameof(ActiveToolWindowGroup));
+    }
+
+    /// <summary>Copies the live dock side sizes into persisted settings (ExplorerWidth mirrors the left dock).</summary>
+    public void SyncDockSizesToSettings()
+    {
+        var settings = _settingsService.Current;
+        var left = GetToolWindowSideSize(ToolWindowSide.Left);
+        var right = GetToolWindowSideSize(ToolWindowSide.Right);
+        var bottom = GetToolWindowSideSize(ToolWindowSide.Bottom);
+        var top = GetToolWindowSideSize(ToolWindowSide.Top);
+        if (double.IsFinite(left) && left >= 60)
+        {
+            settings.LeftDockWidth = left;
+            settings.ExplorerWidth = left;
+        }
+        if (double.IsFinite(right) && right >= 60)
+            settings.RightDockWidth = right;
+        if (double.IsFinite(bottom) && bottom >= 60)
+            settings.BottomDockHeight = bottom;
+        if (double.IsFinite(top) && top >= 60)
+            settings.TopDockHeight = top;
     }
 
     public ToolWindowItem? ActiveToolWindow
@@ -664,6 +786,8 @@ public sealed partial class MainWindowViewModel
             RemoveItemFromGroupCore(group, item);
         item.IsVisible = false;
         item.IsActive = false;
+        if (item.Id == ToolWindowIds.Search)
+            Search.OnToolWindowHidden();
         if (ActiveToolWindowGroup is null)
             ActiveToolWindowGroup = ToolWindowGroups.FirstOrDefault();
         NormalizeToolWindowOrders();
@@ -686,12 +810,15 @@ public sealed partial class MainWindowViewModel
 
     public void HideAllToolWindows()
     {
+        bool hadSearchVisible = FindToolWindow(ToolWindowIds.Search)?.IsVisible == true;
         foreach (var item in ToolWindows)
         {
             item.IsVisible = false;
             item.Group = null;
             item.IsActive = false;
         }
+        if (hadSearchVisible)
+            Search.OnToolWindowHidden();
         ToolWindowGroups.Clear();
         ActiveToolWindowGroup = null;
         SyncLegacyToolWindowProperties();
@@ -917,12 +1044,15 @@ public sealed partial class MainWindowViewModel
         if (group is null || !ToolWindowGroups.Contains(group))
             return;
         var items = group.Items.ToList();
+        bool hadSearchVisible = items.Any(i => i.Id == ToolWindowIds.Search && i.IsVisible);
         foreach (var item in items)
         {
             RemoveItemFromGroupCore(group, item);
             item.IsVisible = false;
             item.IsActive = false;
         }
+        if (hadSearchVisible)
+            Search.OnToolWindowHidden();
         if (ToolWindowGroups.Contains(group))
             ToolWindowGroups.Remove(group);
         if (ReferenceEquals(ActiveToolWindowGroup, group))
@@ -939,7 +1069,7 @@ public sealed partial class MainWindowViewModel
         var active = ActiveToolWindowGroup;
         if (active is null)
             return;
-        foreach (var group in ToolWindowGroups.Where(g => g.Side == active.Side && !ReferenceEquals(g, active)).ToList())
+        foreach (var group in ToolWindowGroups.Where(g => !ReferenceEquals(g, active)).ToList())
             CloseToolWindowGroup(group);
         ActiveToolWindowGroup = active;
         UpdateGroupActivation();
@@ -983,7 +1113,76 @@ public sealed partial class MainWindowViewModel
         if (_toolWindowSideOrientations[side] == orientation)
             return;
         _toolWindowSideOrientations[side] = orientation;
-        ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
+        NotifyToolWindowLayoutChanged();
+        StatusMessage = orientation == TabGroupOrientation.Vertical
+            ? Localization.T("Using vertical tool window tab groups.")
+            : Localization.T("Using horizontal tool window tab groups.");
+    }
+
+    /// <summary>
+    /// Moves a tool-window tab into <paramref name="targetGroup"/> (optionally inserting it before
+    /// <paramref name="insertBefore"/>). Used by tab drag-and-drop and keeps the same invariants as
+    /// the docking context-menu commands.
+    /// </summary>
+    public bool MoveToolWindowTab(ToolWindowItem? item, ToolWindowGroupViewModel? targetGroup, ToolWindowItem? insertBefore = null, bool activate = true)
+    {
+        if (item is null || targetGroup is null)
+            return false;
+        if (!ToolWindows.Contains(item) || !ToolWindowGroups.Contains(targetGroup))
+            return false;
+        var sourceGroup = item.Group;
+        if (sourceGroup is null || !ToolWindowGroups.Contains(sourceGroup))
+            return false;
+        if (insertBefore is not null && ReferenceEquals(insertBefore, item))
+            return false;
+        bool sameGroup = ReferenceEquals(sourceGroup, targetGroup);
+        if (sameGroup && insertBefore is null)
+            return false;
+        if (insertBefore is not null && !targetGroup.Items.Contains(insertBefore))
+            insertBefore = null;
+
+        if (sameGroup)
+        {
+            int oldIndex = sourceGroup.Items.IndexOf(item);
+            int targetIndex = insertBefore is not null ? sourceGroup.Items.IndexOf(insertBefore) : sourceGroup.Items.Count;
+            if (oldIndex < 0)
+                return false;
+            sourceGroup.Items.RemoveAt(oldIndex);
+            if (targetIndex > oldIndex)
+                targetIndex--;
+            targetIndex = Math.Clamp(targetIndex, 0, sourceGroup.Items.Count);
+            sourceGroup.Items.Insert(targetIndex, item);
+            if (activate)
+            {
+                sourceGroup.ActiveItem = item;
+                ActiveToolWindowGroup = sourceGroup;
+            }
+            NormalizeToolWindowOrders();
+            SyncLegacyToolWindowProperties();
+            UpdateGroupActivation();
+            NotifyToolWindowLayoutChanged();
+            StatusMessage = Localization.T("Reordered tool window tab.");
+            return true;
+        }
+
+        int insertIndex = insertBefore is not null ? targetGroup.Items.IndexOf(insertBefore) : targetGroup.Items.Count;
+        if (insertIndex < 0)
+            insertIndex = targetGroup.Items.Count;
+        RemoveItemFromGroupCore(sourceGroup, item);
+        item.Side = targetGroup.Side;
+        AddToolWindowToGroup(targetGroup, item, insertIndex);
+        if (activate)
+        {
+            targetGroup.ActiveItem = item;
+            ActiveToolWindowGroup = targetGroup;
+        }
+        NormalizeToolWindowOrders();
+        SyncLegacyToolWindowProperties();
+        UpdateGroupActivation();
+        NoteActiveToolWindow(item);
+        NotifyToolWindowLayoutChanged();
+        StatusMessage = Localization.T("Moved tool window tab.");
+        return true;
     }
 
     public void SelectNextVisibleBottomTab()
@@ -1096,6 +1295,10 @@ public sealed partial class MainWindowViewModel
                 Order = item.Order,
                 GroupIndex = groupIndex,
                 GroupOrder = group is not null ? group.Order : 0,
+                Orientation = GetToolWindowSideOrientation(side).ToString(),
+                GroupSize = group is not null && group.Size > 0 ? group.Size : 1,
+                IsActive = group is not null && ReferenceEquals(group.ActiveItem, item),
+                GroupActive = group is not null && ReferenceEquals(ActiveToolWindowGroup, group),
             });
         }
         return list;
@@ -1104,7 +1307,13 @@ public sealed partial class MainWindowViewModel
     public void SaveToolWindowLayout()
     {
         _settingsService.Current.ToolWindows = CaptureToolWindowLayout();
+        _settingsService.Current.ToolWindowSideOrientations = CaptureToolWindowSideOrientations();
+        SyncDockSizesToSettings();
     }
+
+    public Dictionary<string, string> CaptureToolWindowSideOrientations() =>
+        new[] { ToolWindowSide.Left, ToolWindowSide.Right, ToolWindowSide.Top, ToolWindowSide.Bottom }
+            .ToDictionary(side => side.ToString(), side => GetToolWindowSideOrientation(side).ToString());
 
     /// <summary>Registers an extension-provided tool window/panel in the docking model (hidden until shown).</summary>
     public ToolWindowItem EnsureExtensionToolWindow(string id, string title, string location, string? iconHint = null)

@@ -232,8 +232,15 @@ public sealed class HexDocument : IDisposable
 
 		if (!useMemoryMappedIO)
 			return new HexDocument(title ?? System.IO.Path.GetFileName(fullPath), File.ReadAllBytes(fullPath), fullPath);
-		var source = new MemoryMappedByteSource(fullPath, info.Length);
-		return new HexDocument(source, title ?? System.IO.Path.GetFileName(fullPath), fullPath);
+		try {
+			var source = new MemoryMappedByteSource(fullPath, info.Length);
+			return new HexDocument(source, title ?? System.IO.Path.GetFileName(fullPath), fullPath);
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or PlatformNotSupportedException) {
+			// Memory mapping can be unavailable (filesystem/filesystem quota/OS policy); fall back to
+			// reading the file into memory so hex views still open.
+			return new HexDocument(title ?? System.IO.Path.GetFileName(fullPath), File.ReadAllBytes(fullPath), fullPath);
+		}
 	}
 
 	/// <summary>Opens <paramref name="path"/> using memory-mapped IO (compatibility overload).</summary>
@@ -740,6 +747,10 @@ public sealed class HexView : UserControl
 	public static readonly StyledProperty<bool> UseMemoryMappedIOProperty =
 		AvaloniaProperty.Register<HexView, bool>(nameof(UseMemoryMappedIO), false);
 
+	/// <summary>When true this view is a Debugger Memory hex buffer and uses the hex viewer background gate.</summary>
+	public static readonly StyledProperty<bool> IsDebuggerMemoryViewProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(IsDebuggerMemoryView), false);
+
 	public static readonly StyledProperty<string?> FilePathProperty =
 		AvaloniaProperty.Register<HexView, string?>(nameof(FilePath));
 
@@ -953,7 +964,7 @@ public sealed class HexView : UserControl
 	private bool _insertMode;
 	private bool _caretInAscii;
 	private int _pendingNibble = -1;
-	private byte[]? _searchPattern;
+	private HexSearchMatcher? _searchMatcher;
 	private readonly List<(long Start, int Length)> _searchMatches = new();
 	private int _activeSearchMatch = -1;
 
@@ -1142,6 +1153,13 @@ public sealed class HexView : UserControl
 	{
 		get => GetValue(UseMemoryMappedIOProperty);
 		set => SetValue(UseMemoryMappedIOProperty, value);
+	}
+
+	/// <summary>True for Debugger Memory hex views (gated by BackgroundImageApplyToHexViewer).</summary>
+	public bool IsDebuggerMemoryView
+	{
+		get => GetValue(IsDebuggerMemoryViewProperty);
+		set => SetValue(IsDebuggerMemoryViewProperty, value);
 	}
 
 	public string? FilePath
@@ -1452,6 +1470,21 @@ public sealed class HexView : UserControl
 	/// <summary>All current search match offsets.</summary>
 	public IReadOnlyList<long> SearchMatchOffsets => _searchMatches.Select(m => m.Start).ToList();
 
+	/// <summary>Zero-based index of the active search match, or -1.</summary>
+	public int ActiveSearchMatchIndex => _activeSearchMatch;
+
+	/// <summary>One-based number of the active search match, or 0.</summary>
+	public int ActiveSearchMatchNumber => _activeSearchMatch >= 0 && _activeSearchMatch < _searchMatches.Count ? _activeSearchMatch + 1 : 0;
+
+	/// <summary>Active data kind of the current search matcher.</summary>
+	public HexDataKind SearchDataKind => _searchMatcher?.DataKind ?? HexDataKind.Bytes;
+	public bool SearchMatchCase => _searchMatcher?.MatchCase ?? false;
+	public bool SearchBigEndian => _searchMatcher?.BigEndian ?? false;
+	public int SearchPatternByteCount => _searchMatcher?.ByteCount ?? 0;
+	public bool HasActiveSearch => _searchMatcher is not null;
+	/// <summary>Last search/replace validation or status error, if any.</summary>
+	public string? LastSearchError { get; private set; }
+
 	/// <summary>True when the document has unsaved edits.</summary>
 	public bool IsDirty => _document?.IsDirty == true;
 
@@ -1709,6 +1742,9 @@ public sealed class HexView : UserControl
 		else if (property == EncodingCodePageProperty) {
 			SyncOptionFields();
 			ClearTextCaches();
+			_surface.InvalidateVisual();
+		}
+		else if (property == IsDebuggerMemoryViewProperty) {
 			_surface.InvalidateVisual();
 		}
 		else if (property == HorizontalScrollBarEnabledProperty || property == VerticalScrollBarEnabledProperty ||
@@ -2617,7 +2653,13 @@ public sealed class HexView : UserControl
 	public long FindFrom(byte[] pattern, long startOffset, bool forward = true, bool wrap = true)
 	{
 		SetSearchPattern(pattern);
-		if (_searchPattern is not { Length: > 0 } || _searchMatches.Count == 0)
+		return FindFrom(startOffset, forward, wrap);
+	}
+
+	/// <summary>Finds and selects the next/previous match of the active search matcher from an absolute offset.</summary>
+	public long FindFrom(long startOffset, bool forward = true, bool wrap = true)
+	{
+		if (_searchMatcher is null || _searchMatches.Count == 0)
 			return -1;
 		int chosen = -1;
 		long clampedStart = ClampOffset(startOffset);
@@ -3397,33 +3439,79 @@ public sealed class HexView : UserControl
 	}
 
 	// ---------------------------------------------------------------------
-	// Search
+	// Search / Replace (baseline data kinds, masks, encodings and endianness)
 	// ---------------------------------------------------------------------
 
+	/// <summary>Legacy exact byte pattern search (Bytes data kind).</summary>
 	public void SetSearchPattern(byte[]? pattern)
 	{
-		_searchPattern = pattern is { Length: > 0 } ? (byte[])pattern.Clone() : null;
+		LastSearchError = null;
+		if (pattern is not { Length: > 0 })
+		{
+			_searchMatcher = null;
+			_searchMatches.Clear();
+			_activeSearchMatch = -1;
+			_surface?.InvalidateVisual();
+			return;
+		}
+		var mask = new byte[pattern.Length];
+		Array.Fill(mask, (byte)0xFF);
+		_searchMatcher = HexSearchMatcher.CreateMasked(HexDataKind.Bytes, (byte[])pattern.Clone(), mask, matchCase: false, bigEndian: false);
 		RefreshSearchMatches();
 		_surface?.InvalidateVisual();
+	}
+
+	/// <summary>
+	/// Configures the active search from the baseline hex search data kinds (Hex mask pattern,
+	/// UTF-8/UTF-16 strings with optional case folding/endianness, or numeric values).
+	/// </summary>
+	public bool TrySetSearch(HexDataKind dataKind, string? searchString, bool matchCase, bool bigEndian, out string? error)
+	{
+		if (!HexSearchDataParser.TryParseSearchString(searchString, dataKind, matchCase, bigEndian, out var matcher, out error))
+		{
+			LastSearchError = error;
+			_searchMatcher = null;
+			_searchMatches.Clear();
+			_activeSearchMatch = -1;
+			_surface?.InvalidateVisual();
+			return false;
+		}
+		_searchMatcher = matcher;
+		LastSearchError = null;
+		RefreshSearchMatches();
+		_surface?.InvalidateVisual();
+		return true;
+	}
+
+	/// <summary>Configures and executes Find Next/Previous with the given baseline search options.</summary>
+	public long FindNext(HexDataKind dataKind, string? searchString, bool matchCase, bool bigEndian, bool forward = true, bool wrap = true)
+	{
+		if (!TrySetSearch(dataKind, searchString, matchCase, bigEndian, out _))
+			return -1;
+		return FindNext(forward, wrap);
+	}
+
+	/// <summary>Finds all occurrences in the visible range with the given baseline search options.</summary>
+	public IReadOnlyList<long> SearchAll(HexDataKind dataKind, string? searchString, bool matchCase, bool bigEndian)
+	{
+		if (!TrySetSearch(dataKind, searchString, matchCase, bigEndian, out _))
+			return Array.Empty<long>();
+		return SearchMatchOffsets;
 	}
 
 	private void RefreshSearchMatches()
 	{
 		_searchMatches.Clear();
 		_activeSearchMatch = -1;
-		if (_searchPattern is not { Length: > 0 } || _document is null || DataLength <= 0)
+		if (_searchMatcher is null || _document is null || DataLength <= 0)
 			return;
 		long visibleStart = IsFiltered ? FilterStartOffset : 0;
 		long visibleEnd = IsFiltered ? FilterEndOffset : DataLength;
-		long limit = visibleEnd - _searchPattern.Length;
-		if (limit < visibleStart)
+		if (visibleEnd <= visibleStart)
 			return;
 		// Search only within the currently visible byte range (baseline buffer span).
-		for (long i = visibleStart; i <= limit && _searchMatches.Count < 10000; i++)
-		{
-			if (_document.MatchesInRange(_searchPattern, i))
-				_searchMatches.Add((i, _searchPattern.Length));
-		}
+		foreach (long offset in _searchMatcher.FindAll(_document, visibleStart, visibleEnd, noOverlaps: false, maxMatches: 10000))
+			_searchMatches.Add((offset, _searchMatcher.ByteCount));
 	}
 
 	/// <summary>Finds all occurrences of <paramref name="pattern"/> and highlights them.</summary>
@@ -3443,7 +3531,7 @@ public sealed class HexView : UserControl
 	/// <summary>Finds and selects the next/previous occurrence of the active search pattern.</summary>
 	public long FindNext(bool forward = true, bool wrap = true)
 	{
-		if (_searchPattern is not { Length: > 0 } || _document is null || DataLength <= 0)
+		if (_searchMatcher is null || _document is null || DataLength <= 0)
 			return -1;
 		if (_searchMatches.Count == 0)
 			RefreshSearchMatches();
@@ -3488,9 +3576,185 @@ public sealed class HexView : UserControl
 		return match.Start;
 	}
 
+	/// <summary>
+	/// Baseline Find Next/Previous Selected (Ctrl+F3/Ctrl+Shift+F3): derives the search text from
+	/// the current selection (hex for Bytes or decoded text for string kinds) and finds the next match.
+	/// </summary>
+	public long FindNextSelected(bool forward = true)
+	{
+		if (_document is null || !HasSelection || SelectionLength <= 0)
+			return -1;
+		int maxBytes = 1024;
+		int count = (int)Math.Min(SelectionLength, maxBytes);
+		byte[] selected = ArrayPool<byte>.Shared.Rent(count);
+		try
+		{
+			_document.Read(SelectionStartOffset, selected.AsSpan(0, count));
+			var kind = _searchMatcher?.DataKind ?? HexDataKind.Bytes;
+			bool bigEndian = _searchMatcher?.BigEndian ?? false;
+			string search = HexSearchDataParser.FormatSelectionForSearch(kind, selected.AsSpan(0, count), bigEndian);
+			if (string.IsNullOrEmpty(search) || search.IndexOf((char)13) >= 0 || search.IndexOf((char)10) >= 0)
+				return -1;
+			if (!HexSearchDataParser.TryParseSearchString(search, kind, matchCase: true, bigEndian, out var matcher, out var error))
+			{
+				LastSearchError = error;
+				return -1;
+			}
+			_searchMatcher = matcher;
+			LastSearchError = null;
+			RefreshSearchMatches();
+			_surface?.InvalidateVisual();
+		}
+		finally
+		{
+			ArrayPool<byte>.Shared.Return(selected);
+		}
+		if (_searchMatches.Count == 0)
+			return -1;
+		long start = forward
+			? (SelectionStartOffset + 1 <= DataLength - 1 ? SelectionStartOffset + 1 : 0)
+			: (SelectionStartOffset > 0 ? SelectionStartOffset - 1 : Math.Max(0, DataLength - 1));
+		int chosen = -1;
+		if (forward)
+		{
+			for (int i = 0; i < _searchMatches.Count; i++)
+			{
+				if (_searchMatches[i].Start >= start)
+				{
+					chosen = i;
+					break;
+				}
+			}
+			if (chosen < 0)
+				chosen = 0;
+		}
+		else
+		{
+			for (int i = _searchMatches.Count - 1; i >= 0; i--)
+			{
+				if (_searchMatches[i].Start <= start)
+				{
+					chosen = i;
+					break;
+				}
+			}
+			if (chosen < 0)
+				chosen = _searchMatches.Count - 1;
+		}
+		_activeSearchMatch = chosen;
+		var match = _searchMatches[chosen];
+		SelectRange(match.Start, match.Length);
+		_surface?.InvalidateVisual();
+		return match.Start;
+	}
+
+	/// <summary>
+	/// Baseline Replace Next: if the current selection is a match it is replaced in place and the
+	/// next match is selected; otherwise the next match is selected for replacement.
+	/// </summary>
+	public long ReplaceNext(HexDataKind dataKind, string? searchString, string? replaceString, bool matchCase, bool bigEndian, out bool replaced, out string? error)
+	{
+		replaced = false;
+		if (_document is null || _document.IsReadOnly)
+		{
+			error = Localization.T("The hex document is read-only.");
+			LastSearchError = error;
+			return -1;
+		}
+		if (!HexSearchDataParser.TryParseSearchString(searchString, dataKind, matchCase, bigEndian, out var matcher, out error) || matcher is null)
+		{
+			LastSearchError = error;
+			return -1;
+		}
+		if (!HexSearchDataParser.TryParseReplaceData(replaceString, dataKind, bigEndian, out var replaceData, out error) || replaceData is null)
+		{
+			LastSearchError = error;
+			return -1;
+		}
+		_searchMatcher = matcher;
+		LastSearchError = null;
+		RefreshSearchMatches();
+
+		bool selectionMatches = HasSelection && SelectionLength == matcher.ByteCount &&
+			matcher.MatchesAt(_document, SelectionStartOffset);
+		long currentOffset = -1;
+		if (selectionMatches)
+		{
+			currentOffset = SelectionStartOffset;
+			var adapted = HexSearchDataParser.AdaptReplaceData(replaceData, matcher.ByteCount);
+			if (_document.ReplaceBytes(currentOffset, matcher.ByteCount, adapted))
+			{
+				replaced = true;
+				RefreshSearchMatches();
+			}
+			ClearSelection();
+			long nextCaret = currentOffset + matcher.ByteCount - 1;
+			GoToOffset(Math.Clamp(nextCaret, 0, Math.Max(0, DataLength - 1)));
+			long next = FindFrom(Math.Clamp(nextCaret, 0, Math.Max(0, DataLength - 1)), forward: true, wrap: true);
+			if (next < 0)
+			{
+				ClearSelection();
+				_surface?.InvalidateVisual();
+			}
+			return currentOffset;
+		}
+
+		long reference = HasSelection ? SelectionStartOffset : CaretOffset;
+		long found = FindFrom(reference, forward: true, wrap: true);
+		if (found < 0 && reference > 0)
+			found = FindFrom(0, forward: true, wrap: true);
+		_surface?.InvalidateVisual();
+		return found;
+	}
+
+	/// <summary>
+	/// Baseline Replace All: replaces non-overlapping matches in the visible range, keeping each
+	/// match's byte length (replace data is padded with zero or truncated like baseline).
+	/// </summary>
+	public int ReplaceAll(HexDataKind dataKind, string? searchString, string? replaceString, bool matchCase, bool bigEndian, out string? error)
+	{
+		if (_document is null || _document.IsReadOnly)
+		{
+			error = Localization.T("The hex document is read-only.");
+			LastSearchError = error;
+			return 0;
+		}
+		if (!HexSearchDataParser.TryParseSearchString(searchString, dataKind, matchCase, bigEndian, out var matcher, out error) || matcher is null)
+		{
+			LastSearchError = error;
+			return 0;
+		}
+		if (!HexSearchDataParser.TryParseReplaceData(replaceString, dataKind, bigEndian, out var replaceData, out error) || replaceData is null)
+		{
+			LastSearchError = error;
+			return 0;
+		}
+		_searchMatcher = matcher;
+		LastSearchError = null;
+		long visibleStart = IsFiltered ? FilterStartOffset : 0;
+		long visibleEnd = IsFiltered ? FilterEndOffset : DataLength;
+		var matches = matcher.FindAll(_document, visibleStart, visibleEnd, noOverlaps: true, maxMatches: int.MaxValue);
+		int replaced = 0;
+		if (matches.Count > 0)
+		{
+			var adapted = HexSearchDataParser.AdaptReplaceData(replaceData, matcher.ByteCount);
+			foreach (long offset in matches)
+			{
+				if (_document.ReplaceBytes(offset, matcher.ByteCount, adapted))
+					replaced++;
+			}
+			ClearSelection();
+			GoToOffset(Math.Clamp(matches[0], 0, Math.Max(0, DataLength - 1)));
+		}
+		RefreshSearchMatches();
+		_surface?.InvalidateVisual();
+		return replaced;
+	}
+
 	public void ClearSearch()
 	{
-		_searchPattern = null;
+		_searchMatcher = null;
+		LastSearchError = null;
 		_searchMatches.Clear();
 		_activeSearchMatch = -1;
 		_surface?.InvalidateVisual();
@@ -4444,7 +4708,7 @@ public sealed class HexView : UserControl
 			return;
 
 		context.FillRectangle(_backgroundBrush, new Rect(0, 0, width, height));
-		try { BackgroundImageService.Draw(context, new Rect(0, 0, width, height), BackgroundImageTarget.HexEditor); } catch { }
+		try { BackgroundImageService.DrawHex(context, new Rect(0, 0, width, height), IsDebuggerMemoryView); } catch { }
 
 		double offsetY = _scrollViewer.Offset.Y;
 		double offsetX = _scrollViewer.Offset.X;

@@ -1099,8 +1099,12 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 		_runtimeVersionIndex = 0;
 		if (!string.IsNullOrWhiteSpace(_programPath))
 			TryApplyCachedOptions(_programPath);
+		else if (IsConnectEnginePage)
+			TryApplyCachedOptions(ConnectCachePath(SelectedEngine.Id));
 		Validate();
 	}
+
+	private static string ConnectCachePath(string engineId) => "process:" + engineId;
 
 	public EnvironmentVariablesViewModel Environment { get; }
 	public ObservableCollection<string> RecentPrograms => _recentPrograms;
@@ -1131,6 +1135,7 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 				OnPropertyChanged(nameof(IsUnityConnectEnginePage));
 				OnPropertyChanged(nameof(IsMonoEnginePage));
 				OnPropertyChanged(nameof(IsConnectEnginePage));
+				OnPropertyChanged(nameof(RequiresProgramPath));
 				OnPropertyChanged(nameof(ShowMonoExecutableField));
 				OnPropertyChanged(nameof(ShowProcessSuspendedField));
 				OnPropertyChanged(nameof(ShowConnectionPortField));
@@ -1151,6 +1156,8 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 	public bool IsUnityConnectEnginePage => string.Equals(SelectedEngine.Id, DebugProgramEngines.UnityConnect, StringComparison.Ordinal);
 	public bool IsMonoEnginePage => !IsNetEnginePage;
 	public bool IsConnectEnginePage => IsUnityConnectEnginePage || IsFrameworkEnginePage && !OperatingSystem.IsWindows();
+	/// <summary>True when a program file must be entered (false for connect engines such as Unity Connect).</summary>
+	public bool RequiresProgramPath => !IsConnectEnginePage;
 	public bool IsUnavailableEngine => false;
 	public bool ShowMonoExecutableField => IsUnityEnginePage || IsFrameworkEnginePage && !OperatingSystem.IsWindows();
 	public bool ShowProcessSuspendedField => IsUnityConnectEnginePage;
@@ -1221,7 +1228,7 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 	{
 		DapBreakAtKind.DontBreak => Localization.T("Starts the program without stopping at entry."),
 		DapBreakAtKind.EntryPoint => Localization.T("Stops at the program entry point (stopAtEntry=true / VM start)."),
-		DapBreakAtKind.CreateProcess => Localization.T("Stops at process creation: the debug engine pauses as early as it can (process creation event for CorDebug/Mono, earliest launch stop for netcoredbg)."),
+		DapBreakAtKind.CreateProcess => Localization.T("Stops at process creation: the active debug engine pauses as early as it can (process creation event for CorDebug/Mono, earliest launch stop for the .NET adapter)."),
 		DapBreakAtKind.ModuleCctorOrEntryPoint => Localization.T("Stops at entry (stopAtEntry=true) and sets a real function breakpoint on the program entry point / module .cctor derived from the workspace metadata."),
 		_ => "",
 	};
@@ -1546,7 +1553,10 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 			error = ErrorText;
 			return false;
 		}
-		string fullPath = Path.GetFullPath(_programPath.Trim());
+		bool connectWithoutProgram = IsConnectEnginePage && string.IsNullOrWhiteSpace(_programPath);
+		string fullPath = connectWithoutProgram
+			? ConnectCachePath(SelectedEngine.Id)
+			: Path.GetFullPath(_programPath.Trim());
 		string? fullWorkingDirectory = string.IsNullOrWhiteSpace(_workingDirectory)
 			? null
 			: Path.GetFullPath(_workingDirectory.Trim());
@@ -1590,7 +1600,7 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 			ProcessIsSuspended = _processIsSuspended,
 			MonoExecutablePath = monoPath,
 		};
-		_optionsCache.Store(fullPath, new DebugProgramCachedOptions(
+		_optionsCache.Store(connectWithoutProgram ? ConnectCachePath(SelectedEngine.Id) : fullPath, new DebugProgramCachedOptions(
 			request.Arguments,
 			request.WorkingDirectory,
 			request.EnvironmentVariables,
@@ -1620,7 +1630,12 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 		if (!SelectedEngine.IsAvailable)
 			error = EngineNote;
 
-		if (string.IsNullOrWhiteSpace(_programPath))
+		if (string.IsNullOrWhiteSpace(_programPath) && IsConnectEnginePage)
+		{
+			// Connect engines attach to an already-running Mono/Unity debugger agent; no program file
+			// is required (baseline Unity Connect page has only address/port).
+		}
+		else if (string.IsNullOrWhiteSpace(_programPath))
 		{
 			programPathError = Localization.T("Missing filename");
 			if (error is null)
@@ -1763,8 +1778,8 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 				return Localization.T("The file is not a valid PE image.");
 			if (headers.CorHeader == null && (machine is System.Reflection.PortableExecutable.Machine.I386 or System.Reflection.PortableExecutable.Machine.Amd64))
 			{
-				// Native executable: netcoredbg only debugs managed .NET code.
-				return Localization.T("The program does not contain a CLR header; netcoredbg only debugs managed .NET assemblies.");
+				// Native executable: the selected managed debug engine only debugs managed .NET code.
+				return Localization.T("The program does not contain a CLR header; the selected debug engine only debugs managed .NET assemblies.");
 			}
 		}
 		catch (BadImageFormatException)
@@ -2006,8 +2021,8 @@ public sealed class ExceptionSettingItemViewModel : ObservableObject
 
 	public string ConditionsToolTip =>
 		_conditions.Count == 0
-			? Localization.T("No conditions. Module name equals/not equals conditions are enforced client-side by dnSpy Next after an exception stop; netcoredbg DAP filters only support full exception type names.")
-			: string.Format(CultureInfo.CurrentCulture, Localization.T("{0}\nModule conditions are enforced client-side by dnSpy Next (evaluating $exception after the stop and auto-continuing when a condition fails); netcoredbg DAP filters only support full exception type names."), ConditionsText);
+			? Localization.T("No conditions. Module name equals/not equals conditions are enforced by the active debug engine after an exception stop; DAP type filters only support full exception type names.")
+			: string.Format(CultureInfo.CurrentCulture, Localization.T("{0}\nModule conditions are enforced by the active debug engine when the exception is thrown; DAP type filters only support full exception type names."), ConditionsText);
 }
 
 public sealed class ExceptionSettingsViewModel : ObservableObject
@@ -2260,7 +2275,7 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 		get
 		{
 			if (_breakOnAllExceptions)
-				return Localization.T("Adapter: the 'all' filter stops on every exception thrown (including caught exceptions). Per-exception conditions are stored in the model but are not supported by netcoredbg DAP.");
+				return Localization.T("Adapter: the 'all' filter stops on every exception thrown (including caught exceptions). Per-exception module conditions are enforced by the active engine.");
 			if (_capabilities is { SupportsExceptionFilterOptions: true })
 			{
 				var labels = _capabilities.ExceptionFilters.Count > 0
@@ -2270,7 +2285,7 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 			}
 			if (_capabilities is { SupportsExceptionFilterOptions: false })
 				return Localization.T("Adapter: filterOptions (per-type exception filters) are not supported by this adapter. Only the 'all' filter is available.");
-			return Localization.T("Adapter capabilities are read when a debug session starts. netcoredbg supports per-type exception filters (filterId \"all\" + full type name) and the 'all' filter; fine-grained conditions are not supported.");
+			return Localization.T("Adapter capabilities are read when a debug session starts. The adapter reports exception type filters and the 'all' filter; module conditions are enforced by the active engine.");
 		}
 	}
 
@@ -2659,6 +2674,7 @@ public sealed class AttachProcessItemViewModel
 	public AttachProcessItemViewModel(DebuggerProcessDetails details)
 	{
 		ArgumentNullException.ThrowIfNull(details);
+		Details = details;
 		Process = details.Summary;
 		_title = details.Title;
 		_architecture = details.Architecture;
@@ -2672,6 +2688,7 @@ public sealed class AttachProcessItemViewModel
 			_agentText = (string.IsNullOrWhiteSpace(details.DebuggerAgentAddress) ? "127.0.0.1" : details.DebuggerAgentAddress) + ":" + agentPort.ToString(CultureInfo.InvariantCulture);
 	}
 
+	public DebuggerProcessDetails Details { get; }
 	public ProcessSummary Process { get; }
 	public int Id => Process.Id;
 	public string Name => Process.Name ?? "";
@@ -2822,8 +2839,32 @@ public sealed class AttachToProcessDialogViewModel : ObservableObject
 	}
 
 	public IReadOnlyList<AttachProcessItemViewModel> SelectedItems => _selectedItems;
-	public IReadOnlyList<int> SelectedProcessIds => (_selectedItems.Count > 0 ? _selectedItems : (_selectedItem is not null ? new List<AttachProcessItemViewModel> { _selectedItem } : new List<AttachProcessItemViewModel>()))
-		.Select(i => i.Id).Distinct().ToList();
+	private IReadOnlyList<AttachProcessItemViewModel> EffectiveSelection => _selectedItems.Count > 0
+		? _selectedItems
+		: (_selectedItem is not null ? new List<AttachProcessItemViewModel> { _selectedItem } : new List<AttachProcessItemViewModel>());
+	public IReadOnlyList<int> SelectedProcessIds => EffectiveSelection.Select(i => i.Id).Distinct().ToList();
+	public IReadOnlyList<DebuggerProcessDetails> SelectedProcessDetails => EffectiveSelection.Select(i => i.Details).ToList();
+
+	/// <summary>Builds full attach requests (engine id, agent address/port) for the selected rows.</summary>
+	public bool TryAcceptAttachRequests(out IReadOnlyList<DebuggerAttachRequest> requests)
+	{
+		var seen = new HashSet<int>();
+		var result = new List<DebuggerAttachRequest>();
+		foreach (var item in EffectiveSelection)
+		{
+			if (!seen.Add(item.Id))
+				continue;
+			var details = item.Details;
+			result.Add(new DebuggerAttachRequest(
+				item.Id,
+				item.DetectedEngineId ?? details.DetectedEngineId,
+				details.DebuggerAgentAddress,
+				details.DebuggerAgentPort,
+				ProcessIsSuspended: false));
+		}
+		requests = result;
+		return requests.Count > 0;
+	}
 	public string SelectedCountText => _selectedItems.Count > 1 ? string.Format(CultureInfo.CurrentCulture, Localization.T("{0} selected"), _selectedItems.Count) : "";
 	public int? SelectedProcessId => _selectedItem?.Id;
 	public bool CanAttach => SelectedProcessIds.Count > 0;
@@ -3351,7 +3392,7 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 	public bool SupportsModuleRanges => _extendedService is not null;
 	public string SourceNote => _service is null
 		? Localization.T("Modules are collected from DAP module events while a debug session is active. Start or attach to a session, then click Refresh.")
-		: Localization.T("Modules are collected from DAP module events (netcoredbg does not implement the DAP 'modules' request: E_NOTIMPL 0x80004001). Module addresses/sizes are resolved from a live ClrMD/module range attach when available; missing fields are shown as —.");
+		: Localization.T("Modules are collected from the active debug engine (DAP module events, CorDebug module callbacks or Mono assembly loads). Module addresses/sizes are resolved from live module ranges when available; missing fields are shown as —.");
 	public string SearchHelpText => DebuggerColumnSearch.GetHelpText(Columns.Select(c => (c.Short, Localization.T(c.Display))).ToArray());
 	public string SearchToolTip => Localization.T("Search for a module");
 	public string SearchHelpToolTip => Localization.T("Help");

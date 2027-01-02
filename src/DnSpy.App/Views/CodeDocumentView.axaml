@@ -43,13 +43,28 @@
                 BorderBrush="{DynamicResource BorderBrushX}"
                 BorderThickness="0,0,0,1" Padding="8,5">
             <StackPanel Orientation="Vertical" Spacing="4">
-                <Grid ColumnDefinitions="Auto,240,Auto,Auto,Auto,*" ColumnSpacing="6">
-                    <TextBlock Grid.Column="0" Text="{DynamicResource Loc_FindCommand2}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <TextBox Grid.Column="1" x:Name="HexSearchBox" PlaceholderText="{DynamicResource Loc_Recreated_0995}" MinHeight="26" Padding="6,2" KeyDown="HexSearchBox_KeyDown" />
-                    <Button Grid.Column="2" x:Name="HexSearchPrevButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0630}" ToolTip.Tip="{DynamicResource Loc_Recreated_0653}" Click="HexSearchPrev_Click" />
-                    <Button Grid.Column="3" x:Name="HexSearchNextButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0632}" ToolTip.Tip="{DynamicResource Loc_Recreated_0654}" Click="HexSearchNext_Click" />
-                    <Button Grid.Column="4" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0012}" ToolTip.Tip="{DynamicResource Loc_Recreated_0996}" Click="HexSearchClear_Click" />
-                    <TextBlock Grid.Column="5" x:Name="HexSearchStatus" Text="{Binding $parent[Window].DataContext.HexSearchStatus}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Grid ColumnDefinitions="Auto,Auto,240,Auto,Auto,Auto,Auto,*" ColumnSpacing="6">
+                    <Button Grid.Column="0" x:Name="HexToggleReplaceButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0645}" ToolTip.Tip="{DynamicResource Loc_Search_ToggleReplaceModeToolTip}" Click="HexToggleReplace_Click" />
+                    <TextBlock Grid.Column="1" Text="{DynamicResource Loc_FindCommand2}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox Grid.Column="2" x:Name="HexSearchBox" Text="{Binding $parent[Window].DataContext.HexSearchString, Mode=TwoWay}" PlaceholderText="{DynamicResource Loc_Recreated_0995}" MinHeight="26" Padding="6,2" KeyDown="HexSearchBox_KeyDown" />
+                    <Button Grid.Column="3" x:Name="HexSearchPrevButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0630}" ToolTip.Tip="{DynamicResource Loc_Recreated_0653}" Click="HexSearchPrev_Click" />
+                    <Button Grid.Column="4" x:Name="HexSearchNextButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0632}" ToolTip.Tip="{DynamicResource Loc_Recreated_0654}" Click="HexSearchNext_Click" />
+                    <Button Grid.Column="5" x:Name="HexSearchClearButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0012}" ToolTip.Tip="{DynamicResource Loc_Recreated_0996}" Click="HexSearchClear_Click" />
+                    <TextBlock Grid.Column="6" x:Name="HexSearchStatus" Text="{Binding $parent[Window].DataContext.HexSearchStatus}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                </Grid>
+                <WrapPanel Orientation="Horizontal">
+                    <CheckBox x:Name="HexMatchCaseCheck" Content="{DynamicResource Loc_Search_MatchCaseToolTip}" IsChecked="{Binding $parent[Window].DataContext.HexSearchMatchCase, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Search_MatchCaseToolTip}" MinHeight="24" FontSize="11.5" />
+                    <CheckBox x:Name="HexBigEndianCheck" Content="{DynamicResource Loc_Search_BigEndianToolTip}" IsChecked="{Binding $parent[Window].DataContext.HexSearchBigEndian, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Search_BigEndianToolTip}" MinHeight="24" FontSize="11.5" Margin="8,0,0,0" />
+                    <ComboBox x:Name="HexDataKindCombo" Width="190" MinHeight="24" Margin="8,0,0,0"
+                              ItemsSource="{Binding $parent[Window].DataContext.HexSearchDataKindItems}"
+                              SelectedIndex="{Binding $parent[Window].DataContext.HexSearchDataKindIndex, Mode=TwoWay}" />
+                </WrapPanel>
+                <Grid ColumnDefinitions="Auto,240,Auto,Auto,Auto,*" ColumnSpacing="6"
+                      IsVisible="{Binding $parent[Window].DataContext.HexSearchReplaceMode}">
+                    <TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_0656}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox Grid.Column="1" x:Name="HexReplaceBox" Text="{Binding $parent[Window].DataContext.HexReplaceString, Mode=TwoWay}" PlaceholderText="{DynamicResource Loc_Recreated_0995}" MinHeight="26" Padding="6,2" KeyDown="HexReplaceBox_KeyDown" />
+                    <Button Grid.Column="2" x:Name="HexReplaceNextButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0859}" ToolTip.Tip="{DynamicResource Loc_Search_ReplaceNextToolTip}" Click="HexReplaceNext_Click" />
+                    <Button Grid.Column="3" x:Name="HexReplaceAllButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0860}" ToolTip.Tip="{DynamicResource Loc_Search_ReplaceAllToolTip}" Click="HexReplaceAll_Click" />
                 </Grid>
                 <WrapPanel Orientation="Horizontal">
                     <TextBlock Text="{DynamicResource Loc_Recreated_0997}" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,6,0" />

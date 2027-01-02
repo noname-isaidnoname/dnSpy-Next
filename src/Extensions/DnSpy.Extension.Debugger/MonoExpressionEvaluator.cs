@@ -116,6 +116,8 @@ internal sealed class MonoExpressionEvaluator
 				return EvalMember(member);
 			case InvocationExpressionSyntax invocation:
 				return EvalInvocation(invocation);
+			case ElementAccessExpressionSyntax elementAccess:
+				return EvalElementAccess(elementAccess);
 			case BinaryExpressionSyntax binary:
 				return EvalBinary(binary);
 			case PrefixUnaryExpressionSyntax unary:
@@ -344,6 +346,50 @@ internal sealed class MonoExpressionEvaluator
 		throw new InvalidOperationException($"Member '{name}' was not found on value of type '{typeName ?? "object"}'.");
 	}
 
+	private EvalResult EvalElementAccess(ElementAccessExpressionSyntax elementAccess)
+	{
+		var target = Eval(elementAccess.Expression);
+		if (target.Value is null)
+			throw new InvalidOperationException("Cannot index a null value.");
+		var indices = new List<int>();
+		foreach (var argument in elementAccess.ArgumentList.Arguments)
+		{
+			var indexValue = Eval(argument.Expression);
+			object? raw = indexValue.Value is PrimitiveValue pv ? pv.Value : indexValue.Value;
+			if (raw is null)
+				throw new InvalidOperationException("Array index cannot be null.");
+			try
+			{
+				indices.Add(Convert.ToInt32(raw, CultureInfo.InvariantCulture));
+			}
+			catch (Exception ex) when (ex is InvalidCastException or FormatException or OverflowException)
+			{
+				throw new InvalidOperationException("Array index must be an integer.", ex);
+			}
+		}
+		if (target.Value is ArrayMirror array)
+		{
+			try
+			{
+				Value value = array.GetValue(indices.ToArray());
+				return EvalResult.FromValue(value, _typeName(value));
+			}
+			catch (Exception ex) when (ex is IndexOutOfRangeException or ArgumentException)
+			{
+				throw new InvalidOperationException("Array index is out of range: " + ex.Message, ex);
+			}
+		}
+		if (target.Value is StringMirror str && indices.Count == 1)
+		{
+			string text = str.Value ?? "";
+			int index = indices[0];
+			if (index < 0 || index >= text.Length)
+				throw new InvalidOperationException("String index is out of range.");
+			return EvalResult.FromPrimitive(text[index], "char");
+		}
+		throw new InvalidOperationException($"Cannot index a value of type '{target.TypeName ?? "unknown"}'.");
+	}
+
 	private EvalResult EvalInvocation(InvocationExpressionSyntax invocation)
 	{
 		if (invocation.Expression is MemberAccessExpressionSyntax member)
@@ -411,6 +457,8 @@ internal sealed class MonoExpressionEvaluator
 
 	private Value? InvokeMethod(Value? target, TypeMirror type, MethodMirror method, IList<Value> args)
 	{
+		if (!_allowPropertyEval)
+			throw new InvalidOperationException("Property evaluation and function calls are disabled in debugger settings.");
 		if (method.Name == "ToString" && method.GetParameters().Length == 0 && target is not null && !_useStringConversion)
 			return null;
 		var thread = _thread;

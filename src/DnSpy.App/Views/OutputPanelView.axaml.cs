@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
@@ -125,18 +126,40 @@ public partial class OutputPanelView : UserControl
 	private void OnDataContextChanged(object? sender, EventArgs e)
 	{
 		if (_subscribedOutput is not null)
+		{
 			_subscribedOutput.PropertyChanged -= Output_PropertyChanged;
+			_subscribedOutput.OptionsChanged -= Output_OptionsChanged;
+		}
 		_vm = DataContext as MainWindowViewModel;
 		_subscribedOutput = _vm?.Output;
 		if (_subscribedOutput is not null)
+		{
 			_subscribedOutput.PropertyChanged += Output_PropertyChanged;
+			_subscribedOutput.OptionsChanged += Output_OptionsChanged;
+		}
 		AttachScrollViewer();
+		ApplyOutputOptionVisuals();
 	}
 
 	private void Output_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 	{
 		if (e.PropertyName == nameof(OutputPanelViewModel.ShowVirtualSpace))
 			UpdateVirtualSpacePadding();
+		if (e.PropertyName is nameof(OutputPanelViewModel.ForceClearTypeIfNeeded) or nameof(OutputPanelViewModel.CurrentEntry) or
+			nameof(OutputPanelViewModel.WordWrap) or nameof(OutputPanelViewModel.WordWrapVisualGlyphs))
+			ApplyOutputOptionVisuals();
+	}
+
+	private void Output_OptionsChanged(object? sender, EventArgs e) => ApplyOutputOptionVisuals();
+
+	private void ApplyOutputOptionVisuals()
+	{
+		var mode = _vm?.Output.ForceClearTypeIfNeeded == true
+			? TextRenderingMode.SubpixelAntialias
+			: TextRenderingMode.Unspecified;
+		TextOptions.SetTextRenderingMode(this, mode);
+		if (OutputList is not null)
+			TextOptions.SetTextRenderingMode(OutputList, mode);
 	}
 
 	private void OnOutputPointerWheel(object? sender, PointerWheelEventArgs e)
@@ -202,9 +225,19 @@ public partial class OutputPanelView : UserControl
 			return;
 		var selected = SelectedEntries();
 		if (selected.Count > 0)
+		{
 			await _vm.CopyOutputAsync(selected);
-		else
+			return;
+		}
+		var current = _vm.Output.CurrentEntry ?? FilteredEntries().FirstOrDefault();
+		if (current is null)
+		{
 			await _vm.CopyOutputAsync(null);
+			return;
+		}
+		if (!_vm.Output.CutOrCopyBlankLineIfNoSelection && string.IsNullOrWhiteSpace(current.DisplayMessage))
+			return;
+		await _vm.CopyOutputAsync(new[] { current });
 	}
 
 	private async void OnPreviewKeyDown(object? sender, KeyEventArgs e)

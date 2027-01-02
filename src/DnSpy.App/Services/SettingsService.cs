@@ -67,6 +67,14 @@ public sealed class SavedToolWindowState
     public int Order { get; set; }
     public int GroupIndex { get; set; }
     public int GroupOrder { get; set; } = -1;
+    /// <summary>Orientation of the tool-window tab groups on this item's dock side ("Horizontal" or "Vertical").</summary>
+    public string Orientation { get; set; } = "Horizontal";
+    /// <summary>Relative star weight of the item's tab group within its dock side (defaults to 1).</summary>
+    public double GroupSize { get; set; } = 1;
+    /// <summary>True when this tool window was the active tab of its group.</summary>
+    public bool IsActive { get; set; }
+    /// <summary>True when the item's group was the active tool-window group.</summary>
+    public bool GroupActive { get; set; }
 }
 
 /// <summary>
@@ -330,6 +338,8 @@ public sealed class AppSettings : INotifyPropertyChanged
     public string Theme { get; set; } = "Dark";
     public bool ShowAllThemes { get; set; }
     public string Language { get; set; } = "CSharp";
+    /// <summary>Visual Studio project/solution version persisted from Export to Project (baseline ProjectVersion).</summary>
+    public string ExportToProjectVersion { get; set; } = nameof(ProjectVersion.VS2010);
     public List<string> RecentFiles { get; set; } = new();
     public List<SavedAssemblyList> SavedAssemblyLists { get; set; } = new();
     public string OpenListSelectedName { get; set; } = "";
@@ -368,7 +378,10 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool BookmarksShowNamespaces { get; set; }
     public bool BookmarksShowIntrinsicTypeKeywords { get; set; } = true;
     public List<SavedToolWindowState> ToolWindows { get; set; } = new();
+    /// <summary>Orientation of tool-window tab groups for each dock side, including sides with no visible windows.</summary>
+    public Dictionary<string, string> ToolWindowSideOrientations { get; set; } = new();
     public double BottomDockHeight { get; set; } = 300;
+    public double TopDockHeight { get; set; } = 220;
     public double LeftDockWidth { get; set; } = 300;
     public double RightDockWidth { get; set; } = 280;
     public string DisassemblerSyntax { get; set; } = "Masm";
@@ -396,6 +409,9 @@ public sealed class AppSettings : INotifyPropertyChanged
     // ---- Environment > Fonts / legacy editor preferences ----
     public bool ShowLineNumbers { get; set; } = true;
     public double FontSize { get; set; } = 13.5;
+    /// <summary>Alias for <see cref="FontSize"/> matching the editor/view-model naming.</summary>
+    [JsonIgnore]
+    public double EditorFontSize { get => FontSize; set => FontSize = value; }
     public string EditorFontFamily { get; set; } = DefaultEditorFontFamily;
     public string OutputFontFamily { get; set; } = DefaultOutputFontFamily;
     public double OutputFontSize { get; set; } = 12.0;
@@ -455,6 +471,12 @@ public sealed class AppSettings : INotifyPropertyChanged
         get => HexEncodingCatalog.IndexOfCodePage(HexEncodingCodePage);
         set => HexEncodingCodePage = HexEncodingCatalog.CodePageAtIndex(value);
     }
+    /// <summary>Persisted hex editor search/replace state (baseline SearchSettings).</summary>
+    public string HexSearchString { get; set; } = "";
+    public string HexReplaceString { get; set; } = "";
+    public bool HexSearchMatchCase { get; set; }
+    public bool HexSearchBigEndian { get; set; }
+    public string HexSearchDataKind { get; set; } = nameof(Controls.HexDataKind.Bytes);
 
     private Controls.HexValueFormat HexValueFormatFromSettings()
     {
@@ -488,11 +510,6 @@ public sealed class AppSettings : INotifyPropertyChanged
     public string BackgroundImagePath { get; set; } = "";
     public double BackgroundImageOpacity { get; set; } = 0.25;
     public string BackgroundImageStretch { get; set; } = "Uniform";
-    public int BackgroundImageStretchIndex
-    {
-        get => BackgroundImageStretch switch { "UniformToFill" => 1, "Fill" => 2, "None" => 3, _ => 0 };
-        set => BackgroundImageStretch = value switch { 1 => "UniformToFill", 2 => "Fill", 3 => "None", _ => "Uniform" };
-    }
     public bool BackgroundImageApplyToTextViewer { get; set; } = true;
     public bool BackgroundImageApplyToHexEditor { get; set; }
     /// <summary>Per-target background image profiles (DocumentViewer/REPL/CodeEditor/Logger/Hex Editor/Default).</summary>
@@ -552,6 +569,13 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool CSharpOneCustomAttributePerLine { get; set; } = true;
     public bool CSharpHexadecimalNumbers { get; set; }
     public bool CSharpInsertParenthesesForReadability { get; set; } = true;
+    public bool CSharpObjectOrCollectionInitializers { get; set; } = true;
+    public bool CSharpIntroduceIncrementAndDecrement { get; set; } = true;
+    public bool CSharpMakeAssignmentExpressions { get; set; } = true;
+    public bool CSharpAlwaysGenerateExceptionVariableForCatchBlocksUnlessTypeIsObject { get; set; }
+    public bool CSharpRemoveNewDelegateClass { get; set; } = true;
+    public int CSharpMaxArrayElements { get; set; } = 10000;
+    public int CSharpMaxStringLength { get; set; } = 10000;
     public bool ShowTokenAndRvaComments { get; set; } = true;
 
     private int[] _csharpDecompilationOrder = [4, 3, 2, 1, 0];
@@ -608,7 +632,7 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool ILShowLineNumbersAndFilenames { get; set; } = true;
     public bool ILHexadecimalNumbers { get; set; }
     public bool ILShowILComments { get; set; } = true;
-    public bool ILShowMetadataTokensInComments { get; set; } = true;
+    public int ILMaxStringLength { get; set; } = 10000;
 
     // ---- Disassembler code styles ----
     public bool DisassemblerOpenNewTab { get; set; } = true;
@@ -1100,6 +1124,11 @@ public sealed class AppSettings : INotifyPropertyChanged
             if (property.Name.StartsWith("ExplorerMemberOrder", StringComparison.Ordinal) ||
                 property.Name.StartsWith("CSharpDecompilationOrder", StringComparison.Ordinal))
                 continue;
+            // Compatibility aliases marked [JsonIgnore] derive from the persisted property
+            // (scroll bar bool aliases vs Visibility ints, McpEnableServer, etc.). Copying them
+            // through reflection can lossily overwrite the canonical value in either direction.
+            if (property.GetCustomAttribute<JsonIgnoreAttribute>() is not null)
+                continue;
             var value = property.GetValue(other);
             if (value is Dictionary<string, string> map)
                 value = new Dictionary<string, string>(map, StringComparer.OrdinalIgnoreCase);
@@ -1128,6 +1157,10 @@ public sealed class AppSettings : INotifyPropertyChanged
                     Order = w.Order,
                     GroupIndex = w.GroupIndex,
                     GroupOrder = w.GroupOrder,
+                    Orientation = w.Orientation ?? "Horizontal",
+                    GroupSize = w.GroupSize,
+                    IsActive = w.IsActive,
+                    GroupActive = w.GroupActive,
                 }).ToList();
             else if (value is List<SavedDebugBreakpoint> savedBreakpoints)
             {
@@ -1280,6 +1313,10 @@ public sealed class AppSettings : INotifyPropertyChanged
         if (string.IsNullOrWhiteSpace(Theme))
             Theme = "Dark";
         Language = NormalizeLanguage(Language);
+        CSharpMaxArrayElements = Math.Clamp(CSharpMaxArrayElements, 1, 1_000_000);
+        CSharpMaxStringLength = Math.Clamp(CSharpMaxStringLength, 1, 10_000_000);
+        ILMaxStringLength = Math.Clamp(ILMaxStringLength, 1, 10_000_000);
+        ExportToProjectVersion = ParseExportToProjectVersion(ExportToProjectVersion).ToString();
         UICulture ??= "";
         UICulture = UICulture.Trim();
         RecentFiles ??= new List<string>();
@@ -1355,8 +1392,21 @@ public sealed class AppSettings : INotifyPropertyChanged
                 state.GroupOrder = -1;
             if (!double.IsFinite(state.Size) || state.Size <= 0)
                 state.Size = 0;
+            state.Orientation = string.Equals(state.Orientation, "Vertical", StringComparison.OrdinalIgnoreCase) ? "Vertical" : "Horizontal";
+            if (!double.IsFinite(state.GroupSize) || state.GroupSize <= 0)
+                state.GroupSize = 1;
         }
         ToolWindows.RemoveAll(w => string.IsNullOrWhiteSpace(w.Id));
+        ToolWindowSideOrientations ??= new Dictionary<string, string>();
+        foreach (var key in ToolWindowSideOrientations.Keys.ToList())
+        {
+            if (key is not ("Left" or "Right" or "Bottom" or "Top"))
+                ToolWindowSideOrientations.Remove(key);
+            else if (string.Equals(ToolWindowSideOrientations[key], "Vertical", StringComparison.OrdinalIgnoreCase))
+                ToolWindowSideOrientations[key] = "Vertical";
+            else
+                ToolWindowSideOrientations[key] = "Horizontal";
+        }
         BookmarksSearchText ??= "";
         DisassemblerSyntax = DisassemblerSyntax is "Masm" or "Nasm" or "Gas" ? DisassemblerSyntax : "Masm";
         (DisassemblerMasmSettings = DisassemblerMasmSettings?.Clone() ?? DisassemblyCodeStyleSettings.CreateMasmDefaults()).Normalize();
@@ -1385,6 +1435,11 @@ public sealed class AppSettings : INotifyPropertyChanged
         HexColumnGroupLine1Index = Math.Clamp(HexColumnGroupLine1Index, 0, 5);
         if (!HexEncodingCatalog.IsValidCodePage(HexEncodingCodePage))
             HexEncodingCodePage = 65001;
+        HexSearchString ??= "";
+        HexReplaceString ??= "";
+        HexSearchDataKind = Controls.HexSearchCatalog.TryParseName(HexSearchDataKind, out var hexSearchDataKind)
+            ? hexSearchDataKind.ToString()
+            : nameof(Controls.HexDataKind.Bytes);
         DebuggerMemoryBytesPerRow = DebuggerMemoryBytesPerRow == 8 || DebuggerMemoryBytesPerRow == 32 ? DebuggerMemoryBytesPerRow : 16;
         if (string.IsNullOrWhiteSpace(DebuggerMemoryFontFamily))
             DebuggerMemoryFontFamily = "DejaVu Sans Mono, monospace";
@@ -1451,6 +1506,7 @@ public sealed class AppSettings : INotifyPropertyChanged
             WindowTop = null;
         ExplorerWidth = double.IsFinite(ExplorerWidth) && ExplorerWidth >= 120 ? ExplorerWidth : 280;
         BottomDockHeight = double.IsFinite(BottomDockHeight) && BottomDockHeight >= 80 ? BottomDockHeight : 300;
+        TopDockHeight = double.IsFinite(TopDockHeight) && TopDockHeight >= 80 ? TopDockHeight : 220;
         LeftDockWidth = double.IsFinite(LeftDockWidth) && LeftDockWidth >= 120 ? LeftDockWidth : 300;
         RightDockWidth = double.IsFinite(RightDockWidth) && RightDockWidth >= 120 ? RightDockWidth : 280;
         MaxRecentFiles = Math.Clamp(MaxRecentFiles, 1, 30);
@@ -1626,6 +1682,16 @@ public sealed class AppSettings : INotifyPropertyChanged
             BackgroundImageStretch = "Uniform";
     }
 
+    /// <summary>Parses the persisted Export to Project project version, falling back to VS2010.</summary>
+    public static ProjectVersion ParseExportToProjectVersion(string? value)
+    {
+        if (!string.IsNullOrWhiteSpace(value) &&
+            Enum.TryParse<ProjectVersion>(value.Trim(), ignoreCase: true, out var parsed) &&
+            Enum.IsDefined(parsed))
+            return parsed;
+        return ProjectVersion.VS2010;
+    }
+
     /// <summary>Canonicalizes the default decompiler language setting to CSharp, IL or VisualBasic.</summary>
     public static string NormalizeLanguage(string? value)
     {
@@ -1699,6 +1765,14 @@ public static class DecompilerLayoutSettingsSync
         preferences.OneCustomAttributePerLine = settings.CSharpOneCustomAttributePerLine;
         preferences.HexadecimalNumbers = settings.CSharpHexadecimalNumbers;
         preferences.InsertParenthesesForReadability = settings.CSharpInsertParenthesesForReadability;
+        preferences.ObjectOrCollectionInitializers = settings.CSharpObjectOrCollectionInitializers;
+        preferences.IntroduceIncrementAndDecrement = settings.CSharpIntroduceIncrementAndDecrement;
+        preferences.MakeAssignmentExpressions = settings.CSharpMakeAssignmentExpressions;
+        preferences.AlwaysGenerateExceptionVariableForCatchBlocksUnlessTypeIsObject = settings.CSharpAlwaysGenerateExceptionVariableForCatchBlocksUnlessTypeIsObject;
+        preferences.RemoveNewDelegateClass = settings.CSharpRemoveNewDelegateClass;
+        preferences.MaxArrayElements = settings.CSharpMaxArrayElements;
+        preferences.MaxStringLength = settings.CSharpMaxStringLength;
+        preferences.ILMaxStringLength = settings.ILMaxStringLength;
         preferences.SetDecompilationOrder(settings.GetCSharpDecompilationOrder());
     }
 }
@@ -1749,7 +1823,10 @@ public sealed class SettingsService
             if (jsonPath.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) && File.Exists(jsonPath))
             {
                 _settings = new AppSettings();
-                LastLegacyImport = LegacySettingsImporter.ImportFile(jsonPath, _settings);
+                var legacySettings = new LegacySettingsService(ProfileDirectory);
+                LastLegacyImport = LegacySettingsImporter.ImportFile(jsonPath, _settings, legacySettings);
+                if (LastLegacyImport.ExtensionSectionsImported > 0)
+                    legacySettings.Save();
             }
             else if (File.Exists(jsonPath))
             {
@@ -1776,8 +1853,11 @@ public sealed class SettingsService
                 var legacyXml = FindLegacyXmlForProfile(ProfileDirectory);
                 if (legacyXml is not null)
                 {
-                    LastLegacyImport = LegacySettingsImporter.ImportFile(legacyXml, _settings);
+                    var legacySettings = new LegacySettingsService(ProfileDirectory);
+                    LastLegacyImport = LegacySettingsImporter.ImportFile(legacyXml, _settings, legacySettings);
                     autoImportedLegacy = LastLegacyImport.Imported;
+                    if (LastLegacyImport.ExtensionSectionsImported > 0)
+                        legacySettings.Save();
                 }
             }
         }
@@ -1800,7 +1880,10 @@ public sealed class SettingsService
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(xmlPath);
         var imported = new AppSettings();
-        var result = LegacySettingsImporter.ImportFile(xmlPath, imported);
+        var legacySettings = new LegacySettingsService(ProfileDirectory);
+        var result = LegacySettingsImporter.ImportFile(xmlPath, imported, legacySettings);
+        if (result.ExtensionSectionsImported > 0)
+            legacySettings.Save();
         if (!result.Imported)
         {
             LastLegacyImport = result;

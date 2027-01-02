@@ -751,7 +751,8 @@ public sealed class SettingsParityP1Tests
 			Assert.True(propEval.IsEnabled);
 			Assert.True(stringConv.IsEnabled);
 			var showReturn = FindCheckBox(debuggerPage, "Show return values");
-			Assert.True(showReturn.IsEnabled);
+			// Engines do not implement return-value inspection; the compatibility control is disabled.
+			Assert.False(showReturn.IsEnabled);
 			Assert.NotNull(FindNamed<ComboBox>(dialog, "DebuggerRuntimeCombo"));
 			Assert.NotNull(FindNamed<ComboBox>(dialog, "DebuggerLanguageCombo"));
 			FindCheckBox(debuggerPage, "Show values in hexadecimal").IsChecked = false;

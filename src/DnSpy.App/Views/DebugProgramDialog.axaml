@@ -51,7 +51,7 @@
 				<Button Grid.Column="2" Classes="link" Content="{DynamicResource Loc_Recreated_4252}" Command="{Binding AddRecentCommand}" />
 			</Grid>
 
-			<StackPanel Spacing="3">
+			<StackPanel Spacing="3" IsVisible="{Binding RequiresProgramPath}">
 				<Grid ColumnDefinitions="130,*,Auto" ColumnSpacing="8">
 					<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_4253}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
 					<TextBox Grid.Column="1" x:Name="ProgramPathBox" Text="{Binding ProgramPath, Mode=TwoWay}"
@@ -64,13 +64,13 @@
 						   Foreground="{DynamicResource ErrorBrush}" FontSize="11" Margin="138,0,0,0" TextWrapping="Wrap" />
 			</StackPanel>
 
-			<Grid ColumnDefinitions="130,*" ColumnSpacing="8">
+			<Grid ColumnDefinitions="130,*" ColumnSpacing="8" IsVisible="{Binding RequiresProgramPath}">
 				<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_4059}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
 				<TextBox Grid.Column="1" x:Name="ArgumentsBox" Text="{Binding Arguments, Mode=TwoWay}"
 						 PlaceholderText="{DynamicResource Loc_Recreated_4060}" />
 			</Grid>
 
-			<Grid ColumnDefinitions="130,*,Auto" ColumnSpacing="8">
+			<Grid ColumnDefinitions="130,*,Auto" ColumnSpacing="8" IsVisible="{Binding RequiresProgramPath}">
 				<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_4257}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
 				<TextBox Grid.Column="1" x:Name="WorkingDirectoryBox" Text="{Binding WorkingDirectory, Mode=TwoWay}"
 						 PlaceholderText="{DynamicResource Loc_Recreated_4062}" />
@@ -78,7 +78,7 @@
 						Click="BrowseWorkingDirectory_Click" Padding="10,4" MinHeight="28" ToolTip.Tip="{DynamicResource Loc_Recreated_4258}" />
 			</Grid>
 
-			<Grid ColumnDefinitions="130,*,Auto" ColumnSpacing="8">
+			<Grid ColumnDefinitions="130,*,Auto" ColumnSpacing="8" IsVisible="{Binding RequiresProgramPath}">
 				<TextBlock Grid.Column="0" Text="{DynamicResource Loc_EnvironmentSettings}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
 				<TextBox Grid.Column="1" x:Name="EnvironmentTextBox" Text="{Binding EnvironmentText, Mode=OneWay}"
 						 IsReadOnly="True" PlaceholderText="{DynamicResource Loc_Recreated_4259}" />

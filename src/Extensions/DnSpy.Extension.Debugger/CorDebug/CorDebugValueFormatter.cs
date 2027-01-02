@@ -66,15 +66,20 @@ public sealed partial class CorDebugDebuggerService
 	// -----------------------------------------------------------------
 	private partial List<DebugVariableInfo> BuildVariableList(FrameHandle frame)
 	{
+		var result = BuildArgumentsList(frame);
+		result.AddRange(BuildLocalsList(frame));
+		return result;
+	}
+
+	private partial List<DebugVariableInfo> BuildArgumentsList(FrameHandle frame)
+	{
 		var result = new List<DebugVariableInfo>();
 		if (frame.ILFrame is null)
 			return result;
 		CorDebugValue[] arguments;
-		CorDebugValue[] locals;
 		try
 		{
 			arguments = frame.ILFrame.Arguments;
-			locals = frame.ILFrame.LocalVariables;
 		}
 		catch (Exception ex)
 		{
@@ -90,6 +95,24 @@ public sealed partial class CorDebugDebuggerService
 			if (string.IsNullOrEmpty(name))
 				continue;
 			result.Add(CreateVariableInfo(name, argument));
+		}
+		return result;
+	}
+
+	private partial List<DebugVariableInfo> BuildLocalsList(FrameHandle frame)
+	{
+		var result = new List<DebugVariableInfo>();
+		if (frame.ILFrame is null)
+			return result;
+		CorDebugValue[] locals;
+		try
+		{
+			locals = frame.ILFrame.LocalVariables;
+		}
+		catch (Exception ex)
+		{
+			result.Add(new DebugVariableInfo("<error>", ex.Message, "error", 0, false));
+			return result;
 		}
 		for (int i = 0; i < locals.Length; i++)
 		{
@@ -1164,6 +1187,10 @@ public sealed partial class CorDebugDebuggerService
 			IdentifierNameSyntax id => id.Identifier.ValueText,
 			_ => "",
 		};
+		if (string.Equals(callee, "ToString", StringComparison.Ordinal) && !_useStringConversionFunction)
+			throw new EvalException("String conversion function calls are disabled in debugger settings.");
+		if (!string.Equals(callee, "ToString", StringComparison.Ordinal) && !_propertyEvalAndFunctionCalls)
+			throw new EvalException("Property evaluation and function calls are disabled in debugger settings.");
 		if (invocation.ArgumentList.Arguments.Count == 0 && callee == "ToString")
 		{
 			EvalValue target;

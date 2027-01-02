@@ -738,4 +738,105 @@ public sealed class ExportResourceParityTests
 			TryDelete(srcDir);
 		}
 	}
+
+	[Fact]
+	public void Export_UnpackResourcesFalse_WritesRawEmbeddedResource()
+	{
+		var root = CreateTempDir("dnspy-export-raw-resource");
+		var srcDir = CreateTempDir("dnspy-export-raw-resource-src");
+		try
+		{
+			byte[]? original = null;
+			var path = WriteModifiedSample(srcDir, module =>
+			{
+				var bytes = ResourceElementCodec.Write(module, new[]
+				{
+					new ResourceElementOptions { Name = "Greeting", Type = ResourceElementType.String, StringValue = "Hello" },
+				});
+				original = bytes;
+				module.Resources.Add(new EmbeddedResource("Strings.resources", bytes, ManifestResourceAttributes.Public));
+			});
+			using var workspace = new AssemblyWorkspace();
+			var assembly = workspace.LoadAssembly(path);
+			var result = new ProjectExporter().Export(assembly, new ProjectExportOptions
+			{
+				TargetDirectory = root,
+				CreateSolution = false,
+				UseSdkStyleProjectFormat = true,
+				UnpackResources = false,
+				CreateResX = true,
+				DecompileXaml = true,
+			});
+			Assert.True(result.Success, string.Join(Environment.NewLine, result.Errors));
+			Assert.NotNull(original);
+			Assert.DoesNotContain(result.Files, f => f.EndsWith(".resx", StringComparison.OrdinalIgnoreCase));
+			var rawRel = result.Files.FirstOrDefault(f => f.EndsWith("Strings.resources", StringComparison.OrdinalIgnoreCase));
+			Assert.NotNull(rawRel);
+			Assert.Equal(original, File.ReadAllBytes(Path.Combine(root, rawRel!)));
+			var csproj = XDocument.Load(result.ProjectFile);
+			var embedded = csproj.Descendants().First(e => e.Name.LocalName == "EmbeddedResource" &&
+				((string?)e.Attribute("Include") ?? "").EndsWith("Strings.resources", StringComparison.OrdinalIgnoreCase));
+			var logicalName = embedded.Elements().FirstOrDefault(e => e.Name.LocalName == "LogicalName")?.Value ??
+				(string?)embedded.Attribute("LogicalName");
+			Assert.True(logicalName == "Strings.resources", csproj.ToString());
+		}
+		finally
+		{
+			TryDelete(root);
+			TryDelete(srcDir);
+		}
+	}
+
+	[Fact]
+	public void Export_VisualBasic_ConversionFailure_FailsExportWithoutPlaceholder()
+	{
+		var root = CreateTempDir("dnspy-export-vb-fail");
+		var srcDir = CreateTempDir("dnspy-export-vb-fail-src");
+		try
+		{
+			var path = WriteModifiedSample(srcDir, module =>
+			{
+				module.Resources.Add(new EmbeddedResource("Broken.baml", new byte[] { 1, 2, 3, 4 }, ManifestResourceAttributes.Public));
+			});
+			using var workspace = new AssemblyWorkspace();
+			var assembly = workspace.LoadAssembly(path);
+			var projectDirectory = Path.Combine(root, "DnSpy.SampleLibrary");
+			var result = new ProjectExporter().Export(assembly, new ProjectExportOptions
+			{
+				TargetDirectory = root,
+				CreateSolution = false,
+				UseSdkStyleProjectFormat = true,
+				Language = ProjectExportLanguage.VisualBasic,
+				UnpackResources = true,
+				CreateResX = true,
+				DecompileXaml = true,
+				BamlDecompiler = (_, _, _, _, _) =>
+				{
+					Directory.CreateDirectory(projectDirectory);
+					File.WriteAllText(Path.Combine(projectDirectory, "Stray.cs"), "namespace Broken { }");
+					return ProjectExportBamlResult.Fail("not a baml stream");
+				},
+			});
+
+			Assert.False(result.Success);
+			Assert.Contains(result.Errors, e => e.Contains("Visual Basic", StringComparison.OrdinalIgnoreCase) &&
+				e.Contains("Stray.cs", StringComparison.OrdinalIgnoreCase));
+			var vbFiles = Directory.Exists(root)
+				? Directory.EnumerateFiles(root, "*.vb", SearchOption.AllDirectories).ToList()
+				: new List<string>();
+			Assert.DoesNotContain(vbFiles, f =>
+			{
+				try { return File.ReadAllText(f).Contains("decompilation failed", StringComparison.OrdinalIgnoreCase); }
+				catch { return false; }
+			});
+			Assert.DoesNotContain(Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories),
+				f => f.EndsWith(".vbproj", StringComparison.OrdinalIgnoreCase));
+			Assert.True(File.Exists(Path.Combine(projectDirectory, "Stray.cs")));
+		}
+		finally
+		{
+			TryDelete(root);
+			TryDelete(srcDir);
+		}
+	}
 }

@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+﻿<?xml version='1.0' encoding='utf-8'?>
 <root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:schema id="root">
     <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
@@ -3278,7 +3278,7 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>Debugger</value>
   </data>
   <data name="Recreated_0455">
-    <value>Defaults used when opening the interactive netcoredbg debugger. Value formatting, sorting, compiler-generated filtering, changed-variable highlighting, Just My Code, stop-at-entry and output logging are wired to the Debugger window; the remaining baseline options are persisted in the debugger settings model for engine parity.</value>
+    <value>Defaults used when starting a debug session with the bundled .NET (netcoredbg DAP), .NET Framework (CorDebug or Mono), Unity and Unity Connect engines. Disabled options are retained for baseline settings compatibility because no bundled engine exposes that toggle; options with engine-specific behavior are noted below.</value>
   </data>
   <data name="Recreated_0456">
     <value>Stop at entry by default when launching</value>
@@ -3305,7 +3305,7 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>Disable debugger detection</value>
   </data>
   <data name="Recreated_0464">
-    <value>Persisted baseline anti-debug options; the netcoredbg DAP adapter does not install native Windows hooks.</value>
+    <value>Prevent managed debugger detection applies to the Mono/Unity soft debugger. Native anti-debug hooks (IsDebuggerPresent, CheckRemoteDebuggerPresent, NtRaiseHardError, CloseHandle) are not installed by the bundled engines and are retained for settings compatibility.</value>
   </data>
   <data name="Recreated_0465">
     <value>IsDebuggerPresent</value>
@@ -3431,7 +3431,7 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>Language: C# / IL / VB</value>
   </data>
   <data name="Recreated_0506">
-    <value>Only the bundled .NET (netcoredbg DAP) engine is available; other baseline debug engines are listed as unavailable in the Debug Program dialog.</value>
+    <value>All four debug engines are available in the Debug Program dialog: .NET (netcoredbg DAP), .NET Framework (Windows CorDebug or Mono soft debugger on Unix), Unity, and Unity Connect. Availability depends on the target platform.</value>
   </data>
   <data name="Recreated_0507">
     <value>BAML Decompiler</value>
@@ -3461,7 +3461,7 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>Emit error comments in XAML</value>
   </data>
   <data name="Recreated_0516">
-    <value>Formatting options apply the next time a BAML resource is decompiled. The BAML document context-menu Disassemble toggle and Save XAML/BAML saver remain future work.</value>
+    <value>Formatting options apply the next time a BAML resource is decompiled or when settings are applied to open BAML documents.</value>
   </data>
   <data name="Recreated_0517">
     <value>C# Interactive input and output panel font and wrapping.</value>
@@ -4604,13 +4604,13 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>Not supported by netcoredbg adapter.</value>
   </data>
   <data name="Recreated_0922">
-    <value>Property evaluation, function calls and string conversion are not supported by netcoredbg adapter.</value>
+    <value>Property evaluation/function calls and string conversion are honored by the Mono and CorDebug evaluators; with netcoredbg DAP they act as client-side gates for variable-window evaluation (method invocations or ToString() calls are rejected when unchecked while fields and plain values still display).</value>
   </data>
   <data name="Recreated_0923">
     <value>Client-side step loop: steps out of property/operator methods.</value>
   </data>
   <data name="Recreated_0924">
-    <value>DAP console output capture: when off, program stdout/stderr is not shown or mirrored.</value>
+    <value>Program stdout/stderr capture is always enabled by all bundled debug engines; this baseline option is retained for settings compatibility.</value>
   </data>
   <data name="Recreated_0925">
     <value>Client-side step loop.</value>

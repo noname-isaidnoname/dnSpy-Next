@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -3335,7 +3335,7 @@ O Filtro pode ser alterado nas opções do Assembly Explorer.</value>
     <value>Depurador</value>
   </data>
   <data name="Recreated_0455" xml:space="preserve">
-    <value>Padrões usados ao abrir o depurador interativo netcoredbg. Formatação de valores, classificação, filtragem de itens gerados pelo compilador, realce de variáveis alteradas, Apenas Meu Código, parar na entrada e registro de saída estão conectados à janela Depurador; as opções de base restantes são persistidas no modelo de configurações do depurador para paridade do mecanismo.</value>
+    <value>Valores padrão ao iniciar uma sessão de depuração com os mecanismos incluídos .NET (netcoredbg DAP), .NET Framework (CorDebug ou Mono), Unity e Unity Connect. As opções desabilitadas são mantidas para compatibilidade com as configurações básicas porque nenhum mecanismo incluído expõe essa chave; as opções com comportamento específico do mecanismo são descritas abaixo.</value>
   </data>
   <data name="Recreated_0456" xml:space="preserve">
     <value>Parar na entrada por padrão ao iniciar</value>
@@ -3362,7 +3362,7 @@ O Filtro pode ser alterado nas opções do Assembly Explorer.</value>
     <value>Desativar detecção de depurador</value>
   </data>
   <data name="Recreated_0464" xml:space="preserve">
-    <value>Opções anti-depuração básicas persistidas; o adaptador DAP netcoredbg não instala ganchos nativos do Windows.</value>
+    <value>A prevenção da detecção do depurador gerenciado aplica-se ao depurador de software Mono/Unity. Hooks anti-depuração nativos (IsDebuggerPresent, CheckRemoteDebuggerPresent, NtRaiseHardError, CloseHandle) não são instalados pelos mecanismos incluídos e são mantidos para compatibilidade.</value>
   </data>
   <data name="Recreated_0465" xml:space="preserve">
     <value>IsDebuggerPresent</value>
@@ -3488,7 +3488,7 @@ O Filtro pode ser alterado nas opções do Assembly Explorer.</value>
     <value>Idioma: C# / IL / VB</value>
   </data>
   <data name="Recreated_0506" xml:space="preserve">
-    <value>Apenas o mecanismo .NET (netcoredbg DAP) incluído está disponível; outros mecanismos de depuração de base são listados como indisponíveis na caixa de diálogo Depurar Programa.</value>
+    <value>Todos os quatro mecanismos de depuração estão disponíveis na caixa de diálogo Depurar Programa: .NET (netcoredbg DAP), .NET Framework (CorDebug do Windows ou depurador de software Mono no Unix), Unity e Unity Connect. A disponibilidade depende da plataforma de destino.</value>
   </data>
   <data name="Recreated_0507" xml:space="preserve">
     <value>Descompilador BAML</value>
@@ -3518,7 +3518,7 @@ O Filtro pode ser alterado nas opções do Assembly Explorer.</value>
     <value>Emitir comentários de erro em XAML</value>
   </data>
   <data name="Recreated_0516" xml:space="preserve">
-    <value>As opções de formatação são aplicadas na próxima vez que um recurso BAML for descompilado. A alternância Desmontar no menu de contexto do documento BAML e o salvamento Salvar XAML/BAML continuam como trabalho futuro.</value>
+    <value>As opções de formatação são aplicadas na próxima vez que um recurso BAML for descompilado ou quando as configurações forem aplicadas aos documentos BAML abertos.</value>
   </data>
   <data name="Recreated_0517" xml:space="preserve">
     <value>Fonte e quebra de linha do painel de entrada e saída do C# Interativo.</value>
@@ -4661,13 +4661,13 @@ O Filtro pode ser alterado nas opções do Assembly Explorer.</value>
     <value>Não suportado pelo adaptador netcoredbg.</value>
   </data>
   <data name="Recreated_0922" xml:space="preserve">
-    <value>Avaliação de propriedades, chamadas de função e conversão de string não são suportadas pelo adaptador netcoredbg.</value>
+    <value>A avaliação de propriedades/funções e a conversão de cadeias de caracteres são aceitas pelos avaliadores Mono e CorDebug; com netcoredbg DAP atuam como filtros do lado do cliente para avaliação na janela de variáveis (invocações de método ou ToString() são rejeitadas quando desmarcadas, enquanto campos e valores simples continuam sendo exibidos).</value>
   </data>
   <data name="Recreated_0923" xml:space="preserve">
     <value>Loop de passo do lado do cliente: sai de métodos de propriedade/operador.</value>
   </data>
   <data name="Recreated_0924" xml:space="preserve">
-    <value>Captura de saída do console DAP: quando desativada, stdout/stderr do programa não é mostrado nem espelhado.</value>
+    <value>A captura de stdout/stderr do programa está sempre habilitada em todos os mecanismos incluídos; esta opção básica é mantida para compatibilidade.</value>
   </data>
   <data name="Recreated_0925" xml:space="preserve">
     <value>Loop de passo do lado do cliente.</value>

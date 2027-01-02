@@ -36,13 +36,33 @@ internal sealed class LegacyBridgeTokenProvider : dnlib.DotNet.IMDTokenProvider
 
 internal sealed class LegacyHostDocument : IDsDotNetDocument
 {
-    public string? Filename { get; init; }
-    public bool IsAutoLoaded { get; init; }
-    public AssemblyDef? AssemblyDef { get; init; }
-    public ModuleDef? ModuleDef { get; init; }
+    private readonly Dictionary<Type, List<object>> _annotations = new();
+    public string? Filename { get; set; }
+    public bool IsAutoLoaded { get; set; }
+    public AssemblyDef? AssemblyDef { get; set; }
+    public ModuleDef? ModuleDef { get; set; }
+
+    public T? AddAnnotation<T>(T? annotation) where T : class
+    {
+        if (annotation is null)
+            return null;
+        if (!_annotations.TryGetValue(typeof(T), out var list))
+            _annotations[typeof(T)] = list = new List<object>();
+        if (!list.Contains(annotation))
+            list.Add(annotation);
+        return annotation;
+    }
+
+    public T? Annotation<T>() where T : class =>
+        _annotations.TryGetValue(typeof(T), out var list) ? list.OfType<T>().FirstOrDefault() : null;
+
+    public IEnumerable<T> Annotations<T>() where T : class =>
+        _annotations.TryGetValue(typeof(T), out var list) ? list.OfType<T>().ToArray() : Array.Empty<T>();
+
+    public void RemoveAnnotations<T>() where T : class => _annotations.Remove(typeof(T));
 }
 
-internal sealed class LegacyBridgeNode : DocumentTreeNodeData, IMDTokenNode
+internal sealed class LegacyBridgeNode : DocumentTreeNodeData, dnSpy.Contracts.TreeView.IMDTokenNode
 {
     private readonly string _text;
     private readonly Guid _guid;
@@ -355,7 +375,7 @@ internal sealed class LegacyDocumentTreeView : IDocumentTreeView
     public bool RaiseNodeActivated(DocumentTreeNodeData node)
     {
         NodeActivated?.Invoke(this, new DocumentTreeNodeActivatedEventArgs(node));
-        if (node is IMDTokenNode tokenNode && tokenNode.Reference is not null)
+        if (node is dnSpy.Contracts.TreeView.IMDTokenNode tokenNode && tokenNode.Reference is not null)
         {
             var vm = _host.OwnerViewModel;
             if (vm is not null)
@@ -511,9 +531,20 @@ internal sealed class LegacyDocumentTab : IDocumentTab
     public void SerializeUI(ISettingsSection tabContentUI) => tabContentUI.Attribute("zoom", _zoom);
     public void Show(DocumentTabContent tabContent, object? uiState, Action<ShowTabContentEventArgs>? onShown)
     {
+        if (tabContent is null) throw new ArgumentNullException(nameof(tabContent));
+        try { _content.OnHide(); } catch { }
+        try { _uiContext.OnHide(); } catch { }
         _content = tabContent;
+        _content.DocumentTab = this;
         _uiContext = tabContent.CreateUIContext(new LegacyDocumentTabUIContextLocator());
-        onShown?.Invoke(new ShowTabContentEventArgs { Success = true });
+        _uiContext.DocumentTab = this;
+        try { _uiContext.RestoreUIState(uiState); } catch { }
+        var showContext = new LegacyShowContext(_uiContext) { OnShown = onShown };
+        tabContent.OnShow(showContext);
+        try { _uiContext.OnShow(); } catch { }
+        var args = new ShowTabContentEventArgs { Success = true };
+        onShown?.Invoke(args);
+        showContext.OnShown = null;
     }
     public void TrySetFocus() { }
     public void Close() => _service.Close(this);
@@ -522,12 +553,14 @@ internal sealed class LegacyDocumentTab : IDocumentTab
 internal sealed class LegacyDocumentTabService : IDocumentTabService
 {
     private readonly ExtensionHost _host;
+    private readonly LegacyExtensionHost _legacyHost;
     private readonly LegacyDocumentTreeView _documentTreeView;
     private readonly List<IDocumentTab> _tabs = new();
     private IDocumentTab? _activeTab;
 
-    public LegacyDocumentTabService(ExtensionHost host, LegacyDocumentTreeView documentTreeView)
+    public LegacyDocumentTabService(LegacyExtensionHost legacyHost, ExtensionHost host, LegacyDocumentTreeView documentTreeView)
     {
+        _legacyHost = legacyHost;
         _host = host;
         _documentTreeView = documentTreeView;
     }
@@ -575,7 +608,11 @@ internal sealed class LegacyDocumentTabService : IDocumentTabService
     {
         if (nodes is null || nodes.Length == 0)
             return null;
-        if (_host.OwnerViewModel is { } vm)
+        // Classic IDocumentTabContentFactory exports get first chance to create the real tab content.
+        var classic = _legacyHost.TryCreateDocumentTabContent(nodes);
+        if (classic is not null)
+            return classic;
+        if (_host.OwnerViewModel is not null)
         {
             foreach (var node in nodes)
             {

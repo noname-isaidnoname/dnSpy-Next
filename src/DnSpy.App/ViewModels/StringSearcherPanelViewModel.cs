@@ -368,7 +368,7 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
     public void RefreshIfStarted()
     {
         _scanned = false;
-        if (_hasSearched)
+        if (_hasSearched || _isScanning)
             _ = ScanAndFilterAsync(force: true);
     }
 
@@ -732,14 +732,16 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
     private void OnAssemblyLoaded(object? sender, LoadedAssembly assembly)
     {
         assembly.TreeChanged += OnAssemblyTreeChanged;
-        if (_hasSearched)
+        if (_hasSearched || _isScanning)
             Dispatcher.UIThread.Post(RefreshIfStarted);
     }
 
     private void OnAssemblyUnloaded(object? sender, LoadedAssembly assembly)
     {
         assembly.TreeChanged -= OnAssemblyTreeChanged;
-        if (_scope.Remove(assembly))
+        bool removedFromScope = _scope.Remove(assembly);
+        // An empty _scope means "all loaded assemblies"; unloading any assembly changes those results.
+        if (removedFromScope || _scope.Count == 0)
             RefreshIfStarted();
     }
 

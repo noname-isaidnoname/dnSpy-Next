@@ -38,12 +38,17 @@ public partial class AttachToProcessDialog : Window
 	public bool Accepted { get; private set; }
 	public int ResultProcessId { get; private set; }
 	public IReadOnlyList<int> ResultProcessIds { get; private set; } = Array.Empty<int>();
+	public IReadOnlyList<DnSpy.Extensions.DebuggerAttachRequest> ResultAttachRequests { get; private set; } = Array.Empty<DnSpy.Extensions.DebuggerAttachRequest>();
+	public IReadOnlyList<DnSpy.Extensions.DebuggerProcessDetails> ResultProcessDetails { get; private set; } = Array.Empty<DnSpy.Extensions.DebuggerProcessDetails>();
 
 	/// <summary>Accepts the current selection (including multi-select) and closes the dialog.</summary>
 	public bool TryAccept()
 	{
 		if (!ViewModel.TryAcceptMany(out var processIds) || processIds.Count == 0)
 			return false;
+		ViewModel.TryAcceptAttachRequests(out var requests);
+		ResultAttachRequests = requests;
+		ResultProcessDetails = ViewModel.SelectedProcessDetails;
 		ResultProcessIds = processIds;
 		ResultProcessId = processIds[0];
 		Accepted = true;

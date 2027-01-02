@@ -448,9 +448,10 @@ public sealed class ResourceElementEditorViewModel : ObservableObject
 	private byte[]? _rawFallbackData;
 	private string? _rawFallbackReason;
 
-	public ResourceElementEditorViewModel(LoadedAssembly assembly, string? resourceName = null, string? newResourceName = null)
+	public ResourceElementEditorViewModel(LoadedAssembly assembly, string? resourceName = null, string? newResourceName = null, ModuleDef? targetModule = null)
 	{
 		Assembly = assembly ?? throw new ArgumentNullException(nameof(assembly));
+		TargetModule = targetModule ?? FindOwningModule(assembly, resourceName) ?? assembly.Module;
 		ExistingResourceName = resourceName;
 		_resourceName = newResourceName ?? resourceName ?? "my.resources";
 		TypeNames = Enum.GetNames<ResourceElementType>();
@@ -465,6 +466,8 @@ public sealed class ResourceElementEditorViewModel : ObservableObject
 	}
 
 	public LoadedAssembly Assembly { get; }
+	/// <summary>Module that owns the resource being edited (manifest module or an additional netmodule).</summary>
+	public ModuleDef TargetModule { get; }
 	public string? ExistingResourceName { get; }
 	public IReadOnlyList<string> TypeNames { get; }
 	public IReadOnlyList<string> SerializationFormatNames { get; }
@@ -509,14 +512,23 @@ public sealed class ResourceElementEditorViewModel : ObservableObject
 	public string? Error { get => _error; set { if (SetProperty(ref _error, value)) OnPropertyChanged(nameof(HasError)); } }
 	public bool HasError => !string.IsNullOrEmpty(_error);
 
+	private static ModuleDef? FindOwningModule(LoadedAssembly assembly, string? resourceName)
+	{
+		if (string.IsNullOrEmpty(resourceName))
+			return null;
+		return assembly.Modules.FirstOrDefault(m => m.Resources.Any(r => string.Equals(r.Name?.String, resourceName, StringComparison.Ordinal)))
+			?? assembly.Modules.FirstOrDefault(m => m.Resources.Any(r => string.Equals(r.Name?.String, resourceName, StringComparison.OrdinalIgnoreCase)));
+	}
+
 	private void LoadExisting(string resourceName)
 	{
-		var read = MetadataEditor.ReadResourceElements(Assembly, resourceName);
+		var read = MetadataEditor.ReadResourceElements(Assembly, resourceName, TargetModule);
 		if (!read.Success)
 		{
 			_rawFallback = true;
 			_rawFallbackReason = read.Error ?? Localization.T("The resource is not a valid .resources container.");
-			var resource = Assembly.Module.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, resourceName, StringComparison.Ordinal));
+			var resource = TargetModule.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, resourceName, StringComparison.Ordinal))
+				?? TargetModule.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, resourceName, StringComparison.OrdinalIgnoreCase));
 			if (resource is EmbeddedResource embedded)
 				_rawFallbackData = embedded.CreateReader().ToArray();
 			return;
@@ -775,12 +787,12 @@ public sealed class ResourceElementEditorViewModel : ObservableObject
 			name += ".resources";
 		if (ExistingResourceName is not null)
 		{
-			var result = _editor.SetResourceElements(Assembly, ExistingResourceName, Elements.Select(e => e.Options).ToList());
+			var result = _editor.SetResourceElements(Assembly, ExistingResourceName, Elements.Select(e => e.Options).ToList(), TargetModule);
 			if (!result.Success)
 				Error = result.Error;
 			return result;
 		}
-		if (Assembly.Module.Resources.Any(r => string.Equals(r.Name?.String, name, StringComparison.Ordinal)))
+		if (TargetModule.Resources.Any(r => string.Equals(r.Name?.String, name, StringComparison.Ordinal)))
 		{
 			Error = string.Format(Localization.T("A resource named '{0}' already exists."), name);
 			return MetadataEditResult.Fail(Error);
@@ -791,7 +803,7 @@ public sealed class ResourceElementEditorViewModel : ObservableObject
 			Name = name,
 			Attributes = ManifestResourceAttributes.Public,
 			Elements = Elements.Select(e => e.Options).ToList(),
-		});
+		}, TargetModule);
 		if (!create.Success)
 			Error = create.Error;
 		return create;

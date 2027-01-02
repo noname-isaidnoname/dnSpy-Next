@@ -500,7 +500,7 @@ public sealed class SettingsAndCompilerParityTests
 		session.Vm.Output.Add("output parity entry", OutputLevel.Info);
 		var outputEntry = session.Vm.Output.Entries.Last();
 		Assert.False(outputEntry.ShowTimestamp);
-		Assert.Equal("2026", outputEntry.TimeText);
+		Assert.Equal(DateTime.Now.Year.ToString(System.Globalization.CultureInfo.InvariantCulture), outputEntry.TimeText);
 		Assert.Equal("Fira Code, monospace", session.Vm.OutputFontFamily);
 		Assert.Equal(15, session.Vm.OutputFontSize);
 		Assert.Equal(TextWrapping.NoWrap, session.Vm.Output.TextWrapping);

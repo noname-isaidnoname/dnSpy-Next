@@ -44,11 +44,13 @@ public partial class App : Application
             }
             var automaticLegacyImport = importResult is null ? settingsService.LastLegacyImport : null;
             ThemeManager.LoadThemes(profileDirectory);
-            ThemeManager.ShowAllThemes = initialSettings.ShowAllThemes;
-            ThemeManager.RefreshHighContrastDecision(initialSettings.ShowAllThemes.ToString());
-            if (!ThemeManager.Apply(initialSettings.Theme) &&
-                !Enum.TryParse<ThemeKind>(initialSettings.Theme, ignoreCase: true, out _))
-                ThemeManager.Apply(ThemeKind.Dark);
+            if (!ThemeManager.ApplyConfiguredTheme(initialSettings.Theme, initialSettings.ShowAllThemes))
+            {
+                if (Enum.TryParse<ThemeKind>(initialSettings.Theme, ignoreCase: true, out var legacyTheme))
+                    ThemeManager.Apply(legacyTheme);
+                else
+                    ThemeManager.Apply(ThemeKind.Dark);
+            }
             if (!string.IsNullOrWhiteSpace(options.Culture))
                 CultureService.Apply(options.Culture);
             else

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -6,6 +7,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DnSpy.App.Controls;
@@ -14,6 +17,7 @@ using DnSpy.App.ViewModels;
 using DnSpy.App.Views;
 using DnSpy.Core;
 using DnSpy.Core.Text;
+using DnSpy.Extensions;
 
 namespace DnSpy.App.TearHost;
 
@@ -59,17 +63,41 @@ internal static class Program
 	private static MainWindowViewModel? _srVm;
 	private static HeadlessDialogService? _srDialogs;
 	private static LoadedAssembly? _srAssembly;
+	private static LoadedAssembly? _srAssemblyB;
 	private static SettingsService? _srSettings;
 	private static string? _srDir;
 	private static JsonObject _srLast = new();
 	private static int _srDirtySeq;
+	private static bool _srOmitStatus;
+	private static JsonObject _rmLast = new();
+	private static string _rmSavedHex = "";
+	private static bool _rmSavedTextHasMutation;
 	private static SettingsService? _settings;
 	private static string? _settingsProfile;
 	private static MainWindowViewModel? _shellVm;
 	private static MainWindow? _shellWindow;
 	private static string? _shellProfile;
+	private static MainWindowViewModel? _searchVm;
+	private static MainWindow? _searchWindow;
+	private static MainWindowViewModel? _editorUiVm;
+	private static MainWindow? _editorUiWindow;
+	private static Window? _editorUiReplWindow;
+	private static string? _editorUiProfile;
+	private static string? _searchProfile;
+	private static string? _searchSecondDir;
+	private static MainWindowViewModel? _vbeVm;
+	private static MainWindow? _vbeWindow;
+	private static EditCodeWindow? _vbeEditWindow;
+	private static LoadedAssembly? _vbeAssembly;
+	private static string? _vbeProfile;
+	private static string? _vbeLastCompiledType;
+	private static bool _vbeLastCompileOk;
+	private static int _vbeCounter;
 	private static HexView? _hexView;
 	private static Window? _hexViewWindow;
+	private static bool _hvLastReplaced;
+	private static long _hvLastReplaceOffset = -1;
+	private static int _hvLastReplaceCount;
 	private static string? _hexClipboard;
 	private static DateTime _hexChordNow = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 	private static readonly List<string> _hexCommands = new();
@@ -837,6 +865,300 @@ internal static class Program
 				EnsureSr();
 				return SrSnapshot();
 			}
+			case "rmReset":
+				RmReset();
+				return RmSnapshot();
+			case "rmSetDisassemble": {
+				EnsureSr();
+				bool value = request["value"]?.GetValue<bool>() ?? true;
+				int bamlCountBefore = _srVm!.AllDocuments.Count(d => d.Kind == CodeDocumentKind.Baml && d.Node is not null);
+				var settings = _srVm.CreateSettingsSnapshot();
+				bool settingChanged = settings.BamlDisassembleBaml != value;
+				settings.BamlDisassembleBaml = value;
+				_srVm.ApplySettings(settings);
+				if (settingChanged && bamlCountBefore > 0) {
+					var deadline = Environment.TickCount64 + 5000;
+					while (true) {
+						var bamlDocs = _srVm.AllDocuments.Where(d => d.Kind == CodeDocumentKind.Baml && d.Node is not null).ToList();
+						if (bamlDocs.Count == bamlCountBefore && bamlDocs.All(d => d.BamlDisassemble == value))
+							break;
+						if (Environment.TickCount64 > deadline)
+							break;
+						Pump(5);
+					}
+				}
+				Pump(0);
+				return RmSnapshot();
+			}
+			case "rmOpenBaml": {
+				EnsureSr();
+				var node = RmFindResourceNode(_srAssembly!, "views/ui.baml", null);
+				if (node is not null)
+					Wait(_srVm!.OpenNodeAsync(node));
+				Pump(0);
+				return RmSnapshot();
+			}
+			case "rmOpenExtraBaml": {
+				EnsureSr();
+				var node = RmFindResourceNode(_srAssembly!, "views/extra.baml", "Extra.netmodule");
+				if (node is not null)
+					Wait(_srVm!.OpenNodeAsync(node));
+				Pump(0);
+				return RmSnapshot();
+			}
+			case "rmToggleDisassemble": {
+				EnsureSr();
+				if (_srVm!.ActiveDocument is { Kind: CodeDocumentKind.Baml } doc)
+					Wait(_srVm.ToggleBamlDisassembleAsync(doc));
+				Pump(0);
+				return RmSnapshot();
+			}
+			case "rmMakeDirty": {
+				EnsureSr();
+				bool ok = false;
+				if (_srVm!.ActiveDocument is { Kind: CodeDocumentKind.Baml } doc) {
+					var text = doc.Text ?? "";
+					var needle = text.Length == 0 ? "x" : text.Substring(0, Math.Min(4, text.Length));
+					doc.FindQuery = needle;
+					doc.ReplaceText = needle + "_changed";
+					ok = doc.ReplaceAll() > 0 && doc.IsModified;
+				}
+				_rmLast = new JsonObject { ["action"] = "makeDirty", ["ok"] = ok };
+				Pump(0);
+				return RmSnapshot();
+			}
+			case "rmInlineSave": {
+				EnsureSr();
+				bool ok = false;
+				if (_srVm!.ActiveDocument is { Kind: CodeDocumentKind.Baml } doc) {
+					var path = Path.Combine(_srDir!, doc.BamlDisassemble ? "rm-inline.baml" : "rm-inline.xaml");
+					_srDialogs!.NextSaveFile = path;
+					int count = Wait(_srVm.SaveResourceDocumentAsync(doc));
+					byte[] bytes = File.Exists(path) ? File.ReadAllBytes(path) : Array.Empty<byte>();
+					_rmSavedHex = Convert.ToHexString(bytes);
+					_rmSavedTextHasMutation = System.Text.Encoding.UTF8.GetString(bytes).Contains("_changed", StringComparison.Ordinal);
+					ok = count == 1 && bytes.Length > 0;
+				}
+				_rmLast = new JsonObject { ["action"] = "inlineSave", ["ok"] = ok };
+				Pump(0);
+				return RmSnapshot();
+			}
+			case "rmCodeSave": {
+				EnsureSr();
+				bool ok = false;
+				if (_srVm!.ActiveDocument is { Kind: CodeDocumentKind.Baml } doc) {
+					var path = Path.Combine(_srDir!, "rm-code.baml");
+					_srDialogs!.NextSaveFile = path;
+					Wait(_srVm.SaveCodeDocumentAsync(doc));
+					byte[] bytes = File.Exists(path) ? File.ReadAllBytes(path) : Array.Empty<byte>();
+					_rmSavedHex = Convert.ToHexString(bytes);
+					_rmSavedTextHasMutation = System.Text.Encoding.UTF8.GetString(bytes).Contains("_changed", StringComparison.Ordinal);
+					ok = bytes.Length > 0;
+				}
+				_rmLast = new JsonObject { ["action"] = "codeSave", ["ok"] = ok };
+				Pump(0);
+				return RmSnapshot();
+			}
+			case "rmCreateScaledImageList": {
+				EnsureSr();
+				var vm = new ImageListSettingsViewModel("rm.ImageList");
+				vm.AddImageFileBytes(RmBmp(8, 8, (_, _) => ((byte)10, (byte)20, (byte)30)));
+				vm.AddImageFileBytes(RmBmp(32, 16, (x, _) => x < 16 ? ((byte)0, (byte)0, (byte)200) : ((byte)0, (byte)200, (byte)0)));
+				vm.WidthText = "16";
+				vm.HeightText = "16";
+				vm.ColorDepthIndex = 4;
+				vm.TransparentColorText = "Transparent";
+				var node = RmFindResourceNode(_srAssembly!, "tear.resources", null);
+				bool ok = node is not null && _srVm!.ApplyImageListResource(vm, node);
+				_rmLast = new JsonObject { ["action"] = "createScaledImageList", ["ok"] = ok };
+				Pump(0);
+				return RmSnapshot();
+			}
+			case "rmEditExtraResource": {
+				EnsureSr();
+				bool ok = false;
+				string targetModule = "";
+				var node = RmFindResourceNode(_srAssembly!, "extra.resources", "Extra.netmodule");
+				var model = node is null ? null : _srVm!.CreateResourceElementEditorModel(node);
+				if (model?.SelectedElement is not null) {
+					targetModule = model.TargetModule.Name?.String ?? "";
+					model.SelectedElement.ValueText = "tear-extra-2";
+					ok = _srVm!.ApplyResourceElementEditor(model, "Edited netmodule resource");
+				}
+				_rmLast = new JsonObject { ["action"] = "editExtraResource", ["ok"] = ok, ["module"] = targetModule };
+				Pump(0);
+				return RmSnapshot();
+			}
+			case "rmSaveExtraRaw": {
+				EnsureSr();
+				bool ok = false;
+				var node = RmFindResourceNode(_srAssembly!, "extra.resources", "Extra.netmodule");
+				if (node is not null) {
+					var path = Path.Combine(_srDir!, "rm-extra-raw.resources");
+					_srDialogs!.NextSaveFile = path;
+					int count = Wait(_srVm!.SaveResourcesAsync(node, raw: true, useSubDirectories: false));
+					byte[] bytes = File.Exists(path) ? File.ReadAllBytes(path) : Array.Empty<byte>();
+					_rmSavedHex = Convert.ToHexString(bytes);
+					var extra = _srAssembly!.AdditionalModules.FirstOrDefault();
+					var resource = extra?.Resources.FirstOrDefault(r => r.Name == "extra.resources") as dnlib.DotNet.EmbeddedResource;
+					var expected = resource?.CreateReader().ToArray() ?? Array.Empty<byte>();
+					ok = count == 1 && expected.Length > 0 && bytes.AsSpan().SequenceEqual(expected);
+				}
+				_rmLast = new JsonObject { ["action"] = "saveExtraRaw", ["ok"] = ok };
+				Pump(0);
+				return RmSnapshot();
+			}
+			case "rmMergeWarnings": {
+				EnsureSr();
+				var sourcePath = Path.Combine(_srDir!, "rm-merge-source.dll");
+				using (var sourceWs = new AssemblyWorkspace()) {
+					var source = sourceWs.CreateAssembly("RmMergeSource", sourcePath);
+					source.Module.Resources.Add(new dnlib.DotNet.EmbeddedResource("dup.bin", new byte[] { 1 }, dnlib.DotNet.ManifestResourceAttributes.Public));
+					source.Module.Resources.Add(new dnlib.DotNet.EmbeddedResource("dup.bin", new byte[] { 2 }, dnlib.DotNet.ManifestResourceAttributes.Public));
+					File.WriteAllBytes(sourcePath, ModuleUtils.SerializeModule(source.Module, preserveAll: true)!);
+				}
+				var result = Wait(_srVm!.MergeWithAssemblyAsync(_srAssembly!, sourcePath));
+				_rmLast = new JsonObject { ["action"] = "mergeWarnings", ["ok"] = result.Success };
+				Pump(0);
+				return RmSnapshot();
+			}
+			case "rmSnapshot": {
+				EnsureSr();
+				return RmSnapshot();
+			}
+			case "srParityReset": {
+				ResetSaveReloadParity(request["mode"]?.GetValue<string>() ?? "default");
+				return SrSnapshot();
+			}
+			case "srSaveAs": {
+				EnsureSr();
+				string target = Path.Combine(_srDir!, "TearA-Copy.dll");
+				bool ok = Wait(_srVm!.SaveAssemblyToPathAsync(_srAssembly!, target));
+				if (ok) _srAssembly = _srVm.Workspace.FindByPath(target) ?? _srAssembly;
+				_srLast = new JsonObject { ["action"] = "saveAs", ["ok"] = ok, ["path"] = target };
+				return SrSnapshot();
+			}
+			case "srSaveOptions": {
+				EnsureSr();
+				string target = Path.Combine(_srDir!, "TearA-Options.dll");
+				var options = ModuleSaveOptions.CreateDefault(_srAssembly!.Module);
+				bool ok = Wait(_srVm!.SaveAssemblyWithOptionsAsync(_srAssembly, target, options));
+				if (ok) _srAssembly = _srVm.Workspace.FindByPath(target) ?? _srAssembly;
+				_srLast = new JsonObject { ["action"] = "saveOptions", ["ok"] = ok, ["path"] = target };
+				return SrSnapshot();
+			}
+			case "srCorrupt": {
+				EnsureSr();
+				string target = _srAssembly!.Path;
+				File.WriteAllBytes(target, new byte[] { 1, 2, 3, 4 });
+				_srLast = new JsonObject { ["action"] = "corrupt", ["ok"] = true, ["path"] = target };
+				return SrSnapshot();
+			}
+			case "srReloadA": {
+				EnsureSr();
+				string path = _srAssembly!.Path;
+				bool ok = Wait(_srVm!.ReloadAssemblyAsync(_srAssembly));
+				if (ok) _srAssembly = _srVm.Workspace.FindByPath(path) ?? _srAssembly;
+				_srLast = new JsonObject { ["action"] = "reloadA", ["ok"] = ok, ["path"] = path };
+				return SrSnapshot();
+			}
+			case "srOpenHexA": {
+				EnsureSr();
+				var existing = FindParityHexDoc(_srVm!, _srAssembly!);
+				if (existing is not null) {
+					_srVm!.ActivateDocument(existing);
+					_srLast = new JsonObject { ["action"] = "openHexA", ["ok"] = true, ["reused"] = true };
+				} else {
+					var doc = Wait(_srVm!.OpenHexAsync(_srAssembly!, forceNewTab: true));
+					_srLast = new JsonObject { ["action"] = "openHexA", ["ok"] = doc is not null, ["reused"] = false };
+				}
+				return SrSnapshot();
+			}
+			case "srEditHexA": {
+				EnsureSr();
+				var doc = FindParityHexDoc(_srVm!, _srAssembly!);
+				bool ok = false;
+				if (doc?.HexDocument is { } hex) {
+					var bytes = hex.Bytes;
+					var needle = System.Text.Encoding.ASCII.GetBytes("nSpy.SampleLibrary");
+					for (int i = 1; i <= bytes.Length - needle.Length; i++) {
+						bool match = true;
+						for (int j = 0; j < needle.Length; j++)
+							if (bytes[i + j] != needle[j]) { match = false; break; }
+						if (!match) continue;
+						byte current = bytes[i - 1];
+						if (current is (byte)'D' or (byte)'E') {
+							ok = hex.SetByte(i - 1, current == (byte)'D' ? (byte)'E' : (byte)'D');
+							break;
+						}
+					}
+				}
+				_srLast = new JsonObject { ["action"] = "editHexA", ["ok"] = ok };
+				return SrSnapshot();
+			}
+			case "srSaveHexSame": {
+				EnsureSr();
+				var doc = FindParityHexDoc(_srVm!, _srAssembly!);
+				string path = _srAssembly!.Path;
+				bool ok = doc is not null && Wait(_srVm!.SaveHexDocumentToPathAsync(doc, path));
+				if (ok) _srAssembly = _srVm!.Workspace.FindByPath(path) ?? _srAssembly;
+				_srLast = new JsonObject { ["action"] = "saveHexSame", ["ok"] = ok, ["path"] = path };
+				return SrSnapshot();
+			}
+			case "srSaveHexOther": {
+				EnsureSr();
+				var doc = FindParityHexDoc(_srVm!, _srAssembly!);
+				string path = Path.Combine(_srDir!, "TearA-HexSaved.dll");
+				bool ok = doc is not null && Wait(_srVm!.SaveHexDocumentToPathAsync(doc, path));
+				if (ok) _srAssembly = _srVm!.Workspace.FindByPath(path) ?? _srAssembly;
+				_srLast = new JsonObject { ["action"] = "saveHexOther", ["ok"] = ok, ["path"] = path };
+				return SrSnapshot();
+			}
+			case "srOpenIlA": {
+				EnsureSr();
+				var existing = FindParityIlDoc(_srVm!, _srAssembly!);
+				if (existing is not null) {
+					_srVm!.ActivateDocument(existing);
+					_srLast = new JsonObject { ["action"] = "openIlA", ["ok"] = true, ["reused"] = true };
+				} else {
+					var doc = Wait(_srVm!.OpenAssemblyIlEditorAsync(_srAssembly!));
+					_srLast = new JsonObject { ["action"] = "openIlA", ["ok"] = doc is not null, ["reused"] = false };
+				}
+				return SrSnapshot();
+			}
+			case "srEditIlA": {
+				EnsureSr();
+				var doc = FindParityIlDoc(_srVm!, _srAssembly!);
+				bool ok = false;
+				if (doc is not null) {
+					_srVm!.ActivateDocument(doc);
+					doc.EditableText += "\n// tear-il-edit\n";
+					ok = doc.IsModified;
+				}
+				_srLast = new JsonObject { ["action"] = "editIlA", ["ok"] = ok };
+				return SrSnapshot();
+			}
+			case "srFailIlReloadOnce": {
+				EnsureSr();
+				_srVm!.ReloadAssemblyLoaderOverride = _ => throw new InvalidDataException("simulated IL reload failure");
+				_srLast = new JsonObject { ["action"] = "failIlReloadOnce", ["ok"] = true };
+				return SrSnapshot();
+			}
+			case "srSaveIlA": {
+				EnsureSr();
+				var doc = FindParityIlDoc(_srVm!, _srAssembly!);
+				if (doc is not null) _srVm!.ActivateDocument(doc);
+				bool ok = false;
+				string path = _srAssembly!.Path;
+				try {
+					if (doc is not null) ok = Wait(_srVm!.SaveAssemblyIlAsync());
+				} finally {
+					_srVm!.ReloadAssemblyLoaderOverride = null;
+				}
+				if (ok) _srAssembly = _srVm!.Workspace.FindByPath(path) ?? _srAssembly;
+				_srLast = new JsonObject { ["action"] = "saveIlA", ["ok"] = ok, ["path"] = path };
+				return SrSnapshot();
+			}
 			case "settingsReset": {
 				var profileId = SettingsProfileId(request);
 				string dir;
@@ -875,6 +1197,7 @@ internal static class Program
 					case "hexGroupSize": s.HexGroupSize = request["value"]?.GetValue<int>() ?? 8; break;
 					case "hexBytesPerRowIndex": s.HexBytesPerRowIndex = request["value"]?.GetValue<int>() ?? 2; break;
 					case "backgroundApplyHex": s.BackgroundImageApplyToHexEditor = request["value"]?.GetValue<bool>() ?? false; break;
+					case "backgroundApplyHexViewer": s.BackgroundImageApplyToHexViewer = request["value"]?.GetValue<bool>() ?? false; break;
 					case "showAllThemes": s.ShowAllThemes = request["value"]?.GetValue<bool>() ?? false; break;
 					case "uiFontFamily": s.UiFontFamily = request["value"]?.GetValue<string>() ?? ""; break;
 					case "uiFontSize": s.UiFontSize = request["value"]?.GetValue<double>() ?? 0; break;
@@ -886,6 +1209,16 @@ internal static class Program
 					case "disassemblerShowCode": s.DisassemblerShowCode = request["value"]?.GetValue<bool>() ?? false; break;
 					case "disassemblerOpenNewTab": s.DisassemblerOpenNewTab = request["value"]?.GetValue<bool>() ?? false; break;
 					case "disassemblerMasmUppercaseMnemonics": s.DisassemblerMasmSettings.UppercaseMnemonics = request["value"]?.GetValue<bool>() ?? false; break;
+					case "codeEditorHorizontalScrollBarVisibility": s.CodeEditorHorizontalScrollBarVisibility = request["value"]?.GetValue<int>() ?? 0; break;
+					case "codeEditorVerticalScrollBarVisibility": s.CodeEditorVerticalScrollBarVisibility = request["value"]?.GetValue<int>() ?? 0; break;
+					case "codeEditorVbHorizontalScrollBarVisibility": s.CodeEditorVbHorizontalScrollBarVisibility = request["value"]?.GetValue<int>() ?? 0; break;
+					case "codeEditorVbVerticalScrollBarVisibility": s.CodeEditorVbVerticalScrollBarVisibility = request["value"]?.GetValue<int>() ?? 0; break;
+					case "textViewerHorizontalScrollBarVisibility": s.TextViewerHorizontalScrollBarVisibility = request["value"]?.GetValue<int>() ?? 0; break;
+					case "textViewerVerticalScrollBarVisibility": s.TextViewerVerticalScrollBarVisibility = request["value"]?.GetValue<int>() ?? 0; break;
+					case "outputHorizontalScrollBar": s.OutputHorizontalScrollBar = request["value"]?.GetValue<bool>() ?? true; break;
+					case "outputVerticalScrollBar": s.OutputVerticalScrollBar = request["value"]?.GetValue<bool>() ?? true; break;
+					case "replHorizontalScrollBar": s.ReplHorizontalScrollBar = request["value"]?.GetValue<bool>() ?? true; break;
+					case "replVerticalScrollBar": s.ReplVerticalScrollBar = request["value"]?.GetValue<bool>() ?? true; break;
 					default: throw new InvalidOperationException("unknown settings field");
 				}
 				return SettingsSnapshot(s);
@@ -931,11 +1264,38 @@ internal static class Program
 				return ThemeSnapshot();
 			}
 			case "themeReset": {
+				ThemeManager.SetSystemHighContrast(null);
 				ThemeManager.LoadThemes(null, forceReload: true);
 				ThemeManager.ShowAllThemes = false;
 				ThemeManager.RefreshHighContrastDecision(false.ToString());
 				ThemeManager.Apply(ThemeKind.Dark);
 				return ThemeSnapshot();
+			}
+			case "themeSetSystemHighContrast": {
+				bool? value = request["value"] is null ? null : request["value"]!.GetValue<bool>();
+				ThemeManager.SetSystemHighContrast(value);
+				return ThemeSnapshot();
+			}
+			case "themeApplyConfigured": {
+				string value = request["theme"]?.GetValue<string>() ?? "";
+				bool showAll = request["showAll"]?.GetValue<bool>() ?? false;
+				bool applied = ThemeManager.ApplyConfiguredTheme(value, showAll);
+				var snap = ThemeSnapshot();
+				snap["applied"] = applied;
+				return snap;
+			}
+			case "cultureApply": {
+				string code = request["code"]?.GetValue<string>() ?? "";
+				string? systemCulture = request["systemCulture"]?.GetValue<string>();
+				bool applied = string.IsNullOrWhiteSpace(systemCulture)
+					? CultureService.Apply(code)
+					: CultureService.Apply(code, CultureInfo.GetCultureInfo(systemCulture));
+				var snap = CultureSnapshot();
+				snap["applied"] = applied;
+				return snap;
+			}
+			case "cultureSnapshot": {
+				return CultureSnapshot();
 			}
 			case "themeSetShowAll": {
 				bool value = request["value"]?.GetValue<bool>() ?? false;
@@ -1023,6 +1383,44 @@ internal static class Program
 				return LegacyTearSupport.ExtensionRediscover();
 			case "legacySnapshot":
 				return LegacyTearSupport.CurrentSnapshot();
+			case "legacySettingsPagesOpen":
+				return LegacyTearSupport.LegacySettingsPagesOpen();
+			case "legacySettingsPagesSave":
+				return LegacyTearSupport.LegacySettingsPagesSave();
+			case "legacySettingsPagesCancel":
+				return LegacyTearSupport.LegacySettingsPagesCancel();
+			case "legacySettingsPagesSnapshot":
+				return LegacyTearSupport.LegacySettingsPagesSnapshot();
+			case "legacySettingsPagesShutdown":
+				return LegacyTearSupport.LegacySettingsPagesShutdown();
+			case "legacyRealPrime":
+				return LegacyRealTearSupport.RealPrime();
+			case "legacyRealSettingsOpen":
+				return LegacyRealTearSupport.RealSettingsOpen();
+			case "legacyRealSettingsSnapshot":
+				return LegacyRealTearSupport.RealSettingsSnapshot();
+			case "legacyRealSettingsToggleOption2":
+				return LegacyRealTearSupport.RealSettingsToggleOption2();
+			case "legacyRealSettingsSave":
+				return LegacyRealTearSupport.RealSettingsSave();
+			case "legacyRealSettingsShutdown":
+				return LegacyRealTearSupport.RealSettingsShutdown();
+			case "legacyRealExtensionWindowOpen":
+				return LegacyRealTearSupport.RealExtensionWindowOpen();
+			case "legacyRealExtensionWindowSnapshot":
+				return LegacyRealTearSupport.RealExtensionWindowSnapshot();
+			case "legacyRealExtensionOpenExample2":
+				return Wait(LegacyRealTearSupport.RealExtensionOpenExample2Async());
+			case "legacyRealExtensionOpenSnapshot":
+				return LegacyRealTearSupport.RealExtensionOpenSnapshot();
+			case "legacyRealExtensionOpenTreeChild":
+				return LegacyRealTearSupport.RealExtensionOpenTreeChild();
+			case "legacyRealExtensionShowToolWindow":
+				return LegacyRealTearSupport.RealExtensionShowToolWindow();
+			case "legacyRealExtensionCloseToolWindow":
+				return LegacyRealTearSupport.RealExtensionCloseToolWindow();
+			case "legacyRealExtensionWindowShutdown":
+				return LegacyRealTearSupport.RealExtensionWindowShutdown();
 			case "shellReset": {
 				try { _shellWindow?.Close(); } catch { }
 				_shellVm?.Workspace.Dispose();
@@ -1111,6 +1509,58 @@ internal static class Program
 				Pump(0);
 				return ShellSnapshot();
 			}
+			case "shellSetOrientation": {
+				EnsureShell();
+				var sideText = request["side"]?.GetValue<string>() ?? "Bottom";
+				if (!Enum.TryParse<ToolWindowSide>(sideText, true, out var side))
+					throw new InvalidOperationException("unknown side " + sideText);
+				var orientation = string.Equals(request["orientation"]?.GetValue<string>(), "Vertical", StringComparison.OrdinalIgnoreCase)
+					? TabGroupOrientation.Vertical : TabGroupOrientation.Horizontal;
+				var group = _shellVm!.GetToolWindowGroups(side).FirstOrDefault();
+				if (group is not null)
+				{
+					_shellVm.ActivateToolWindowGroup(group);
+					_shellVm.SetToolWindowGroupOrientation(orientation);
+				}
+				Pump(0);
+				return ShellSnapshot();
+			}
+			case "shellSetGroupSize": {
+				EnsureShell();
+				var item = _shellVm!.FindToolWindow(request["id"]?.GetValue<string>());
+				double size = request["size"]?.GetValue<double>() ?? 1;
+				if (item?.Group is not null)
+					_shellVm.SetToolWindowGroupSize(item.Group, size);
+				Pump(0);
+				return ShellSnapshot();
+			}
+			case "shellSetSideSize": {
+				EnsureShell();
+				var sideText = request["side"]?.GetValue<string>() ?? "Left";
+				if (!Enum.TryParse<ToolWindowSide>(sideText, true, out var side))
+					throw new InvalidOperationException("unknown side " + sideText);
+				_shellVm!.SetToolWindowSideSize(side, request["size"]?.GetValue<double>() ?? 300);
+				Pump(0);
+				return ShellSnapshot();
+			}
+			case "shellCloseAllGroupsButThis": {
+				EnsureShell();
+				var item = _shellVm!.FindToolWindow(request["id"]?.GetValue<string>());
+				if (item?.Group is not null)
+					_shellVm.ActivateToolWindowItem(item);
+				_shellVm.CloseAllToolWindowGroupsButThisCommand.Execute(null);
+				Pump(0);
+				return ShellSnapshot();
+			}
+			case "shellDragTab": {
+				EnsureShell();
+				var source = _shellVm!.FindToolWindow(request["sourceId"]?.GetValue<string>());
+				var target = _shellVm.FindToolWindow(request["targetId"]?.GetValue<string>());
+				if (source?.Group is not null && target?.Group is not null)
+					_shellVm.MoveToolWindowTab(source, target.Group, request["append"]?.GetValue<bool>() == true ? null : target, activate: true);
+				Pump(0);
+				return ShellSnapshot();
+			}
 			case "shellSaveReload": {
 				EnsureShell();
 				_shellVm!.SaveSettings();
@@ -1128,6 +1578,197 @@ internal static class Program
 			case "shellSnapshot": {
 				EnsureShell();
 				return ShellSnapshot();
+			}
+			case "editorUiReset": {
+				try { _editorUiWindow?.Close(); } catch { }
+				try { _editorUiReplWindow?.Close(); } catch { }
+				try { _editorUiVm?.Workspace.Dispose(); } catch { }
+				_editorUiWindow = null;
+				_editorUiReplWindow = null;
+				_editorUiVm = null;
+				_editorUiProfile ??= Path.Combine(Path.GetTempPath(), $"dnspy-tear-editorui-{Environment.ProcessId}");
+				try { if (Directory.Exists(_editorUiProfile)) Directory.Delete(_editorUiProfile, true); } catch { }
+				Directory.CreateDirectory(_editorUiProfile);
+				var settings = new SettingsService(_editorUiProfile);
+				settings.Load();
+				_editorUiVm = new MainWindowViewModel(settings, new HeadlessDialogService(), suppressStartupRestore: true);
+				_editorUiVm.ApplyTheme(ThemeKind.Dark);
+				_editorUiVm.Output.Clear();
+				_editorUiVm.Output.CompressEmptyOrWhitespaceLines = true;
+				_editorUiVm.Output.Add("alpha beta", OutputLevel.Info);
+				_editorUiVm.Output.Add("alpha gamma", OutputLevel.Info);
+				_editorUiVm.Output.Add("yield return", OutputLevel.Info);
+				_editorUiVm.Output.Add("call(x)", OutputLevel.Info);
+				_editorUiVm.Output.Add("see https://example.com/docs", OutputLevel.Info);
+				_editorUiVm.Output.Add("\tindented", OutputLevel.Info);
+				_editorUiVm.Output.Add("", OutputLevel.Info);
+				_editorUiVm.Output.CurrentEntry = _editorUiVm.Output.FilteredEntries.First();
+				_editorUiVm.ShowBottomDock(BottomDockTab.Output);
+				_editorUiWindow = new MainWindow { DataContext = _editorUiVm, Width = 1200, Height = 760 };
+				_editorUiWindow.Show();
+				_editorUiReplWindow = new Window
+				{
+					Width = 640,
+					Height = 360,
+					Content = new ReplPanelView { Language = "C#", DataContext = _editorUiVm },
+				};
+				_editorUiReplWindow.Show();
+				Pump(0);
+				return EditorUiSnapshot();
+			}
+			case "editorUiSet": {
+				EnsureEditorUi();
+				string target = request["target"]?.GetValue<string>() ?? "output";
+				string field = request["field"]?.GetValue<string>() ?? "";
+				var value = request["value"];
+				if (target == "output") {
+					var o = _editorUiVm!.Output;
+					switch (field) {
+						case "currentEntry": o.CurrentEntry = o.FilteredEntries[Math.Clamp(value?.GetValue<int>() ?? 0, 0, o.FilteredEntries.Count - 1)]; break;
+						case "highlightReferences": o.HighlightReferences = value?.GetValue<bool>() ?? false; break;
+						case "highlightRelatedKeywords": o.HighlightRelatedKeywords = value?.GetValue<bool>() ?? false; break;
+						case "braceMatching": o.BraceMatching = value?.GetValue<bool>() ?? false; break;
+						case "displayUrlsAsHyperlinks": o.DisplayUrlsAsHyperlinks = value?.GetValue<bool>() ?? false; break;
+						case "showBlockStructure": o.ShowBlockStructure = value?.GetValue<bool>() ?? false; break;
+						case "blockStructureLineKind": o.BlockStructureLineKind = value?.GetValue<int>() ?? 0; break;
+						case "indentationSize": o.IndentationSize = value?.GetValue<int>() ?? 4; break;
+						case "wordWrap": o.WordWrap = value?.GetValue<bool>() ?? false; break;
+						case "wordWrapVisualGlyphs": o.WordWrapVisualGlyphs = value?.GetValue<bool>() ?? false; break;
+						case "forceClearTypeIfNeeded": o.ForceClearTypeIfNeeded = value?.GetValue<bool>() ?? false; break;
+						case "cutOrCopyBlankLineIfNoSelection": o.CutOrCopyBlankLineIfNoSelection = value?.GetValue<bool>() ?? false; break;
+						default: throw new InvalidOperationException("unknown output option " + field);
+					}
+				} else if (target == "repl") {
+					var r = _editorUiVm!.CSharpRepl;
+					switch (field) {
+						case "forceClearTypeIfNeeded": r.ReplForceClearTypeIfNeeded = value?.GetValue<bool>() ?? false; break;
+						case "cutOrCopyBlankLineIfNoSelection": r.ReplCutOrCopyBlankLineIfNoSelection = value?.GetValue<bool>() ?? false; break;
+						case "wordWrapVisualGlyphs": r.ReplWordWrapVisualGlyphs = value?.GetValue<bool>() ?? false; break;
+						case "showBlockStructure": r.ReplShowBlockStructure = value?.GetValue<bool>() ?? false; break;
+						case "lineSeparators": r.ReplLineSeparators = value?.GetValue<bool>() ?? false; break;
+						default: throw new InvalidOperationException("unknown repl option " + field);
+					}
+				} else {
+					throw new InvalidOperationException("unknown target " + target);
+				}
+				Pump(0);
+				return EditorUiSnapshot();
+			}
+			case "editorUiSnapshot": {
+				EnsureEditorUi();
+				Pump(0);
+				return EditorUiSnapshot();
+			}
+			case "searchReset": {
+				try { _searchWindow?.Close(); } catch { }
+				try { _searchVm?.Workspace.Dispose(); } catch { }
+				_searchWindow = null;
+				_searchVm = null;
+				_searchProfile ??= Path.Combine(Path.GetTempPath(), $"dnspy-tear-search-{Environment.ProcessId}");
+				try { if (Directory.Exists(_searchProfile)) Directory.Delete(_searchProfile, true); } catch { }
+				Directory.CreateDirectory(_searchProfile);
+				var settings = new SettingsService(_searchProfile);
+				settings.Load();
+				_searchVm = new MainWindowViewModel(settings, new HeadlessDialogService(), suppressStartupRestore: true);
+				_searchVm.Search.LiveSearchEnabled = false;
+				_searchVm.Search.KindIndex = 1; // Types keeps the Tear model fast and deterministic
+				_searchVm.ShowBottomDock(BottomDockTab.Search);
+				WaitTask(_searchVm.OpenAssemblyAsync(Path.Combine(AppContext.BaseDirectory, "DnSpy.SampleLibrary.dll"), showErrors: false));
+				_searchWindow = new MainWindow { DataContext = _searchVm, Width = 1360, Height = 860 };
+				_searchWindow.Show();
+				Pump(0);
+				return SearchSnapshot();
+			}
+			case "searchSetQuery": {
+				EnsureSearch();
+				_searchVm!.Search.Query = request["query"]?.GetValue<string>() ?? "";
+				if (request["run"]?.GetValue<bool>() != false) {
+					WaitTask(_searchVm.RunSearchAsync());
+					WaitSearchIdle();
+				}
+				Pump(0);
+				return SearchSnapshot();
+			}
+			case "searchSetKind": {
+				EnsureSearch();
+				_searchVm!.Search.KindIndex = request["index"]?.GetValue<int>() ?? 0;
+				WaitSearchIdle();
+				Pump(0);
+				return SearchSnapshot();
+			}
+			case "searchSetScope": {
+				EnsureSearch();
+				_searchVm!.Search.ScopeIndex = request["index"]?.GetValue<int>() ?? 0;
+				WaitSearchIdle();
+				Pump(0);
+				return SearchSnapshot();
+			}
+			case "searchSelectType": {
+				EnsureSearch();
+				var name = request["name"]?.GetValue<string>() ?? "";
+				var assemblyName = request["assembly"]?.GetValue<string>() ?? "sample";
+				var assembly = assemblyName.Equals("core", StringComparison.OrdinalIgnoreCase)
+					? _searchVm!.Workspace.Assemblies.FirstOrDefault(a => a.ModuleName.Contains("DnSpy.Core", StringComparison.OrdinalIgnoreCase))
+					: _searchVm!.Workspace.Assemblies.FirstOrDefault(a => a.ModuleName.Contains("SampleLibrary", StringComparison.OrdinalIgnoreCase));
+				var node = assembly?.EnumerateAllNodes().FirstOrDefault(n => n.Kind == AssemblyNodeKind.Type && (n.Name == name || (n.FullName ?? "").EndsWith("." + name, StringComparison.Ordinal)));
+				if (node is not null) {
+					_searchVm!.Explorer.SelectNode(node);
+					WaitSearchIdle();
+				}
+				Pump(0);
+				return SearchSnapshot();
+			}
+			case "searchModify": {
+				EnsureSearch();
+				var assembly = _searchVm!.Workspace.Assemblies.FirstOrDefault(a => a.ModuleName.Contains("SampleLibrary", StringComparison.OrdinalIgnoreCase));
+				var types = assembly?.Module.GetTypes().Where(t => t.Name.String.Contains("TaskBoard", StringComparison.Ordinal)).ToList();
+				if (types is { Count: > 0 }) {
+					var newName = request["newName"]?.GetValue<string>() ?? "RenamedBoard";
+					foreach (var type in types)
+						type.Name = type.Name.String.Replace("TaskBoard", newName, StringComparison.Ordinal);
+					assembly!.RefreshTree();
+					WaitSearchIdle();
+				}
+				Pump(0);
+				return SearchSnapshot();
+			}
+			case "searchOpenSecond": {
+				EnsureSearch();
+				_searchSecondDir ??= Path.Combine(Path.GetTempPath(), $"dnspy-tear-search-second-{Environment.ProcessId}");
+				try { if (Directory.Exists(_searchSecondDir)) Directory.Delete(_searchSecondDir, true); } catch { }
+				Directory.CreateDirectory(_searchSecondDir);
+				var dest = Path.Combine(_searchSecondDir, "DnSpy.Core.dll");
+				File.Copy(typeof(AssemblySearchService).Assembly.Location, dest, overwrite: true);
+				WaitTask(_searchVm!.OpenAssemblyAsync(dest, showErrors: false, autoLoaded: request["autoLoaded"]?.GetValue<bool>() == true));
+				WaitSearchIdle();
+				Pump(0);
+				return SearchSnapshot();
+			}
+			case "searchUnloadSecond": {
+				EnsureSearch();
+				var second = _searchVm!.Workspace.Assemblies.FirstOrDefault(a => a.Path.Contains("dnspy-tear-search-second", StringComparison.OrdinalIgnoreCase));
+				if (second is not null)
+					_searchVm.Workspace.UnloadAssembly(second);
+				WaitSearchIdle();
+				Pump(0);
+				return SearchSnapshot();
+			}
+			case "searchClearAll": {
+				EnsureSearch();
+				WaitTask(_searchVm!.CloseAllAssembliesAsync());
+				Pump(0);
+				WaitSearchIdle();
+				return SearchSnapshot();
+			}
+			case "searchClearCommand": {
+				EnsureSearch();
+				_searchVm!.Search.ClearCommand.Execute(null);
+				Pump(0);
+				return SearchSnapshot();
+			}
+			case "searchSnapshot": {
+				EnsureSearch();
+				return SearchSnapshot();
 			}
 			case "hvReset": {
 				ResetHexView(request["hex"]?.GetValue<string>());
@@ -1224,6 +1865,56 @@ internal static class Program
 				EnsureHexView();
 				_hexChordNow = _hexChordNow.AddSeconds(5);
 				return HexViewSnapshot();
+			}
+			case "hvSearch": {
+				EnsureHexView();
+				string action = request["action"]?.GetValue<string>() ?? "find";
+				string kindName = request["kind"]?.GetValue<string>() ?? "Bytes";
+				if (!HexSearchCatalog.TryParseName(kindName, out var kind))
+					throw new InvalidOperationException("unknown hex data kind " + kindName);
+				string search = request["search"]?.GetValue<string>() ?? "";
+				string replace = request["replace"]?.GetValue<string>() ?? "";
+				bool matchCase = request["matchCase"]?.GetValue<bool>() ?? false;
+				bool bigEndian = request["bigEndian"]?.GetValue<bool>() ?? false;
+				bool forward = request["forward"]?.GetValue<bool>() ?? true;
+				_hvLastReplaced = false;
+				_hvLastReplaceOffset = -1;
+				_hvLastReplaceCount = 0;
+				string? error = null;
+				long offset = -1;
+				switch (action) {
+					case "configure":
+						_hexView!.TrySetSearch(kind, search, matchCase, bigEndian, out error);
+						break;
+					case "find":
+						offset = _hexView!.FindNext(kind, search, matchCase, bigEndian, forward, wrap: true);
+						error = _hexView.LastSearchError;
+						break;
+					case "findSelected":
+						offset = _hexView!.FindNextSelected(forward);
+						error = _hexView.LastSearchError;
+						break;
+					case "replaceNext":
+						offset = _hexView!.ReplaceNext(kind, search, replace, matchCase, bigEndian, out _hvLastReplaced, out error);
+						_hvLastReplaceOffset = offset;
+						break;
+					case "replaceAll":
+						_hvLastReplaceCount = _hexView!.ReplaceAll(kind, search, replace, matchCase, bigEndian, out error);
+						break;
+					case "clear":
+						_hexView!.ClearSearch();
+						break;
+					default:
+						throw new InvalidOperationException("unknown hex search action " + action);
+				}
+				Pump(0);
+				var snap = HexViewSnapshot();
+				snap["action"] = action;
+				snap["offset"] = offset;
+				snap["error"] = error ?? "";
+				snap["replaced"] = _hvLastReplaced;
+				snap["replaceCount"] = _hvLastReplaceCount;
+				return snap;
 			}
 			case "hvSnapshot":
 				EnsureHexView();
@@ -1342,6 +2033,56 @@ internal static class Program
 			case "heSnapshot":
 				EnsureHexEditor();
 				return HexEditorSnapshot();
+			case "vbeReset": {
+				ResetVbEdit();
+				return VbEditSnapshot();
+			}
+			case "vbeSet": {
+				EnsureVbEdit();
+				var fields = request["fields"] as JsonObject;
+				if (fields is null)
+					throw new InvalidOperationException("fields required");
+				foreach (var kv in fields) {
+					var property = typeof(AppSettings).GetProperty(kv.Key, BindingFlags.Public | BindingFlags.Instance);
+					if (property is null || !property.CanWrite)
+						throw new InvalidOperationException("unknown AppSettings field " + kv.Key);
+					var value = kv.Value is null ? null : JsonSerializer.Deserialize(kv.Value.ToJsonString(), property.PropertyType, JsonOptions);
+					property.SetValue(_vbeVm!.Settings, value);
+				}
+				_vbeVm!.ApplySettings(_vbeVm.CreateSettingsSnapshot());
+				Pump(0);
+				return VbEditSnapshot();
+			}
+			case "vbeOpenMethod": {
+				EnsureVbEdit();
+				OpenVbEditMethod();
+				return VbEditSnapshot();
+			}
+			case "vbeOpenAddClass": {
+				EnsureVbEdit();
+				OpenVbEditAddClass(request["namespace"]?.GetValue<string>() ?? "DnSpy.SampleLibrary");
+				return VbEditSnapshot();
+			}
+			case "vbeSetCode": {
+				EnsureVbEdit();
+				if (_vbeEditWindow is not { IsVisible: true })
+					OpenVbEditAddClass("DnSpy.SampleLibrary");
+				_vbeEditWindow!.CodeText = request["text"]?.GetValue<string>() ?? "";
+				Pump(0);
+				return VbEditSnapshot();
+			}
+			case "vbeCompile": {
+				EnsureVbEdit();
+				if (_vbeEditWindow is not { IsVisible: true })
+					OpenVbEditAddClass("DnSpy.SampleLibrary");
+				_vbeLastCompileOk = WaitTask(_vbeEditWindow!.CompileAsync());
+				Pump(0);
+				return VbEditSnapshot();
+			}
+			case "vbeSnapshot":
+				EnsureVbEdit();
+				Pump(0);
+				return VbEditSnapshot();
 			default:
 				if (op.StartsWith("dbg", StringComparison.Ordinal))
 					return DebuggerTearHost.Handle(request);
@@ -1352,7 +2093,9 @@ internal static class Program
 	private static void ResetSaveResources()
 	{
 		_srVm?.Workspace.Dispose();
-		_srDir = Path.Combine(Path.GetTempPath(), "dnspy-tear-sr");
+		_srOmitStatus = false;
+		_srAssemblyB = null;
+		_srDir = Path.Combine(Path.GetTempPath(), $"dnspy-tear-sr-{Environment.ProcessId}");
 		try { if (Directory.Exists(_srDir)) Directory.Delete(_srDir, true); } catch { }
 		Directory.CreateDirectory(_srDir);
 		string profile = Path.Combine(_srDir, "profile");
@@ -1388,6 +2131,42 @@ internal static class Program
 			throw new InvalidOperationException("srReset first");
 	}
 
+	private static void ResetSaveReloadParity(string mode)
+	{
+		_srVm?.Workspace.Dispose();
+		_srOmitStatus = true;
+		string safeMode = string.Concat(mode.Where(char.IsLetterOrDigit));
+		if (safeMode.Length == 0) safeMode = "default";
+		_srDir = Path.Combine(Path.GetTempPath(), $"dnspy-tear-sr-parity-{Environment.ProcessId}-" + safeMode);
+		try { if (Directory.Exists(_srDir)) Directory.Delete(_srDir, true); } catch { }
+		Directory.CreateDirectory(_srDir);
+		string profile = Path.Combine(_srDir, "profile");
+		Directory.CreateDirectory(profile);
+		string pathA = Path.Combine(_srDir, "TearA.dll");
+		string pathB = Path.Combine(_srDir, "TearB.dll");
+		File.Copy(typeof(DnSpy.SampleLibrary.TaskBoard).Assembly.Location, pathA, overwrite: true);
+		File.Copy(typeof(DnSpy.SampleLibrary.TaskBoard).Assembly.Location, pathB, overwrite: true);
+		_srSettings = new SettingsService(profile);
+		_srDialogs = new HeadlessDialogService();
+		_srVm = new MainWindowViewModel(_srSettings, _srDialogs, suppressStartupRestore: true);
+		Wait(_srVm.OpenAssemblyAsync(pathA, showErrors: false));
+		Wait(_srVm.OpenAssemblyAsync(pathB, showErrors: false));
+		_srAssembly = _srVm.Workspace.FindByPath(pathA)!;
+		_srAssemblyB = _srVm.Workspace.FindByPath(pathB)!;
+		if (_srAssembly is null || _srAssemblyB is null)
+			throw new InvalidOperationException("parity reset failed to load assemblies");
+		Wait(_srVm.OpenEntityAsync(_srAssembly, _srAssembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!, DecompilerLanguage.CSharp, forceNewTab: true));
+		Wait(_srVm.OpenEntityAsync(_srAssemblyB, _srAssemblyB.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!, DecompilerLanguage.CSharp, forceNewTab: true));
+		_srLast = new JsonObject();
+		_srDirtySeq = 0;
+	}
+
+	private static CodeDocumentViewModel? FindParityHexDoc(MainWindowViewModel vm, LoadedAssembly assembly) =>
+		vm.AllDocuments.FirstOrDefault(d => d.Kind == CodeDocumentKind.Hex && ReferenceEquals(d.Assembly, assembly));
+
+	private static CodeDocumentViewModel? FindParityIlDoc(MainWindowViewModel vm, LoadedAssembly assembly) =>
+		vm.AllDocuments.FirstOrDefault(d => d.IsEditableIl && ReferenceEquals(d.Assembly, assembly));
+
 	private static JsonObject SrSnapshot()
 	{
 		var vm = _srVm!;
@@ -1402,17 +2181,262 @@ internal static class Program
 					elements.Add(new JsonObject { ["name"] = e.Name, ["type"] = e.Type.ToString(), ["typeName"] = e.TypeName ?? "" });
 			}
 		}
+		var secondAssembly = vm.Workspace.Assemblies.FirstOrDefault(a => !ReferenceEquals(a, assembly));
+		var parityHex = assembly is null ? null : FindParityHexDoc(vm, assembly);
+		var parityIl = assembly is null ? null : FindParityIlDoc(vm, assembly);
+		var snapshot = new JsonObject
+		{
+			["ok"] = true,
+			["assemblyCount"] = vm.Workspace.Assemblies.Count,
+			["dirty"] = assembly?.IsDirty ?? false,
+			["hasInMemory"] = assembly?.HasInMemoryEdits ?? false,
+			["pathName"] = assembly?.Path is { Length: > 0 } p ? Path.GetFileName(p) : "",
+			["types"] = assembly?.Module.Types.Count ?? 0,
+			["resourceElements"] = elements,
+			["prompts"] = _srDialogs!.SaveChangesCalls.Count,
+			["lastPrompt"] = _srDialogs.SaveChangesCalls.Count > 0 ? _srDialogs.SaveChangesCalls[^1].Message : "",
+			["docCount"] = vm.AllDocuments.Count(),
+			["aDocCount"] = assembly is null ? 0 : vm.AllDocuments.Count(d => ReferenceEquals(d.Assembly, assembly)),
+			["bDocCount"] = secondAssembly is null ? 0 : vm.AllDocuments.Count(d => ReferenceEquals(d.Assembly, secondAssembly)),
+			["tabGroups"] = vm.TabGroups.Count,
+			["hexOpen"] = parityHex is not null,
+			["hexDirty"] = parityHex?.HexDocument?.IsDirty ?? false,
+			["hexPathName"] = parityHex?.HexDocument?.Path is { Length: > 0 } hp ? Path.GetFileName(hp) : "",
+			["ilOpen"] = parityIl is not null,
+			["ilDirty"] = parityIl?.IsModified ?? false,
+			["backupExists"] = assembly?.Path is { Length: > 0 } bp && File.Exists(bp + ".bak"),
+			["last"] = _srLast.DeepClone(),
+		};
+		if (!_srOmitStatus)
+			snapshot["status"] = vm.StatusMessage;
+		return snapshot;
+	}
+
+	private static void RmReset()
+	{
+		ResetSaveResources();
+		_rmLast = new JsonObject();
+		_rmSavedHex = "";
+		_rmSavedTextHasMutation = false;
+		var settings = _srVm!.CreateSettingsSnapshot();
+		settings.BamlDisassembleBaml = false;
+		_srVm.ApplySettings(settings);
+		var createBaml = new MetadataEditor().CreateResource(_srAssembly!, new ResourceOptions
+		{
+			Kind = MetadataResourceKind.Embedded,
+			Name = "views/ui.baml",
+			Data = RmBuildBaml("UiText"),
+			Attributes = dnlib.DotNet.ManifestResourceAttributes.Public,
+		});
+		if (!createBaml.Success) throw new InvalidOperationException(createBaml.Error ?? "create ui baml failed");
+		var add = new MetadataEditor().AddNewNetModuleToAssembly(_srAssembly!, "Extra.netmodule", Guid.NewGuid());
+		if (!add.Success) throw new InvalidOperationException(add.Error ?? "add netmodule failed");
+		var extra = _srAssembly!.AdditionalModules.Single();
+		var createExtra = new MetadataEditor().CreateResource(_srAssembly, new ResourceOptions
+		{
+			Kind = MetadataResourceKind.Embedded,
+			Name = "extra.resources",
+			Elements = new List<ResourceElementOptions>
+			{
+				new() { Name = "Greeting", Type = ResourceElementType.String, StringValue = "tear-extra-1" },
+			},
+		}, extra);
+		if (!createExtra.Success) throw new InvalidOperationException(createExtra.Error ?? "create extra resource failed");
+		extra = _srAssembly.AdditionalModules.Single();
+		var createExtraBaml = new MetadataEditor().CreateResource(_srAssembly, new ResourceOptions
+		{
+			Kind = MetadataResourceKind.Embedded,
+			Name = "views/extra.baml",
+			Data = RmBuildBaml("NetModuleText"),
+			Attributes = dnlib.DotNet.ManifestResourceAttributes.Public,
+		}, extra);
+		if (!createExtraBaml.Success) throw new InvalidOperationException(createExtraBaml.Error ?? "create extra baml failed");
+		_srAssembly.RefreshTree();
+		Pump(0);
+	}
+
+	private static AssemblyTreeNode? RmFindResourceNode(LoadedAssembly assembly, string resourceName, string? moduleName)
+	{
+		foreach (var moduleNode in assembly.Tree.GetChildren().Where(n => n.Category == AssemblyNodeCategory.Module))
+		{
+			var moduleActual = (moduleNode.MetadataObject as dnlib.DotNet.ModuleDef)?.Name?.String;
+			if (moduleName is not null && !string.Equals(moduleActual, moduleName, StringComparison.Ordinal))
+				continue;
+			var resources = moduleNode.GetChildren().FirstOrDefault(n => n.FullName == "Resources");
+			var node = resources?.GetChildren().FirstOrDefault(n => string.Equals(n.Name, resourceName, StringComparison.Ordinal));
+			if (node is not null)
+				return node;
+		}
+		return null;
+	}
+
+	private static byte[] RmBmp(int w, int h, Func<int, int, (byte B, byte G, byte R)> pixel)
+	{
+		int stride = ((w * 24 + 31) / 32) * 4;
+		int size = 54 + stride * h;
+		var data = new byte[size];
+		data[0] = (byte)'B'; data[1] = (byte)'M';
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(2), size);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(10), 54);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(14), 40);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(18), w);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(22), h);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(data.AsSpan(26), 1);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(data.AsSpan(28), 24);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(34), stride * h);
+		for (int y = 0; y < h; y++)
+		{
+			int row = 54 + (h - 1 - y) * stride;
+			for (int x = 0; x < w; x++)
+			{
+				var (b, g, r) = pixel(x, y);
+				data[row + x * 3] = b; data[row + x * 3 + 1] = g; data[row + x * 3 + 2] = r;
+			}
+		}
+		return data;
+	}
+
+	private static void RmFixedRecord(MemoryStream ms, byte type, Action<BinaryWriter>? payload = null)
+	{
+		ms.WriteByte(type);
+		using var pms = new MemoryStream();
+		using (var bw = new BinaryWriter(pms, System.Text.Encoding.UTF8, leaveOpen: true))
+			payload?.Invoke(bw);
+		ms.Write(pms.ToArray());
+	}
+
+	private static void RmSizedRecord(MemoryStream ms, byte type, Action<BinaryWriter> payload)
+	{
+		byte[] data;
+		using (var pms = new MemoryStream())
+		{
+			using (var bw = new BinaryWriter(pms, System.Text.Encoding.UTF8, leaveOpen: true))
+				payload(bw);
+			data = pms.ToArray();
+		}
+		int encodedSizeSize = 1;
+		for (int v = data.Length; (v & ~0x7F) != 0; v >>= 7) encodedSizeSize++;
+		int size = data.Length + encodedSizeSize;
+		int totalSizeSize = 1;
+		for (int v = size; (v & ~0x7F) != 0; v >>= 7) totalSizeSize++;
+		size = data.Length + totalSizeSize;
+		ms.WriteByte(type);
+		using var wms = new MemoryStream();
+		using (var bw = new BinaryWriter(wms, System.Text.Encoding.UTF8, leaveOpen: true))
+		{
+			uint v = unchecked((uint)size);
+			while (v >= 0x80) { bw.Write((byte)(v | 0x80)); v >>= 7; }
+			bw.Write((byte)v);
+		}
+		ms.Write(wms.ToArray());
+		ms.Write(data);
+	}
+
+	private static byte[] RmBuildBaml(string text)
+	{
+		const string presentationNs = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+		using var ms = new MemoryStream();
+		using (var bw = new BinaryWriter(ms, System.Text.Encoding.UTF8, leaveOpen: true))
+		{
+			bw.Write((uint)12);
+			bw.Write(System.Text.Encoding.Unicode.GetBytes("MSBAML"));
+			for (int i = 0; i < 3; i++) { bw.Write((ushort)0); bw.Write((ushort)0x60); }
+		}
+		RmFixedRecord(ms, 0x01, bw => { bw.Write(false); bw.Write((uint)0); bw.Write(false); });
+		RmSizedRecord(ms, 0x1c, bw => { bw.Write((ushort)0); bw.Write("TearAssembly, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"); });
+		RmSizedRecord(ms, 0x1b, bw => { bw.Write(presentationNs); bw.Write("System.Windows.Controls"); bw.Write((ushort)0); });
+		RmSizedRecord(ms, 0x1d, bw => { bw.Write((ushort)0); bw.Write((ushort)0); bw.Write("System.Windows.Controls.TextBlock"); });
+		RmSizedRecord(ms, 0x1f, bw => { bw.Write((ushort)0); bw.Write((ushort)0); bw.Write((byte)0); bw.Write("Text"); });
+		RmSizedRecord(ms, 0x14, bw => { bw.Write(""); bw.Write(presentationNs); bw.Write((ushort)0); });
+		RmFixedRecord(ms, 0x03, bw => { bw.Write((ushort)0); bw.Write((byte)0); });
+		RmSizedRecord(ms, 0x05, bw => { bw.Write((ushort)0); bw.Write(text); });
+		RmFixedRecord(ms, 0x1a);
+		RmSizedRecord(ms, 0x10, bw => bw.Write("Element text"));
+		RmFixedRecord(ms, 0x39);
+		RmFixedRecord(ms, 0x04);
+		RmFixedRecord(ms, 0x02);
+		return ms.ToArray();
+	}
+
+	private static JsonObject RmSnapshot()
+	{
+		var vm = _srVm!;
+		var assembly = vm.Workspace.Assemblies.FirstOrDefault();
+		var elements = new JsonArray();
+		var extraElements = new JsonArray();
+		JsonObject? imageList = null;
+		if (assembly is not null)
+		{
+			var read = MetadataEditor.ReadResourceElements(assembly, "tear.resources");
+			if (read.Success)
+			{
+				foreach (var e in read.Elements)
+				{
+					elements.Add(new JsonObject { ["name"] = e.Name, ["type"] = e.Type.ToString(), ["typeName"] = e.TypeName ?? "" });
+					if (ResourceOperations.IsImageListStreamerElement(e) && ImageListStreamerCodec.TryParse(e.Data ?? Array.Empty<byte>(), out var doc, out _) && doc is not null && doc.FrameCount >= 2)
+					{
+						var f0 = doc.Frames[0].Bgra;
+						var f1 = doc.Frames[1].Bgra;
+						int left = (8 * 16 + 3) * 4;
+						int right = (8 * 16 + 12) * 4;
+						imageList = new JsonObject
+						{
+							["frameCount"] = doc.FrameCount,
+							["width"] = doc.ImageWidth,
+							["height"] = doc.ImageHeight,
+							["frame0"] = new JsonArray(f0[0], f0[1], f0[2], f0[3]),
+							["frame1Left"] = new JsonArray(f1[left], f1[left + 1], f1[left + 2], f1[left + 3]),
+							["frame1Right"] = new JsonArray(f1[right], f1[right + 1], f1[right + 2], f1[right + 3]),
+						};
+					}
+				}
+			}
+			var extra = assembly.AdditionalModules.FirstOrDefault();
+			if (extra is not null)
+			{
+				var extraRead = MetadataEditor.ReadResourceElements(assembly, "extra.resources", extra);
+				if (extraRead.Success)
+				{
+					foreach (var e in extraRead.Elements)
+					{
+						var value = e.Type == ResourceElementType.String ? e.StringValue : e.Type == ResourceElementType.Int32 ? e.Value?.ToString() : "";
+						extraElements.Add(new JsonObject { ["name"] = e.Name, ["type"] = e.Type.ToString(), ["value"] = value ?? "" });
+					}
+				}
+			}
+		}
+		var doc2 = vm.ActiveDocument;
+		var bamlDoc = doc2 is { Kind: CodeDocumentKind.Baml } ? doc2 : null;
+		var outputWarnings = new JsonArray();
+		var outputDump = new JsonArray();
+		foreach (var entry in vm.Output.Entries)
+		{
+			if (outputDump.Count < 20)
+				outputDump.Add(entry.Message);
+			if (entry.Message.Contains("dup.bin", StringComparison.Ordinal) && entry.Message.Contains(Localization.T("Warning"), StringComparison.Ordinal))
+				outputWarnings.Add(entry.Message);
+		}
 		return new JsonObject
 		{
 			["ok"] = true,
 			["assemblyCount"] = vm.Workspace.Assemblies.Count,
 			["dirty"] = assembly?.IsDirty ?? false,
-			["types"] = assembly?.Module.Types.Count ?? 0,
 			["resourceElements"] = elements,
-			["prompts"] = _srDialogs!.SaveChangesCalls.Count,
-			["lastPrompt"] = _srDialogs.SaveChangesCalls.Count > 0 ? _srDialogs.SaveChangesCalls[^1].Message : "",
+			["extraElements"] = extraElements,
+			["imageList"] = imageList,
+			["bamlOpen"] = bamlDoc is not null,
+			["bamlDisassemble"] = bamlDoc?.BamlDisassemble ?? false,
+			["bamlLanguage"] = bamlDoc?.Highlighted.Language.ToString() ?? "",
+			["bamlModified"] = bamlDoc?.IsModified ?? false,
+			["bamlRawHex"] = bamlDoc?.BamlRawBytes is { } raw ? Convert.ToHexString(raw) : "",
+			["bamlTextHasUi"] = bamlDoc?.Text.Contains("UiText", StringComparison.Ordinal) ?? false,
+			["bamlTextHasExtra"] = bamlDoc?.Text.Contains("NetModuleText", StringComparison.Ordinal) ?? false,
+			["savedHex"] = _rmSavedHex,
+			["savedTextHasMutation"] = _rmSavedTextHasMutation,
+			["outputDupWarnings"] = outputWarnings,
+			["outputDump"] = outputDump,
 			["status"] = vm.StatusMessage,
-			["last"] = _srLast.DeepClone(),
+			["last"] = _rmLast.DeepClone(),
 		};
 	}
 
@@ -1484,6 +2508,9 @@ internal static class Program
 		try { _hexViewWindow?.Close(); } catch { }
 		_hexViewWindow = null;
 		_hexView = null;
+		_hvLastReplaced = false;
+		_hvLastReplaceOffset = -1;
+		_hvLastReplaceCount = 0;
 		_hexCommands.Clear();
 		_hexClipboard = "";
 		Dispatcher.UIThread.RunJobs();
@@ -1545,6 +2572,18 @@ internal static class Program
 			["clipboard"] = _hexClipboard ?? "",
 			["lastStatus"] = v.LastCommandStatus ?? "",
 			["commands"] = new JsonArray(_hexCommands.Select(c => (JsonNode?)JsonValue.Create(c)).ToArray()),
+			["searchKind"] = v.SearchDataKind.ToString(),
+			["searchMatchCase"] = v.SearchMatchCase,
+			["searchBigEndian"] = v.SearchBigEndian,
+			["searchPatternBytes"] = v.SearchPatternByteCount,
+			["searchMatchCount"] = v.SearchMatchCount,
+			["activeSearchOffset"] = v.ActiveSearchOffset,
+			["activeSearchMatchNumber"] = v.ActiveSearchMatchNumber,
+			["searchMatchOffsets"] = new JsonArray(v.SearchMatchOffsets.Select(o => (JsonNode?)JsonValue.Create(o)).ToArray()),
+			["lastSearchError"] = v.LastSearchError ?? "",
+			["lastReplaced"] = _hvLastReplaced,
+			["lastReplaceOffset"] = _hvLastReplaceOffset,
+			["lastReplaceCount"] = _hvLastReplaceCount,
 		};
 	}
 
@@ -2026,6 +3065,7 @@ internal static class Program
 			["hexEncoding"] = s.HexEncodingCodePage,
 			["hexGroupSize"] = s.HexGroupSize,
 			["backgroundApplyHex"] = s.BackgroundImageApplyToHexEditor,
+			["backgroundApplyHexViewer"] = s.BackgroundImageApplyToHexViewer,
 			["showAllThemes"] = s.ShowAllThemes,
 			["uiFontFamily"] = s.UiFontFamily,
 			["uiFontSize"] = s.UiFontSize,
@@ -2037,6 +3077,16 @@ internal static class Program
 			["disassemblerShowCode"] = s.DisassemblerShowCode,
 			["disassemblerOpenNewTab"] = s.DisassemblerOpenNewTab,
 			["disassemblerMasmUppercaseMnemonics"] = s.DisassemblerMasmSettings.UppercaseMnemonics,
+			["codeEditorHorizontalScrollBarVisibility"] = s.CodeEditorHorizontalScrollBarVisibility,
+			["codeEditorVerticalScrollBarVisibility"] = s.CodeEditorVerticalScrollBarVisibility,
+			["codeEditorVbHorizontalScrollBarVisibility"] = s.CodeEditorVbHorizontalScrollBarVisibility,
+			["codeEditorVbVerticalScrollBarVisibility"] = s.CodeEditorVbVerticalScrollBarVisibility,
+			["textViewerHorizontalScrollBarVisibility"] = s.TextViewerHorizontalScrollBarVisibility,
+			["textViewerVerticalScrollBarVisibility"] = s.TextViewerVerticalScrollBarVisibility,
+			["outputHorizontalScrollBar"] = s.OutputHorizontalScrollBar,
+			["outputVerticalScrollBar"] = s.OutputVerticalScrollBar,
+			["replHorizontalScrollBar"] = s.ReplHorizontalScrollBar,
+			["replVerticalScrollBar"] = s.ReplVerticalScrollBar,
 			["backgroundProfiles"] = profiles,
 		};
 	}
@@ -2050,13 +3100,31 @@ internal static class Program
 		return new JsonObject {
 			["ok"] = true,
 			["themeId"] = ThemeManager.CurrentThemeId,
+			["configuredThemeId"] = ThemeManager.ConfiguredThemeId,
 			["kind"] = current.Kind.ToString(),
 			["isHighContrast"] = current.IsHighContrast,
+			["osHighContrast"] = ThemeManager.IsHighContrast,
+			["systemHighContrast"] = ThemeManager.SystemHighContrastOverride,
 			["showAllThemes"] = ThemeManager.ShowAllThemes,
 			["visibleThemes"] = visible,
 			["highContrastExists"] = ThemeManager.All.Any(t => t.Kind == ThemeKind.HighContrast && t.IsHighContrast),
 			["windowBackground"] = current.WindowBackground.ToString(),
 			["textPrimary"] = current.TextPrimary.ToString(),
+		};
+	}
+
+	private static JsonObject CultureSnapshot()
+	{
+		var codes = new JsonArray();
+		foreach (var option in CultureService.AvailableCultures)
+			codes.Add(option.Code);
+		return new JsonObject {
+			["ok"] = true,
+			["currentCode"] = CultureService.CurrentCode,
+			["resolvedCode"] = CultureService.ResolvedCatalogCode,
+			["menuEdit"] = CultureService.GetString("Menu_Edit"),
+			["availableCodes"] = codes,
+			["cultureName"] = CultureService.CurrentCulture.Name,
 		};
 	}
 
@@ -2068,6 +3136,8 @@ internal static class Program
 		return new JsonObject {
 			["ok"] = true,
 			["targets"] = targets,
+			["hexEditorMainEnabled"] = BackgroundImageService.IsEnabledFor(BackgroundImageTarget.HexEditor, debuggerMemory: false),
+			["hexEditorMemoryEnabled"] = BackgroundImageService.IsEnabledFor(BackgroundImageTarget.HexEditor, debuggerMemory: true),
 		};
 	}
 
@@ -2212,6 +3282,208 @@ internal static class Program
 		};
 	}
 
+	private static void CloseVbEditWindow()
+	{
+		try { if (_vbeEditWindow is not null) _vbeEditWindow.CloseWindow(); } catch { }
+		_vbeEditWindow = null;
+		Pump(0);
+	}
+
+	private static void ResetVbEdit()
+	{
+		CloseVbEditWindow();
+		try { _vbeWindow?.Close(); } catch { }
+		try { _vbeVm?.Workspace.Dispose(); } catch { }
+		_vbeWindow = null;
+		_vbeVm = null;
+		_vbeAssembly = null;
+		_vbeLastCompiledType = null;
+		_vbeLastCompileOk = false;
+		_vbeCounter = 0;
+		_vbeProfile ??= Path.Combine(Path.GetTempPath(), $"dnspy-tear-vbedit-{Environment.ProcessId}");
+		try { if (Directory.Exists(_vbeProfile)) Directory.Delete(_vbeProfile, true); } catch { }
+		Directory.CreateDirectory(_vbeProfile);
+		var settings = new SettingsService(_vbeProfile);
+		settings.Load();
+		_vbeVm = new MainWindowViewModel(settings, new HeadlessDialogService(), suppressStartupRestore: true);
+		_vbeVm.ApplyTheme(ThemeKind.Dark);
+		_vbeWindow = new MainWindow { DataContext = _vbeVm, Width = 1360, Height = 860 };
+		_vbeWindow.Show();
+		WaitTask(_vbeVm.OpenAssemblyAsync(Path.Combine(AppContext.BaseDirectory, "DnSpy.SampleLibrary.dll"), showErrors: false));
+		_vbeAssembly = _vbeVm.Workspace.Assemblies.Single();
+		Pump(0);
+		OpenVbEditMethod();
+	}
+
+	private static void EnsureVbEdit()
+	{
+		if (_vbeVm is null || _vbeWindow is null || _vbeAssembly is null)
+			throw new InvalidOperationException("vbeReset first");
+	}
+
+	private static void OpenVbEditMethod()
+	{
+		EnsureVbEdit();
+		CloseVbEditWindow();
+		var typeNode = _vbeAssembly!.FindTypeNode("DnSpy.SampleLibrary.WorkItem")
+			?? throw new InvalidOperationException("WorkItem type not found");
+		var memberNode = typeNode.GetChildren().FirstOrDefault(n => n.Kind == AssemblyNodeKind.Method && n.Name == "IsOverdue")
+			?? throw new InvalidOperationException("IsOverdue method not found");
+		_vbeEditWindow = new EditCodeWindow(_vbeVm!, _vbeAssembly, typeNode.Token, memberNode.Token, language: DecompilerLanguage.VisualBasic);
+		_vbeLastCompiledType = "DnSpy.SampleLibrary.WorkItem";
+		_vbeLastCompileOk = false;
+		_vbeEditWindow.Show(_vbeWindow);
+		WaitTask(_vbeEditWindow.InitializationTask);
+		WaitTask(_vbeEditWindow.ViewModel.WaitForAutoCompileAsync(15000));
+		Pump(0);
+	}
+
+	private static void OpenVbEditAddClass(string ns)
+	{
+		EnsureVbEdit();
+		CloseVbEditWindow();
+		var name = "TearVbEditProbe" + (++_vbeCounter);
+		_vbeEditWindow = new EditCodeWindow(_vbeVm!, _vbeAssembly!, ns, name, DecompilerLanguage.VisualBasic);
+		_vbeLastCompiledType = string.IsNullOrEmpty(ns) ? name : ns + "." + name;
+		_vbeLastCompileOk = false;
+		_vbeEditWindow.Show(_vbeWindow);
+		WaitTask(_vbeEditWindow.InitializationTask);
+		WaitTask(_vbeEditWindow.ViewModel.WaitForAutoCompileAsync(15000));
+		Pump(0);
+	}
+
+	private static JsonObject VbOptionsJson(VisualBasicCompileOptions? options)
+	{
+		options ??= VisualBasicCompileOptions.Default;
+		return new JsonObject {
+			["preprocessorSymbols"] = options.PreprocessorSymbols,
+			["optimize"] = options.Optimize,
+			["optionExplicit"] = options.OptionExplicit,
+			["optionInfer"] = options.OptionInfer,
+			["optionStrict"] = options.OptionStrict,
+			["optionCompareBinary"] = options.OptionCompareBinary,
+			["embedVbCoreRuntime"] = options.EmbedVbCoreRuntime,
+		};
+	}
+
+	private static JsonObject VbEditSnapshot()
+	{
+		JsonObject? editor = null;
+		var windowOpen = _vbeEditWindow is { IsVisible: true };
+		if (windowOpen && _vbeEditWindow is not null) {
+			var win = _vbeEditWindow;
+			var evm = win.ViewModel;
+			var view = win.GetVisualDescendants().OfType<EditableCodeView>().FirstOrDefault();
+			var documentNames = new JsonArray();
+			foreach (var doc in evm.Documents)
+				documentNames.Add(doc.Name);
+			var diagnostics = new JsonArray();
+			foreach (var diag in evm.AllDiagnostics)
+				diagnostics.Add(new JsonObject { ["id"] = diag.Id, ["severity"] = diag.Severity, ["isError"] = diag.IsError });
+			editor = new JsonObject {
+				["title"] = win.Title,
+				["badge"] = win.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Name == "LanguageBadge")?.Text,
+				["isVisualBasic"] = evm.IsVisualBasic,
+				["code"] = win.CodeText,
+				["mainText"] = evm.Documents.FirstOrDefault(d => d.IsMain)?.Text ?? evm.CodeText,
+				["contextText"] = evm.Documents.FirstOrDefault(d => d.IsGenerated)?.Text ?? "",
+				["documentNames"] = documentNames,
+				["contextPresent"] = evm.HasContextDocument,
+				["targetLine"] = evm.TargetLine,
+				["editorFontFamily"] = evm.EditorFontFamily,
+				["editorFontSize"] = evm.EditorFontSize,
+				["showLineNumbers"] = evm.ShowLineNumbers,
+				["wordWrap"] = evm.WordWrap,
+				["tabSize"] = evm.TabSize,
+				["indentationSize"] = evm.IndentationSize,
+				["showSpaces"] = evm.ShowSpaces,
+				["braceMatching"] = evm.BraceMatching,
+				["controlShowLineNumbers"] = view?.ShowLineNumbers,
+				["controlTabSize"] = view?.TabSize,
+				["controlShowSpaces"] = view?.ShowSpaces,
+				["controlWordWrap"] = view?.WordWrap,
+				["options"] = VbOptionsJson(evm.VisualBasicCompileOptions),
+				["diagnostics"] = diagnostics,
+			};
+		}
+		var settingsOptions = _vbeVm?.CreateVisualBasicCompileOptions();
+		return new JsonObject {
+			["ok"] = true,
+			["windowOpen"] = windowOpen,
+			["settingsOptions"] = VbOptionsJson(settingsOptions),
+			["editor"] = editor,
+			["lastCompileOk"] = _vbeLastCompileOk,
+			["compiledType"] = _vbeLastCompiledType,
+			["typeExists"] = _vbeLastCompiledType is not null && _vbeAssembly?.FindTypeNode(_vbeLastCompiledType) is not null,
+		};
+	}
+
+	private static void EnsureEditorUi()
+	{
+		if (_editorUiVm is null || _editorUiWindow is null)
+			throw new InvalidOperationException("editorUiReset first");
+	}
+
+	private static JsonObject EditorUiSnapshot()
+	{
+		var vm = _editorUiVm!;
+		var window = _editorUiWindow!;
+		var output = vm.Output;
+		var outputView = window.GetVisualDescendants().OfType<OutputPanelView>().FirstOrDefault();
+		var controls = new JsonArray();
+		if (outputView is not null) {
+			foreach (var c in outputView.GetVisualDescendants().OfType<OutputMessageText>()) {
+				controls.Add(new JsonObject {
+					["text"] = c.Text ?? "",
+					["referenceWord"] = c.ReferenceWord ?? "",
+					["relatedKeyword"] = c.RelatedKeyword ?? "",
+					["highlightRanges"] = c.HighlightRangeCount,
+					["detectedUrls"] = c.DetectedUrlCount,
+					["showBlockStructure"] = c.ShowBlockStructure,
+					["blockStructureLineKind"] = c.BlockStructureLineKind,
+					["indentationSize"] = c.IndentationSize,
+					["wordWrapVisualGlyphs"] = c.WordWrapVisualGlyphs,
+					["compressed"] = c.Compressed,
+				});
+			}
+		}
+		var repl = vm.CSharpRepl;
+		var replView = window.GetVisualDescendants().OfType<ReplEditorView>().FirstOrDefault();
+		if (replView is null)
+			replView = window.GetLogicalDescendants().OfType<ReplEditorView>().FirstOrDefault();
+		if (replView is null && _editorUiReplWindow is not null)
+			replView = _editorUiReplWindow.GetVisualDescendants().OfType<ReplEditorView>().FirstOrDefault()
+				?? _editorUiReplWindow.GetLogicalDescendants().OfType<ReplEditorView>().FirstOrDefault();
+		if (replView is null && window.FindControl<ReplPanelView>("ReplPanelHost") is { } replPanel)
+			replView = replPanel.Editor;
+		return new JsonObject {
+			["ok"] = true,
+			["output"] = new JsonObject {
+				["highlightReferences"] = output.HighlightReferences,
+				["highlightRelatedKeywords"] = output.HighlightRelatedKeywords,
+				["braceMatching"] = output.BraceMatching,
+				["displayUrlsAsHyperlinks"] = output.DisplayUrlsAsHyperlinks,
+				["showBlockStructure"] = output.ShowBlockStructure,
+				["blockStructureLineKind"] = output.BlockStructureLineKind,
+				["indentationSize"] = output.IndentationSize,
+				["wordWrap"] = output.WordWrap,
+				["wordWrapVisualGlyphs"] = output.WordWrapVisualGlyphs,
+				["forceClearTypeIfNeeded"] = output.ForceClearTypeIfNeeded,
+				["cutOrCopyBlankLineIfNoSelection"] = output.CutOrCopyBlankLineIfNoSelection,
+				["currentEntryMessage"] = output.CurrentEntryMessage,
+				["forceClearTypeMode"] = outputView is null ? "" : TextOptions.GetTextRenderingMode(outputView).ToString(),
+				["controls"] = controls,
+			},
+			["repl"] = new JsonObject {
+				["forceClearTypeIfNeeded"] = repl.ReplForceClearTypeIfNeeded,
+				["cutOrCopyBlankLineIfNoSelection"] = repl.ReplCutOrCopyBlankLineIfNoSelection,
+				["wordWrapVisualGlyphs"] = repl.ReplWordWrapVisualGlyphs,
+				["forceClearTypeMode"] = replView is null ? "" : TextOptions.GetTextRenderingMode(replView).ToString(),
+				["hasView"] = replView is not null,
+			},
+		};
+	}
+
 	private static void EnsureShell()
 	{
 		if (_shellVm is null || _shellWindow is null)
@@ -2240,13 +3512,22 @@ internal static class Program
 				["order"] = group.Order,
 				["active"] = group.IsActive,
 				["activeId"] = group.ActiveItem?.Id,
+				["size"] = group.Size,
 				["items"] = new JsonArray(group.Items.Select(i => (JsonNode?)JsonValue.Create(i.Id)).ToArray()),
 			});
+		}
+		var orientations = new JsonObject();
+		var sideSizes = new JsonObject();
+		foreach (var side in new[] { ToolWindowSide.Left, ToolWindowSide.Right, ToolWindowSide.Top, ToolWindowSide.Bottom }) {
+			orientations[side.ToString()] = vm.GetToolWindowSideOrientation(side).ToString();
+			sideSizes[side.ToString()] = vm.GetToolWindowSideSize(side);
 		}
 		return new JsonObject {
 			["ok"] = true,
 			["items"] = items,
 			["groups"] = groups,
+			["orientations"] = orientations,
+			["sideSizes"] = sideSizes,
 			["activeId"] = vm.ActiveToolWindow?.Id,
 			["activeGroupSide"] = vm.ActiveToolWindowGroup?.Side.ToString(),
 			["csharpCode"] = vm.CSharpRepl.ScriptCode,
@@ -2258,8 +3539,69 @@ internal static class Program
 		};
 	}
 
+	private static void EnsureSearch()
+	{
+		if (_searchVm is null || _searchWindow is null)
+			throw new InvalidOperationException("searchReset first");
+	}
+
+	private static void WaitSearchIdle()
+	{
+		var sw = Stopwatch.StartNew();
+		while (sw.ElapsedMilliseconds < 15000) {
+			Dispatcher.UIThread.RunJobs();
+			AvaloniaHeadlessPlatform.ForceRenderTimerTick(1);
+			Dispatcher.UIThread.RunJobs();
+			if (!_searchVm!.Search.IsSearching) {
+				// Let posted workspace/selection restart callbacks enqueue before deciding it is idle.
+				Dispatcher.UIThread.RunJobs();
+				if (!_searchVm.Search.IsSearching)
+					return;
+			}
+			Thread.Sleep(2);
+		}
+		throw new TimeoutException("search did not settle");
+	}
+
+	private static JsonObject SearchSnapshot()
+	{
+		var vm = _searchVm!;
+		var search = vm.Search;
+		var selected = vm.Explorer.SelectedNode is { IsPlaceholder: false } n ? n.Node : null;
+		var selectedType = selected;
+		while (selectedType is not null && selectedType.Kind != AssemblyNodeKind.Type)
+			selectedType = selectedType.Parent;
+		var sample = vm.Workspace.Assemblies.FirstOrDefault(a => a.ModuleName.Contains("SampleLibrary", StringComparison.OrdinalIgnoreCase));
+		var core = vm.Workspace.Assemblies.FirstOrDefault(a => a.ModuleName.Contains("DnSpy.Core", StringComparison.OrdinalIgnoreCase));
+		return new JsonObject {
+			["ok"] = true,
+			["query"] = search.Query,
+			["kindIndex"] = search.KindIndex,
+			["scopeIndex"] = search.ScopeIndex,
+			["isSearching"] = search.IsSearching,
+			["hasSearched"] = search.HasSearched,
+			["resultCount"] = search.ResultCount,
+			["groupCount"] = search.Groups.Count,
+			["status"] = search.Status,
+			["assemblyCount"] = vm.Workspace.Assemblies.Count,
+			["sampleLoaded"] = sample is not null,
+			["sampleHasTaskBoard"] = sample?.Module.GetTypes().Any(t => t.Name == "TaskBoard") == true,
+			["coreLoaded"] = core is not null,
+			["selectedTypeName"] = selectedType?.Name,
+		};
+	}
+
 	private static void Close()
 	{
+		try { if (_vbeEditWindow is not null) _vbeEditWindow.CloseWindow(); } catch { }
+		try { _vbeWindow?.Close(); } catch { }
+		try { _vbeVm?.Workspace.Dispose(); } catch { }
+		_vbeEditWindow = null;
+		_vbeWindow = null;
+		_vbeVm = null;
+		_vbeAssembly = null;
+		try { _searchWindow?.Close(); } catch { }
+		try { _searchVm?.Workspace.Dispose(); } catch { }
 		try { _shellWindow?.Close(); } catch { }
 		try { _window?.Close(); } catch { }
 		try { _docWindow?.Close(); } catch { }

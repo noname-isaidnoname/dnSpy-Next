@@ -897,7 +897,61 @@ public sealed class DecompilerService
             text = ApplyILHexNumbers(text);
         if (preferences.ILShowILComments && preferences.ILShowOpCodeComments)
             text = AppendILOpCodeComments(text);
+        if (preferences.ILMaxStringLength > 0)
+            text = LimitILStringLiterals(text, preferences.ILMaxStringLength);
         return text;
+    }
+
+    private static string LimitILStringLiterals(string text, int maxLength)
+    {
+        const string marker = "[...string is too long...]";
+        var sb = new System.Text.StringBuilder(text.Length);
+        var i = 0;
+        while (i < text.Length)
+        {
+            // Only ldstr operands are limited; comments and identifiers stay untouched.
+            var ldstr = text.IndexOf("ldstr \"", i, StringComparison.Ordinal);
+            if (ldstr < 0)
+            {
+                sb.Append(text, i, text.Length - i);
+                break;
+            }
+            sb.Append(text, i, ldstr - i);
+            sb.Append("ldstr \"");
+            var start = ldstr + "ldstr \"".Length;
+            var j = start;
+            var escaped = false;
+            while (j < text.Length)
+            {
+                var c = text[j];
+                if (escaped)
+                {
+                    escaped = false;
+                    j++;
+                    continue;
+                }
+                if (c == '\\')
+                {
+                    escaped = true;
+                    j++;
+                    continue;
+                }
+                if (c == '"' || c == '\n' || c == '\r')
+                    break;
+                j++;
+            }
+            var content = text[start..j];
+            if (content.Length > maxLength)
+                content = content[..maxLength] + marker;
+            sb.Append(content);
+            if (j < text.Length && text[j] == '"')
+            {
+                sb.Append('"');
+                j++;
+            }
+            i = j;
+        }
+        return sb.ToString();
     }
 
     private static Func<IMemberDef, IEnumerable<string>>? CreateILXmlDocLookup(PEFile peFile)
