@@ -18,8 +18,9 @@ TMP="$(mktemp -d "${TMPDIR:-/tmp}/dnspy-next-smoke.XXXXXX")"
 trap 'rm -rf "$TMP"; rm -rf /tmp/dnspy-next-smoke /tmp/dnspy-next-smoke-export' EXIT
 
 echo "==> CLI: version, info, decompile, IL, search, analyze"
+VERSION="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props | head -1)"
 "${CLI[@]}" --version | tee "$TMP/version.txt"
-grep -q "dnspy-cli 1.0.0" "$TMP/version.txt"
+grep -q "dnspy-cli ${VERSION}" "$TMP/version.txt"
 
 "${CLI[@]}" info "$SAMPLE" > "$TMP/info.txt"
 grep -q "Name:.*DnSpy.SampleLibrary" "$TMP/info.txt"
