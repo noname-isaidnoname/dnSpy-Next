@@ -754,10 +754,10 @@ instead.
   the class members, so `edit-code-caret` targets must be rechecked against generated source
   (showcase completion caret is line 13).
 * The Avalonia headless xUnit runner serializes tests on one UI session per process. Use
-  `scripts/run-app-tests.sh <DnSpy.App.Tests.dll> <shards>` (called by `build.sh` with four
-  shards) to run test classes in parallel processes; `-class` filters are balanced by discovered
-  method count. Whole-suite timings remain CPU-bound because Avalonia/Skia tests consume the
-  available cores.
+  `scripts/run-app-tests.sh <DnSpy.App.Tests.dll> [shards]` (called by `build.sh` with the
+  script's default of `nproc`, capped at 8) to run test classes in parallel processes;
+  `-class` filters are balanced by tested weighted method counts. Whole-suite timings remain
+  CPU-bound because Avalonia/Skia tests consume the available cores.
 
 ### 31. Debug C# maps mirror decompiler post-processing (12/21/2026 01:30 AM)
 * `DebugCodeMappingService.BuildCSharpMap` must call `DecompilerService.ConfigureDecompiler` and
@@ -996,10 +996,10 @@ instead.
   live netcoredbg child). Always pass the runtime directory's explicit
   `libmscordaccore.so` (`FindMatchingDacPath(info)` -> `info.CreateRuntime(dacPath,
   ignoreMismatch: true)`); that returns immediately. `ClrMdMemoryService` does this.
-* `scripts/run-app-tests.sh` streams `[shard N]` prefixed output live, balances classes by a
-  heuristic weight, launches each shard in its own process group with `-longRunning`, and kills a
-  shard after `DNSPY_APP_TEST_SHARD_TIMEOUT` seconds (default 900) so a hung live-debugger test
-  cannot stall the whole run silently.
+* `scripts/run-app-tests.sh` streams `[shard N]` prefixed output live, balances classes by the
+  measured per-test cost table in the script, launches each shard in its own process group with
+  `-longRunning`, and kills a shard after `DNSPY_APP_TEST_SHARD_TIMEOUT` seconds (default 900) so
+  a hung live-debugger test cannot stall the whole run silently.
 
 ### 46. Tear tooltip models and headless DispatcherTimer quirk (12/23/2026 05:05 AM)
 * `tests/tear/*.tear.ts` model the real `CodeView` symbol/glyph tooltip lifecycle through
@@ -1540,3 +1540,19 @@ stays restricted to the clicked/caret line.
   full suites in Release before publishing a version bump.
 * `scripts/smoke.sh` also asserts the CLI banner version; read `<Version>` from `Directory.Build.props`
   instead of hardcoding it so the release smoke step survives future bumps.
+* Product version text shown in the UI comes from several places: `MainWindowViewModel.VersionText`
+  (Welcome badge), the `Recreated_0531` locale value (About and Settings dialogs, formatted with
+  `ProductInfo.Version`), built-in `IExtension.Version` properties, `McpDispatcher.ServerVersion`,
+  and the CLI help banner. Keep all of them derived from `ProductInfo.Version`; do not bake a
+  release number into locale XML or XAML, and refresh the formatted locale label on
+  `CultureService.Changed`.
+
+### 90. Localization resource writes are quadratic per key (01/02/2027 08:36 AM)
+* Avalonia's `ResourceDictionary` indexer setter calls `RaiseResourcesChanged()` on every
+  assignment. Writing all ~1600 `Loc_*` keys one by one re-evaluates every `DynamicResource`
+  binding in the visual tree ~1600 times, so a single culture switch took tens of seconds in
+  tests and in the About/Settings dialogs.
+* `Localization.ApplyToResources` must batch the update: build an unowned `ResourceDictionary`
+  containing existing entries plus the new `Loc_*` values (preserving merged/theme dictionaries)
+  and assign `app.Resources` once so Avalonia raises a single change notification. Keep the early
+  no-change check to avoid replacing the dictionary on repeated `EnsureResources()` calls.

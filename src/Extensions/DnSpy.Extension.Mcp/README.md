@@ -84,7 +84,7 @@ Example `initialize` request:
 Response:
 
 ```json
-{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":false},"resources":{}},"serverInfo":{"name":"dnSpy Next MCP","version":"1.0.0"}}}
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":false},"resources":{}},"serverInfo":{"name":"dnSpy Next MCP","version":"<product-version>"}}}
 ```
 
 Example `tools/list`:

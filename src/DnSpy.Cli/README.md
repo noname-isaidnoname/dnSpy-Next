@@ -134,10 +134,10 @@ All JSON is indented, camelCase, UTF-8, and ends with a newline.
 ```json
 {
   "name": "DnSpy.SampleLibrary",
-  "version": "1.0.0.0",
+  "version": "1.1.0.0",
   "path": "/abs/path/DnSpy.SampleLibrary.dll",
   "moduleName": "DnSpy.SampleLibrary.dll",
-  "assemblyFullName": "DnSpy.SampleLibrary, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "assemblyFullName": "DnSpy.SampleLibrary, Version=1.1.0.0, Culture=neutral, PublicKeyToken=null",
   "runtimeVersion": "v4.0.30319",
   "architecture": "I386",
   "moduleKind": "Dll",

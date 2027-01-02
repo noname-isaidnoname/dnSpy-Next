@@ -1,3 +1,4 @@
+using DnSpy.Core;
 using DnSpy.Extensions;
 
 namespace DnSpy.Extension.Scripting;
@@ -39,7 +40,7 @@ public sealed class ScriptingExtension : IScriptingExtension
 
     public string Id => _id;
     public string Name => _name;
-    public string Version => "1.0.0";
+    public string Version => ProductInfo.Version;
     public string Category => "Scripting";
     public string Description => _description;
     public string Language => _language;

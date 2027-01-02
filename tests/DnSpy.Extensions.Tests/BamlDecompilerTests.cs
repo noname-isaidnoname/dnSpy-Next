@@ -77,7 +77,7 @@ public sealed class BamlDecompilerTests
 		Assert.IsAssignableFrom<IBamlDecompilerExtension>(extension);
 		Assert.Equal("DnSpy.BamlDecompiler", extension.Id);
 		Assert.Equal("BAML Decompiler", extension.Name);
-		Assert.Equal("1.0.0", extension.Version);
+		Assert.Equal(DnSpy.Core.ProductInfo.Version, extension.Version);
 		Assert.Equal("Decompilation", extension.Category);
 		Assert.False(string.IsNullOrWhiteSpace(extension.Description));
 

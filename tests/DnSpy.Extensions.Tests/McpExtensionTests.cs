@@ -93,7 +93,7 @@ public sealed class McpExtensionTests
 		var extension = new McpExtension();
 		Assert.Equal("DnSpy.Extension.MCP", extension.Id);
 		Assert.Equal("MCP Server", extension.Name);
-		Assert.Equal("1.0.0", extension.Version);
+		Assert.Equal(DnSpy.Core.ProductInfo.Version, extension.Version);
 		Assert.Equal("AI Integration", extension.Category);
 
 		var host = new RecordingHost();

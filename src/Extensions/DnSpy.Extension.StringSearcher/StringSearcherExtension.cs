@@ -15,7 +15,7 @@ public sealed class StringSearcherExtension : IStringSearcherExtension
 
 	public string Id => "DnSpy.StringSearcher";
 	public string Name => "String Searcher";
-	public string Version => "1.0.0";
+	public string Version => ProductInfo.Version;
 	public string Category => "Search";
 	public string Description => "Find string literals in IL method bodies, constants and custom attributes and jump directly to the containing member.";
 

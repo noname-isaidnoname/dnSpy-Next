@@ -12,7 +12,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="12">
                     <Image Source="avares://dnSpy/Assets/dnspy-logo.png" Width="48" Height="48" />
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="{DynamicResource Loc_Recreated_0531}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock x:Name="VersionHeaderText" FontSize="20" FontWeight="SemiBold" />
                         <TextBlock Text="{DynamicResource Loc_Recreated_0542}"
                                    Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
                         <TextBlock Text="{DynamicResource Loc_Recreated_0543}"
@@ -23,7 +23,7 @@
                         BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="4" Padding="14,12">
                     <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Loc_OpenGAC_Version_Column}" Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{DynamicResource Loc_Recreated_0531}" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="VersionInfoText" />
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0532}" Foreground="{DynamicResource TextSecondaryBrush}" />
                         <TextBlock Grid.Row="1" Grid.Column="1" x:Name="RuntimeText" TextWrapping="Wrap" />
                         <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0533}" Foreground="{DynamicResource TextSecondaryBrush}" />

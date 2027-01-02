@@ -3565,7 +3565,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Bản dựng lại đa nền tảng độc lập của dnSpy trên .NET 11 và Avalonia 12 cho Linux và Windows.</value>
   </data>
   <data name="Recreated_0531" xml:space="preserve">
-    <value>dnSpy Next 1.0.0</value>
+    <value>dnSpy Next {0}</value>
   </data>
   <data name="Recreated_0532" xml:space="preserve">
     <value>Thời gian chạy</value>

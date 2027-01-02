@@ -73,15 +73,15 @@ Recommended flow:
    Commit the change on `dev`, push `dev`, and merge `dev` into `main` without deleting
    `dev`. Wait for CI to pass on `main`.
 3. Write release notes to a scratch file (for example
-   `/tmp/opencode/dnSpy-Next-1.0.0-release-notes.md`). Keep the dnSpyEx style: sections such as
+   `/tmp/opencode/dnSpy-Next-X.Y.Z-release-notes.md`). Keep the dnSpyEx style: sections such as
    `## New features` and `## Improvements and bug fixes` with short factual bullets. The
    workflow appends `## Downloads` and `Built from commit ...`; leave those out.
 4. Dispatch manually, or tag and push:
 
    ```bash
-   gh workflow run release.yml --ref main --field description=@/tmp/opencode/dnSpy-Next-1.0.0-release-notes.md
-   # or: git tag v1.0.0 && git push origin v1.0.0
-   # or: git tag v1.0.0-rc1 && git push origin v1.0.0-rc1
+   gh workflow run release.yml --ref main --field description=@/tmp/opencode/dnSpy-Next-X.Y.Z-release-notes.md
+   # or: git tag vX.Y.Z && git push origin vX.Y.Z
+   # or: git tag vX.Y.Z-rc1 && git push origin vX.Y.Z-rc1
    ```
 
 5. Watch the workflow with `gh run watch <id> --exit-status --interval 20` (or

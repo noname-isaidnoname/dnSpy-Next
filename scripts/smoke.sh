@@ -7,10 +7,22 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 echo "==> Building samples, app and CLI (Debug)"
-dotnet build samples/DnSpy.SampleLibrary/DnSpy.SampleLibrary.csproj -v:q --nologo
-dotnet build samples/DnSpy.SampleConsole/DnSpy.SampleConsole.csproj -v:q --nologo
-dotnet build src/DnSpy.App/DnSpy.App.csproj -v:q --nologo
-dotnet build src/DnSpy.Cli/DnSpy.Cli.csproj -v:q --nologo
+BUILD_PIDS=()
+for project in \
+	samples/DnSpy.SampleLibrary/DnSpy.SampleLibrary.csproj \
+	samples/DnSpy.SampleConsole/DnSpy.SampleConsole.csproj \
+	src/DnSpy.App/DnSpy.App.csproj; do
+	dotnet build "$project" -v:q --nologo &
+	BUILD_PIDS+=("$!")
+done
+for pid in "${BUILD_PIDS[@]}"; do
+	if ! wait "$pid"; then
+		echo "error: Debug build failed" >&2
+		exit 1
+	fi
+done
+# App already built the shared Core/Extensions dependency graph, so CLI only needs its own project.
+dotnet build src/DnSpy.Cli/DnSpy.Cli.csproj --no-dependencies -v:q --nologo
 
 SAMPLE="samples/DnSpy.SampleLibrary/bin/Debug/net11.0/DnSpy.SampleLibrary.dll"
 CLI=(dotnet "src/DnSpy.Cli/bin/Debug/net11.0/dnspy-cli.dll")

@@ -216,7 +216,7 @@ public sealed class AsmEditorExtensionTests
 		var extension = new AsmEditorExtension();
 		Assert.Equal("DnSpy.AsmEditor", extension.Id);
 		Assert.Equal("Assembly Editor", extension.Name);
-		Assert.Equal("1.0.0", extension.Version);
+		Assert.Equal(DnSpy.Core.ProductInfo.Version, extension.Version);
 		Assert.Equal("Editing", extension.Category);
 		Assert.False(string.IsNullOrWhiteSpace(extension.Description));
 		Assert.NotNull(extension.ILAssembly);

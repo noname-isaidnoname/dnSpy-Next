@@ -15,7 +15,7 @@ public sealed partial class BamlDecompilerExtension : IBamlDecompilerExtension
 {
 	public string Id => "DnSpy.BamlDecompiler";
 	public string Name => "BAML Decompiler";
-	public string Version => "1.0.0";
+	public string Version => ProductInfo.Version;
 	public string Description => "Decompiles WPF BAML streams embedded in .baml resources and .resources/.g.resources bundles into XAML.";
 	public string Category => "Decompilation";
 

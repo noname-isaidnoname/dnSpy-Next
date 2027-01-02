@@ -16,7 +16,7 @@ public sealed class Example1Extension : IDnSpyExtension
 
     public string Id => "DnSpy.Examples.Example1";
     public string Name => "Example 1 (Menus & Settings)";
-    public string Version => "1.0.0";
+    public string Version => ProductInfo.Version;
     public string Category => "Examples";
     public string Description => "Demonstrates menu commands, shortcuts, a persisted settings page and host dialogs.";
 
@@ -172,7 +172,7 @@ public sealed class Example2Extension : IDnSpyExtension
 
     public string Id => "DnSpy.Examples.Example2";
     public string Name => "Example 2 (Dock & Output)";
-    public string Version => "1.0.0";
+    public string Version => ProductInfo.Version;
     public string Category => "Examples";
     public string Description => "Demonstrates a docked tool panel, output logging and an explorer colorizer hint.";
 

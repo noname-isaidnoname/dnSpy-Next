@@ -279,7 +279,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     public string AppName => "dnSpy Next";
-    public string VersionText => "v1.0.0";
+    public string VersionText => $"v{ProductInfo.Version}";
     public string PlatformText => ".NET 11 · Avalonia 12.2.2";
     public string DecompilerVersionText => DecompilerService.Version;
 

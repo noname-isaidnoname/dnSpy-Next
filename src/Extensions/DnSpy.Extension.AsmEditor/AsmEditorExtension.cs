@@ -1,3 +1,4 @@
+using DnSpy.Core;
 using DnSpy.Extensions;
 
 namespace DnSpy.Extension.AsmEditor;
@@ -15,7 +16,7 @@ public sealed class AsmEditorExtension : IAsmEditorExtension
 
 	public string Id => "DnSpy.AsmEditor";
 	public string Name => "Assembly Editor";
-	public string Version => "1.0.0";
+	public string Version => ProductInfo.Version;
 	public string Category => "Editing";
 	public string Description => "Assembly editor tooling with metadata rename, Save As, editable whole-module IL round-tripping using Microsoft ILAsm, and C# source editing compiled with Roslyn and merged in place.";
 

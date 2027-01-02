@@ -13,7 +13,7 @@ public sealed class AnalyzerExtension : IAnalyzerExtension
 
     public string Id => "DnSpy.Analyzer";
     public string Name => "Analyzer";
-    public string Version => "1.0.0";
+    public string Version => ProductInfo.Version;
     public string Category => "Analysis";
     public string Description => "Call graph, field access, type reference, base type, interface and derived type analysis.";
 

@@ -116,9 +116,8 @@ internal static class Program
 
 	private static void WriteHelp()
 	{
+		Console.WriteLine($"dnspy-cli {AppVersion} — headless command-line interface for dnSpy Next");
 		Console.WriteLine("""
-dnspy-cli 1.0.0 — headless command-line interface for dnSpy Next
-
 USAGE
   dnspy-cli <command> <assembly> [options]
   dnspy-cli --help | --version
@@ -250,7 +249,7 @@ JSON OUTPUT
                     token, title, subtitle, detail }] }
   analyze --json  { target, summary, elapsedMs, groups: [{ title, count, items: [{ kind,
                     title, subtitle, token, assembly, isLocal }] }] }
-""".Replace("dnspy-cli 1.0.0", $"dnspy-cli {AppVersion}"));
+""");
 	}
 
 	private static void DumpDebug(Exception ex)

@@ -3506,7 +3506,7 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>An independent cross-platform rebuild of dnSpy on .NET 11 and Avalonia 12 for Linux and Windows.</value>
   </data>
   <data name="Recreated_0531">
-    <value>dnSpy Next 1.0.0</value>
+    <value>dnSpy Next {0}</value>
   </data>
   <data name="Recreated_0532">
     <value>Runtime</value>

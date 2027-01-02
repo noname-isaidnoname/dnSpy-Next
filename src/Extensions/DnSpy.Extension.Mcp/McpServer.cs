@@ -12,7 +12,7 @@ namespace DnSpy.Extension.Mcp;
 public sealed class McpServer
 {
     public const string ServerName = "dnSpy Next MCP";
-    public const string ServerVersion = "1.0.0";
+    public static string ServerVersion => McpDispatcher.ServerVersion;
     public const string DefaultProtocolVersion = "2024-11-05";
 
     private static readonly JsonSerializerOptions JsonOptions = new()
