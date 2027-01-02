@@ -14,9 +14,9 @@ public interface IRegistryStore
 
 public interface IRegistryKey : IDisposable
 {
-    string? GetValue(string name);
-    void SetValue(string name, string value);
-    void DeleteValue(string name, bool throwOnMissingValue);
+    string? GetValue(string? name);
+    void SetValue(string? name, string value);
+    void DeleteValue(string? name, bool throwOnMissingValue);
     IRegistryKey? OpenSubKey(string name);
     IRegistryKey CreateSubKey(string name);
     void DeleteSubKeyTree(string name, bool throwOnMissingSubKey);
@@ -40,9 +40,9 @@ public sealed class WindowsRegistryStore : IRegistryStore
     {
         private readonly RegistryKey _key;
         public KeyWrapper(RegistryKey key) => _key = key;
-        public string? GetValue(string name) => _key.GetValue(name) as string;
-        public void SetValue(string name, string value) => _key.SetValue(name, value);
-        public void DeleteValue(string name, bool throwOnMissingValue) => _key.DeleteValue(name, throwOnMissingValue);
+        public string? GetValue(string? name) => _key.GetValue(name) as string;
+        public void SetValue(string? name, string value) => _key.SetValue(name ?? string.Empty, value);
+        public void DeleteValue(string? name, bool throwOnMissingValue) => _key.DeleteValue(name ?? string.Empty, throwOnMissingValue);
         public IRegistryKey? OpenSubKey(string name) => Wrap(_key.OpenSubKey(name));
         public IRegistryKey CreateSubKey(string name) => new KeyWrapper(_key.CreateSubKey(name));
         public void DeleteSubKeyTree(string name, bool throwOnMissingSubKey) => _key.DeleteSubKeyTree(name, throwOnMissingSubKey);

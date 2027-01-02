@@ -3325,6 +3325,7 @@ internal static class Program
 	{
 		EnsureVbEdit();
 		CloseVbEditWindow();
+		var owner = _vbeWindow ?? throw new InvalidOperationException("VB edit owner window missing");
 		var typeNode = _vbeAssembly!.FindTypeNode("DnSpy.SampleLibrary.WorkItem")
 			?? throw new InvalidOperationException("WorkItem type not found");
 		var memberNode = typeNode.GetChildren().FirstOrDefault(n => n.Kind == AssemblyNodeKind.Method && n.Name == "IsOverdue")
@@ -3332,7 +3333,7 @@ internal static class Program
 		_vbeEditWindow = new EditCodeWindow(_vbeVm!, _vbeAssembly, typeNode.Token, memberNode.Token, language: DecompilerLanguage.VisualBasic);
 		_vbeLastCompiledType = "DnSpy.SampleLibrary.WorkItem";
 		_vbeLastCompileOk = false;
-		_vbeEditWindow.Show(_vbeWindow);
+		_vbeEditWindow.Show(owner);
 		WaitTask(_vbeEditWindow.InitializationTask);
 		WaitTask(_vbeEditWindow.ViewModel.WaitForAutoCompileAsync(15000));
 		Pump(0);
@@ -3342,11 +3343,12 @@ internal static class Program
 	{
 		EnsureVbEdit();
 		CloseVbEditWindow();
+		var owner = _vbeWindow ?? throw new InvalidOperationException("VB edit owner window missing");
 		var name = "TearVbEditProbe" + (++_vbeCounter);
 		_vbeEditWindow = new EditCodeWindow(_vbeVm!, _vbeAssembly!, ns, name, DecompilerLanguage.VisualBasic);
 		_vbeLastCompiledType = string.IsNullOrEmpty(ns) ? name : ns + "." + name;
 		_vbeLastCompileOk = false;
-		_vbeEditWindow.Show(_vbeWindow);
+		_vbeEditWindow.Show(owner);
 		WaitTask(_vbeEditWindow.InitializationTask);
 		WaitTask(_vbeEditWindow.ViewModel.WaitForAutoCompileAsync(15000));
 		Pump(0);

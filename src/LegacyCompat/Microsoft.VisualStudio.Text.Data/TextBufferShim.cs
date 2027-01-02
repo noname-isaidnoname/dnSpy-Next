@@ -424,7 +424,6 @@ namespace Microsoft.VisualStudio.Text
         private string workingText;
         private readonly EditOptions options;
         private readonly object editTag;
-        private bool disposed;
         private bool closed;
 
         public ITextSnapshot Snapshot => buffer.CurrentSnapshot;
@@ -475,7 +474,7 @@ namespace Microsoft.VisualStudio.Text
             return buffer.ApplyFullText(before, workingText, options, editTag);
         }
         public void Cancel() { Canceled = true; closed = true; }
-        public void Dispose() { disposed = true; } // Apply must be explicit for ITextEdit
+        public void Dispose() { } // Apply must be explicit for ITextEdit
     }
 
     internal sealed class ReadOnlyRegionEdit : IReadOnlyRegionEdit
@@ -522,12 +521,11 @@ namespace Microsoft.VisualStudio.Text
         private TextSnapshot snapshot;
         private TextVersion version;
         private string text;
-        private bool editInProgress;
 
         public PropertyCollection Properties { get; } = new PropertyCollection();
         public IContentType ContentType => contentType;
         public ITextSnapshot CurrentSnapshot => snapshot;
-        public bool EditInProgress => editInProgress;
+        public bool EditInProgress => false;
 
         public event EventHandler<SnapshotSpanEventArgs>? ReadOnlyRegionsChanged;
         public event EventHandler<TextContentChangedEventArgs>? Changed;

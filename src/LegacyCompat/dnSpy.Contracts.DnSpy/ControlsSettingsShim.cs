@@ -30,9 +30,11 @@ namespace dnSpy.Contracts.Controls
         public bool ShowMenuButton { get; set; }
         public bool UseResizeBorder { get; set; }
         public ImageReference SystemMenuImage { get; set; }
+#pragma warning disable CS0067 // Classic MetroWindow API events are declared for compatibility; the host does not raise them.
         public event EventHandler? IsFullScreenChanged;
         public event EventHandler? WindowDpiChanged;
         public static event EventHandler<MetroWindowCreatedEventArgs>? MetroWindowCreated;
+#pragma warning restore CS0067
     }
 
     public sealed class MetroWindowCreatedEventArgs : EventArgs

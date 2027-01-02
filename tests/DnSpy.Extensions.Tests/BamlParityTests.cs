@@ -312,7 +312,7 @@ public sealed class BamlParityTests
 
 		var refs = extension.GetTooltipReferences(null, bytes, listing.Xaml, disassemble: true);
 		Assert.NotEmpty(refs);
-		var lines = listing.Xaml.Replace("\r\n", "\n").Split('\n');
+		var lines = (listing.Xaml ?? string.Empty).Replace("\r\n", "\n").Split('\n');
 		bool HasRef(string recordName, string kind, string textContains, string token) => refs.Any(r =>
 			lines[r.Line].StartsWith("0x", StringComparison.Ordinal) &&
 			lines[r.Line].Contains(recordName, StringComparison.Ordinal) &&

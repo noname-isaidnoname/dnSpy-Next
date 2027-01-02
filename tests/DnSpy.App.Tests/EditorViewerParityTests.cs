@@ -919,7 +919,7 @@ public sealed class EditorViewerParityTests
 		Assert.True(url.HighlightRangeCount > 0);
 		var brace = controls.First(c => c.Text == "call(x)");
 		Assert.True(brace.HighlightRangeCount > 0);
-		var indented = controls.First(c => c.Text.EndsWith("indented", StringComparison.Ordinal));
+		var indented = controls.First(c => c.Text?.EndsWith("indented", StringComparison.Ordinal) == true);
 		Assert.True(indented.ShowBlockStructure);
 		Assert.Equal(2, indented.BlockStructureLineKind);
 		Assert.Equal(2, indented.IndentationSize);

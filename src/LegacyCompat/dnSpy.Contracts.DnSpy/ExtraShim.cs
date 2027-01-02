@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.Composition;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -11,6 +12,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Input;
 using dnlib.DotNet;
+using dnlib.PE;
 using dnSpy.Contracts.Command;
 using dnSpy.Contracts.Decompiler;
 using dnSpy.Contracts.Documents;
@@ -22,17 +24,6 @@ using dnSpy.Contracts.Text;
 using dnSpy.Contracts.ToolBars;
 using dnSpy.Contracts.TreeView;
 using Microsoft.VisualStudio.Text;
-
-
-
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using dnlib.DotNet;
-using dnlib.PE;
-using dnSpy.Contracts.Decompiler;
-using dnSpy.Contracts.Text;
 
 namespace dnSpy.Contracts.Documents.TreeView {
 	public readonly struct NodeFormatter {
@@ -48,7 +39,7 @@ namespace dnSpy.Contracts.Documents.TreeView {
 			}
 			if (System.string2.IsNullOrEmpty(filename))
 				filename = document.GetShortName();
-			return filename;
+			return filename ?? string.Empty;
 		}
 
 		public void WriteNamespace(ITextColorWriter output, IDecompiler decompiler, string @namespace) => output.WriteNamespace(@namespace);
@@ -170,8 +161,9 @@ namespace dnSpy.Contracts.Documents.TreeView {
 		void Write(ITextColorWriter output, IDecompiler decompiler, MethodDef? md, IMethod? m, MethodSig? msig, bool showToken, bool showGenericParams) {
 			if (md is null)
 				md = m?.ResolveMethodDef();
-			var method = (md ?? m)!;
-			Debug2.Assert(method is not null);
+			var method = (IMethod?)md ?? m;
+			if (method is null)
+				throw new ArgumentNullException(nameof(m));
 
 			var name = method.Name;
 			if (name == ".ctor")

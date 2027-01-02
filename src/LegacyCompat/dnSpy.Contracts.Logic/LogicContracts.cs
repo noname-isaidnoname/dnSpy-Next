@@ -707,7 +707,7 @@ namespace dnSpy.Contracts.Text
     public interface ITextColorWriter
     {
         void Write(object color, string? text) { if (color is TextColor tc) Write(tc, text); else throw new NotSupportedException(); }
-        void Write(TextColor color, string? text) { if (color.Box() is var boxed && !ReferenceEquals(boxed, color)) Write(boxed, text); else throw new NotSupportedException(); }
+        void Write(TextColor color, string? text) => Write(color.Box(), text);
     }
 
     public static class TextColorWriterExtensions

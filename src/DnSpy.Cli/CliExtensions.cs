@@ -66,7 +66,6 @@ internal sealed class CliExtensionHost : IExtensionHost
         TryAddType(typeof(DnSpy.Extension.StringSearcher.StringSearcherExtension));
         TryAddType(typeof(DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension));
         TryAddType(typeof(DnSpy.Extension.Scripting.ScriptingExtension));
-        TryAddType(typeof(DnSpy.Extension.Examples.Example1Extension));
         TryAddType(typeof(DnSpy.Extension.Mcp.McpExtension));
         try { TryAddType(typeof(DnSpy.Extension.AsmEditor.AsmEditorExtension)); } catch { }
 

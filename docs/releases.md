@@ -27,7 +27,11 @@ Two workflows produce builds:
 Published layouts keep only the apphost launchers at the top level (`dnSpy` and `dnspy-cli` on
 Linux, `dnSpy.exe` and `dnspy-cli.exe` on Windows); assemblies, runtime files, tools and docs
 are under `bin/`. Self-contained archives bundle the .NET 11 runtime. Framework-dependent
-archives are smaller and require .NET 11 to be installed.
+archives are smaller and require .NET 11 to be installed. Published artifacts and release
+archives exclude example extension output (`DnSpy.Extension.Examples.*`); example extensions are
+development/test fixtures only. `build.sh` prunes and checks the publish directory after
+publishing, and `scripts/package-release.sh` fails if example output appears in staging or in any
+archive listing.
 
 Release asset names:
 

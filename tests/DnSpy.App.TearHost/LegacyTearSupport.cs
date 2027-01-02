@@ -254,12 +254,13 @@ namespace TearLegacy
     public static JsonObject MigrationModifyOld()
     {
         if (_migrationXml is null) MigrationReset();
-        File.WriteAllText(_migrationXml, """
+        var migrationXml = _migrationXml ?? throw new InvalidOperationException("Migration XML path was not initialized.");
+        File.WriteAllText(migrationXml, """
 <settings>
   <section _="34CF0AF5-D265-4393-BC68-9B8C9B8EA622" ThemeGuid="B3D71E74-C353-4206-9AD1-05847BE95CBE" />
 </settings>
 """);
-        var profile = Path.Combine(Path.GetDirectoryName(_migrationXml)!, "");
+        var profile = Path.Combine(Path.GetDirectoryName(migrationXml)!, "");
         var service = new SettingsService(profile);
         var settings = service.Load();
         return MigrationSnapshot(service, settings, profile);
@@ -366,11 +367,19 @@ namespace TearLegacy
         if (_legacyHost is not null) { try { _legacyHost.Shutdown(); } catch { } }
         _legacyHost = null;
         PrepareLegacyExtensionFiles();
-        _legacyHost = new ExtensionHost((m, _) => _legacyOutput.Add(m), _legacyProfile);
-        _legacyHost.SetProfileDirectory(_legacyProfile);
+        var profile = _legacyProfile ?? throw new InvalidOperationException("Legacy extension profile path was not initialized.");
+        _legacyHost = new ExtensionHost((m, _) => _legacyOutput.Add(m), profile);
+        _legacyHost.SetProfileDirectory(profile);
         _legacyHost.AddExtraDirectory(_legacyDir!);
         _legacyHost.Discover();
         return ExtensionSnapshot(includeSettings: false);
+    }
+
+    private static ExtensionHost EnsureLegacyHost()
+    {
+        if (_legacyHost is null)
+            ExtensionReset();
+        return _legacyHost ?? throw new InvalidOperationException("Legacy extension host was not initialized.");
     }
 
     private static MainWindowViewModel? _settingsPagesVm;
@@ -487,39 +496,39 @@ namespace TearLegacy
 
     public static JsonObject ExtensionCommand()
     {
-        if (_legacyHost is null) ExtensionReset();
-        var cmd = _legacyHost.Commands.FirstOrDefault(c => c.Title == "Tear Legacy Command") ?? throw new InvalidOperationException("command missing");
+        var host = EnsureLegacyHost();
+        var cmd = host.Commands.FirstOrDefault(c => c.Title == "Tear Legacy Command") ?? throw new InvalidOperationException("command missing");
         cmd.Execute();
         return ExtensionSnapshot(includeSettings: false);
     }
 
     public static JsonObject ExtensionAppLoaded()
     {
-        if (_legacyHost is null) ExtensionReset();
-        _legacyHost.NotifyAppLoaded();
+        var host = EnsureLegacyHost();
+        host.NotifyAppLoaded();
         return ExtensionSnapshot(includeSettings: false);
     }
 
     public static JsonObject ExtensionSaveSettings()
     {
-        if (_legacyHost is null) ExtensionReset();
-        var page = _legacyHost.SettingsPages.FirstOrDefault(p => p.Title == "Tear Legacy Settings") ?? throw new InvalidOperationException("settings page missing");
+        var host = EnsureLegacyHost();
+        var page = host.SettingsPages.FirstOrDefault(p => p.Title == "Tear Legacy Settings") ?? throw new InvalidOperationException("settings page missing");
         page.Save();
-        _legacyHost.SaveLegacySettings();
+        host.SaveLegacySettings();
         return ExtensionSnapshot(includeSettings: true);
     }
 
     public static JsonObject ExtensionShutdown()
     {
-        if (_legacyHost is null) ExtensionReset();
-        _legacyHost.Shutdown();
+        var host = EnsureLegacyHost();
+        host.Shutdown();
         return ExtensionSnapshot(includeSettings: false);
     }
 
     public static JsonObject ExtensionRediscover()
     {
-        if (_legacyHost is null) ExtensionReset();
-        _legacyHost.Discover();
+        var host = EnsureLegacyHost();
+        host.Discover();
         return ExtensionSnapshot(includeSettings: false);
     }
 

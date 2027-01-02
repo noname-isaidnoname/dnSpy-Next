@@ -133,7 +133,7 @@ namespace dnSpy.Contracts.MVVM {
 
 		public override string? ConvertToObjectValue(out object value) {
 			var error = ConvertToValue(out var v);
-			value = v;
+			value = v!;
 			return error;
 		}
 

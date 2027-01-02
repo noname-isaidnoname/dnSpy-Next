@@ -328,7 +328,7 @@ public sealed class DebuggerParityP0Tests
 		Assert.True(caps.SupportsWriteMemoryRequest);
 		Assert.True(caps.SupportsDisassembleRequest);
 		Assert.True(caps.SupportsExceptionFilterOptions);
-		Assert.True(caps.ExceptionFilters.Any(f => f.Filter == "all"));
+		Assert.Contains(caps.ExceptionFilters, f => f.Filter == "all");
 		Assert.False(caps.SupportsGotoTargetsRequest);
 		Assert.False(caps.SupportsEditAndContinue);
 		Assert.False(caps.SupportsFreezeThread);
@@ -369,8 +369,8 @@ public sealed class DebuggerParityP0Tests
 		Assert.True(caps.SupportsWriteMemoryRequest);
 		Assert.True(caps.SupportsDisassembleRequest);
 		Assert.False(caps.SupportsUnwindToFrame);
-		Assert.True(caps.ExceptionFilters.Any(f => f.Filter == "all"));
-		Assert.True(caps.ExceptionFilters.Any(f => f.Filter == "unhandled"));
+		Assert.Contains(caps.ExceptionFilters, f => f.Filter == "all");
+		Assert.Contains(caps.ExceptionFilters, f => f.Filter == "unhandled");
 	}
 
 	[Fact]

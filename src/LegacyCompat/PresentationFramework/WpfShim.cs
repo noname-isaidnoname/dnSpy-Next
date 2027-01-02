@@ -61,6 +61,7 @@ namespace System.Windows
         public bool IsMouseOver { get; set; }
         public Input.InputBindingCollection InputBindings { get; } = new();
         public Input.CommandBindingCollection CommandBindings { get; } = new();
+#pragma warning disable CS0067 // WPF shim events are declared for API parity; the host does not raise all of them.
         public event Input.KeyboardFocusChangedEventHandler? LostKeyboardFocus;
         public event Input.KeyboardFocusChangedEventHandler? GotKeyboardFocus;
         public event Input.KeyEventHandler? KeyDown;
@@ -69,6 +70,7 @@ namespace System.Windows
         public event Input.MouseEventHandler? MouseEnter;
         public event Input.MouseEventHandler? MouseLeave;
         public event DependencyPropertyChangedEventHandler? IsVisibleChanged;
+#pragma warning restore CS0067
         // XAML {Binding ...} compatibility metadata consumed by LegacyUiObjectAdapter.
         public string? DataBindingPath { get; set; }
         public string? DataBindingTargetProperty { get; set; }
@@ -105,13 +107,15 @@ namespace System.Windows
 
     public class FrameworkElement : UIElement
     {
-        public new DependencyObject? Parent { get; set; }
+        public DependencyObject? Parent { get; set; }
         public bool IsLoaded { get; private set; }
         public FlowDirection FlowDirection { get; set; }
         public Controls.ContextMenu? ContextMenu { get; set; }
+#pragma warning disable CS0067 // WPF shim events are declared for API parity; the host does not raise all of them.
         public event Controls.ContextMenuEventHandler? ContextMenuOpening;
         public event DependencyPropertyChangedEventHandler? DataContextChanged;
         public event SizeChangedEventHandler? SizeChanged;
+#pragma warning restore CS0067
         public Style? Style { get; set; }
         public object? DefaultStyleKey { get; set; }
         public Media.Transform? LayoutTransform { get; set; }
@@ -374,7 +378,7 @@ namespace System.Windows
                     Close();
             }
         }
-        public bool IsVisible { get; private set; }
+        public new bool IsVisible { get; private set; }
         private bool _closing;
         /// <summary>Optional host hook that shows the window in the real shell (set by LegacyUiObjectAdapter).</summary>
         public static Action<Window>? ShowHandler { get; set; }
@@ -788,10 +792,10 @@ namespace System.Windows.Data
         public bool CanSort => true;
         public System.Collections.ObjectModel.ObservableCollection<System.ComponentModel.GroupDescription> GroupDescriptions { get; } = new();
         public System.Collections.ObjectModel.ReadOnlyObservableCollection<object>? Groups => null;
+#pragma warning disable CS0067 // WPF shim events are declared for API parity; the host does not raise all of them.
         public event System.ComponentModel.CurrentChangedEventHandler? CurrentChanged;
         public event System.ComponentModel.CurrentChangingEventHandler? CurrentChanging;
         public event System.Collections.Specialized.NotifyCollectionChangedEventHandler? CollectionChanged;
-#pragma warning disable CS0067
         public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
 #pragma warning restore CS0067
         public bool Contains(object item) => _items.Contains(item);
@@ -909,7 +913,7 @@ namespace System.Windows.Input
         public bool CanExecute(object? parameter, IInputElement? target)
         {
             var args = new CanExecuteRoutedEventArgs { Command = this, Parameter = parameter, CanExecute = true };
-            CanExecuteHandler?.Invoke(target ?? (object?)this, args);
+            CanExecuteHandler?.Invoke(target ?? (object)this, args);
             return args.CanExecute;
         }
         public void Execute(object? parameter)
@@ -920,7 +924,7 @@ namespace System.Windows.Input
         public void Execute(object? parameter, IInputElement? target)
         {
             var args = new ExecutedRoutedEventArgs { Command = this, Parameter = parameter };
-            Executed?.Invoke(target ?? (object?)this, args);
+            Executed?.Invoke(target ?? (object)this, args);
         }
         public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -1229,7 +1233,9 @@ namespace System.Windows.Controls
     public class ListViewItem : ListBoxItem { }
     public class ItemContainerGenerator
     {
+#pragma warning disable CS0067 // WPF shim event is declared for API parity; the host does not raise it.
         public event Primitives.ItemsChangedEventHandler? ItemsChanged;
+#pragma warning restore CS0067
         public DependencyObject? ContainerFromItem(object item) => null;
         public DependencyObject? ContainerFromIndex(int index) => null;
         public int IndexFromContainer(DependencyObject container) => -1;
@@ -1326,13 +1332,13 @@ namespace System.Windows.Controls
         {
             if (item is not null)
                 SetOwner(item, _owner);
-            base.InsertItem(index, item);
+            base.InsertItem(index, item!);
         }
         protected override void SetItem(int index, UIElement item)
         {
             if (item is not null)
                 SetOwner(item, _owner);
-            base.SetItem(index, item);
+            base.SetItem(index, item!);
         }
         protected override void RemoveItem(int index)
         {
@@ -1411,7 +1417,7 @@ namespace System.Windows.Controls
         public new Media.Brush? BorderBrush { get; set; }
         public new Thickness Padding { get; set; }
         public double CornerRadius { get; set; }
-        public static readonly DependencyProperty BorderBrushProperty = DependencyProperty.Register(nameof(BorderBrush), typeof(Media.Brush), typeof(Border));
+        public static new readonly DependencyProperty BorderBrushProperty = DependencyProperty.Register(nameof(BorderBrush), typeof(Media.Brush), typeof(Border));
         public static readonly DependencyProperty PaddingProperty = DependencyProperty.Register(nameof(Padding), typeof(Thickness), typeof(Border));
     }
     public class ScrollViewer : ContentControl
@@ -1478,7 +1484,7 @@ namespace System.Windows
     }
     public class ResourceDictionary : Dictionary<object, object>
     {
-        public object this[object key]
+        public new object this[object key]
         {
             get => TryGetValue(key, out var value) ? value : null!;
             set => base[key] = value;

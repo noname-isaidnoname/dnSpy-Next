@@ -447,8 +447,8 @@ public sealed class WindowsParityTests
             foreach (var child in _keys.Keys.Where(k => k.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)).ToList())
                 _keys.Remove(child);
         }
-        public string? GetValue(string path, string name) => Find(path)?.GetValue(name);
-        public void SetValue(string path, string name, string value) => GetOrCreate(path).SetValue(name, value);
+        public string? GetValue(string path, string? name) => Find(path)?.GetValue(name);
+        public void SetValue(string path, string? name, string value) => GetOrCreate(path).SetValue(name, value);
 
         private sealed class InMemoryKey : IRegistryKey
         {
@@ -456,9 +456,9 @@ public sealed class WindowsParityTests
             private readonly string _path;
             private readonly Dictionary<string, string> _values = new(StringComparer.OrdinalIgnoreCase);
             public InMemoryKey(InMemoryRegistryStore store, string path) { _store = store; _path = path; }
-            public string? GetValue(string name) => _values.TryGetValue(name ?? "", out var value) ? value : null;
-            public void SetValue(string name, string value) => _values[name ?? ""] = value;
-            public void DeleteValue(string name, bool throwOnMissingValue)
+            public string? GetValue(string? name) => _values.TryGetValue(name ?? "", out var value) ? value : null;
+            public void SetValue(string? name, string value) => _values[name ?? ""] = value;
+            public void DeleteValue(string? name, bool throwOnMissingValue)
             {
                 if (!_values.Remove(name ?? "") && throwOnMissingValue)
                     throw new ArgumentException("Missing value: " + name);

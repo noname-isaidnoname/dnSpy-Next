@@ -218,7 +218,7 @@ namespace Microsoft.VisualStudio.Text.Formatting
         public static readonly TextFormattingRunProperties Empty = new TextFormattingRunProperties(null, null, null, null, null, null, null, null, null, null, null, null);
 
         public new Brush BackgroundBrush => backgroundBrush ?? System.Windows.Media.Brushes.Transparent;
-        public new CultureInfo CultureInfo => cultureInfo ?? CultureInfo.CurrentCulture;
+        public CultureInfo CultureInfo => cultureInfo ?? CultureInfo.CurrentCulture;
         public new double FontHintingEmSize => fontHintingEmSize ?? 16.0;
         public new double FontRenderingEmSize => fontRenderingEmSize ?? 16.0;
         public new Brush ForegroundBrush => foregroundBrush ?? System.Windows.Media.Brushes.Transparent;

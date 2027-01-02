@@ -562,11 +562,13 @@ internal static class DebuggerTearHost
 			new("num", "1", "int", 0, false),
 		};
 		public event EventHandler<DebugStopEvent>? Stopped;
+#pragma warning disable CS0067 // Test double events satisfy the debugger service interfaces; this host does not raise them.
 		public event EventHandler? Continued;
 		public event EventHandler<string>? OutputReceived;
 		public event EventHandler<DebugOutputEvent>? OutputEntryReceived;
 		public event EventHandler<DebugSessionInfo>? SessionChanged;
 		public event EventHandler? Terminated;
+#pragma warning restore CS0067
 		public DebugSessionInfo? CurrentSession { get; private set; }
 		public bool IsStopped { get; private set; }
 		public DebuggerAdapterCapabilities AdapterCapabilities { get; } = new(
@@ -699,9 +701,11 @@ internal static class DebuggerTearHost
 		public string Category => "Debugging";
 		public string Description => "Fake debugger extension for Tear tests.";
 		public IDapDebuggerService Debugging => Initial;
+#pragma warning disable CS0067 // Test double events satisfy the debugger extension interfaces; this host does not raise them.
 		public event EventHandler<string>? SessionOutputReceived;
 		public event EventHandler<DebugProcessOutputEvent>? ProcessOutputReceived;
 		public event EventHandler<DebugSessionInfo>? SessionChanged;
+#pragma warning restore CS0067
 		public IReadOnlyList<ProcessSummary> GetProcesses() => Array.Empty<ProcessSummary>();
 		public IReadOnlyList<DebugSessionInfo> Sessions => _sessions;
 		public void Initialize(IExtensionHost host) { }

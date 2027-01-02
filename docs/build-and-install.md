@@ -32,6 +32,11 @@ everything else under `bin/`:
   `artifacts/dnspy/bin/`.
 - `bin/` contains the managed DLLs, `*.deps.json`, `*.runtimeconfig.json`, `tools/netcoredbg/`,
   `ilasm`/`ilasm.exe`, `README.md` and `LICENSE`.
+- Published artifacts exclude example extension output (`DnSpy.Extension.Examples.*` and any
+  `Examples` directory). Normal builds and tests still build and load the examples; publish runs
+  pass `-p:IncludeExampleExtensions=false` to the App/CLI projects, and `build.sh` prunes and
+  verifies `artifacts/dnspy` before finishing. `scripts/package-release.sh` verifies both the
+  staged publish tree and each archive listing contain no example extension output.
 - The build tool `Build/AppHostPatcher` (built as part of `dnSpy.slnx`) patches each apphost's
   embedded DLL path to `bin/<assembly>.dll` (`bin\<assembly>.dll` on Windows), so the launchers
   can be launched from the top level while the dependencies stay in `bin/`.

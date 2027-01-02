@@ -18,7 +18,7 @@
     <ProjectReference Include="..\Extensions\DnSpy.Extension.StringSearcher\DnSpy.Extension.StringSearcher.csproj" />
     <ProjectReference Include="..\Extensions\DnSpy.Extension.Scripting\DnSpy.Extension.Scripting.csproj" />
     <ProjectReference Include="..\Extensions\DnSpy.Extension.BamlDecompiler\DnSpy.Extension.BamlDecompiler.csproj" />
-    <ProjectReference Include="..\Extensions\DnSpy.Extension.Examples\DnSpy.Extension.Examples.csproj" />
+    <ProjectReference Include="..\Extensions\DnSpy.Extension.Examples\DnSpy.Extension.Examples.csproj" Condition="'$(IncludeExampleExtensions)' != 'false'" />
     <ProjectReference Include="..\Extensions\DnSpy.Extension.AsmEditor\DnSpy.Extension.AsmEditor.csproj" />
   </ItemGroup>
 </Project>

@@ -414,7 +414,7 @@ public sealed class LegacyDecompilerHexShimTests
             }),
             new[] { new dnSpy.Contracts.Disassembly.NativeVariableInfo(true, 0, "v") },
             "M", "M", "mod");
-        Assert.Equal(1, code.Blocks.Length);
+        Assert.Single(code.Blocks);
         var sym = new dnSpy.Contracts.Disassembly.SymbolResolverResult(dnSpy.Contracts.Disassembly.SymbolKind.Function, "f", 0x401000);
         Assert.Equal("f", sym.Symbol);
         var x86Info = (dnSpy.Contracts.Disassembly.X86NativeCodeInfo)code.CodeInfo!;

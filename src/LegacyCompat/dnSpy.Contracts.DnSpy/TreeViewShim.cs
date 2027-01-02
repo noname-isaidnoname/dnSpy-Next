@@ -533,11 +533,6 @@ namespace dnSpy.Contracts.Documents.TreeView.Resources
         public static readonly ImageReference None = default;
     }
 
-    internal static class EmbeddedResourceExtensions
-    {
-        public static int _unused;
-    }
-
     public abstract class BuiltInResourceElementNode : ResourceElementNode
     {
         protected BuiltInResourceElementNode(ITreeNodeGroup treeNodeGroup, dnlib.DotNet.Resources.ResourceElement resourceElement) : base(treeNodeGroup, resourceElement) { }

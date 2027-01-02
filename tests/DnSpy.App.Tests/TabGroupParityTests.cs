@@ -551,7 +551,7 @@ public sealed class TabGroupParityTests
         vm.MoveToolWindow(MainWindowViewModel.ToolWindowIds.Analyzer, ToolWindowSide.Right);
         vm.NewHorizontalToolWindowGroupCommand.Execute(null);
         ForceRender(s.Window);
-        Assert.True(vm.ToolWindowGroups.Any(g => g.Side == ToolWindowSide.Bottom));
+        Assert.Contains(vm.ToolWindowGroups, g => g.Side == ToolWindowSide.Bottom);
         Assert.True(vm.ToolWindowGroups.Select(g => g.Side).Distinct().Count() >= 2);
         Assert.True(vm.GetToolWindowGroups(ToolWindowSide.Right).Count >= 2);
 

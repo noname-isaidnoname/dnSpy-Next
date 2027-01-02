@@ -69,6 +69,7 @@ public sealed class DebuggerP0FeatureTests
 		private int _sessionSequence;
 		private int _breakpointSequence;
 		public event EventHandler<DebugStopEvent>? Stopped;
+#pragma warning disable CS0067 // Test double events satisfy the debugger service interfaces; these tests do not raise them.
 		public event EventHandler? Continued;
 		public event EventHandler<string>? OutputReceived;
 		public event EventHandler<DebugOutputEvent>? OutputEntryReceived;
@@ -76,6 +77,7 @@ public sealed class DebuggerP0FeatureTests
 		public event EventHandler? Terminated;
 		public event EventHandler? ModulesChanged;
 		public event EventHandler<DebuggerModuleInfo>? ModuleLoaded;
+#pragma warning restore CS0067
 
 		public DebugSessionInfo? CurrentSession { get; private set; }
 		public bool IsStopped { get; private set; }
@@ -278,9 +280,11 @@ public sealed class DebuggerP0FeatureTests
 		public string Category => "Debugging";
 		public string Description => "Fake multi-session debugger for P0 tests.";
 		public IDapDebuggerService Debugging => Initial;
+#pragma warning disable CS0067 // Test double events satisfy the debugger extension interfaces; these tests do not raise them.
 		public event EventHandler<string>? SessionOutputReceived;
 		public event EventHandler<DebugProcessOutputEvent>? ProcessOutputReceived;
 		public event EventHandler<DebugSessionInfo>? SessionChanged;
+#pragma warning restore CS0067
 		public void Initialize(IExtensionHost host) { }
 		public IReadOnlyList<ProcessSummary> GetProcesses() => Array.Empty<ProcessSummary>();
 		public IReadOnlyList<DebugSessionInfo> Sessions => _sessions;
@@ -423,13 +427,13 @@ public sealed class DebuggerP0FeatureTests
 			Assert.Equal(1, vm.ActiveMemoryIndex);
 			Assert.NotNull(vm.MemoryDocument);
 			Assert.Equal(0x1800UL, extension.Initial.Reads.Last().Address);
-			Assert.Equal(1, extension.Created[^1].Reads.Count);
+			Assert.Single(extension.Created[^1].Reads);
 			// Switch to second process: Memory 1 buffer (0x3000) is restored without re-reading.
 			vm.ActiveProcess = secondProcess;
 			Dispatcher.UIThread.RunJobs();
 			Assert.NotNull(vm.MemoryDocument);
 			Assert.Equal(0, vm.ActiveMemoryIndex);
-			Assert.Equal(1, extension.Created[^1].Reads.Count);
+			Assert.Single(extension.Created[^1].Reads);
 			Assert.Equal(0x3000UL, extension.Created[^1].Reads[^1].Address);
 		}
 		finally
@@ -837,7 +841,7 @@ public sealed class DebuggerP0FeatureTests
 			var pixelSize = new PixelSize(Math.Max(1, (int)window.Bounds.Width), Math.Max(1, (int)window.Bounds.Height));
 			using var bitmap = new RenderTargetBitmap(pixelSize, new Vector(96, 96));
 			bitmap.Render(window);
-			bitmap.Save(path);
+			bitmap.Save(path, PngBitmapEncoderOptions.Default);
 		}
 		catch
 		{

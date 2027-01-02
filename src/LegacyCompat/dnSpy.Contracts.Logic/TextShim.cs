@@ -173,10 +173,10 @@ namespace dnSpy.Contracts.Text
             var publicKey = PublicKeyBase.ToPublicKeyToken(asm.PublicKeyOrToken);
             output.Write(BoxedTextColor.InstanceProperty, publicKey is null || publicKey is PublicKeyToken ? "PublicKeyToken" : "PublicKey");
             output.Write(BoxedTextColor.Operator, "=");
-            if (PublicKeyBase.IsNullOrEmpty2(publicKey))
+            if (publicKey is null || PublicKeyBase.IsNullOrEmpty2(publicKey))
                 output.Write(BoxedTextColor.Keyword, "null");
             else
-                output.Write(BoxedTextColor.Number, publicKey.ToString()!);
+                output.Write(BoxedTextColor.Number, publicKey.ToString());
 
             if ((asm.Attributes & AssemblyAttributes.Retargetable) != 0)
             {

@@ -17,7 +17,6 @@ public sealed class ExtensionHost : IExtensionHost
         "DnSpy.Extension.AsmEditor",
         "DnSpy.Extension.BamlDecompiler",
         "DnSpy.Extension.Debugger",
-        "DnSpy.Extension.Examples",
         "DnSpy.Extension.Mcp",
         "DnSpy.Extension.Scripting",
         "DnSpy.Extension.StringSearcher",

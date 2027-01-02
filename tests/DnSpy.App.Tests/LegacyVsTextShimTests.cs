@@ -78,7 +78,10 @@ public sealed class LegacyVsTextShimTests
 
     private sealed class BaselineFactAttribute : FactAttribute
     {
-        public BaselineFactAttribute()
+        public BaselineFactAttribute(
+            [System.Runtime.CompilerServices.CallerFilePath] string? sourceFilePath = null,
+            [System.Runtime.CompilerServices.CallerLineNumber] int sourceLineNumber = -1)
+            : base(sourceFilePath, sourceLineNumber)
         {
             if (FindBaselineDir() is null)
                 Skip = "Baseline dnSpyEx build not found (DNSPY_BASELINE_DIR / .env).";
@@ -87,7 +90,10 @@ public sealed class LegacyVsTextShimTests
 
     private sealed class ExamplesFactAttribute : FactAttribute
     {
-        public ExamplesFactAttribute()
+        public ExamplesFactAttribute(
+            [System.Runtime.CompilerServices.CallerFilePath] string? sourceFilePath = null,
+            [System.Runtime.CompilerServices.CallerLineNumber] int sourceLineNumber = -1)
+            : base(sourceFilePath, sourceLineNumber)
         {
             if (FindOldExamplesDir(FindBaselineDir()) is null)
                 Skip = "Old Example1/Example2 extension build outputs not found next to DNSPY_BASELINE_DIR.";

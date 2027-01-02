@@ -576,8 +576,10 @@ namespace Microsoft.VisualStudio.Text.Editor
     {
         public bool IsMouseOver => false;
         public bool HasFocus => false;
+#pragma warning disable CS0067 // VS text shim events are declared for API parity; the host does not raise them.
         public event EventHandler? LostFocus;
         public event EventHandler? GotFocus;
+#pragma warning restore CS0067
         public Geometry PositionAndDisplay(Geometry reservedSpace) => new Geometry();
         public void Hide() { }
     }
@@ -589,8 +591,10 @@ namespace Microsoft.VisualStudio.Text.Editor
         public bool IsMouseOver => false;
         public bool HasAggregateFocus => false;
         public event EventHandler<SpaceReservationAgentChangedEventArgs>? AgentChanged;
+#pragma warning disable CS0067 // VS text shim events are declared for API parity; the host does not raise them.
         public event EventHandler? LostAggregateFocus;
         public event EventHandler? GotAggregateFocus;
+#pragma warning restore CS0067
         public ISpaceReservationAgent CreatePopupAgent(ITrackingSpan visualSpan, Microsoft.VisualStudio.Text.Adornments.PopupStyles style, UIElement content) => new BasicSpaceReservationAgent();
         public void UpdatePopupAgent(ISpaceReservationAgent agent, ITrackingSpan visualSpan, Microsoft.VisualStudio.Text.Adornments.PopupStyles styles) { }
         public void AddAgent(ISpaceReservationAgent agent)
@@ -728,12 +732,14 @@ namespace Microsoft.VisualStudio.Text.Editor
         }
         public event EventHandler<TextViewLayoutChangedEventArgs>? LayoutChanged;
         public event EventHandler? ViewportLeftChanged;
+#pragma warning disable CS0067 // VS text shim events are declared for API parity; the host does not raise all of them.
         public event EventHandler? ViewportHeightChanged;
         public event EventHandler? ViewportWidthChanged;
         public event EventHandler<MouseHoverEventArgs>? MouseHover;
         public event EventHandler? Closed;
         public event EventHandler? LostAggregateFocus;
         public event EventHandler? GotAggregateFocus;
+#pragma warning restore CS0067
         public event EventHandler<BackgroundBrushChangedEventArgs>? BackgroundBrushChanged;
         public event EventHandler<ZoomLevelChangedEventArgs>? ZoomLevelChanged;
         public IAdornmentLayer GetAdornmentLayer(string name)
@@ -806,7 +812,6 @@ namespace Microsoft.VisualStudio.Text.Editor
         private readonly IEditorOptionsFactoryService optionsFactory;
         private readonly ITextBufferFactoryService bufferFactory;
         private readonly IContentTypeRegistryService contentTypeRegistry;
-        private int viewCounter;
 
         public ITextViewRoleSet NoRoles { get; }
         public ITextViewRoleSet AllPredefinedRoles { get; }

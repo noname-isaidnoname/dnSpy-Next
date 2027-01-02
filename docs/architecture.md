@@ -28,7 +28,7 @@
     `AsmEditor` (Microsoft ILAsm 11 wrapper, Roslyn C# compile/merge engine, rename/Save As),
     `Scripting` (stateful Roslyn C# Interactive), `BamlDecompiler` (ported BAML reader ->
     XAML writer), `Debugger` (process explorer/launch/diagnostics plus full DAP client backed by
-    platform-matching vendored `tools/netcoredbg` / `tools/netcoredbg-win64`), `Mcp` (stdio JSON-RPC MCP server), `Examples` (two SDK samples).
+    platform-matching vendored `tools/netcoredbg` / `tools/netcoredbg-win64`), `Mcp` (stdio JSON-RPC MCP server), `Examples` (two SDK samples used by development builds/tests; excluded from published artifacts).
 - `src/DnSpy.App/` — Avalonia desktop app: `ViewModels/`, `Views/`, `Controls/` (`CodeView` custom
   read-only renderer, `EditableCodeView` AvaloniaEdit wrapper), `Services/ThemeManager` +
   `ExtensionHost`, `Automation/AutomationRunner` (headless scripted UI automation), `Assets/Icons`.

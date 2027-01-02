@@ -1517,8 +1517,8 @@ namespace dnSpy.Contracts.Output
     {
         Guid Guid { get; }
         string Name { get; }
-        void Write(TextColor color, string? text) => Write(color.Box(), text);
-        void WriteLine(TextColor color, string? text) => WriteLine(color.Box(), text);
+        new void Write(TextColor color, string? text) => Write(color.Box(), text);
+        new void WriteLine(TextColor color, string? text) => WriteLine(color.Box(), text);
         void WriteLine() => WriteLine(BoxedTextColor.Text, Environment.NewLine);
         dnSpy.Contracts.Scripting.Roslyn.ICachedWriter CreateWriter() => throw new NotSupportedException();
         void Clear() { }

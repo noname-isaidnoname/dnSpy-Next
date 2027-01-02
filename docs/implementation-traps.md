@@ -396,7 +396,9 @@ instead.
 * Baseline dnSpy runs under Wine/Xvfb from a temp symlink copy of the baseline checkout's Windows
   publish directory (the directory pointed at by `DNSPY_BASELINE_DIR` in `.env`); remove
   `Example1.Extension.x.*` and `Example2.Extension.x.*` from that copy before capturing screenshots.
-  Likewise remove `DnSpy.Extension.Examples.*` from any rebuild output copy used for UI captures.
+  Normal development builds still include `DnSpy.Extension.Examples.*` for the test suites;
+  remove it from any dev output copy used for UI captures. Published artifacts and release
+  archives exclude it automatically.
   Leaving the example extensions loaded adds the Extension menu, toolbar `Item #2` combo, and green
   tree colorizer, which contaminates visual comparisons.
 * Baseline's green `Types:` document appears when double-clicking the assembly root and is the
@@ -1505,3 +1507,15 @@ stays restricted to the clicked/caret line.
   `resources-baml-merge`; one host deletes/recreates the directory while the other saves or resets,
   producing flaky duplicate-resource errors and missing temp save files. Include
   `Environment.ProcessId` in every TearHost working/profile directory name.
+
+### 87. .NET 11 framework WindowsBase conflicts with LegacyCompat facade (01/02/2027 05:58 AM)
+* .NET 11's `Microsoft.NETCore.App.Ref` ships a `WindowsBase` 4.0.0.0 reference assembly while
+  `src/LegacyCompat/WindowsBase` builds the classic-extension facade with version 11.0.0.0. Projects
+  consuming that facade (`DnSpy.App` directly, and `DnSpy.App.Tests`/`DnSpy.App.TearHost` through
+  it) get MSB3243 during RAR unless the framework reference is removed. `Directory.Build.targets`
+  drops the framework `WindowsBase` `Reference` before `ResolveAssemblyReferences` for those
+  consumers; keep the facade's simple name/version because classic extensions bind it (trap 80).
+* Ported Mono.Debugger.Soft files in `src/Extensions/DnSpy.Extension.Debugger/MonoDebug/` keep CRLF
+  line endings. `.gitattributes` sets `whitespace=cr-at-eol` for them so `git diff --check` treats
+  CR as part of the line ending instead of trailing whitespace; avoid normalizing whole CRLF files
+  just to silence that check.

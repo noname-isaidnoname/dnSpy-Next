@@ -92,7 +92,8 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 			IsBackground = true,
 			Name = "CorDebug Continue Pump",
 		};
-		_pumpThread.SetApartmentState(ApartmentState.MTA);
+		if (OperatingSystem.IsWindows())
+			_pumpThread.SetApartmentState(ApartmentState.MTA);
 		_pumpThread.Start();
 	}
 
@@ -201,7 +202,8 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 				IsBackground = true,
 				Name = "CorDebug Engine",
 			};
-			_thread.SetApartmentState(ApartmentState.MTA);
+			if (OperatingSystem.IsWindows())
+				_thread.SetApartmentState(ApartmentState.MTA);
 			_thread.Start();
 		}
 

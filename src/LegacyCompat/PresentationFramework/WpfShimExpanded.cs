@@ -338,8 +338,10 @@ namespace System.Windows.Input
             if (executed is not null) Executed += executed;
             if (canExecute is not null) CanExecute += canExecute;
         }
+#pragma warning disable CS0067 // WPF shim events are declared for API parity; the host attaches handlers but never raises them.
         public event ExecutedRoutedEventHandler? Executed;
         public event CanExecuteRoutedEventHandler? CanExecute;
+#pragma warning restore CS0067
     }
 
     public class CommandBindingCollection : Collection<CommandBinding>
@@ -439,7 +441,7 @@ namespace System.Windows.Input
         public Key SystemKey { get; set; }
         public bool IsDown { get; set; }
         public bool IsRepeat { get; set; }
-        public bool Handled { get; set; }
+        public new bool Handled { get; set; }
     }
 
     public class KeyboardFocusChangedEventArgs : KeyboardEventArgs
@@ -568,7 +570,7 @@ namespace System.Windows.Documents
     public class InlineCollection : TextElementCollection<Inline>
     {
         public void Add(string text) => Add(new Run(text));
-        public void Add(Inline inline) => base.Add(inline);
+        public new void Add(Inline inline) => base.Add(inline);
         protected override void InsertItem(int index, Inline item) => base.InsertItem(index, item);
     }
 
@@ -713,10 +715,10 @@ namespace System.Windows.Media.Animation
     public class Storyboard : TimelineGroup
     {
         public Storyboard() { }
-        public void Begin() { }
-        public void Stop() { }
-        public void Pause() { }
-        public void Resume() { }
+        public new void Begin() { }
+        public new void Stop() { }
+        public new void Pause() { }
+        public new void Resume() { }
         public static void SetTarget(Timeline element, System.Windows.DependencyObject target) { }
         public static void SetTargetProperty(Timeline element, System.Windows.PropertyPath path) { }
         public static void SetTargetName(Timeline element, string name) { }

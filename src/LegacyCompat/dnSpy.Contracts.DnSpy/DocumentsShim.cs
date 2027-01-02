@@ -418,11 +418,13 @@ namespace dnSpy.Contracts.Documents
         public AssemblyDef? AssemblyDef => ModuleDef?.Assembly;
         public virtual ModuleDef? ModuleDef => null;
         public virtual IPEImage? PEImage => (ModuleDef as ModuleDefMD)?.Metadata?.PEImage;
+        [System.Diagnostics.CodeAnalysis.AllowNull]
         public string Filename
         {
             get => _filename;
             set
             {
+                value ??= string.Empty;
                 if (_filename != value)
                 {
                     _filename = value;

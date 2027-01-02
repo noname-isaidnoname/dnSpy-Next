@@ -127,7 +127,7 @@ namespace dnSpy.Contracts.MVVM
     public sealed class InitDataTemplateAP
     {
         public static readonly DependencyProperty InitializeProperty = DependencyProperty.RegisterAttached("Initialize", typeof(bool), typeof(InitDataTemplateAP), new UIPropertyMetadata(false, InitializePropertyChangedCallback));
-        public static bool GetInitialize(FrameworkElement element) => (bool)element.GetValue(InitializeProperty);
+        public static bool GetInitialize(FrameworkElement element) => element.GetValue(InitializeProperty) is bool value && value;
         public static void SetInitialize(FrameworkElement element, bool value) => element.SetValue(InitializeProperty, value);
         private static void InitializePropertyChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
